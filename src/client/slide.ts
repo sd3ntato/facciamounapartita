@@ -2,6 +2,7 @@ import type { Place } from '../game/state.ts';
 import { fraction, island, settle } from './area.ts';
 import { LIVE_EVERY } from './channel.ts';
 import { put } from './layout.ts';
+import { toTable } from './perspective.ts';
 import { changed, store } from './store.ts';
 
 interface Slide {
@@ -25,7 +26,7 @@ function follow(active: Slide, event: PointerEvent, held: boolean): Place | null
   }
   const box = settle({ x: active.left + event.clientX - active.x, y: active.top + event.clientY - active.y, w: item.offsetWidth, h: item.offsetHeight }, island());
   put(item, box);
-  const at = fraction(box.x, box.y);
+  const at = toTable(fraction(box.x + box.w / 2, box.y + box.h / 2));
   store.sliding = { key: active.key, at, held };
   return at;
 }

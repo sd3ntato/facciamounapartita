@@ -14,9 +14,9 @@ function read(element: HTMLElement, x: number, y: number): Target {
   throw new Error(`unknown drop target ${String(kind)}`);
 }
 
-export function spotAt(x: number, y: number, dx: number, dy: number): Spot | null {
+export function spotAt(x: number, y: number, cx: number, cy: number): Spot | null {
   const element = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-drop]') ?? null;
-  return element === null ? null : { element, target: read(element, x - dx, y - dy) };
+  return element === null ? null : { element, target: read(element, x + cx, y + cy) };
 }
 
 export function marked(element: HTMLElement, kind: string, index: number): HTMLElement {

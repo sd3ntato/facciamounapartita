@@ -1,8 +1,7 @@
 import type { Place } from '../game/state.ts';
 import { element } from './dom.ts';
 import { type Box, outside } from './packing.ts';
-
-const FRAME = 9;
+import { toTable } from './perspective.ts';
 
 export function area(): HTMLElement {
   return element('melds', HTMLElement);
@@ -25,7 +24,7 @@ export function fraction(x: number, y: number): Place {
 
 export function landing(x: number, y: number): Place {
   const box = area().getBoundingClientRect();
-  return fraction(x - box.left - FRAME, y - box.top - FRAME);
+  return toTable(fraction(x - box.left, y - box.top));
 }
 
 export function settle(wanted: Box, rock: Box): Box {

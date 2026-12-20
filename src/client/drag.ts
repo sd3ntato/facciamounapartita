@@ -11,6 +11,8 @@ interface Lift {
   readonly y: number;
   readonly dx: number;
   readonly dy: number;
+  readonly cx: number;
+  readonly cy: number;
   ghost: HTMLElement | null;
   over: Spot | null;
 }
@@ -21,17 +23,17 @@ function follow(event: PointerEvent): void {
   if (lift === null) return;
   if (lift.ghost === null && Math.hypot(event.clientX - lift.x, event.clientY - lift.y) >= THRESHOLD) lift.ghost = raise(lift.id);
   if (lift.ghost === null) return;
-  const over = spotAt(event.clientX, event.clientY, lift.dx, lift.dy);
+  const over = spotAt(event.clientX, event.clientY, lift.cx, lift.cy);
   hover(lift.ghost, event.clientX - lift.dx, event.clientY - lift.dy, lift.over, over);
   lift.over = over;
 }
 
 function release(event: PointerEvent): void {
   if (lift === null) return;
-  const { id, ghost, over, dx, dy } = lift;
+  const { id, ghost, over, cx, cy } = lift;
   lift = null;
   lower(ghost, over);
-  const target: Target | undefined = ghost === null ? { kind: 'hand' } : spotAt(event.clientX, event.clientY, dx, dy)?.target;
+  const target: Target | undefined = ghost === null ? { kind: 'hand' } : spotAt(event.clientX, event.clientY, cx, cy)?.target;
   if (target === undefined) changed();
   else drop(id, target);
 }
@@ -41,7 +43,7 @@ export function draggable(element: HTMLElement, id: number): void {
     if (event.button !== 0) return;
     event.preventDefault();
     const box = element.getBoundingClientRect();
-    lift = { id, x: event.clientX, y: event.clientY, dx: event.clientX - box.left, dy: event.clientY - box.top, ghost: null, over: null };
+    lift = { id, x: event.clientX, y: event.clientY, dx: event.clientX - box.left, dy: event.clientY - box.top, cx: box.left + box.width / 2 - event.clientX, cy: box.top + box.height / 2 - event.clientY, ghost: null, over: null };
   });
 }
 

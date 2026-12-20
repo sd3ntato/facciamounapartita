@@ -2,6 +2,7 @@ import type { Place } from '../game/state.ts';
 import { area, island, settle, within } from './area.ts';
 import { LIVE_EVERY } from './channel.ts';
 import { type Box, free } from './packing.ts';
+import { toView } from './perspective.ts';
 import { store } from './store.ts';
 
 export interface Item {
@@ -41,7 +42,8 @@ export function arrange(items: readonly Item[]): void {
     const { offsetWidth: w, offsetHeight: h } = item;
     const sliding = store.sliding?.key === key ? store.sliding.at : null;
     const wanted = sliding ?? at;
-    const spot = wanted === null ? free(boxes, w, h, width) : { x: wanted.x * width, y: wanted.y * height };
+    const seen = wanted === null ? null : toView(wanted);
+    const spot = seen === null ? free(boxes, w, h, width) : { x: seen.x * width - w / 2, y: seen.y * height - h / 2 };
     const box = settle({ ...spot, w, h }, rock);
     boxes.push(box);
     put(item, box);
