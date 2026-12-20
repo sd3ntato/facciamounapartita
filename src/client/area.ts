@@ -1,7 +1,9 @@
 import type { Place } from '../game/state.ts';
 import { element } from './dom.ts';
 import { type Box, outside } from './packing.ts';
-import { toTable } from './perspective.ts';
+import { seatAngle, toTable } from './perspective.ts';
+
+const PILE_GAP = 12;
 
 export function area(): HTMLElement {
   return element('melds', HTMLElement);
@@ -14,7 +16,22 @@ export function within(rect: DOMRect): Box {
 }
 
 export function island(): Box {
-  return within(element('piles', HTMLElement).getBoundingClientRect());
+  const a = within(element('stock', HTMLElement).getBoundingClientRect());
+  const b = within(element('pile', HTMLElement).getBoundingClientRect());
+  const x = Math.min(a.x, b.x);
+  const y = Math.min(a.y, b.y);
+  return { x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y };
+}
+
+function perch(button: HTMLElement, dx: number, dy: number): void {
+  button.style.left = `calc(50% + ${String(dx * (button.offsetWidth / 2 + PILE_GAP))}px)`;
+  button.style.top = `calc(50% + ${String(dy * (button.offsetHeight / 2 + PILE_GAP))}px)`;
+}
+
+export function placePiles(): void {
+  const angle = seatAngle();
+  perch(element('stock', HTMLElement), -Math.cos(angle), Math.sin(angle));
+  perch(element('pile', HTMLElement), Math.cos(angle), -Math.sin(angle));
 }
 
 export function fraction(x: number, y: number): Place {

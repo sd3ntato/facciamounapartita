@@ -27,8 +27,8 @@ button:disabled{color:#ccc;cursor:default}
 #melds{position:absolute;inset:8px;outline:1px dashed transparent;outline-offset:8px;border-radius:6px}
 #melds>*{position:absolute}
 #game.over #melds{outline-color:#ccc}
-#piles{position:absolute;z-index:1;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;gap:12px;align-items:flex-start}
-#piles button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:0;border-radius:0;color:#888;font-size:12px}
+#piles{position:absolute;inset:8px;z-index:1;pointer-events:none}
+#piles button{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:0;border-radius:0;color:#888;font-size:12px}
 #piles .back,#piles .card,.slot{width:var(--pile)}
 .slot{aspect-ratio:180/262;box-sizing:border-box;border:1px dashed #ccc;border-radius:8%/5.5%}
 #pile.over .card,#pile.over .slot{outline:2px solid #111;outline-offset:2px;border-radius:6px}

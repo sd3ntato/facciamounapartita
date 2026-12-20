@@ -2,6 +2,7 @@ import { makeMeld } from '../game/combine.ts';
 import { type Meld, meldPoints, represented } from '../game/meld.ts';
 import type { Draft } from '../game/state.ts';
 import type { TableView } from '../views.ts';
+import { placePiles } from './area.ts';
 import { send } from './channel.ts';
 import { element, make } from './dom.ts';
 import { back, face } from './face.ts';
@@ -37,10 +38,6 @@ function pending(group: Draft, index: number, own: boolean, taken: number | null
 
 export function renderBoard(table: TableView, mine: boolean, seated: boolean): void {
   const drafts = mine ? store.staged : table.draft;
-  arrange([
-    ...table.melds.map((meld, index): Item => ({ key: meldKey(index), element: laid(meld, index, seated), at: table.places[String(index)] ?? null })),
-    ...drafts.map((group, index): Item => ({ key: groupKey(group.key), element: pending(group, index, mine, table.taken), at: group.at })),
-  ]);
   const drawing = mine && table.phase === 'draw';
   const stock = element('stock', HTMLButtonElement);
   stock.replaceChildren(back(), make('span', '', `tallone ${String(table.stock)}`));
@@ -48,4 +45,9 @@ export function renderBoard(table: TableView, mine: boolean, seated: boolean): v
   const pile = element('pile', HTMLButtonElement);
   pile.replaceChildren(table.discard === null ? make('span', 'slot', '') : face(table.discard, null), make('span', '', 'pozzo'));
   pile.disabled = !drawing;
+  placePiles();
+  arrange([
+    ...table.melds.map((meld, index): Item => ({ key: meldKey(index), element: laid(meld, index, seated), at: table.places[String(index)] ?? null })),
+    ...drafts.map((group, index): Item => ({ key: groupKey(group.key), element: pending(group, index, mine, table.taken), at: group.at })),
+  ]);
 }

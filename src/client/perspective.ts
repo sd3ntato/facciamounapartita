@@ -1,7 +1,7 @@
 import type { Place } from '../game/state.ts';
 import { store } from './store.ts';
 
-function seatAngle(): number {
+export function seatAngle(): number {
   const view = store.view;
   if (view === null || view.you === null) return 0;
   return (2 * Math.PI * view.you) / view.seats.length;
