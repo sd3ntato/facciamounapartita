@@ -19,3 +19,15 @@ export function free(boxes: readonly Box[], w: number, h: number, width: number)
     for (let x = 0; x === 0 || x + w <= width; x += STEP)
       if (boxes.every(box => apart(box, { x, y, w, h }))) return { x, y };
 }
+
+export function outside(box: Box, rock: Box, width: number, height: number): Box {
+  if (apart(box, rock)) return box;
+  const spots = [
+    { ...box, x: rock.x - box.w - GAP },
+    { ...box, x: rock.x + rock.w + GAP },
+    { ...box, y: rock.y - box.h - GAP },
+    { ...box, y: rock.y + rock.h + GAP },
+  ].filter(spot => spot.x >= 0 && spot.y >= 0 && spot.x + spot.w <= width && spot.y + spot.h <= height);
+  const shift = (spot: Box): number => Math.abs(spot.x - box.x) + Math.abs(spot.y - box.y);
+  return spots.reduce((best, spot) => shift(spot) < shift(best) ? spot : best, spots[0] ?? box);
+}

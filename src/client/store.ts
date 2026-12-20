@@ -12,6 +12,7 @@ export interface Staged {
 export interface Sliding {
   readonly key: string;
   readonly at: Place;
+  readonly held: boolean;
 }
 
 export interface Store {

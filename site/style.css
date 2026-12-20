@@ -23,11 +23,11 @@ button:disabled{color:#ccc;cursor:default}
 .icon svg{width:18px;height:18px;fill:none;stroke:#555;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 #corner{position:fixed;right:14px;bottom:14px;z-index:3;display:flex;gap:8px}
 #game{width:100%;height:100dvh;overflow:hidden;padding:calc(var(--half) + 44px) calc(var(--half) + 40px) calc(var(--card)*.96 + 64px);gap:0}
-#table{flex:1;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center}
-#melds{position:relative;align-self:stretch;margin:8px;outline:1px dashed transparent;outline-offset:8px;border-radius:6px}
+#table{flex:1;position:relative}
+#melds{position:absolute;inset:8px;outline:1px dashed transparent;outline-offset:8px;border-radius:6px}
 #melds>*{position:absolute}
 #game.over #melds{outline-color:#ccc}
-#piles{display:flex;gap:12px;align-items:flex-start}
+#piles{position:absolute;z-index:1;top:50%;right:12%;transform:translateY(-50%);display:flex;gap:12px;align-items:flex-start}
 #piles button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:0;border-radius:0;color:#888;font-size:12px}
 #piles .back,#piles .card,.slot{width:var(--pile)}
 .slot{aspect-ratio:180/262;box-sizing:border-box;border:1px dashed #ccc;border-radius:8%/5.5%}
@@ -84,7 +84,9 @@ button:disabled{color:#ccc;cursor:default}
 #hand .card:hover{transform:translateY(-12px)}
 #cursors{position:fixed;inset:0;pointer-events:none;z-index:9;overflow:hidden}
 .cursor{position:absolute;left:-4px;top:-3px;transition:transform .1s linear,opacity .4s}
+.cursor .body{position:relative;transform-origin:4px 3px}
 .cursor .arrow{display:block;position:relative;width:24px;height:24px}
+.cursor.warp{transition:opacity .4s}
 .cursor .name{position:absolute;left:20px;top:20px;padding:1px 7px;border-radius:999px;background:var(--color);color:#fff;font-size:11px;white-space:nowrap}
 .cursor .back{position:absolute;right:13px;bottom:14px;width:var(--small);transform:rotate(-6deg);transform-origin:100% 100%;display:none;box-shadow:inset 0 0 0 2px #fff,0 4px 10px rgb(0 0 0/.2)}
 .cursor.carrying .back{display:block}
@@ -94,8 +96,7 @@ button:disabled{color:#ccc;cursor:default}
 @media (max-width:1200px){#hand{padding-right:100px}#me{position:static;height:auto}}
 @media (max-width:640px){
 #game{padding-left:calc(var(--half) + 26px);padding-right:calc(var(--half) + 26px)}
-#table{grid-template-columns:1fr;align-content:center}
-#piles{order:-1;justify-content:center}
+#piles{top:8px;right:auto;left:50%;transform:translateX(-50%)}
 #bar{grid-template-columns:auto 1fr auto}
 #corner{flex-direction:column}
 #hand{padding-right:64px}

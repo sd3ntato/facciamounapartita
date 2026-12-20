@@ -22,6 +22,7 @@ export function seatBox(view: View, table: TableView, index: number): HTMLLIElem
   if (held === undefined || seat === undefined) throw new Error(`seat ${String(index)} does not exist`);
   const playing = table.phase === 'draw' || table.phase === 'play';
   const box = make('li', 'seat', '');
+  box.dataset.seat = String(index);
   box.classList.toggle('turn', playing && index === table.turn);
   box.classList.toggle('out', held.out);
   box.classList.toggle('offline', !seat.online);

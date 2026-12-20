@@ -1,9 +1,8 @@
 import type { Place } from '../game/state.ts';
-import { element } from './dom.ts';
+import { area, island, settle, within } from './area.ts';
+import { LIVE_EVERY } from './channel.ts';
 import { type Box, free } from './packing.ts';
 import { store } from './store.ts';
-
-const FRAME = 9;
 
 export interface Item {
   readonly key: string;
@@ -11,37 +10,41 @@ export interface Item {
   readonly at: Place | null;
 }
 
-function area(): HTMLElement {
-  return element('melds', HTMLElement);
+export function meldKey(index: number): string {
+  return `m${String(index)}`;
 }
 
-export function fraction(x: number, y: number): Place {
-  const box = area().getBoundingClientRect();
-  return { x: Math.min(Math.max(x / box.width, 0), 1), y: Math.min(Math.max(y / box.height, 0), 1) };
+export function groupKey(key: number): string {
+  return `g${String(key)}`;
 }
 
-export function landing(x: number, y: number): Place {
-  const box = area().getBoundingClientRect();
-  return fraction(x - box.left - FRAME, y - box.top - FRAME);
+export function put(item: HTMLElement, box: Box): void {
+  item.style.left = `${String(box.x)}px`;
+  item.style.top = `${String(box.y)}px`;
 }
 
-export function put(item: HTMLElement, x: number, y: number): void {
-  item.style.left = `${String(x)}px`;
-  item.style.top = `${String(y)}px`;
+function glide(item: HTMLElement, from: Box | undefined, to: Box): void {
+  if (from === undefined || (from.x === to.x && from.y === to.y)) return;
+  item.animate([{ transform: `translate(${String(from.x - to.x)}px, ${String(from.y - to.y)}px)` }, { transform: 'none' }], { duration: LIVE_EVERY, easing: 'linear' });
 }
 
 export function arrange(items: readonly Item[]): void {
   const table = area();
-  const { clientWidth: width, clientHeight: height } = table;
+  const before = new Map<string, Box>();
+  for (const old of table.querySelectorAll<HTMLElement>(':scope > [data-key]')) before.set(old.dataset.key ?? '', within(old.getBoundingClientRect()));
   table.replaceChildren(...items.map(item => item.element));
-  const boxes: Box[] = [];
+  const { clientWidth: width, clientHeight: height } = table;
+  const rock = island();
+  const boxes: Box[] = [rock];
   for (const { key, element: item, at } of [...items.filter(held => held.at !== null), ...items.filter(held => held.at === null)]) {
     item.dataset.key = key;
     const { offsetWidth: w, offsetHeight: h } = item;
-    const wanted = store.sliding?.key === key ? store.sliding.at : at;
+    const sliding = store.sliding?.key === key ? store.sliding.at : null;
+    const wanted = sliding ?? at;
     const spot = wanted === null ? free(boxes, w, h, width) : { x: wanted.x * width, y: wanted.y * height };
-    const box = { x: Math.min(Math.max(spot.x, 0), Math.max(width - w, 0)), y: Math.min(Math.max(spot.y, 0), Math.max(height - h, 0)), w, h };
+    const box = settle({ ...spot, w, h }, rock);
     boxes.push(box);
-    put(item, box.x, box.y);
+    put(item, box);
+    if (sliding === null) glide(item, before.get(key), box);
   }
 }

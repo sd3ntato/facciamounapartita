@@ -1,8 +1,8 @@
 import type { Place } from '../game/state.ts';
-import { fraction, put } from './layout.ts';
+import { fraction, island, settle } from './area.ts';
+import { LIVE_EVERY } from './channel.ts';
+import { put } from './layout.ts';
 import { changed, store } from './store.ts';
-
-const EVERY = 100;
 
 interface Slide {
   readonly key: string;
@@ -16,13 +16,17 @@ interface Slide {
 
 let slide: Slide | null = null;
 
-function follow(active: Slide, event: PointerEvent): Place {
-  const left = active.left + event.clientX - active.x;
-  const top = active.top + event.clientY - active.y;
+function follow(active: Slide, event: PointerEvent, held: boolean): Place | null {
   const item = document.querySelector<HTMLElement>(`[data-key="${active.key}"]`);
-  if (item !== null) put(item, left, top);
-  const at = fraction(left, top);
-  store.sliding = { key: active.key, at };
+  if (item === null) {
+    slide = null;
+    store.sliding = null;
+    return null;
+  }
+  const box = settle({ x: active.left + event.clientX - active.x, y: active.top + event.clientY - active.y, w: item.offsetWidth, h: item.offsetHeight }, island());
+  put(item, box);
+  const at = fraction(box.x, box.y);
+  store.sliding = { key: active.key, at, held };
   return at;
 }
 
@@ -38,14 +42,17 @@ export function slidable(item: HTMLElement, key: string, send: (at: Place) => vo
 export function wireSlide(): void {
   addEventListener('pointermove', event => {
     if (slide === null) return;
-    const at = follow(slide, event);
-    if (event.timeStamp - slide.sent < EVERY) return;
-    slide.sent = event.timeStamp;
-    slide.send(at);
+    const active = slide;
+    const at = follow(active, event, true);
+    if (at === null || event.timeStamp - active.sent < LIVE_EVERY) return;
+    active.sent = event.timeStamp;
+    active.send(at);
   });
   addEventListener('pointerup', event => {
     if (slide === null) return;
-    slide.send(follow(slide, event));
+    const active = slide;
+    const at = follow(active, event, false);
+    if (at !== null) active.send(at);
     slide = null;
     changed();
   });

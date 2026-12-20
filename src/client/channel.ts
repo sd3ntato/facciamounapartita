@@ -1,6 +1,8 @@
 import type { Command, Pointer } from '../protocol.ts';
 import type { Connection } from './socket.ts';
 
+export const LIVE_EVERY = 100;
+
 let connection: Connection | null = null;
 
 export function useConnection(opened: Connection): void {

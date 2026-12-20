@@ -15,7 +15,10 @@ export type Move =
 
 export type Command = Move | { readonly type: 'join'; readonly name: string; readonly token: string | null };
 
+export type Zone = 'table' | 'hand';
+
 export interface Pointer {
+  readonly zone: Zone;
   readonly x: number;
   readonly y: number;
   readonly carrying: boolean;

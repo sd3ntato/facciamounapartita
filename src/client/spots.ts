@@ -1,5 +1,5 @@
 import type { Target } from './intents.ts';
-import { landing } from './layout.ts';
+import { landing } from './area.ts';
 
 export interface Spot {
   readonly element: HTMLElement;
