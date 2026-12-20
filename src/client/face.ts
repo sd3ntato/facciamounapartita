@@ -1,25 +1,36 @@
-import { card, type Suit } from '../game/cards.ts';
+import { card } from '../game/cards.ts';
 import { make } from './dom.ts';
 
-const SUITS = ['♠', '♥', '♦', '♣'] as const;
 const SUIT_NAMES = ['picche', 'cuori', 'quadri', 'fiori'] as const;
-const RED: readonly Suit[] = [1, 2];
+const SUIT_FILES = ['S', 'H', 'D', 'C'] as const;
 const NAMES = new Map([[1, 'A'], [11, 'J'], [12, 'Q'], [13, 'K'], [14, 'A']]);
+const JOKER_FILES = 2;
 
 export function rankName(rank: number): string {
   return NAMES.get(rank) ?? String(rank);
 }
 
-export function face<K extends 'span' | 'button'>(tag: K, id: number, represents: number | null): HTMLElementTagNameMap[K] {
+function picture(id: number): HTMLImageElement {
   const held = card(id);
-  const shown = make(tag, 'card', '');
+  const image = make('img', '', '');
+  image.draggable = false;
   if (held.kind === 'joker') {
-    shown.classList.add('joker');
-    shown.append(make('b', '', '★'), make('small', '', represents === null ? 'jolly' : rankName(represents)));
-    return shown;
+    image.src = `cards/Joker${String(id % JOKER_FILES + 1)}.webp`;
+    image.alt = 'jolly';
+    return image;
   }
-  shown.classList.toggle('red', RED.includes(held.suit));
-  shown.append(make('b', '', rankName(held.rank)), make('small', '', SUITS[held.suit]));
-  shown.setAttribute('aria-label', `${rankName(held.rank)} di ${SUIT_NAMES[held.suit]}`);
+  image.src = `cards/${rankName(held.rank)}${SUIT_FILES[held.suit]}.webp`;
+  image.alt = `${rankName(held.rank)} di ${SUIT_NAMES[held.suit]}`;
+  return image;
+}
+
+export function face<K extends 'span' | 'button'>(tag: K, id: number, represents: number | null): HTMLElementTagNameMap[K] {
+  const shown = make(tag, 'card', '');
+  shown.append(picture(id));
+  if (represents !== null && card(id).kind === 'joker') shown.append(make('small', 'stands', rankName(represents)));
   return shown;
+}
+
+export function back(): HTMLSpanElement {
+  return make('span', 'back', '');
 }

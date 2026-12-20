@@ -1,30 +1,24 @@
 import type { TableView, View } from '../protocol.ts';
 import { element, make } from './dom.ts';
+import { seatBox, seatName } from './seat.ts';
 
-function details(table: TableView, index: number): string {
-  const held = table.players[index];
-  if (held === undefined) throw new Error(`seat ${String(index)} has no player`);
-  if (held.out) return `fuori · ${String(held.score)} punti`;
-  return `${String(held.cards)} carte · ${String(held.score)} punti${held.opened ? ' · aperto' : ''}`;
+function around(view: View): number[] {
+  const count = view.seats.length;
+  const from = view.you ?? count - 1;
+  return Array.from({ length: count }, (_, step) => (from + step + 1) % count).filter(index => index !== view.you);
 }
 
-export function seatName(view: View, index: number | null): string {
-  if (index === null) return 'nessuno';
-  const seat = view.seats[index];
-  if (seat === undefined) throw new Error(`seat ${String(index)} does not exist`);
-  return index === view.you ? `${seat.name} (tu)` : seat.name;
+function fill(id: string, view: View, table: TableView, seats: readonly number[]): void {
+  element(id, HTMLOListElement).replaceChildren(...seats.map(index => seatBox(view, table, index)));
 }
 
 export function renderPlayers(view: View, table: TableView): void {
-  const playing = table.phase === 'draw' || table.phase === 'play';
-  element('players', HTMLOListElement).replaceChildren(...view.seats.map((seat, index) => {
-    const item = make('li', '', seatName(view, index));
-    item.classList.toggle('turn', playing && index === table.turn);
-    item.classList.toggle('out', table.players[index]?.out === true);
-    item.classList.toggle('offline', !seat.online);
-    item.append(make('span', '', details(table, index)));
-    return item;
-  }));
+  const others = around(view);
+  const sides = others.length > 1;
+  fill('left', view, table, sides ? others.slice(0, 1) : []);
+  fill('across', view, table, sides ? others.slice(1, -1) : others);
+  fill('right', view, table, sides ? others.slice(-1) : []);
+  fill('me', view, table, view.you === null ? [] : [view.you]);
 }
 
 export function renderWaiting(view: View): void {

@@ -16,16 +16,20 @@
 </main>
 <main id="lobby" hidden>
 <h1>scala 40</h1>
-<p><button id="share" type="button">condividi il link</button></p>
+<p><button id="copy" type="button">copia il link</button></p>
 <ol id="waiting"></ol>
 <form id="sit" hidden><input id="name" type="text" maxlength="16" placeholder="il tuo nome" autocomplete="nickname" required> <button>siediti</button></form>
 <p><button id="start" type="button" hidden>inizia la partita</button></p>
 </main>
 <main id="game" hidden>
-<ol id="players"></ol>
-<section id="melds"></section>
-<section id="piles"><button id="stock" type="button"></button><button id="pile" type="button"></button></section>
+<section id="table">
+<ol id="left"></ol>
+<ol id="across"></ol>
+<ol id="right"></ol>
+<section id="center"><section id="melds"></section><section id="piles"><button id="stock" type="button"></button><button id="pile" type="button"></button></section></section>
 <section id="outcome" hidden><ol id="scores"></ol><p id="winner"></p><button id="next" type="button"></button></section>
+</section>
+<ol id="me"></ol>
 <section id="staged"></section>
 <section id="hand"></section>
 <nav id="actions">

@@ -9,23 +9,15 @@ function click(id: string, action: () => void): void {
   element(id, HTMLButtonElement).addEventListener('click', action);
 }
 
-async function share(): Promise<void> {
-  const url = tableLink();
-  const optional: Partial<Pick<Navigator, 'share'>> = navigator;
-  if (optional.share !== undefined) {
-    await navigator.share({ title: 'Scala 40', url }).catch((error: unknown) => {
-      if (!(error instanceof DOMException && error.name === 'AbortError')) throw error;
-    });
-    return;
-  }
-  await navigator.clipboard.writeText(url);
+async function copyLink(): Promise<void> {
+  await navigator.clipboard.writeText(tableLink());
   store.notice = 'link copiato, mandalo agli amici';
   changed();
 }
 
 export function wire(): void {
   click('create', newTable);
-  click('share', () => { void share(); });
+  click('copy', () => { void copyLink(); });
   click('start', () => { send({ type: 'start' }); });
   click('stock', () => { send({ type: 'draw' }); });
   click('pile', () => { send({ type: 'take' }); });

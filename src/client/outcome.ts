@@ -1,6 +1,6 @@
 import type { TableView, View } from '../protocol.ts';
 import { element, make, show } from './dom.ts';
-import { seatName } from './players.ts';
+import { seatName } from './seat.ts';
 
 function headline(view: View, table: TableView): string {
   if (table.phase === 'over') return table.winner === null ? 'nessuno è rimasto in gioco' : `ha vinto ${seatName(view, table.winner)}`;

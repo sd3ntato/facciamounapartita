@@ -1,7 +1,7 @@
 import type { TableView, View } from '../protocol.ts';
 import { element } from './dom.ts';
 import { tableCode } from './link.ts';
-import { seatName } from './players.ts';
+import { seatName } from './seat.ts';
 import { holdingTaken, mine, store } from './store.ts';
 
 function playing(view: View, table: TableView): string {

@@ -29,7 +29,9 @@ function group(ids: readonly number[], index: number): HTMLButtonElement {
 export function renderHand(table: TableView): void {
   const staged = new Set(store.staged.flat());
   const held = (table.hand ?? []).filter(id => !staged.has(id)).sort((a, b) => weight(a, store.order) - weight(b, store.order) || a - b);
-  element('hand', HTMLElement).replaceChildren(...held.map(id => {
+  const hand = element('hand', HTMLElement);
+  hand.style.setProperty('--count', String(held.length));
+  hand.replaceChildren(...held.map(id => {
     const shown = face('button', id, null);
     shown.type = 'button';
     shown.classList.toggle('selected', store.selected.has(id));

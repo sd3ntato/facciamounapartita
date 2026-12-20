@@ -1,7 +1,7 @@
 import { represented } from '../game/meld.ts';
 import type { TableView } from '../protocol.ts';
 import { element, make } from './dom.ts';
-import { face } from './face.ts';
+import { back, face } from './face.ts';
 import { touch } from './intents.ts';
 
 export function renderBoard(table: TableView, mine: boolean): void {
@@ -15,9 +15,9 @@ export function renderBoard(table: TableView, mine: boolean): void {
   }));
   const drawing = mine && table.phase === 'draw';
   const stock = element('stock', HTMLButtonElement);
-  stock.textContent = `tallone ${String(table.stock)}`;
+  stock.replaceChildren(back(), make('span', '', `tallone ${String(table.stock)}`));
   stock.disabled = !drawing;
   const pile = element('pile', HTMLButtonElement);
-  pile.replaceChildren(table.discard === null ? make('span', 'quiet', 'pozzo') : face('span', table.discard, null));
+  pile.replaceChildren(table.discard === null ? make('span', 'slot', '') : face('span', table.discard, null), make('span', '', 'pozzo'));
   pile.disabled = !drawing;
 }
