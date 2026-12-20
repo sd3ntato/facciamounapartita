@@ -30,7 +30,7 @@ function describe(view: View | null): string {
 
 export function renderNote(): void {
   const text = tableCode() === null ? '' : store.notice ?? describe(store.view);
-  const seated = store.view !== null && store.view.table !== null;
-  element('note', HTMLParagraphElement).textContent = seated ? '' : text;
-  element('turn', HTMLParagraphElement).textContent = seated ? text : '';
+  const started = store.view !== null && store.view.table !== null;
+  element('note', HTMLParagraphElement).textContent = started ? '' : text;
+  element('turn', HTMLParagraphElement).textContent = started ? text : '';
 }
