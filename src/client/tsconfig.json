@@ -3,5 +3,5 @@
   "compilerOptions": {
     "lib": ["es2022", "dom", "dom.iterable"]
   },
-  "include": [".", "../game", "../protocol.ts", "../views.ts"]
+  "include": [".", "../game", "../protocol.ts", "../views.ts", "../pointers.ts"]
 }

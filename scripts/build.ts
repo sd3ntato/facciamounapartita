@@ -1,8 +1,11 @@
 import { build } from 'esbuild';
-import { cp, rm } from 'node:fs/promises';
+import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
+import { POINTER_COLORS, pointerFile, pointerSvg } from '../src/pointers.ts';
 
 await rm('dist', { recursive: true, force: true });
 await cp('site', 'dist', { recursive: true });
+await mkdir('dist/pointers');
+await Promise.all(POINTER_COLORS.map(async (color, seat) => { await writeFile(`dist/${pointerFile(seat)}`, pointerSvg(color)); }));
 await build({
   entryPoints: ['src/client/main.ts'],
   outfile: 'dist/app.js',

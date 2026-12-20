@@ -6,6 +6,7 @@ import { renderNote } from './note.ts';
 import { renderOutcome } from './outcome.ts';
 import { renderPlayers, renderWaiting } from './players.ts';
 import { mine, store } from './store.ts';
+import { usePointer } from './cursors.ts';
 
 export function paint(): void {
   const view = store.view;
@@ -23,6 +24,7 @@ export function paint(): void {
     show('start', view.you !== null && view.seats.length >= 2);
     return;
   }
+  usePointer(view.you);
   renderPlayers(view, table);
   renderBoard(table, mine(), view.you !== null);
   renderOutcome(view, table);

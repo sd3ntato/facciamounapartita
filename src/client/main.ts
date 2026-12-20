@@ -2,7 +2,7 @@ import type { Message } from '../protocol.ts';
 import { useConnection } from './channel.ts';
 import { element } from './dom.ts';
 import { wire } from './controls.ts';
-import { showCursor, wireCursor } from './cursors.ts';
+import { showCursor } from './cursors.ts';
 import { wireDrag } from './drag.ts';
 import { socketUrl, tableCode } from './link.ts';
 import { saveSeat, savedName, savedSeat } from './memory.ts';
@@ -11,6 +11,7 @@ import { Connection } from './socket.ts';
 import { receive, rejected } from './receive.ts';
 import { wireSlide } from './slide.ts';
 import { onChange } from './store.ts';
+import { wireCursor } from './sharing.ts';
 
 function listen(code: string, message: Message): void {
   if (message.type === 'seat') saveSeat(code, message.token);
