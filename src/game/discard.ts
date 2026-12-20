@@ -1,0 +1,19 @@
+import { refuse } from './errors.ts';
+import { remove } from './hand.ts';
+import { settle } from './score.ts';
+import { following, type Game, playing } from './state.ts';
+
+export function discard(game: Game, seat: number, id: number): void {
+  const player = playing(game, seat);
+  refuse(game.taken !== null && player.hand.includes(game.taken.card), 'devi usare la carta presa dal pozzo');
+  remove(player, [id]);
+  game.discard.push(id);
+  if (player.hand.length === 0) {
+    settle(game, seat);
+    return;
+  }
+  game.turn = following(game.players, seat);
+  game.phase = 'draw';
+  game.openedNow = false;
+  game.taken = null;
+}

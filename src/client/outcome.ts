@@ -1,0 +1,25 @@
+import type { TableView, View } from '../protocol.ts';
+import { element, make, show } from './dom.ts';
+import { seatName } from './players.ts';
+
+function headline(view: View, table: TableView): string {
+  if (table.phase === 'over') return table.winner === null ? 'nessuno è rimasto in gioco' : `ha vinto ${seatName(view, table.winner)}`;
+  const closer = table.outcome?.closer ?? null;
+  return closer === null ? 'il tallone è finito' : `${seatName(view, closer)} ha chiuso`;
+}
+
+export function renderOutcome(view: View, table: TableView): void {
+  const finished = table.phase === 'scored' || table.phase === 'over';
+  show('outcome', finished && table.outcome !== null);
+  if (!finished || table.outcome === null) return;
+  const { penalties } = table.outcome;
+  element('scores', HTMLOListElement).replaceChildren(...table.players.map((held, index) => {
+    const lost = penalties[index];
+    if (lost === undefined) throw new Error(`seat ${String(index)} has no penalty`);
+    const item = make('li', '', seatName(view, index));
+    item.append(make('span', '', `+${String(lost)} · totale ${String(held.score)}${held.out ? ' · fuori' : ''}`));
+    return item;
+  }));
+  element('winner', HTMLParagraphElement).textContent = headline(view, table);
+  element('next', HTMLButtonElement).textContent = table.phase === 'over' ? 'nuovo tavolo' : 'prossima mano';
+}

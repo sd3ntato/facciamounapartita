@@ -1,0 +1,24 @@
+{
+  "name": "scala40",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@cloudflare/workers-types": "5.20261217.1",
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.5",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "wrangler": "4.176.0"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "check": "tsc -p . && tsc -p src/client && tsc -p src/worker && eslint . && node --test test/*.test.ts",
+    "build": "node scripts/build.ts",
+    "dev": "npm run build && wrangler dev",
+    "deploy": "npm run build && wrangler deploy"
+  }
+}

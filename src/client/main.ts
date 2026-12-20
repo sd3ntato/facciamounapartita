@@ -1,0 +1,35 @@
+import type { Message } from '../protocol.ts';
+import { useSender } from './channel.ts';
+import { element } from './dom.ts';
+import { wire } from './controls.ts';
+import { socketUrl, tableCode } from './link.ts';
+import { saveSeat, savedName, savedSeat } from './memory.ts';
+import { paint } from './screens.ts';
+import { Connection } from './socket.ts';
+import { changed, onChange, receive, store } from './store.ts';
+
+function listen(code: string, message: Message): void {
+  if (message.type === 'seat') saveSeat(code, message.token);
+  if (message.type === 'view') receive(message.view);
+  if (message.type !== 'error') return;
+  store.notice = message.message;
+  changed();
+}
+
+function join(code: string, connection: Connection): void {
+  const token = savedSeat(code);
+  const name = savedName();
+  if (token !== null && name !== null) connection.send({ type: 'join', name, token });
+}
+
+addEventListener('hashchange', () => { location.reload(); });
+onChange(paint);
+wire();
+element('name', HTMLInputElement).value = savedName() ?? '';
+const code = tableCode();
+if (code !== null) {
+  const connection = new Connection(socketUrl(code), message => { listen(code, message); }, () => { join(code, connection); });
+  useSender(command => { connection.send(command); });
+  connection.open();
+}
+paint();

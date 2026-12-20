@@ -1,0 +1,42 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { discard } from '../src/game/discard.ts';
+import { draw, take, undo } from '../src/game/draw.ts';
+import { GameError } from '../src/game/errors.ts';
+import { attach, meld } from '../src/game/play.ts';
+import { card, CLUBS, DIAMONDS, HEARTS, playingGame, seated, SPADES } from './support.ts';
+
+const OPENING_HAND = [card(12, HEARTS), card(13, HEARTS), card(1, HEARTS), card(9, SPADES), card(9, HEARTS), card(9, DIAMONDS), card(2, CLUBS)];
+
+test('drawing then discarding passes the turn', () => {
+  const game = playingGame([seated([card(2, SPADES)], false), seated([card(3, SPADES)], false)], [card(4, SPADES)], [card(5, SPADES)]);
+  game.phase = 'draw';
+  assert.throws(() => { draw(game, 1); }, GameError);
+  draw(game, 0);
+  discard(game, 0, card(2, SPADES));
+  assert.deepEqual([game.turn, game.phase, game.discard.at(-1)], [1, 'draw', card(2, SPADES)]);
+});
+
+test('a card taken from the discard pile must be played or put back', () => {
+  const game = playingGame([seated([card(2, SPADES), card(3, SPADES)], false), seated([], false)], [], [card(9, CLUBS)]);
+  game.phase = 'draw';
+  take(game, 0);
+  assert.throws(() => { discard(game, 0, card(9, CLUBS)); }, /devi usare/);
+  assert.throws(() => { discard(game, 0, card(2, SPADES)); }, /devi usare/);
+  const restored = undo(game, 0);
+  assert.deepEqual([restored.phase, restored.discard, restored.players[0]?.hand.length], ['draw', [card(9, CLUBS)], 2]);
+});
+
+test('opening needs forty points and the table waits a turn', () => {
+  const short = playingGame([seated([...OPENING_HAND], false), seated([], false)], [], [card(4, CLUBS)]);
+  assert.throws(() => { meld(short, 0, [OPENING_HAND.slice(3, 6)]); }, /40 punti/);
+  const game = playingGame([seated([...OPENING_HAND], false), seated([], false)], [], [card(4, CLUBS)]);
+  meld(game, 0, [OPENING_HAND.slice(0, 3), OPENING_HAND.slice(3, 6)]);
+  assert.equal(game.players[0]?.opened, true);
+  assert.throws(() => { attach(game, 0, 1, [card(9, CLUBS)]); }, /prossimo turno/);
+});
+
+test('a player keeps one card to discard', () => {
+  const game = playingGame([seated(OPENING_HAND.slice(0, 6), false), seated([], false)], [], [card(4, CLUBS)]);
+  assert.throws(() => { meld(game, 0, [OPENING_HAND.slice(0, 3), OPENING_HAND.slice(3, 6)]); }, /tenere una carta/);
+});

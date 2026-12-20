@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Scala 40 – gioca online con gli amici</title>
+<meta name="description" content="Scala 40 gratis online: crea un tavolo, manda il link agli amici e giocate subito, senza registrazione.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="home" hidden>
+<h1>scala 40</h1>
+<p class="quiet">crea un tavolo e manda il link agli amici</p>
+<p><button id="create" type="button">nuovo tavolo</button></p>
+</main>
+<main id="lobby" hidden>
+<h1>scala 40</h1>
+<p><button id="share" type="button">condividi il link</button></p>
+<ol id="waiting"></ol>
+<form id="sit" hidden><input id="name" type="text" maxlength="16" placeholder="il tuo nome" autocomplete="nickname" required> <button>siediti</button></form>
+<p><button id="start" type="button" hidden>inizia la partita</button></p>
+</main>
+<main id="game" hidden>
+<ol id="players"></ol>
+<section id="melds"></section>
+<section id="piles"><button id="stock" type="button"></button><button id="pile" type="button"></button></section>
+<section id="outcome" hidden><ol id="scores"></ol><p id="winner"></p><button id="next" type="button"></button></section>
+<section id="staged"></section>
+<section id="hand"></section>
+<nav id="actions">
+<button id="group" type="button">gruppo</button>
+<button id="lay" type="button">cala</button>
+<button id="throw" type="button">scarta</button>
+<button id="undo" type="button">rimetti nel pozzo</button>
+<button id="order" type="button">ordina per valore</button>
+</nav>
+</main>
+<p id="note" role="status"></p>
+<script type="module" src="app.js"></script>
+</body>
+</html>
