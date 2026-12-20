@@ -1,4 +1,4 @@
-import type { View } from '../protocol.ts';
+import type { View } from '../views.ts';
 import { changed, mine, store } from './store.ts';
 
 function adopt(): void {

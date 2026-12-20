@@ -1,4 +1,4 @@
-import type { Command, Message } from '../protocol.ts';
+import type { Inbound, Message } from '../protocol.ts';
 
 const DELAYS = [500, 1000, 2000, 4000, 8000];
 
@@ -33,11 +33,15 @@ export class Connection {
     this.socket = socket;
   }
 
-  send(command: Command): void {
+  send(order: Inbound): void {
     if (this.socket?.readyState !== WebSocket.OPEN) {
       this.listen({ type: 'error', message: 'non sei connesso, riprovo…' });
       return;
     }
-    this.socket.send(JSON.stringify(command));
+    this.socket.send(JSON.stringify(order));
+  }
+
+  offer(order: Inbound): void {
+    if (this.socket?.readyState === WebSocket.OPEN) this.socket.send(JSON.stringify(order));
   }
 }

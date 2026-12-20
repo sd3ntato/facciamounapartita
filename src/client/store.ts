@@ -1,5 +1,5 @@
 import type { Place } from '../game/state.ts';
-import type { TableView, View } from '../protocol.ts';
+import type { TableView, View } from '../views.ts';
 
 export type Order = 'suit' | 'rank';
 

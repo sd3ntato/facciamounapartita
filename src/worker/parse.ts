@@ -1,7 +1,7 @@
 import { DECK } from '../game/cards.ts';
 import { invalid } from '../game/errors.ts';
-import type { Command } from '../protocol.ts';
-import { below, cards, draft, list, place, record } from './fields.ts';
+import type { Inbound } from '../protocol.ts';
+import { below, cards, draft, list, place, pointer, record } from './fields.ts';
 import { name, secret } from './seating.ts';
 
 const MAX_GROUPS = 6;
@@ -12,7 +12,7 @@ function bare(type: unknown): type is (typeof BARE)[number] {
   return BARE.some(entry => entry === type);
 }
 
-export function command(text: string): Command {
+export function command(text: string): Inbound {
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
@@ -22,6 +22,7 @@ export function command(text: string): Command {
   const body = record(parsed);
   const type = body.type;
   if (bare(type)) return { type };
+  if (type === 'cursor') return { type, pointer: pointer(body.pointer) };
   if (type === 'join') return { type, name: name(body.name), token: secret(body.token) };
   if (type === 'stage') return { type, groups: list(body.groups, MAX_GROUPS, draft) };
   if (type === 'place') return { type, meld: below(body.meld, MAX_MELDS), at: place(body.at) };

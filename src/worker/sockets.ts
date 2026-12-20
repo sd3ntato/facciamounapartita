@@ -1,6 +1,6 @@
 import type { Room } from '../game/room.ts';
 import { view } from '../game/view.ts';
-import type { Message } from '../protocol.ts';
+import type { Message, Pointer } from '../protocol.ts';
 
 const MAX_SOCKETS = 24;
 const CLOSED_FOR_IDLENESS = 4000;
@@ -42,6 +42,16 @@ export class Sockets {
     const live = this.ctx.getWebSockets().filter(socket => socket !== leaving && socket.readyState === WebSocket.READY_STATE_OPEN);
     const online = new Set(live.map(socket => this.seatOf(socket)).filter(seat => seat !== null));
     for (const socket of live) send(socket, { type: 'view', view: view(room, this.seatOf(socket), online) });
+  }
+
+  tell(socket: WebSocket, message: string): void {
+    send(socket, { type: 'error', message });
+  }
+
+  relay(from: WebSocket, pointer: Pointer): void {
+    const seat = this.seatOf(from);
+    if (seat === null) return;
+    for (const socket of this.ctx.getWebSockets()) if (socket !== from && socket.readyState === WebSocket.READY_STATE_OPEN) send(socket, { type: 'cursor', seat, pointer });
   }
 
   closeAll(): void {

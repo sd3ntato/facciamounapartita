@@ -1,7 +1,8 @@
 import type { Message } from '../protocol.ts';
-import { useSender } from './channel.ts';
+import { useConnection } from './channel.ts';
 import { element } from './dom.ts';
 import { wire } from './controls.ts';
+import { showCursor, wireCursor } from './cursors.ts';
 import { wireDrag } from './drag.ts';
 import { socketUrl, tableCode } from './link.ts';
 import { saveSeat, savedName, savedSeat } from './memory.ts';
@@ -15,6 +16,7 @@ function listen(code: string, message: Message): void {
   if (message.type === 'seat') saveSeat(code, message.token);
   if (message.type === 'view') receive(message.view);
   if (message.type === 'error') rejected(message.message);
+  if (message.type === 'cursor') showCursor(message.seat, message.pointer);
 }
 
 function join(code: string, connection: Connection): void {
@@ -28,11 +30,12 @@ onChange(paint);
 wire();
 wireDrag();
 wireSlide();
+wireCursor();
 element('name', HTMLInputElement).value = savedName() ?? '';
 const code = tableCode();
 if (code !== null) {
   const connection = new Connection(socketUrl(code), message => { listen(code, message); }, () => { join(code, connection); });
-  useSender(command => { connection.send(command); });
+  useConnection(connection);
   connection.open();
 }
 paint();

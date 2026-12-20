@@ -9,6 +9,13 @@ button,input{font:inherit;color:#111;background:none;border:1px solid #ddd;borde
 button{cursor:pointer}
 button:disabled{color:#ccc;cursor:default}
 .quiet,#note{color:#aaa}
+.small{font-size:12px}
+.quiet a{color:inherit}
+#sit{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#sit .small{flex-basis:100%}
+.page{max-width:640px;gap:6px}
+.page h2{font-weight:400;font-size:16px;margin:18px 0 0}
+.page a{color:inherit}
 #note{min-height:1.5em;padding:0 16px 24px;text-align:center}
 #waiting li{display:inline-block;margin-right:18px}
 .offline,.out{opacity:.45}
@@ -74,6 +81,13 @@ button:disabled{color:#ccc;cursor:default}
 #hand .card{transition:transform .12s}
 #hand .card+.card{margin-left:min(calc(var(--card)*-.3),calc((100cqi - var(--card))/(var(--count) - 1) - var(--card)))}
 #hand .card:hover{transform:translateY(-12px)}
+#cursors{position:fixed;inset:0;pointer-events:none;z-index:9;overflow:hidden}
+.cursor{position:absolute;left:-4px;top:-3px;transition:transform .1s linear,opacity .4s}
+.cursor svg{display:block;width:24px;height:24px;fill:var(--color);stroke:#fff;stroke-width:1.8;stroke-linejoin:round;filter:drop-shadow(0 1px 2px rgb(0 0 0/.35))}
+.cursor .name{position:absolute;left:20px;top:20px;padding:1px 7px;border-radius:999px;background:var(--color);color:#fff;font-size:11px;white-space:nowrap}
+.cursor .back{position:absolute;left:16px;top:-10px;width:var(--small);transform:rotate(-8deg);display:none;box-shadow:inset 0 0 0 2px #fff,0 4px 10px rgb(0 0 0/.2)}
+.cursor.carrying .back{display:block}
+.cursor.idle{opacity:0}
 #outcome{position:fixed;left:50%;top:45%;transform:translate(-50%,-50%);z-index:4;display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:16px 20px;border-radius:16px;background:#fff;box-shadow:0 2px 14px rgb(0 0 0/.08)}
 #scores li span{color:#aaa;margin-left:8px}
 @media (max-width:1200px){#hand{padding-right:64px}#me{position:static;height:auto}}

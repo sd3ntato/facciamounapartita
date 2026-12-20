@@ -1,4 +1,4 @@
-import type { TableView, View } from '../protocol.ts';
+import type { TableView, View } from '../views.ts';
 import { make } from './dom.ts';
 import { back } from './face.ts';
 

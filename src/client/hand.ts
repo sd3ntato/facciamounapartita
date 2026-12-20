@@ -1,5 +1,5 @@
 import { card } from '../game/cards.ts';
-import type { TableView } from '../protocol.ts';
+import type { TableView } from '../views.ts';
 import { element } from './dom.ts';
 import { draggable } from './drag.ts';
 import { face } from './face.ts';

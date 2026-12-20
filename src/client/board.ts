@@ -1,7 +1,7 @@
 import { makeMeld } from '../game/combine.ts';
 import { type Meld, meldPoints, represented } from '../game/meld.ts';
 import type { Draft } from '../game/state.ts';
-import type { TableView } from '../protocol.ts';
+import type { TableView } from '../views.ts';
 import { send } from './channel.ts';
 import { element, make } from './dom.ts';
 import { back, face } from './face.ts';

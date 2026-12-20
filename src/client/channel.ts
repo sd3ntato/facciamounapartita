@@ -1,12 +1,21 @@
-import type { Command } from '../protocol.ts';
+import type { Command, Pointer } from '../protocol.ts';
+import type { Connection } from './socket.ts';
 
-let sender: ((command: Command) => void) | null = null;
+let connection: Connection | null = null;
 
-export function useSender(send: (command: Command) => void): void {
-  sender = send;
+export function useConnection(opened: Connection): void {
+  connection = opened;
+}
+
+function open(): Connection {
+  if (connection === null) throw new Error('no table connection is open');
+  return connection;
 }
 
 export function send(command: Command): void {
-  if (sender === null) throw new Error('no table connection is open');
-  sender(command);
+  open().send(command);
+}
+
+export function offer(pointer: Pointer): void {
+  open().offer({ type: 'cursor', pointer });
 }

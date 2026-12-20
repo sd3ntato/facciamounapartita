@@ -1,4 +1,4 @@
-import type { TableView, View } from '../protocol.ts';
+import type { TableView, View } from '../views.ts';
 import type { Room } from './room.ts';
 import { winner } from './score.ts';
 import type { Game } from './state.ts';
