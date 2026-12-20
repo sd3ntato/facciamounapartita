@@ -1,4 +1,3 @@
-import { renderActions } from './actions.ts';
 import { renderBoard } from './board.ts';
 import { show } from './dom.ts';
 import { renderHand } from './hand.ts';
@@ -12,19 +11,22 @@ export function paint(): void {
   const view = store.view;
   const table = view?.table ?? null;
   show('home', tableCode() === null);
+  show('leave', tableCode() !== null);
   show('lobby', view !== null && table === null);
   show('game', table !== null);
   renderNote();
   if (view === null) return;
   if (table === null) {
+    show('order', false);
     renderWaiting(view);
     show('sit', view.you === null);
     show('start', view.you !== null && view.seats.length >= 2);
     return;
   }
   renderPlayers(view, table);
-  renderBoard(table, mine());
+  renderBoard(table, mine(), view.you !== null);
   renderOutcome(view, table);
   renderHand(table);
-  renderActions(view, table, mine());
+  show('dock', view.you !== null);
+  show('order', view.you !== null);
 }

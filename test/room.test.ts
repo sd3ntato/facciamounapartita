@@ -1,14 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { apply, secretOf } from '../src/game/command.ts';
-import type { Room } from '../src/game/room.ts';
 import { view } from '../src/game/view.ts';
-
-function filled(names: string[]): Room {
-  const room: Room = { seats: [], game: null };
-  for (const name of names) apply(room, null, { type: 'join', name, token: null });
-  return room;
-}
+import { filled } from './support.ts';
 
 test('players take seats once, by a name nobody else has', () => {
   const room = filled(['Anna', 'Bea']);

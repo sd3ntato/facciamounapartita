@@ -1,7 +1,8 @@
 import { present } from './errors.ts';
 import { shuffled } from './random.ts';
 import { settle } from './score.ts';
-import { drawing, type Game, playing } from './state.ts';
+import type { Game } from './state.ts';
+import { drawing, playing } from './turns.ts';
 
 function refill(game: Game): void {
   if (game.stock.length > 0) return;

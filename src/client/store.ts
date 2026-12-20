@@ -1,16 +1,30 @@
+import type { Place } from '../game/state.ts';
 import type { TableView, View } from '../protocol.ts';
 
 export type Order = 'suit' | 'rank';
 
+export interface Staged {
+  readonly key: number;
+  readonly cards: number[];
+  at: Place;
+}
+
+export interface Sliding {
+  readonly key: string;
+  readonly at: Place;
+}
+
 export interface Store {
   view: View | null;
-  selected: Set<number>;
-  staged: number[][];
+  staged: Staged[];
+  keys: number;
+  sliding: Sliding | null;
+  lifted: number | null;
   order: Order;
   notice: string | null;
 }
 
-export const store: Store = { view: null, selected: new Set(), staged: [], order: 'suit', notice: null };
+export const store: Store = { view: null, staged: [], keys: 0, sliding: null, lifted: null, order: 'suit', notice: null };
 
 const painters: (() => void)[] = [];
 
@@ -22,13 +36,8 @@ export function changed(): void {
   for (const paint of painters) paint();
 }
 
-export function receive(view: View): void {
-  const hand = new Set(view.table?.hand ?? []);
-  store.view = view;
-  store.notice = null;
-  store.selected = new Set([...store.selected].filter(id => hand.has(id)));
-  store.staged = store.staged.filter(group => group.every(id => hand.has(id)));
-  changed();
+export function stagedCards(): number[] {
+  return store.staged.flatMap(group => group.cards);
 }
 
 export function mine(): boolean {

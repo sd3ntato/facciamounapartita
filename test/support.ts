@@ -1,4 +1,6 @@
 import type { Suit } from '../src/game/cards.ts';
+import { apply } from '../src/game/command.ts';
+import type { Room } from '../src/game/room.ts';
 import type { Game, Player } from '../src/game/state.ts';
 
 const SUIT_SIZE = 13;
@@ -24,5 +26,11 @@ export function seated(hand: number[], opened: boolean): Player {
 }
 
 export function playingGame(players: Player[], stock: number[], discard: number[]): Game {
-  return { players, dealer: players.length - 1, turn: 0, phase: 'play', stock, discard, melds: [], openedNow: false, taken: null, outcome: null };
+  return { players, dealer: players.length - 1, turn: 0, phase: 'play', stock, discard, melds: [], places: {}, draft: [], openedNow: false, taken: null, outcome: null };
+}
+
+export function filled(names: string[]): Room {
+  const room: Room = { seats: [], game: null };
+  for (const name of names) apply(room, null, { type: 'join', name, token: null });
+  return room;
 }

@@ -1,7 +1,8 @@
 import { refuse } from './errors.ts';
 import { remove } from './hand.ts';
 import { settle } from './score.ts';
-import { following, type Game, playing } from './state.ts';
+import type { Game } from './state.ts';
+import { following, playing } from './turns.ts';
 
 export function discard(game: Game, seat: number, id: number): void {
   const player = playing(game, seat);

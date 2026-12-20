@@ -2,13 +2,18 @@ import type { TableView, View } from '../protocol.ts';
 import { element } from './dom.ts';
 import { tableCode } from './link.ts';
 import { seatName } from './seat.ts';
-import { holdingTaken, mine, store } from './store.ts';
+import { OPENING } from '../game/play.ts';
+import { stagedPoints } from './intents.ts';
+import { holdingTaken, mine, stagedCards, store } from './store.ts';
 
 function playing(view: View, table: TableView): string {
   if (!mine()) return `tocca a ${seatName(view, table.turn)}`;
-  if (table.phase === 'draw') return 'tocca a te: pesca dal tallone o prendi dal pozzo';
-  if (holdingTaken(table)) return 'usa la carta presa dal pozzo, oppure rimettila';
-  return 'seleziona le carte: gruppo e cala, tocca una combinazione per attaccare, oppure scarta';
+  if (table.phase === 'draw') return 'tocca a te: pesca dal tallone o dal pozzo';
+  if (holdingTaken(table) && !stagedCards().some(id => id === table.taken)) return 'usa la carta presa dal pozzo, o rimettila sul pozzo';
+  if (store.staged.length === 0) return 'trascina le carte sul tavolo, poi scartane una sul pozzo';
+  const opened = view.you !== null && table.players[view.you]?.opened === true;
+  const progress = opened ? '' : `apertura ${String(stagedPoints())} su ${String(OPENING)} · `;
+  return `${progress}si calano quando scarti sul pozzo`;
 }
 
 function describe(view: View | null): string {
@@ -24,6 +29,8 @@ function describe(view: View | null): string {
 }
 
 export function renderNote(): void {
-  const away = tableCode() === null;
-  element('note', HTMLParagraphElement).textContent = away ? '' : store.notice ?? describe(store.view);
+  const text = tableCode() === null ? '' : store.notice ?? describe(store.view);
+  const seated = store.view !== null && store.view.table !== null;
+  element('note', HTMLParagraphElement).textContent = seated ? '' : text;
+  element('turn', HTMLParagraphElement).textContent = seated ? text : '';
 }

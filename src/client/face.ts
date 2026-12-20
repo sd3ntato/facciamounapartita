@@ -24,8 +24,8 @@ function picture(id: number): HTMLImageElement {
   return image;
 }
 
-export function face<K extends 'span' | 'button'>(tag: K, id: number, represents: number | null): HTMLElementTagNameMap[K] {
-  const shown = make(tag, 'card', '');
+export function face(id: number, represents: number | null): HTMLSpanElement {
+  const shown = make('span', 'card', '');
   shown.append(picture(id));
   if (represents !== null && card(id).kind === 'joker') shown.append(make('small', 'stands', rankName(represents)));
   return shown;

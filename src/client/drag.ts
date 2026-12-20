@@ -1,0 +1,52 @@
+import { hover, lower, raise } from './ghost.ts';
+import { drop, type Target } from './intents.ts';
+import { type Spot, spotAt } from './spots.ts';
+import { changed } from './store.ts';
+
+const THRESHOLD = 6;
+
+interface Lift {
+  readonly id: number;
+  readonly x: number;
+  readonly y: number;
+  readonly dx: number;
+  readonly dy: number;
+  ghost: HTMLElement | null;
+  over: Spot | null;
+}
+
+let lift: Lift | null = null;
+
+function follow(event: PointerEvent): void {
+  if (lift === null) return;
+  if (lift.ghost === null && Math.hypot(event.clientX - lift.x, event.clientY - lift.y) >= THRESHOLD) lift.ghost = raise(lift.id);
+  if (lift.ghost === null) return;
+  const over = spotAt(event.clientX, event.clientY, lift.dx, lift.dy);
+  hover(lift.ghost, event.clientX - lift.dx, event.clientY - lift.dy, lift.over, over);
+  lift.over = over;
+}
+
+function release(event: PointerEvent): void {
+  if (lift === null) return;
+  const { id, ghost, over, dx, dy } = lift;
+  lift = null;
+  lower(ghost, over);
+  const target: Target | undefined = ghost === null ? { kind: 'hand' } : spotAt(event.clientX, event.clientY, dx, dy)?.target;
+  if (target === undefined) changed();
+  else drop(id, target);
+}
+
+export function draggable(element: HTMLElement, id: number): void {
+  element.addEventListener('pointerdown', event => {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    const box = element.getBoundingClientRect();
+    lift = { id, x: event.clientX, y: event.clientY, dx: event.clientX - box.left, dy: event.clientY - box.top, ghost: null, over: null };
+  });
+}
+
+export function wireDrag(): void {
+  addEventListener('pointermove', follow);
+  addEventListener('pointerup', release);
+  addEventListener('pointercancel', release);
+}

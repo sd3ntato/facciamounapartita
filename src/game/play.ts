@@ -3,7 +3,8 @@ import { extendMeld, makeMeld, swapJoker } from './combine.ts';
 import { present, refuse } from './errors.ts';
 import { keepOne, remove } from './hand.ts';
 import { type Meld, meldPoints } from './meld.ts';
-import { type Game, type Player, playing } from './state.ts';
+import type { Game, Player } from './state.ts';
+import { playing } from './turns.ts';
 
 export const OPENING = 40;
 

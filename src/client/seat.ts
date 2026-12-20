@@ -5,7 +5,7 @@ import { back } from './face.ts';
 function details(table: TableView, index: number): string {
   const held = table.players[index];
   if (held === undefined) throw new Error(`seat ${String(index)} has no player`);
-  if (held.out) return `fuori · ${String(held.score)} punti`;
+  if (held.out) return `fuori · ${String(held.score)}`;
   return `${String(held.score)} punti${held.opened ? ' · aperto' : ''}`;
 }
 
@@ -25,10 +25,14 @@ export function seatBox(view: View, table: TableView, index: number): HTMLLIElem
   box.classList.toggle('turn', playing && index === table.turn);
   box.classList.toggle('out', held.out);
   box.classList.toggle('offline', !seat.online);
-  box.append(make('b', '', seatName(view, index)), make('span', '', details(table, index)));
-  if (index === view.you) return box;
+  const tag = make('p', 'tag', '');
+  tag.append(make('b', '', seatName(view, index)), make('span', '', details(table, index)));
+  if (index === view.you) {
+    box.append(tag);
+    return box;
+  }
   const fan = make('div', 'fan', '');
   fan.append(...Array.from({ length: held.cards }, back));
-  box.append(fan);
+  box.append(fan, tag);
   return box;
 }

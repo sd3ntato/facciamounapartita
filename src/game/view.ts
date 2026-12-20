@@ -1,7 +1,8 @@
 import type { TableView, View } from '../protocol.ts';
 import type { Room } from './room.ts';
 import { winner } from './score.ts';
-import { type Game, player } from './state.ts';
+import type { Game } from './state.ts';
+import { player } from './turns.ts';
 
 function table(game: Game, seat: number | null): TableView {
   return {
@@ -11,6 +12,8 @@ function table(game: Game, seat: number | null): TableView {
     players: game.players.map(held => ({ cards: held.hand.length, score: held.score, opened: held.opened, out: held.out })),
     hand: seat === null ? null : player(game, seat).hand,
     melds: game.melds,
+    places: game.places,
+    draft: game.draft,
     discard: game.discard.at(-1) ?? null,
     stock: game.stock.length,
     taken: game.taken?.card ?? null,

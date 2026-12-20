@@ -3,7 +3,8 @@ import { newGame, nextHand } from './deal.ts';
 import { discard } from './discard.ts';
 import { draw, take, undo } from './draw.ts';
 import { present, refuse } from './errors.ts';
-import { attach, meld, swap } from './play.ts';
+import { attach, swap } from './play.ts';
+import { commit, place, stage } from './staging.ts';
 import { token } from './random.ts';
 import type { Game } from './state.ts';
 
@@ -36,10 +37,11 @@ function play(game: Game, seat: number, move: Exclude<Move, { type: 'start' }>):
     case 'take': take(game, seat); return game;
     case 'undo': return undo(game, seat);
     case 'next': return nextHand(game);
-    case 'meld': meld(game, seat, move.groups); return game;
     case 'attach': attach(game, seat, move.meld, move.cards); return game;
     case 'swap': swap(game, seat, move.meld, move.card); return game;
-    case 'discard': discard(game, seat, move.card); return game;
+    case 'stage': stage(game, seat, move.groups); return game;
+    case 'place': place(game, move.meld, move.at); return game;
+    case 'discard': commit(game, seat); discard(game, seat, move.card); return game;
   }
 }
 

@@ -1,6 +1,5 @@
 import { send } from './channel.ts';
 import { element } from './dom.ts';
-import { lay, stage, throwAway } from './intents.ts';
 import { newTable, tableLink } from './link.ts';
 import { saveName } from './memory.ts';
 import { changed, store } from './store.ts';
@@ -21,10 +20,7 @@ export function wire(): void {
   click('start', () => { send({ type: 'start' }); });
   click('stock', () => { send({ type: 'draw' }); });
   click('pile', () => { send({ type: 'take' }); });
-  click('group', stage);
-  click('lay', lay);
-  click('throw', throwAway);
-  click('undo', () => { send({ type: 'undo' }); });
+  click('leave', () => { location.assign(location.pathname); });
   click('order', () => {
     store.order = store.order === 'suit' ? 'rank' : 'suit';
     changed();

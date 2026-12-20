@@ -2,18 +2,19 @@ import type { Message } from '../protocol.ts';
 import { useSender } from './channel.ts';
 import { element } from './dom.ts';
 import { wire } from './controls.ts';
+import { wireDrag } from './drag.ts';
 import { socketUrl, tableCode } from './link.ts';
 import { saveSeat, savedName, savedSeat } from './memory.ts';
 import { paint } from './screens.ts';
 import { Connection } from './socket.ts';
-import { changed, onChange, receive, store } from './store.ts';
+import { receive, rejected } from './receive.ts';
+import { wireSlide } from './slide.ts';
+import { onChange } from './store.ts';
 
 function listen(code: string, message: Message): void {
   if (message.type === 'seat') saveSeat(code, message.token);
   if (message.type === 'view') receive(message.view);
-  if (message.type !== 'error') return;
-  store.notice = message.message;
-  changed();
+  if (message.type === 'error') rejected(message.message);
 }
 
 function join(code: string, connection: Connection): void {
@@ -25,6 +26,8 @@ function join(code: string, connection: Connection): void {
 addEventListener('hashchange', () => { location.reload(); });
 onChange(paint);
 wire();
+wireDrag();
+wireSlide();
 element('name', HTMLInputElement).value = savedName() ?? '';
 const code = tableCode();
 if (code !== null) {

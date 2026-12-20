@@ -1,48 +1,56 @@
 import { makeMeld, swapJoker } from '../game/combine.ts';
-import { type Meld, meldPoints } from '../game/meld.ts';
+import { meldPoints } from '../game/meld.ts';
+import type { Place } from '../game/state.ts';
 import { send } from './channel.ts';
-import { changed, store } from './store.ts';
+import { changed, holdingTaken, store } from './store.ts';
 
-export function toggle(id: number): void {
-  if (!store.selected.delete(id)) store.selected.add(id);
-  changed();
-}
-
-export function stage(): void {
-  store.staged.push([...store.selected]);
-  store.selected.clear();
-  changed();
-}
-
-export function unstage(index: number): void {
-  store.staged.splice(index, 1);
-  changed();
-}
-
-export function groups(): number[][] {
-  return store.selected.size === 0 ? store.staged : [...store.staged, [...store.selected]];
-}
+export type Target =
+  | { readonly kind: 'table'; readonly at: Place }
+  | { readonly kind: 'hand' }
+  | { readonly kind: 'pile' }
+  | { readonly kind: 'group'; readonly index: number }
+  | { readonly kind: 'meld'; readonly index: number };
 
 export function stagedPoints(): number {
-  return groups().reduce((total, group) => {
-    const laid = makeMeld(group);
+  return store.staged.reduce((total, group) => {
+    const laid = makeMeld(group.cards);
     return total + (laid === null ? 0 : meldPoints(laid));
   }, 0);
 }
 
-export function lay(): void {
-  send({ type: 'meld', groups: groups() });
+export function restage(key: number, at: Place): void {
+  const group = store.staged.find(held => held.key === key);
+  if (group === undefined) throw new Error(`group ${String(key)} is not staged`);
+  group.at = at;
+  send({ type: 'stage', groups: store.staged });
 }
 
-export function touch(laid: Meld, index: number): void {
-  const picked = [...store.selected];
-  const [only] = picked;
-  if (only === undefined) return;
-  if (picked.length === 1 && swapJoker(laid, only) !== null) send({ type: 'swap', meld: index, card: only });
-  else send({ type: 'attach', meld: index, cards: picked });
+function touch(id: number, index: number): void {
+  const laid = store.view?.table?.melds[index];
+  if (laid === undefined) throw new Error(`meld ${String(index)} is not on the table`);
+  if (swapJoker(laid, id) === null) send({ type: 'attach', meld: index, cards: [id] });
+  else send({ type: 'swap', meld: index, card: id });
 }
 
-export function throwAway(): void {
-  const [only] = store.selected;
-  if (only !== undefined && store.selected.size === 1) send({ type: 'discard', card: only });
+function throwAway(id: number): void {
+  const table = store.view?.table;
+  if (table !== null && table !== undefined && holdingTaken(table) && table.taken === id) send({ type: 'undo' });
+  else send({ type: 'discard', card: id });
+}
+
+export function drop(id: number, target: Target): void {
+  const before = JSON.stringify(store.staged);
+  const groups = store.staged.map(group => ({ key: group.key, cards: group.cards.filter(held => held !== id), at: group.at }));
+  if (target.kind === 'table') groups.push({ key: store.keys++, cards: [id], at: target.at });
+  if (target.kind === 'group') {
+    const group = groups[target.index];
+    if (group === undefined) throw new Error(`group ${String(target.index)} does not exist`);
+    group.cards.push(id);
+  }
+  store.staged = groups.filter(group => group.cards.length > 0);
+  store.notice = null;
+  if (JSON.stringify(store.staged) !== before) send({ type: 'stage', groups: store.staged });
+  if (target.kind === 'meld') touch(id, target.index);
+  if (target.kind === 'pile') throwAway(id);
+  changed();
 }

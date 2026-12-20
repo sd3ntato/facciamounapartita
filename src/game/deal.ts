@@ -1,7 +1,8 @@
 import { DECK, isJoker } from './cards.ts';
 import { refuse } from './errors.ts';
 import { shuffled } from './random.ts';
-import { following, type Game, type Player } from './state.ts';
+import type { Game, Player } from './state.ts';
+import { following } from './turns.ts';
 
 const HAND = 13;
 
@@ -16,7 +17,7 @@ export function dealHand(previous: readonly Player[], dealer: number): Game {
   const stock = shuffled(DECK.map(held => held.id));
   const players = previous.map(held => ({ ...held, hand: held.out ? [] : stock.splice(-HAND), opened: false }));
   const discard = [opener(stock)];
-  return { players, dealer, turn: following(players, dealer), phase: 'draw', stock, discard, melds: [], openedNow: false, taken: null, outcome: null };
+  return { players, dealer, turn: following(players, dealer), phase: 'draw', stock, discard, melds: [], places: {}, draft: [], openedNow: false, taken: null, outcome: null };
 }
 
 export function newGame(seats: number): Game {
