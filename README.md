@@ -19,3 +19,7 @@ npm run dev
 ## Cards
 
 The card faces come from Byron Knoll's [vector playing cards](https://github.com/notpeter/vector-playing-cards), released into the public domain. `node scripts/cards.ts <cards-svg folder>` renders them to `site/cards` (needs `rsvg-convert` and `cwebp`).
+
+## License
+
+All rights reserved, see [LICENSE](LICENSE). The card images are public domain.
