@@ -9,12 +9,15 @@
 .slot{aspect-ratio:180/262;box-sizing:border-box;border:1px dashed #ccc;border-radius:8%/5.5%}
 #pile.over .card,#pile.over .slot{outline:2px solid #111;outline-offset:2px;border-radius:6px}
 .seats{position:fixed;display:flex;gap:28px;pointer-events:none;z-index:1}
-#across{top:0;left:50%;transform:translateX(-50%)}
+#across,#below{left:50%;transform:translateX(-50%)}
+#across{top:0}
+#below{bottom:0}
 #left,#right{top:50%;transform:translateY(-50%);flex-direction:column}
 #left{left:0}
 #right{right:0}
 .seat{display:flex;align-items:center;gap:8px}
 #across .seat{flex-direction:column;gap:4px}
+#below .seat{flex-direction:column-reverse;gap:4px}
 #right .seat{flex-direction:row-reverse}
 .tag{font-size:12px;white-space:nowrap}
 .tag b{font-weight:400}
@@ -26,6 +29,7 @@
 .fan .back{width:var(--back)}
 .fan .back+.back{margin-left:calc(var(--back)*-.75)}
 #across .fan{margin-top:calc(var(--half)*-1)}
+#below .fan{margin-bottom:calc(var(--half)*-1)}
 #left .fan,#right .fan{flex-direction:column}
 #left .back,#right .back{width:calc(var(--back)*1.456);aspect-ratio:262/180;border-radius:5.5%/8%}
 #left .back+.back,#right .back+.back{margin:calc(var(--back)*-.75) 0 0}

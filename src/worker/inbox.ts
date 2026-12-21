@@ -13,7 +13,7 @@ export async function receive(board: Board, socket: WebSocket, message: string |
     if (typeof message !== 'string' || message.length > MAX_MESSAGE) throw invalid();
     const order = command(message);
     if (order.type === 'cursor') board.sockets.relay(socket, order.pointer, board.room);
-    else if (order.type === 'join' || order.type === 'resume') await seat(board, socket, order);
+    else if (order.type === 'join' || order.type === 'resume') await seat(board, socket, order, address);
     else await play(board, socket, order, address);
   } catch (error) {
     if (!(error instanceof GameError)) console.error(error);

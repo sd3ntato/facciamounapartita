@@ -5,6 +5,7 @@ import { toTable } from './perspective.ts';
 import { store } from './store.ts';
 
 export interface Slide {
+  readonly pointer: number;
   readonly key: string;
   readonly x: number;
   readonly y: number;

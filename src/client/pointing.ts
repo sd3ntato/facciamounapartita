@@ -10,6 +10,7 @@ function onFan(seat: number, u: number, v: number): Place | null {
   const box = fan.getBoundingClientRect();
   if (side === 'left') return { x: box.right - v * box.width, y: box.top + u * box.height };
   if (side === 'right') return { x: box.left + v * box.width, y: box.bottom - u * box.height };
+  if (side === 'below') return { x: box.left + u * box.width, y: box.top + v * box.height };
   return { x: box.right - u * box.width, y: box.bottom - v * box.height };
 }
 

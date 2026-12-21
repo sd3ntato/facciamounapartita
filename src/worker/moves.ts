@@ -24,12 +24,17 @@ async function keep(board: Board, draft: Room): Promise<void> {
   board.room = draft;
 }
 
-export async function seat(board: Board, socket: WebSocket, order: Seating): Promise<void> {
+async function charge(board: Board, draft: Room, address: string): Promise<void> {
+  await afford(board.env, address);
+  await keep(board, draft);
+}
+
+export async function seat(board: Board, socket: WebSocket, order: Seating, address: string): Promise<void> {
   const account = await identify(board.env.SESSION_SECRET, order);
   const draft = structuredClone(board.room);
   const seated = sit(draft, seatOf(socket, board.room), order, account);
   const changed = altered(board.room, draft);
-  if (changed) await keep(board, draft);
+  if (changed) await charge(board, draft, address);
   if (seated !== null || order.type === 'resume') board.sockets.seat(socket, seated === null ? null : secretOf(draft, seated));
   if (changed || seated !== null) board.sockets.broadcast(board.room, null);
 }
@@ -39,10 +44,7 @@ export async function play(board: Board, socket: WebSocket, move: Move, address:
   const draft = structuredClone(before);
   apply(draft, seatOf(socket, before), move);
   vacate(draft, index => board.sockets.holds(before, index, null));
-  if (!fleeting(move) && altered(before, draft)) {
-    await afford(board.env, address);
-    await keep(board, draft);
-  }
+  if (!fleeting(move) && altered(before, draft)) await charge(board, draft, address);
   board.sockets.broadcast(draft, null);
   await count(board.env.DB, before, board.room);
 }
