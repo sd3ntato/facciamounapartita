@@ -1,8 +1,8 @@
 import type { Pointer } from '../protocol.ts';
-import { area } from './area.ts';
+import { area, landing } from './area.ts';
 import { LIVE_EVERY, offer } from './channel.ts';
 import { element } from './dom.ts';
-import { toTable, unit } from './perspective.ts';
+import { unit } from './perspective.ts';
 import { store } from './store.ts';
 
 let sent = 0;
@@ -16,8 +16,7 @@ function point(event: PointerEvent): Pointer {
   const last = cards.at(-1)?.getBoundingClientRect();
   if (first !== undefined && last !== undefined && event.clientY >= band.top && event.clientX >= first.left && event.clientX <= last.right)
     return { zone: 'hand', x: unit((event.clientX - first.left) / (last.right - first.left)), y: unit((event.clientY - band.top) / band.height), carrying };
-  const table = area().getBoundingClientRect();
-  const at = toTable({ x: unit((event.clientX - table.left) / table.width), y: unit((event.clientY - table.top) / table.height) });
+  const at = landing(event.clientX, event.clientY);
   return { zone: 'table', x: at.x, y: at.y, carrying };
 }
 

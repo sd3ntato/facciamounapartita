@@ -1,13 +1,12 @@
 import { card, isPlain } from './cards.ts';
-import { jokerCount, MAX_JOKERS, type SetMeld } from './meld.ts';
+import { jokerCount, MAX_JOKERS, type SetMeld, SHORTEST_MELD } from './meld.ts';
 
-const SMALLEST = 3;
 const LARGEST = 4;
 
 export function makeSet(ids: readonly number[]): SetMeld | null {
   const plains = ids.map(card).filter(isPlain);
   const [first] = plains;
-  if (first === undefined || ids.length < SMALLEST || ids.length > LARGEST) return null;
+  if (first === undefined || ids.length < SHORTEST_MELD || ids.length > LARGEST) return null;
   if (jokerCount(ids) > MAX_JOKERS) return null;
   if (plains.some(plain => plain.rank !== first.rank)) return null;
   if (new Set(plains.map(plain => plain.suit)).size !== plains.length) return null;

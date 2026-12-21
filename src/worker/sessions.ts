@@ -1,7 +1,7 @@
 import { createRemoteJWKSet, errors, jwtVerify, SignJWT } from 'jose';
 import { GameError } from '../game/errors.ts';
 import { GOOGLE_CLIENT_ID } from '../google.ts';
-import type { Grant } from '../protocol.ts';
+import type { Grant, Seating } from '../protocol.ts';
 
 const GOOGLE_KEYS = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'));
 const GOOGLE_ISSUERS = ['https://accounts.google.com', 'accounts.google.com'];
@@ -34,14 +34,23 @@ async function checked<T>(verification: Promise<T>, refusal: string): Promise<T>
 export async function fromGoogle(credential: string): Promise<Identity> {
   const { payload } = await checked(jwtVerify(credential, GOOGLE_KEYS, { issuer: GOOGLE_ISSUERS, audience: GOOGLE_CLIENT_ID, algorithms: ['RS256'] }), GOOGLE_REFUSED);
   if (typeof payload.sub !== 'string') throw new GameError(GOOGLE_REFUSED);
-  const name = typeof payload.given_name === 'string' ? payload.given_name : null;
-  return { account: payload.sub, name };
+  return { account: payload.sub, name: typeof payload.given_name === 'string' ? payload.given_name : null };
 }
 
 export async function issue(identity: Identity, key: Uint8Array): Promise<Grant> {
   const expires = Math.floor(Date.now() / 1000) + LIFETIME;
   const session = await new SignJWT().setProtectedHeader({ alg: ALGORITHM }).setIssuer(ISSUER).setSubject(identity.account).setIssuedAt().setExpirationTime(expires).sign(key);
   return { session, expires, name: identity.name };
+}
+
+export async function identify(secret: string | undefined, order: Seating): Promise<string | null> {
+  if (order.session === null) return null;
+  try {
+    return await accountOf(order.session, sessionKey(secret));
+  } catch (error) {
+    if (error instanceof GameError && order.type === 'resume' && order.token !== null) return null;
+    throw error;
+  }
 }
 
 export async function accountOf(session: string, key: Uint8Array): Promise<string> {

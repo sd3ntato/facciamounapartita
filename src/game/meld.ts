@@ -17,6 +17,7 @@ export interface SetMeld {
 export type Meld = RunMeld | SetMeld;
 
 export const MAX_JOKERS = 1;
+export const SHORTEST_MELD = 3;
 
 export function jokerCount(ids: readonly number[]): number {
   return ids.filter(isJoker).length;

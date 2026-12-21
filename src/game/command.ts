@@ -8,7 +8,9 @@ export function sit(draft: Room, seat: number | null, order: Seating, account: s
     refuse(order.type === 'join', 'sei già seduto al tavolo');
     return claim(draft, seat, account);
   }
-  return order.type === 'join' ? join(draft, order.name, account) : seatOf(draft, order.token, account);
+  if (order.type === 'join') return join(draft, order.name, account);
+  const found = seatOf(draft, order.token, account);
+  return found === null ? null : claim(draft, found, account);
 }
 
 export function apply(draft: Room, seat: number | null, move: Move): void {

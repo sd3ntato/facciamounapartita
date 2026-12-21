@@ -40,7 +40,7 @@ export interface Game {
   stock: number[];
   discard: number[];
   melds: Meld[];
-  places: Record<string, Place>;
+  places: Place[];
   draft: Draft[];
   taken: Taken | null;
   outcome: Outcome | null;

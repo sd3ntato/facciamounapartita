@@ -1,12 +1,12 @@
 import { apply, secretOf, sit } from '../game/command.ts';
-import { GameError } from '../game/errors.ts';
 import type { Room } from '../game/room.ts';
-import { stand } from '../game/seats.ts';
-import type { Move, Seating } from '../protocol.ts';
+import { vacate } from '../game/seats.ts';
+import { fleeting, type Move, type Seating } from '../protocol.ts';
 import { count } from './accounts.ts';
+import { afford, altered } from './costs.ts';
 import type { Env } from './env.ts';
 import { save } from './keeping.ts';
-import { accountOf, sessionKey } from './sessions.ts';
+import { identify } from './sessions.ts';
 import type { Sockets } from './sockets.ts';
 import { seatOf } from './wire.ts';
 
@@ -22,38 +22,32 @@ async function keep(board: Board, draft: Room): Promise<void> {
   board.room = draft;
 }
 
-async function identify(board: Board, order: Seating): Promise<string | null> {
-  if (order.session === null) return null;
-  try {
-    return await accountOf(order.session, sessionKey(board.env.SESSION_SECRET));
-  } catch (error) {
-    if (error instanceof GameError && order.type === 'resume' && order.token !== null) return null;
-    throw error;
-  }
-}
-
 export async function seat(board: Board, socket: WebSocket, order: Seating): Promise<void> {
-  const account = await identify(board, order);
+  const account = await identify(board.env.SESSION_SECRET, order);
   const draft = structuredClone(board.room);
   const seated = sit(draft, seatOf(socket, board.room), order, account);
-  const altered = JSON.stringify(draft) !== JSON.stringify(board.room);
-  if (altered) await keep(board, draft);
+  const changed = altered(board.room, draft);
+  if (changed) await keep(board, draft);
   if (seated !== null || order.type === 'resume') board.sockets.seat(socket, seated === null ? null : secretOf(draft, seated));
-  if (altered || seated !== null) board.sockets.broadcast(board.room, null);
+  if (changed || seated !== null) board.sockets.broadcast(board.room, null);
 }
 
-export async function play(board: Board, socket: WebSocket, move: Move): Promise<void> {
+export async function play(board: Board, socket: WebSocket, move: Move, address: string): Promise<void> {
   const before = board.room;
   const draft = structuredClone(before);
   apply(draft, seatOf(socket, before), move);
-  await keep(board, draft);
-  board.sockets.broadcast(board.room, null);
-  await count(board.env.DB, before, draft);
+  vacate(draft, index => board.sockets.holds(before, index, null));
+  if (!fleeting(move) && altered(before, draft)) {
+    await afford(board.env, address);
+    await keep(board, draft);
+  }
+  board.sockets.broadcast(draft, null);
+  await count(board.env.DB, before, board.room);
 }
 
 export async function leave(board: Board, socket: WebSocket): Promise<void> {
-  const seated = seatOf(socket, board.room);
   const draft = structuredClone(board.room);
-  if (seated !== null && !board.sockets.holds(board.room, seated, socket) && stand(draft, seated)) await keep(board, draft);
+  vacate(draft, index => board.sockets.holds(board.room, index, socket));
+  if (altered(board.room, draft)) await keep(board, draft);
   board.sockets.broadcast(board.room, socket);
 }

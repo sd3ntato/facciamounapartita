@@ -9,8 +9,8 @@ export type Move =
   | { readonly type: 'next' }
   | { readonly type: 'attach'; readonly meld: number; readonly cards: readonly number[] }
   | { readonly type: 'swap'; readonly meld: number; readonly card: number }
-  | { readonly type: 'stage'; readonly groups: readonly Draft[] }
-  | { readonly type: 'place'; readonly meld: number; readonly at: Place }
+  | { readonly type: 'stage'; readonly groups: readonly Draft[]; readonly live: boolean }
+  | { readonly type: 'place'; readonly meld: number; readonly at: Place; readonly live: boolean }
   | { readonly type: 'discard'; readonly card: number };
 
 export type Seating =
@@ -18,6 +18,10 @@ export type Seating =
   | { readonly type: 'resume'; readonly token: string | null; readonly session: string | null };
 
 export type Command = Move | Seating;
+
+export function fleeting(move: Move): boolean {
+  return (move.type === 'place' || move.type === 'stage') && move.live;
+}
 
 export type Zone = 'table' | 'hand';
 

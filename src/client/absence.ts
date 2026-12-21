@@ -1,3 +1,4 @@
+import { entry } from '../game/errors.ts';
 import type { View } from '../views.ts';
 import { element } from './dom.ts';
 import { store } from './store.ts';
@@ -7,7 +8,7 @@ const GRACE = 5000;
 function absent(view: View | null): number[] {
   const table = view?.table ?? null;
   if (view === null || view.you === null || table === null || table.phase === 'over') return [];
-  return view.seats.flatMap((seat, index) => seat.online || index === view.you ? [] : [index]);
+  return view.seats.flatMap((seat, index) => seat.online || index === view.you || entry(table.players, index, 'player').out ? [] : [index]);
 }
 
 function message(view: View, gone: readonly number[]): string {

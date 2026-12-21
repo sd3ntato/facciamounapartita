@@ -18,11 +18,11 @@ export function stagedPoints(): number {
   }, 0);
 }
 
-export function restage(key: number, at: Place): void {
+export function restage(key: number, at: Place, live: boolean): void {
   const group = store.staged.find(held => held.key === key);
   if (group === undefined) throw new Error(`group ${String(key)} is not staged`);
   group.at = at;
-  send({ type: 'stage', groups: store.staged });
+  send({ type: 'stage', groups: store.staged, live });
 }
 
 function touch(id: number, index: number): void {
@@ -49,7 +49,7 @@ export function drop(id: number, target: Target): void {
   }
   store.staged = groups.filter(group => group.cards.length > 0);
   store.notice = null;
-  if (JSON.stringify(store.staged) !== before) send({ type: 'stage', groups: store.staged });
+  if (JSON.stringify(store.staged) !== before) send({ type: 'stage', groups: store.staged, live: false });
   if (target.kind === 'meld') touch(id, target.index);
   if (target.kind === 'pile') throwAway(id);
   changed();

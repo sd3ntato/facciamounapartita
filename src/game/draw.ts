@@ -35,5 +35,5 @@ export function take(game: Game, seat: number): void {
 
 export function undo(game: Game, seat: number): Game {
   playing(game, seat);
-  return present(game.taken, 'non hai preso carte dal pozzo').before;
+  return { ...present(game.taken, 'non hai preso carte dal pozzo').before, places: game.places };
 }

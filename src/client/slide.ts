@@ -12,7 +12,7 @@ function move(event: PointerEvent): void {
   if (at === null) slide = null;
   if (at === null || event.timeStamp - active.sent < LIVE_EVERY) return;
   active.sent = event.timeStamp;
-  active.send(at);
+  active.send(at, true);
 }
 
 function finish(event: PointerEvent | null): void {
@@ -20,12 +20,12 @@ function finish(event: PointerEvent | null): void {
   if (active === null) return;
   slide = null;
   const at = event === null ? null : follow(active, event, false);
-  if (at !== null) active.send(at);
+  if (at !== null) active.send(at, false);
   if (event === null) store.sliding = null;
   changed();
 }
 
-export function slidable(item: HTMLElement, key: string, send: (at: Place) => void): HTMLElement {
+export function slidable(item: HTMLElement, key: string, send: (at: Place, live: boolean) => void): HTMLElement {
   item.addEventListener('pointerdown', event => {
     if (event.button !== 0 || (event.target instanceof Element && event.target.closest('.own') !== null)) return;
     event.preventDefault();

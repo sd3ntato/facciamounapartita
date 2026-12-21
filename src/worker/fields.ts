@@ -30,12 +30,9 @@ function fraction(value: unknown): number {
   return value;
 }
 
-export function parsed(text: string, failure: () => Error): unknown {
-  try {
-    return JSON.parse(text);
-  } catch {
-    throw failure();
-  }
+export function flag(value: unknown): boolean {
+  if (typeof value !== 'boolean') throw invalid();
+  return value;
 }
 
 export function place(value: unknown): Place {
@@ -51,6 +48,6 @@ export function draft(value: unknown): Draft {
 export function pointer(value: unknown): Pointer {
   const body = record(value);
   const zone = ZONES.find(known => known === body.zone);
-  if (zone === undefined || typeof body.carrying !== 'boolean') throw invalid();
-  return { zone, x: fraction(body.x), y: fraction(body.y), carrying: body.carrying };
+  if (zone === undefined) throw invalid();
+  return { zone, x: fraction(body.x), y: fraction(body.y), carrying: flag(body.carrying) };
 }

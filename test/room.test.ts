@@ -39,12 +39,11 @@ test('the view hides the other hands', () => {
   assert.equal(view(room, null, new Set()).table?.hand, null);
 });
 
-test('a finished game restarts at the same table with fresh scores', () => {
+test('a finished game goes back to the lobby of the same table', () => {
   const room = filled(['Anna', 'Bea']);
   apply(room, 0, { type: 'start' });
   assert.ok(room.game);
   room.game = { ...room.game, phase: 'over', players: room.game.players.map(held => ({ ...held, score: 120, out: true })) };
   apply(room, 1, { type: 'next' });
-  assert.deepEqual(room.game.players.map(held => [held.score, held.out, held.hand.length]), [[0, false, 13], [0, false, 13]]);
-  assert.equal(room.game.phase, 'draw');
+  assert.deepEqual([room.game, room.seats.length], [null, 2]);
 });

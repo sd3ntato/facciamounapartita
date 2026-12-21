@@ -17,7 +17,7 @@ export function dealHand(previous: readonly Player[], dealer: number): Game {
   const stock = shuffled(DECK.map(held => held.id));
   const players = previous.map(held => ({ ...held, hand: held.out ? [] : stock.splice(-HAND), opened: false }));
   const discard = [opener(stock)];
-  return { players, dealer, turn: following(players, dealer), phase: 'draw', stock, discard, melds: [], places: {}, draft: [], taken: null, outcome: null };
+  return { players, dealer, turn: following(players, dealer), phase: 'draw', stock, discard, melds: [], places: [], draft: [], taken: null, outcome: null };
 }
 
 export function newGame(seats: number): Game {

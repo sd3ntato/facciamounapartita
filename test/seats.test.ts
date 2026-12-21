@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { apply, sit } from '../src/game/command.ts';
-import { stand } from '../src/game/seats.ts';
+import { vacate } from '../src/game/seats.ts';
 import { filled } from './support.ts';
 
 test('a Google account gets its seat back from any device, even mid game', () => {
@@ -15,10 +15,10 @@ test('a Google account gets its seat back from any device, even mid game', () =>
 
 test('leaving before the game frees the seat, leaving during it keeps the seat', () => {
   const room = filled(['Anna', 'Bea', 'Ciro']);
-  assert.equal(stand(room, 1), true);
+  vacate(room, seat => seat !== 1);
   assert.deepEqual(room.seats.map(held => held.name), ['Anna', 'Ciro']);
   apply(room, 0, { type: 'start' });
-  assert.equal(stand(room, 1), false);
+  vacate(room, seat => seat !== 1);
   assert.equal(room.seats.length, 2);
 });
 

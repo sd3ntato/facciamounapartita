@@ -26,7 +26,7 @@ function play(game: Game, seat: number, move: Exclude<Move, { type: 'start' }>):
     case 'draw': draw(game, seat); return game;
     case 'take': take(game, seat); return game;
     case 'undo': return undo(game, seat);
-    case 'next': return game.phase === 'over' ? newGame(game.players.length) : nextHand(game);
+    case 'next': return nextHand(game);
     case 'attach': attach(game, seat, move.meld, move.cards); return game;
     case 'swap': swap(game, seat, move.meld, move.card); return game;
     case 'stage': stage(game, seat, move.groups); return game;
@@ -40,6 +40,10 @@ export function perform(room: Room, seat: number, move: Move): void {
     refuse(room.game !== null, 'la partita è già iniziata');
     refuse(room.seats.length < MIN_PLAYERS, `servono almeno ${String(MIN_PLAYERS)} giocatori`);
     room.game = newGame(room.seats.length);
+    return;
+  }
+  if (move.type === 'next' && room.game?.phase === 'over') {
+    room.game = null;
     return;
   }
   room.game = play(present(room.game, 'la partita non è ancora iniziata'), seat, move);

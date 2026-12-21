@@ -30,7 +30,7 @@ export class Sockets {
     send(socket, { type: 'seat', token });
   }
 
-  holds(room: Room, seat: number, leaving: WebSocket): boolean {
+  holds(room: Room, seat: number, leaving: WebSocket | null): boolean {
     return this.live(leaving).some(socket => seatOf(socket, room) === seat);
   }
 

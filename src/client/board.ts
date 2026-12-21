@@ -1,5 +1,5 @@
 import { makeMeld } from '../game/combine.ts';
-import { type Meld, meldPoints, represented } from '../game/meld.ts';
+import { type Meld, meldPoints, represented, SHORTEST_MELD } from '../game/meld.ts';
 import type { Draft } from '../game/state.ts';
 import type { TableView } from '../views.ts';
 import { placePiles } from './area.ts';
@@ -13,17 +13,15 @@ import { slidable } from './slide.ts';
 import { marked } from './spots.ts';
 import { store } from './store.ts';
 
-const MELD_SIZE = 3;
-
 function laid(meld: Meld, index: number, seated: boolean): HTMLElement {
   const box = marked(make('div', 'meld', ''), 'meld', index);
   box.append(...meld.cards.map((id, at) => face(id, represented(meld, at))));
-  return seated ? slidable(box, meldKey(index), at => { send({ type: 'place', meld: index, at }); }) : box;
+  return seated ? slidable(box, meldKey(index), (at, live) => { send({ type: 'place', meld: index, at, live }); }) : box;
 }
 
 function caption(ids: readonly number[], meld: Meld | null): string {
   if (meld !== null) return `${String(meldPoints(meld))} punti`;
-  return ids.length < MELD_SIZE ? '' : 'non valida';
+  return ids.length < SHORTEST_MELD ? '' : 'non valida';
 }
 
 function pending(group: Draft, index: number, own: boolean, taken: number | null): HTMLElement {
@@ -33,7 +31,7 @@ function pending(group: Draft, index: number, own: boolean, taken: number | null
   const row = make('div', 'row', '');
   row.append(...(meld === null ? group.cards.map(id => shown(id, null)) : meld.cards.map((id, at) => shown(id, represented(meld, at)))));
   box.append(row, make('span', '', caption(group.cards, meld)));
-  return own ? slidable(box, groupKey(group.key), at => { restage(group.key, at); }) : box;
+  return own ? slidable(box, groupKey(group.key), (at, live) => { restage(group.key, at, live); }) : box;
 }
 
 export function renderBoard(table: TableView, mine: boolean, seated: boolean): void {

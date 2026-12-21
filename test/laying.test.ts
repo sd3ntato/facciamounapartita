@@ -18,11 +18,11 @@ test('a discard lays the staged groups where they were placed', () => {
   game.turn = 0;
   game.phase = 'play';
   const short = structuredClone(room);
-  apply(short, 0, { type: 'stage', groups: [{ key: 0, cards: kings, at: CORNER }] });
+  apply(short, 0, { type: 'stage', groups: [{ key: 0, cards: kings, at: CORNER }], live: false });
   assert.throws(() => { apply(short, 0, { type: 'discard', card: card(7, HEARTS) }); }, /40 punti/);
-  assert.throws(() => { apply(room, 0, { type: 'stage', groups: [{ key: 0, cards: [card(5, CLUBS)], at: CORNER }] }); }, /non sono in mano/);
-  apply(room, 0, { type: 'stage', groups: [{ key: 0, cards: run, at: CORNER }, { key: 1, cards: kings, at: MIDDLE }] });
+  assert.throws(() => { apply(room, 0, { type: 'stage', groups: [{ key: 0, cards: [card(5, CLUBS)], at: CORNER }], live: false }); }, /non sono in mano/);
+  apply(room, 0, { type: 'stage', groups: [{ key: 0, cards: run, at: CORNER }, { key: 1, cards: kings, at: MIDDLE }], live: false });
   apply(room, 0, { type: 'discard', card: card(7, HEARTS) });
   assert.deepEqual([game.melds.length, game.turn, player.hand, game.draft], [2, 1, [card(2, DIAMONDS)], []]);
-  assert.deepEqual(game.places, { 0: CORNER, 1: MIDDLE });
+  assert.deepEqual(game.places, [CORNER, MIDDLE]);
 });

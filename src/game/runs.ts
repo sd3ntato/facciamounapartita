@@ -1,7 +1,6 @@
 import { ACE, card, HIGH_ACE, isPlain, type Suit } from './cards.ts';
-import { jokerCount, MAX_JOKERS, type RunMeld } from './meld.ts';
+import { jokerCount, MAX_JOKERS, type RunMeld, SHORTEST_MELD } from './meld.ts';
 
-const SHORTEST = 3;
 const LONGEST = 13;
 
 export function positions(rank: number): readonly number[] {
@@ -16,7 +15,7 @@ function suit(ids: readonly number[]): Suit | null {
 }
 
 function fits(ids: readonly number[]): boolean {
-  return ids.length >= SHORTEST && ids.length <= LONGEST && jokerCount(ids) <= MAX_JOKERS;
+  return ids.length >= SHORTEST_MELD && ids.length <= LONGEST && jokerCount(ids) <= MAX_JOKERS;
 }
 
 function place(start: number, length: number, fixed: ReadonlyMap<number, number>, ids: readonly number[]): number[] | null {

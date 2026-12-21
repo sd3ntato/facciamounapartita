@@ -13,13 +13,12 @@ export function stage(game: Game, seat: number, groups: readonly Draft[]): void 
 
 export function place(game: Game, index: number, at: Place): void {
   refuse(index >= game.melds.length, 'quella combinazione non è in tavola');
-  game.places[String(index)] = at;
+  game.places[index] = at;
 }
 
 export function commit(game: Game, seat: number): void {
   if (game.draft.length === 0) return;
-  const first = game.melds.length;
   meld(game, seat, game.draft.map(group => group.cards));
-  game.draft.forEach((group, index) => { game.places[String(first + index)] = group.at; });
+  game.places.push(...game.draft.map(group => group.at));
   game.draft = [];
 }

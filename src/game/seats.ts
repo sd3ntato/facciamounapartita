@@ -25,8 +25,7 @@ export function claim(room: Room, seat: number, account: string | null): number 
   return seat;
 }
 
-export function stand(room: Room, seat: number): boolean {
-  if (room.game !== null) return false;
-  room.seats.splice(seat, 1);
-  return true;
+export function vacate(room: Room, held: (seat: number) => boolean): void {
+  if (room.game !== null) return;
+  for (let seat = room.seats.length - 1; seat >= 0; seat -= 1) if (!held(seat)) room.seats.splice(seat, 1);
 }

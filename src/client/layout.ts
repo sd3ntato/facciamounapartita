@@ -1,4 +1,5 @@
 import type { Place } from '../game/state.ts';
+import { entry } from '../game/errors.ts';
 import type { TableView } from '../views.ts';
 import { area, island, settle, within } from './area.ts';
 import { LIVE_EVERY } from './channel.ts';
@@ -21,9 +22,7 @@ export function groupKey(key: number): string {
 }
 
 export function placeOf(table: TableView, meld: number): Place {
-  const at = table.places[String(meld)];
-  if (at === undefined) throw new Error(`meld ${String(meld)} has no place`);
-  return at;
+  return entry(table.places, meld, 'meld place');
 }
 
 export function put(item: HTMLElement, box: Box): void {

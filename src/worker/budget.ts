@@ -1,17 +1,18 @@
+export const CLOSED_FOR_FLOODING = 4008;
 const WINDOW = 1000;
-const PER_WINDOW = 40;
+const PER_WINDOW = 60;
 
 interface Spending {
   start: number;
   count: number;
 }
 
-const spent = new WeakMap<WebSocket, Spending>();
+const spent = new Map<string, Spending>();
 
-export function overspent(socket: WebSocket, now: number): boolean {
-  const used = spent.get(socket);
+export function overspent(address: string, now: number): boolean {
+  const used = spent.get(address);
   if (used === undefined || now - used.start >= WINDOW) {
-    spent.set(socket, { start: now, count: 1 });
+    spent.set(address, { start: now, count: 1 });
     return false;
   }
   used.count += 1;

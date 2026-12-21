@@ -26,7 +26,7 @@ export function seated(hand: number[], opened: boolean): Player {
 }
 
 export function playingGame(players: Player[], stock: number[], discard: number[]): Game {
-  return { players, dealer: players.length - 1, turn: 0, phase: 'play', stock, discard, melds: [], places: {}, draft: [], taken: null, outcome: null };
+  return { players, dealer: players.length - 1, turn: 0, phase: 'play', stock, discard, melds: [], places: [], draft: [], taken: null, outcome: null };
 }
 
 export function filled(names: string[]): Room {

@@ -19,7 +19,7 @@ export interface TableView {
   readonly players: readonly PlayerView[];
   readonly hand: readonly number[] | null;
   readonly melds: readonly Meld[];
-  readonly places: Readonly<Record<string, Place>>;
+  readonly places: readonly Place[];
   readonly draft: readonly Draft[];
   readonly discard: number | null;
   readonly stock: number;

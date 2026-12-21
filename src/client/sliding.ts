@@ -10,7 +10,7 @@ export interface Slide {
   readonly y: number;
   readonly left: number;
   readonly top: number;
-  readonly send: (at: Place) => void;
+  readonly send: (at: Place, live: boolean) => void;
   sent: number;
 }
 

@@ -1,10 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { fleeting } from '../src/protocol.ts';
 import { overspent } from '../src/worker/budget.ts';
 
-test('a socket may send forty messages a second, then it is cut off until the next second', () => {
-  const socket = {} as unknown as WebSocket;
-  const sent = Array.from({ length: 41 }, () => overspent(socket, 1000));
-  assert.deepEqual([sent.slice(0, 40).every(over => !over), sent.at(-1)], [true, true]);
-  assert.equal(overspent(socket, 2000), false);
+test('an address may send sixty messages a second, then it is cut off until the next second', () => {
+  const sent = Array.from({ length: 61 }, () => overspent('203.0.113.7', 1000));
+  assert.deepEqual([sent.slice(0, 60).every(over => !over), sent.at(-1)], [true, true]);
+  assert.equal(overspent('203.0.113.7', 2000), false);
+  assert.equal(overspent('203.0.113.8', 1000), false);
+});
+
+test('only lasting moves of a slide are stored', () => {
+  const at = { x: 0.5, y: 0.5 };
+  assert.deepEqual([fleeting({ type: 'place', meld: 0, at, live: true }), fleeting({ type: 'place', meld: 0, at, live: false }), fleeting({ type: 'draw' })], [true, false, false]);
 });

@@ -6,8 +6,8 @@ test('well formed commands are accepted', () => {
   assert.deepEqual(command('{"type":"draw"}'), { type: 'draw' });
   assert.deepEqual(command('{"type":"join","name":"Zia Pina","session":null}'), { type: 'join', name: 'Zia Pina', session: null });
   assert.deepEqual(command('{"type":"resume","token":null,"session":"a.b.c"}'), { type: 'resume', token: null, session: 'a.b.c' });
-  assert.deepEqual(command('{"type":"stage","groups":[{"key":4,"cards":[1,2,3],"at":{"x":0.5,"y":0}}]}'), { type: 'stage', groups: [{ key: 4, cards: [1, 2, 3], at: { x: 0.5, y: 0 } }] });
-  assert.deepEqual(command('{"type":"place","meld":2,"at":{"x":1,"y":0.25}}'), { type: 'place', meld: 2, at: { x: 1, y: 0.25 } });
+  assert.deepEqual(command('{"type":"stage","groups":[{"key":4,"cards":[1,2,3],"at":{"x":0.5,"y":0}}],"live":true}'), { type: 'stage', groups: [{ key: 4, cards: [1, 2, 3], at: { x: 0.5, y: 0 } }], live: true });
+  assert.deepEqual(command('{"type":"place","meld":2,"at":{"x":1,"y":0.25},"live":false}'), { type: 'place', meld: 2, at: { x: 1, y: 0.25 }, live: false });
   assert.deepEqual(command('{"type":"swap","meld":0,"card":107}'), { type: 'swap', meld: 0, card: 107 });
   assert.deepEqual(command('{"type":"cursor","pointer":{"zone":"hand","x":0.5,"y":1,"carrying":true}}'), { type: 'cursor', pointer: { zone: 'hand', x: 0.5, y: 1, carrying: true } });
 });

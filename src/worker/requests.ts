@@ -1,4 +1,5 @@
-import { parsed, record } from './fields.ts';
+import { record } from './fields.ts';
+import { parsed } from './parse.ts';
 import { jwt } from './seating.ts';
 
 const MAX_BODY = 4096;

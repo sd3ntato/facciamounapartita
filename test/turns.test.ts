@@ -23,8 +23,9 @@ test('a card taken from the discard pile must be played or put back', () => {
   take(game, 0);
   assert.throws(() => { discard(game, 0, card(9, CLUBS)); }, /devi usare/);
   assert.throws(() => { discard(game, 0, card(2, SPADES)); }, /devi usare/);
+  game.places = [{ x: 0.9, y: 0.9 }];
   const restored = undo(game, 0);
-  assert.deepEqual([restored.phase, restored.discard, restored.players[0]?.hand.length], ['draw', [card(9, CLUBS)], 2]);
+  assert.deepEqual([restored.phase, restored.discard, restored.players[0]?.hand.length, restored.places], ['draw', [card(9, CLUBS)], 2, [{ x: 0.9, y: 0.9 }]]);
 });
 
 test('opening needs forty points and comes before touching the table', () => {
