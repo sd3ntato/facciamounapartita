@@ -1,5 +1,5 @@
 import { entry } from '../game/errors.ts';
-import { companions, present, type Ticket } from '../game/gathering.ts';
+import { companions, distinct, present, type Ticket } from '../game/gathering.ts';
 import { token } from '../game/random.ts';
 import type { Size } from '../game/room.ts';
 import type { Env } from './env.ts';
@@ -41,7 +41,8 @@ async function match(ctx: DurableObjectState, env: Env, size: Size): Promise<voi
 
 export function announce(ctx: DurableObjectState, size: Size, leaving: WebSocket | null): void {
   const here = waiting(ctx, size, leaving);
-  for (const { socket } of here) send(socket, { type: 'waiting', here: here.length, size });
+  const people = distinct(here).length;
+  for (const { socket } of here) send(socket, { type: 'waiting', here: people, size });
 }
 
 export async function settle(ctx: DurableObjectState, env: Env, size: Size): Promise<void> {

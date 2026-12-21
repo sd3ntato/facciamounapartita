@@ -32,12 +32,10 @@ export async function play(board: Board, socket: WebSocket, move: Move, address:
 }
 
 export async function cover(board: Board, socket: WebSocket, address: string): Promise<void> {
-  const before = board.room;
-  const draft = structuredClone(before);
+  const draft = structuredClone(board.room);
   coverSeats(draft, seatOf(socket, draft), index => board.sockets.holds(draft, index, null));
-  if (altered(before, draft)) await charge(board, draft, address);
+  if (altered(board.room, draft)) await charge(board, draft, address);
   board.sockets.broadcast(board.room, null);
-  await count(board.env.DB, before, board.room);
 }
 
 export async function leave(board: Board, socket: WebSocket): Promise<void> {
