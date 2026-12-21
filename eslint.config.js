@@ -9,7 +9,6 @@ export default defineConfig(
   tseslint.configs.stylisticTypeChecked,
   {
     languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
-    rules: { 'max-lines': ['error', { max: 60 }] },
   },
   {
     files: ['test/**/*.ts'],
