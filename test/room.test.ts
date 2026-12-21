@@ -10,7 +10,7 @@ test('players take seats once, by a name nobody else has', () => {
   assert.equal(sit(room, null, { type: 'resume', token: secretOf(room, 1), session: null }, null), 1);
   assert.equal(sit(room, null, { type: 'resume', token: null, session: null }, null), null);
   assert.throws(() => sit(room, 0, { type: 'join', name: 'Zoe', session: null }, null), /già seduto/);
-  assert.throws(() => filled(['A', 'B', 'C', 'D', 'E', 'F', 'G']), /pieno/);
+  assert.throws(() => filled(['A', 'B', 'C', 'D', 'E']), /pieno/);
 });
 
 test('a game starts with two players and deals every card once', () => {

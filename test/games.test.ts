@@ -6,7 +6,7 @@ import { view } from '../src/game/view.ts';
 import { filled } from './support.ts';
 
 test('games between bots are made of legal moves and reach an end', () => {
-  for (const names of [['A', 'B'], ['A', 'B', 'C', 'D'], ['A', 'B', 'C', 'D', 'E', 'F']]) {
+  for (const names of [['A', 'B'], ['A', 'B', 'C', 'D'], ['A', 'B', 'C']]) {
     const room = filled(names);
     apply(room, 0, { type: 'start' });
     let moves = 0;

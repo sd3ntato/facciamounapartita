@@ -19,7 +19,7 @@ export interface Room {
   game: Game | null;
 }
 
-export const MAX_SEATS = 6;
+export const MAX_SEATS = 4;
 const MIN_PLAYERS = 2;
 
 function play(game: Game, seat: number, move: Exclude<Play, { type: 'start' }>): Game {
