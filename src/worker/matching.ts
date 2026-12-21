@@ -1,5 +1,5 @@
 import { entry } from '../game/errors.ts';
-import { companions, type Ticket } from '../game/gathering.ts';
+import { companions, present, type Ticket } from '../game/gathering.ts';
 import { token } from '../game/random.ts';
 import type { Size } from '../game/room.ts';
 import type { Env } from './env.ts';
@@ -18,9 +18,11 @@ export function hold(socket: WebSocket, { name, account, size, since }: Ticket):
 }
 
 function waiting(ctx: DurableObjectState, size: Size, leaving: WebSocket | null): Waiting[] {
+  const now = Date.now();
   return live(ctx, leaving).flatMap(socket => {
     const ticket = ticketOf(socket);
-    return ticket?.size === size ? [{ ...ticket, socket }] : [];
+    const answered = ctx.getWebSocketAutoResponseTimestamp(socket)?.getTime() ?? null;
+    return ticket?.size === size && present(ticket, answered, now) ? [{ ...ticket, socket }] : [];
   });
 }
 
@@ -29,13 +31,13 @@ export async function match(ctx: DurableObjectState, env: Env, size: Size): Prom
   if (chosen === null) return;
   for (const { socket } of chosen) socket.serializeAttachment(null);
   const code = token();
-  try {
-    const seats = await env.TABLES.getByName(code).gather(chosen.map(({ name, account }) => ({ name, account })), size);
-    chosen.forEach(({ socket }, index) => { send(socket, { type: 'matched', code, token: entry(seats, index, 'seat token') }); });
-  } catch (error) {
+  const seats = await env.TABLES.getByName(code).gather(chosen.map(({ name, account }) => ({ name, account })), size).catch((error: unknown) => {
     for (const one of chosen) hold(one.socket, one);
     throw error;
-  }
+  });
+  chosen.forEach(({ socket }, index) => {
+    if (socket.readyState === WebSocket.READY_STATE_OPEN) send(socket, { type: 'matched', code, token: entry(seats, index, 'seat token') });
+  });
 }
 
 export function announce(ctx: DurableObjectState, size: Size, leaving: WebSocket | null): void {

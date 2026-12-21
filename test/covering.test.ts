@@ -42,3 +42,11 @@ test('a covered seat wins and closes nothing for its account', () => {
   after.game.outcome = { closer: 1, penalties: [120, 0] };
   assert.deepEqual(tally(room, after), [{ account: 'google-0', played: 1, won: 0, closed: 0 }, { account: 'google-1', played: 1, won: 0, closed: 0 }]);
 });
+
+test('a player who is already out cannot hand the others to bots', () => {
+  const room = filled(['Anna', 'Bea', 'Ciro']);
+  apply(room, 0, { type: 'start' });
+  assert.ok(room.game);
+  room.game.players = room.game.players.map((held, index) => (index === 0 ? { ...held, out: true } : held));
+  assert.throws(() => { cover(room, 0, seat => seat === 0); }, /già fuori/);
+});

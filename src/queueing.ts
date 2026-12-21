@@ -1,5 +1,9 @@
 import type { Size } from './game/room.ts';
 
+export const PING = 'ping';
+export const PONG = 'pong';
+export const PING_EVERY = 20_000;
+
 export interface Enqueue {
   readonly type: 'queue';
   readonly name: string;

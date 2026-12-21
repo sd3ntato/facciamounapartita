@@ -1,5 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import { refuse } from '../game/errors.ts';
+import { PING, PONG } from '../queueing.ts';
 import { answering } from './answering.ts';
 import { Budget } from './budget.ts';
 import type { Env } from './env.ts';
@@ -11,6 +12,11 @@ import { accept, addressOf, crowded } from './wire.ts';
 
 export class Queue extends DurableObject<Env> {
   private readonly budget = new Budget();
+
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env);
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG));
+  }
 
   override fetch(request: Request): Response {
     const address = callerOf(request);

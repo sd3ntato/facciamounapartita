@@ -1,7 +1,8 @@
 import { send } from './channel.ts';
 import { element } from './dom.ts';
 import { openTable, tableLink } from './link.ts';
-import { lastTable, saveName, savedGrant } from './memory.ts';
+import { lastTable, savedGrant } from './memory.ts';
+import { chosenName } from './naming.ts';
 import { changed, store } from './store.ts';
 
 function click(id: string, action: () => void): void {
@@ -34,8 +35,7 @@ export function wire(): void {
   click('next', () => { send({ type: 'next' }); });
   element('sit', HTMLFormElement).addEventListener('submit', event => {
     event.preventDefault();
-    const name = element('name', HTMLInputElement).value.trim();
-    saveName(name);
-    send({ type: 'join', name, session: savedGrant()?.session ?? null });
+    const name = chosenName('name');
+    if (name !== null) send({ type: 'join', name, session: savedGrant()?.session ?? null });
   });
 }

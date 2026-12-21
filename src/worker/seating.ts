@@ -1,11 +1,11 @@
 import { GameError, invalid } from '../game/errors.ts';
+import { NAME_RULE, validName } from '../game/naming.ts';
 import { TOKEN_PATTERN } from '../game/random.ts';
 
 const SESSION = /^[\w-]{1,512}\.[\w-]{1,1024}\.[\w-]{1,512}$/;
-const NAME = /^[\p{L}\p{N}](?:[\p{L}\p{N} _'-]{0,14}[\p{L}\p{N}])?$/u;
 
 export function name(value: unknown): string {
-  if (typeof value !== 'string' || !NAME.test(value)) throw new GameError('il nome deve avere da 1 a 16 lettere o numeri');
+  if (typeof value !== 'string' || !validName(value)) throw new GameError(NAME_RULE);
   return value;
 }
 
