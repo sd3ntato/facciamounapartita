@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
+Disallow: /api/
 Sitemap: https://scala40.sd3ntato.workers.dev/sitemap.xml

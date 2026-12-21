@@ -1,0 +1,12 @@
+# Scala 40
+
+> Scala 40 online, gratis, con gli amici: si crea un tavolo, si manda il link e si gioca subito dal browser, anche dal telefono, senza registrazione e senza scaricare nulla. Da 2 a 6 giocatori.
+
+## Regole
+
+Due mazzi con quattro jolly, tredici carte a testa. Per aprire servono almeno 40 punti; l'asso vale come 1 o dopo il re; ogni combinazione ha al massimo un jolly. La carta in cima al pozzo si prende solo per usarla nello stesso turno. Si chiude scartando l'ultima carta, e chi arriva a 101 punti è fuori.
+
+## Link
+
+- [Gioca](https://scala40.sd3ntato.workers.dev/)
+- [Privacy](https://scala40.sd3ntato.workers.dev/privacy)

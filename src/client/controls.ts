@@ -16,6 +16,7 @@ async function copyLink(): Promise<void> {
 
 export function wire(): void {
   click('create', newTable);
+  element('title', HTMLHeadingElement).addEventListener('click', () => { element('glyph', HTMLImageElement).classList.toggle('shown'); });
   click('return', () => {
     const code = lastTable();
     if (code === null) throw new Error('there is no table to return to');
