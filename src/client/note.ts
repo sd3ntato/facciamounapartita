@@ -10,7 +10,7 @@ function playing(view: View, table: TableView): string {
   if (!mine()) return `tocca a ${seatStatus(view, table.turn)}`;
   if (table.phase === 'draw') return 'tocca a te: pesca dal tallone o dal pozzo';
   if (holdingTaken(table) && !stagedCards().some(id => id === table.taken)) return 'usa la carta presa dal pozzo, o rimettila sul pozzo';
-  if (store.staged.length === 0) return 'trascina le carte sul tavolo, poi scartane una sul pozzo';
+  if (store.staged.length === 0) return 'trascina le carte sul tavolo, poi scartane una sul pozzo trascinandola';
   const opened = view.you !== null && table.players[view.you]?.opened === true;
   const progress = opened ? '' : `apertura ${String(stagedPoints())} su ${String(OPENING)} · `;
   return `${progress}si calano quando scarti sul pozzo`;

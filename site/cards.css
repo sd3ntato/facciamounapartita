@@ -24,7 +24,7 @@
 #hand{display:flex;justify-content:center;container-type:inline-size;min-height:calc(var(--card)*1.456 + 14px);padding:14px 16px 0;margin-bottom:calc(var(--card)*-.5)}
 #hand .card{transition:transform .12s}
 #hand .card+.card{margin-left:min(calc(var(--card)*-.3),calc((100cqi - var(--card))/(var(--count) - 1) - var(--card)))}
-#hand .card:hover{transform:translateY(-12px)}
+#hand .card:hover,#hand .drawn{transform:translateY(-12px)}
 #cursors{position:fixed;inset:0;pointer-events:none;z-index:9;overflow:hidden}
 .cursor{position:absolute;left:-4px;top:-3px;transition:transform .1s linear,opacity .4s}
 .cursor .body{position:relative;transform-origin:4px 3px}

@@ -6,15 +6,15 @@ import type { TableView } from '../views.ts';
 import { bestPlan, type Plan, type Position } from './plan.ts';
 import { finishes, handOf } from './rehearsal.ts';
 import { without } from './split.ts';
-import { spots } from './spots.ts';
+import { type Sides, spots } from './spots.ts';
 import { bestSwap, type Swap } from './swaps.ts';
 
 function staged(draft: readonly Draft[], groups: readonly Meld[]): boolean {
   return draft.map(group => group.cards.join()).join(';') === groups.map(meld => meld.cards.join()).join(';');
 }
 
-function staging(table: TableView, groups: readonly Meld[], watching: readonly number[]): Play {
-  const places = spots(table, groups, watching);
+function staging(table: TableView, groups: readonly Meld[], sides: Sides): Play {
+  const places = spots(table, groups, sides);
   return { type: 'stage', groups: groups.map((meld, key) => ({ key, cards: meld.cards, at: entry(places, key, 'place') })), live: false };
 }
 
@@ -25,9 +25,9 @@ function swapping(table: TableView, position: Position, plan: Plan | null): Swap
   return bestSwap({ ...position, hand: loose, melds: [...position.melds, ...plan.groups], opened: true }, loose, table.melds.length);
 }
 
-function playing(table: TableView, position: Position, watching: readonly number[]): Play | null {
+function playing(table: TableView, position: Position, sides: Sides): Play | null {
   const plan = bestPlan(position);
-  if (plan !== null && !staged(table.draft, plan.groups)) return staging(table, plan.groups, watching);
+  if (plan !== null && !staged(table.draft, plan.groups)) return staging(table, plan.groups, sides);
   const swap = swapping(table, position, plan);
   if (swap !== null && (plan === null || swap.worth > plan.worth)) return { type: 'swap', meld: swap.meld, card: swap.card };
   if (plan === null) return null;
@@ -36,7 +36,7 @@ function playing(table: TableView, position: Position, watching: readonly number
 }
 
 function next(table: TableView, seat: number, watching: readonly number[]): Play | null {
-  return playing(table, { hand: handOf(table), melds: table.melds, opened: entry(table.players, seat, 'player').opened, taken: table.taken, top: table.discard }, watching);
+  return playing(table, { hand: handOf(table), melds: table.melds, opened: entry(table.players, seat, 'player').opened, taken: table.taken, top: table.discard }, { own: seat, watching });
 }
 
 export function decide(table: TableView, seat: number, watching: readonly number[]): Play {
