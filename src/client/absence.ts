@@ -9,7 +9,7 @@ const AGAIN = 60_000;
 
 function absent(view: View | null): number[] {
   const table = view?.table ?? null;
-  if (view === null || view.you === null || table === null || table.phase === 'over') return [];
+  if (view === null || view.you === null || table === null || table.phase === 'over' || entry(table.players, view.you, 'player').out) return [];
   return view.seats.flatMap((seat, index) => seat.online || index === view.you || entry(table.players, index, 'player').out ? [] : [index]);
 }
 
