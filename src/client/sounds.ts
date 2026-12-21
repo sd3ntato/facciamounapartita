@@ -15,11 +15,11 @@ function context(): AudioContext {
   return audio;
 }
 
-export function sound(cues: readonly Cue[]): void {
+export function sound(cues: readonly Cue[], delay: number): void {
   if (quiet() || cues.length === 0) return;
   const playing = context();
   if (playing.state !== 'running') return;
-  for (const cue of cues) VOICES[cue](playing, playing.currentTime);
+  for (const cue of cues) VOICES[cue](playing, playing.currentTime + delay / 1000);
 }
 
 function label(): void {

@@ -4,10 +4,9 @@ import { noticeAbsence } from './absence.ts';
 import { arrival } from './arrival.ts';
 import { cues } from './cues.ts';
 import { departures } from './departure.ts';
-import { departing, land } from './landing.ts';
+import { land, landings } from './landing.ts';
 import { groupKey, meldKey, placeOf } from './layout.ts';
 import { refreshAccount } from './signin.ts';
-import { sound } from './sounds.ts';
 import { changed, mine, type Notice, store } from './store.ts';
 
 function adopt(): void {
@@ -38,16 +37,15 @@ export function receive(view: View): void {
   if (store.notice !== null && outdated(store.notice, store.view, view)) store.notice = null;
   if (view.table === null && store.view !== null && store.view.table !== null) refreshAccount();
   const arrived = arrival(store.view?.table ?? null, view.table);
-  sound(cues(store.view, view));
   if (arrived?.seat === view.you) store.drawn = { card: arrived.card, moved: false };
   else if (view.table?.turn !== view.you) store.drawn = null;
-  const leave = departing(departures(store.view, view));
+  const after = landings(departures(store.view, view), cues(store.view, view));
   store.view = view;
   landed(view);
   adopt();
   changed();
   if (arrived !== null) land(arrived, view);
-  leave();
+  after();
 }
 
 export function rejected(notice: Notice): void {
