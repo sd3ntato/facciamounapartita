@@ -26,11 +26,12 @@ export interface Store {
   keys: number;
   sliding: Sliding | null;
   lifted: number | null;
+  drawn: number | null;
   order: Order;
   notice: Notice | null;
 }
 
-export const store: Store = { view: null, staged: [], keys: 0, sliding: null, lifted: null, order: 'suit', notice: null };
+export const store: Store = { view: null, staged: [], keys: 0, sliding: null, lifted: null, drawn: null, order: 'suit', notice: null };
 
 const painters: (() => void)[] = [];
 
