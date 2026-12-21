@@ -1,6 +1,6 @@
 import type { TableView, View } from '../views.ts';
 import { element, make } from './dom.ts';
-import { seatBox, seatName } from './seat.ts';
+import { seatBox, seatStatus } from './seat.ts';
 
 function around(view: View): number[] {
   const count = view.seats.length;
@@ -23,5 +23,5 @@ export function renderPlayers(view: View, table: TableView): void {
 
 export function renderWaiting(view: View): void {
   element('waiting', HTMLOListElement).replaceChildren(...view.seats.map((seat, index) =>
-    make('li', seat.online ? '' : 'offline', seatName(view, index))));
+    make('li', seat.online ? '' : 'offline', seatStatus(view, index))));
 }

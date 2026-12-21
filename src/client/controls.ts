@@ -1,7 +1,7 @@
 import { send } from './channel.ts';
 import { element } from './dom.ts';
-import { newTable, tableLink } from './link.ts';
-import { saveName, savedGrant } from './memory.ts';
+import { newTable, openTable, tableLink } from './link.ts';
+import { lastTable, saveName, savedGrant } from './memory.ts';
 import { changed, store } from './store.ts';
 
 function click(id: string, action: () => void): void {
@@ -16,6 +16,11 @@ async function copyLink(): Promise<void> {
 
 export function wire(): void {
   click('create', newTable);
+  click('return', () => {
+    const code = lastTable();
+    if (code === null) throw new Error('there is no table to return to');
+    openTable(code);
+  });
   click('copy', () => { void copyLink(); });
   click('start', () => { send({ type: 'start' }); });
   click('stock', () => { send({ type: 'draw' }); });

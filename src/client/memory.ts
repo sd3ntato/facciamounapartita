@@ -3,6 +3,7 @@ import { grantOf } from './shapes.ts';
 
 const SESSION_KEY = 'scala40-session';
 const NAME_KEY = 'scala40-name';
+const TABLE_KEY = 'scala40-table';
 
 function seatKey(code: string): string {
   return `scala40-seat-${code}`;
@@ -14,6 +15,12 @@ export function savedSeat(code: string): string | null {
 
 export function saveSeat(code: string, token: string): void {
   localStorage.setItem(seatKey(code), token);
+  localStorage.setItem(TABLE_KEY, code);
+}
+
+export function lastTable(): string | null {
+  const code = localStorage.getItem(TABLE_KEY);
+  return code !== null && savedSeat(code) !== null ? code : null;
 }
 
 export function savedName(): string | null {

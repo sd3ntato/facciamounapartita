@@ -5,8 +5,12 @@ export function tableCode(): string | null {
   return TOKEN_PATTERN.test(code) ? code : null;
 }
 
+export function openTable(code: string): void {
+  location.hash = code;
+}
+
 export function newTable(): void {
-  location.hash = token();
+  openTable(token());
 }
 
 export function tableLink(): string {

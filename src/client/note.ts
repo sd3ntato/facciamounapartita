@@ -1,13 +1,13 @@
 import type { TableView, View } from '../views.ts';
 import { element } from './dom.ts';
 import { tableCode } from './link.ts';
-import { seatName } from './seat.ts';
+import { seatStatus } from './seat.ts';
 import { OPENING } from '../game/play.ts';
 import { stagedPoints } from './intents.ts';
 import { holdingTaken, mine, stagedCards, store } from './store.ts';
 
 function playing(view: View, table: TableView): string {
-  if (!mine()) return `tocca a ${seatName(view, table.turn)}`;
+  if (!mine()) return `tocca a ${seatStatus(view, table.turn)}`;
   if (table.phase === 'draw') return 'tocca a te: pesca dal tallone o dal pozzo';
   if (holdingTaken(table) && !stagedCards().some(id => id === table.taken)) return 'usa la carta presa dal pozzo, o rimettila sul pozzo';
   if (store.staged.length === 0) return 'trascina le carte sul tavolo, poi scartane una sul pozzo';

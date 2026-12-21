@@ -16,6 +16,12 @@ export function seatName(view: View, index: number | null): string {
   return index === view.you ? `${seat.name} (tu)` : seat.name;
 }
 
+export function seatStatus(view: View, index: number): string {
+  const seat = view.seats[index];
+  if (seat === undefined) throw new Error(`seat ${String(index)} does not exist`);
+  return seat.online ? seatName(view, index) : `${seatName(view, index)} (assente)`;
+}
+
 export function seatBox(view: View, table: TableView, index: number): HTMLLIElement {
   const held = table.players[index];
   const seat = view.seats[index];
@@ -27,7 +33,7 @@ export function seatBox(view: View, table: TableView, index: number): HTMLLIElem
   box.classList.toggle('out', held.out);
   box.classList.toggle('offline', !seat.online);
   const tag = make('p', 'tag', '');
-  tag.append(make('b', '', seatName(view, index)), make('span', '', details(table, index)));
+  tag.append(make('b', '', seatStatus(view, index)), make('span', '', details(table, index)));
   if (index === view.you) {
     box.append(tag);
     return box;

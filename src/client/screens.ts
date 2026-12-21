@@ -2,6 +2,7 @@ import { renderBoard } from './board.ts';
 import { show } from './dom.ts';
 import { renderHand } from './hand.ts';
 import { tableCode } from './link.ts';
+import { lastTable } from './memory.ts';
 import { renderNote } from './note.ts';
 import { renderOutcome } from './outcome.ts';
 import { renderPlayers, renderWaiting } from './players.ts';
@@ -13,6 +14,7 @@ export function paint(): void {
   const table = view?.table ?? null;
   show('home', tableCode() === null);
   show('leave', tableCode() !== null);
+  show('return', tableCode() === null && lastTable() !== null);
   show('lobby', view !== null && table === null);
   show('game', table !== null);
   show('account', table === null);
