@@ -16,6 +16,10 @@ export function place(game: Game, index: number, at: Place): void {
   game.places[index] = at;
 }
 
+export function open(game: Game, seat: number): void {
+  if (!playing(game, seat).opened) commit(game, seat);
+}
+
 export function commit(game: Game, seat: number): void {
   if (game.draft.length === 0) return;
   meld(game, seat, game.draft.map(group => group.cards));

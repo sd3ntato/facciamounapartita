@@ -15,6 +15,11 @@ export interface Sliding {
   readonly held: boolean;
 }
 
+export interface Notice {
+  readonly text: string;
+  readonly lasting: boolean;
+}
+
 export interface Store {
   view: View | null;
   staged: Staged[];
@@ -22,7 +27,7 @@ export interface Store {
   sliding: Sliding | null;
   lifted: number | null;
   order: Order;
-  notice: string | null;
+  notice: Notice | null;
 }
 
 export const store: Store = { view: null, staged: [], keys: 0, sliding: null, lifted: null, order: 'suit', notice: null };

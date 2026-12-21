@@ -4,7 +4,7 @@ import { shuffled } from './random.ts';
 import type { Game, Player } from './state.ts';
 import { following } from './turns.ts';
 
-const HAND = 13;
+export const HAND = 13;
 
 function opener(stock: number[]): number {
   const index = stock.map(isJoker).lastIndexOf(false);

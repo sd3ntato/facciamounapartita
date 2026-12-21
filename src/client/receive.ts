@@ -2,7 +2,7 @@ import type { Place } from '../game/state.ts';
 import type { TableView, View } from '../views.ts';
 import { noticeAbsence } from './absence.ts';
 import { groupKey, meldKey, placeOf } from './layout.ts';
-import { changed, mine, store } from './store.ts';
+import { changed, mine, type Notice, store } from './store.ts';
 
 function adopt(): void {
   const own = mine() ? store.view?.table?.draft ?? [] : [];
@@ -23,16 +23,21 @@ function landed(view: View): void {
   if (at === null || (at.x === sliding.at.x && at.y === sliding.at.y)) store.sliding = null;
 }
 
+function outdated(notice: Notice, before: View | null, after: View): boolean {
+  return !notice.lasting || before?.table?.turn !== after.table?.turn || before?.table?.phase !== after.table?.phase;
+}
+
 export function receive(view: View): void {
   noticeAbsence(store.view, view);
+  if (store.notice !== null && outdated(store.notice, store.view, view)) store.notice = null;
   store.view = view;
   landed(view);
   adopt();
   changed();
 }
 
-export function rejected(message: string): void {
-  store.notice = message;
+export function rejected(notice: Notice): void {
+  store.notice = notice;
   if (store.sliding?.held === false) store.sliding = null;
   adopt();
   changed();

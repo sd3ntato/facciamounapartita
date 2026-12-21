@@ -11,7 +11,7 @@ import { paint } from './screens.ts';
 import { Connection } from './socket.ts';
 import { receive, rejected } from './receive.ts';
 import { wireSlide } from './slide.ts';
-import { onChange } from './store.ts';
+import { changed, onChange } from './store.ts';
 import { wireCursor } from './sharing.ts';
 import { wireAccount } from './signin.ts';
 import { wireAbsence } from './absence.ts';
@@ -20,7 +20,7 @@ function listen(code: string, message: Message): void {
   if (message.type === 'seat' && message.token === null) forgetSeat(code);
   if (message.type === 'seat' && message.token !== null) saveSeat(code, message.token);
   if (message.type === 'view') receive(message.view);
-  if (message.type === 'error') rejected(message.message);
+  if (message.type === 'error') rejected({ text: message.message, lasting: true });
   if (message.type === 'cursor') showCursor(message.seat, message.pointer);
 }
 
@@ -31,6 +31,7 @@ function resume(code: string, connection: Connection): void {
 }
 
 addEventListener('hashchange', () => { location.reload(); });
+addEventListener('resize', changed);
 onChange(paint);
 wire();
 wireGestures();
@@ -42,7 +43,7 @@ element('name', HTMLInputElement).value = savedName() ?? '';
 wireAccount();
 const code = tableCode();
 if (code !== null) {
-  const connection = new Connection(socketUrl(code), message => { listen(code, message); }, () => { resume(code, connection); });
+  const connection = new Connection(socketUrl(code), message => { listen(code, message); }, () => { resume(code, connection); }, text => { rejected({ text, lasting: false }); });
   useConnection(connection);
   connection.open();
 }

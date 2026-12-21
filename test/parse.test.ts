@@ -12,6 +12,12 @@ test('well formed commands are accepted', () => {
   assert.deepEqual(command('{"type":"cursor","pointer":{"zone":"hand","x":0.5,"y":1,"carrying":true}}'), { type: 'cursor', pointer: { zone: 'hand', x: 0.5, y: 1, carrying: true } });
 });
 
+test('every card of a full hand can lie on the table by itself', () => {
+  const loose = (count: number): string => JSON.stringify({ type: 'stage', groups: Array.from({ length: count }, (_, key) => ({ key, cards: [key], at: { x: 0.5, y: 0.5 } })), live: false });
+  assert.equal(command(loose(14)).type, 'stage');
+  assert.throws(() => command(loose(15)), /messaggio non valido/);
+});
+
 test('malformed commands are refused', () => {
   for (const text of ['nope', '[]', 'null', '{"type":"cheat"}', '{"type":"discard","card":108}', '{"type":"cursor","pointer":{"zone":"table","x":1.5,"y":0,"carrying":false}}', '{"type":"cursor","pointer":{"zone":"sky","x":0,"y":0,"carrying":false}}', '{"type":"place","meld":0,"at":{"x":1.5,"y":0}}',
     '{"type":"attach","meld":-1,"cards":[1]}', '{"type":"stage","groups":[{"key":1,"cards":[1],"at":null}]}',

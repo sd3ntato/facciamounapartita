@@ -42,8 +42,10 @@ export async function seat(board: Board, socket: WebSocket, order: Seating, addr
 export async function play(board: Board, socket: WebSocket, move: Move, address: string): Promise<void> {
   const before = board.room;
   const draft = structuredClone(before);
-  apply(draft, seatOf(socket, before), move);
-  vacate(draft, index => board.sockets.holds(before, index, null));
+  const held = (index: number): boolean => board.sockets.holds(draft, index, null);
+  vacate(draft, held);
+  apply(draft, seatOf(socket, draft), move);
+  vacate(draft, held);
   if (!fleeting(move) && altered(before, draft)) await charge(board, draft, address);
   board.sockets.broadcast(draft, null);
   await count(board.env.DB, before, board.room);

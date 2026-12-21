@@ -21,6 +21,8 @@ test('drawing then discarding passes the turn', () => {
 test('a card taken from the discard pile must be played or put back', () => {
   const game = playingGame([seated([card(2, SPADES), card(3, SPADES)], false), seated([], false)], [], [card(9, CLUBS)]);
   game.phase = 'draw';
+  game.melds = [{ kind: 'set', rank: 5, cards: [card(5, SPADES), card(5, HEARTS), card(5, DIAMONDS)] }];
+  game.places = [{ x: 0.1, y: 0.1 }];
   take(game, 0);
   assert.throws(() => { discard(game, 0, card(9, CLUBS)); }, /devi usare/);
   assert.throws(() => { discard(game, 0, card(2, SPADES)); }, /devi usare/);

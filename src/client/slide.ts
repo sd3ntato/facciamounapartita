@@ -1,8 +1,8 @@
 import type { Place } from '../game/state.ts';
 import { LIVE_EVERY } from './channel.ts';
 import { begin, holding } from './gesture.ts';
-import { follow, type Slide, THRESHOLD } from './sliding.ts';
-import { changed, store } from './store.ts';
+import { follow, restored, type Slide, THRESHOLD } from './sliding.ts';
+import { changed } from './store.ts';
 
 let slide: Slide | null = null;
 
@@ -26,17 +26,16 @@ function finish(event: PointerEvent, dropped: boolean): void {
   if (active === null) return;
   slide = null;
   if (!active.moved) return;
-  const at = dropped ? follow(active, event, false) : null;
+  const at = dropped ? follow(active, event, false) : restored(active);
   if (at !== null) active.send(at, false);
-  if (!dropped) store.sliding = null;
   changed();
 }
 
-export function slidable(item: HTMLElement, key: string, send: (at: Place, live: boolean) => void): HTMLElement {
+export function slidable(item: HTMLElement, key: string, origin: Place, send: (at: Place, live: boolean) => void): HTMLElement {
   item.addEventListener('pointerdown', event => {
     if (event.target instanceof Element && event.target.closest('.own') !== null) return;
     if (!begin(event, finish)) return;
-    slide = { key, x: event.clientX, y: event.clientY, left: item.offsetLeft, top: item.offsetTop, send, sent: 0, moved: false };
+    slide = { key, origin, x: event.clientX, y: event.clientY, left: item.offsetLeft, top: item.offsetTop, send, sent: 0, moved: false };
   });
   return item;
 }

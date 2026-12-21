@@ -8,11 +8,13 @@ export class Connection {
   private readonly url: string;
   private readonly listen: (message: Message) => void;
   private readonly greet: () => void;
+  private readonly warn: (text: string) => void;
 
-  constructor(url: string, listen: (message: Message) => void, greet: () => void) {
+  constructor(url: string, listen: (message: Message) => void, greet: () => void, warn: (text: string) => void) {
     this.url = url;
     this.listen = listen;
     this.greet = greet;
+    this.warn = warn;
   }
 
   open(): void {
@@ -27,7 +29,7 @@ export class Connection {
     socket.addEventListener('close', () => {
       const delay = DELAYS[Math.min(this.failures, DELAYS.length - 1)];
       this.failures += 1;
-      this.listen({ type: 'error', message: 'connessione persa, riprovo…' });
+      this.warn('connessione persa, riprovo…');
       setTimeout(() => { this.open(); }, delay);
     });
     this.socket = socket;
@@ -35,7 +37,7 @@ export class Connection {
 
   send(order: Inbound): void {
     if (this.socket?.readyState !== WebSocket.OPEN) {
-      this.listen({ type: 'error', message: 'non sei connesso, riprovo…' });
+      this.warn('non sei connesso, riprovo…');
       return;
     }
     this.socket.send(JSON.stringify(order));

@@ -1,5 +1,5 @@
 .card{position:relative;flex:none;width:var(--card);line-height:0;user-select:none;-webkit-user-select:none}
-.card img{width:100%;height:auto;display:block;pointer-events:none;filter:drop-shadow(0 1px 1px rgb(0 0 0/.18))}
+.card img{width:100%;height:auto;aspect-ratio:180/262;display:block;pointer-events:none;filter:drop-shadow(0 1px 1px rgb(0 0 0/.18))}
 .stands{position:absolute;left:3px;bottom:3px;padding:2px 4px;border-radius:999px;background:#111;color:#fff;font:500 10px/1 system-ui,sans-serif}
 .must img{filter:drop-shadow(0 0 2px #c33) drop-shadow(0 0 2px #c33)}
 .lifted{opacity:.3}

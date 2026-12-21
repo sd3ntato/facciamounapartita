@@ -6,7 +6,7 @@ https://scala40.sd3ntato.workers.dev
 
 ## Rules
 
-Two decks with four jokers, 13 cards each. The opening must total at least 40 points; the ace counts low or high; a meld holds at most one joker. The top of the discard pile can be taken only to play it in the same turn. A hand closes by discarding the last card, and a player reaching 101 points is out.
+Two decks with four jokers, 13 cards each. The opening must total at least 40 points, and from that same turn a player can add cards to any meld; the ace counts low or high; a meld holds at most one joker. The top of the discard pile can be taken only to play it in the same turn. A hand closes by discarding the last card, and a player reaching 101 points is out.
 
 ## Design notes
 

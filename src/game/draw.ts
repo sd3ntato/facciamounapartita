@@ -38,5 +38,5 @@ export function undo(game: Game, seat: number): Game {
   const before = present(game.taken, 'non hai preso carte dal pozzo').before;
   const hand = entry(before.players, seat, 'player').hand;
   const draft = game.draft.map(group => ({ ...group, cards: group.cards.filter(id => hand.includes(id)) })).filter(group => group.cards.length > 0);
-  return { ...before, places: game.places, draft };
+  return { ...before, places: game.places.slice(0, before.melds.length), draft };
 }

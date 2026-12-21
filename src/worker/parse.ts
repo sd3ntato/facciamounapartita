@@ -1,10 +1,11 @@
 import { DECK } from '../game/cards.ts';
+import { HAND } from '../game/deal.ts';
 import { invalid } from '../game/errors.ts';
 import type { Inbound } from '../protocol.ts';
 import { below, cards, draft, flag, list, place, pointer, record } from './fields.ts';
 import { name, secret, session } from './seating.ts';
 
-const MAX_GROUPS = 6;
+const MAX_GROUPS = HAND + 1;
 const MAX_MELDS = 200;
 const BARE = ['start', 'draw', 'take', 'undo', 'next'] as const;
 

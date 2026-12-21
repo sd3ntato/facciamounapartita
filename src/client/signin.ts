@@ -1,8 +1,8 @@
 import { GOOGLE_CLIENT_ID } from '../google.ts';
-import { myStats, signIn, signOut } from './account.ts';
+import { signIn, signOut, statsWith } from './account.ts';
 import { element, show } from './dom.ts';
 import { drawn, loadGoogle } from './gsi.ts';
-import { savedGrant } from './memory.ts';
+import { savedGrant, stillSaved } from './memory.ts';
 
 let loaded = false;
 
@@ -17,8 +17,9 @@ async function render(): Promise<void> {
   show('signout', grant !== null);
   element('who', HTMLSpanElement).textContent = '';
   if (grant === null) return;
-  const stats = await myStats();
+  const stats = await statsWith(grant);
   if (stats === null) return render();
+  if (!stillSaved(grant)) return;
   const name = element('name', HTMLInputElement);
   if (name.value === '' && grant.name !== null) name.value = grant.name;
   element('who', HTMLSpanElement).textContent = `${grant.name ?? 'il tuo account'} · ${counted(stats.played, 'partita', 'partite')} · ${counted(stats.won, 'vinta', 'vinte')} · ${counted(stats.closed, 'chiusura', 'chiusure')}`;

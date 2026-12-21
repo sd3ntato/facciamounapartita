@@ -6,6 +6,7 @@ import { store } from './store.ts';
 
 export interface Slide {
   readonly key: string;
+  readonly origin: Place;
   readonly x: number;
   readonly y: number;
   readonly left: number;
@@ -17,8 +18,17 @@ export interface Slide {
 
 export const THRESHOLD = 6;
 
+function shown(key: string): HTMLElement | null {
+  return document.querySelector<HTMLElement>(`[data-key="${key}"]`);
+}
+
+export function restored(active: Slide): Place | null {
+  store.sliding = null;
+  return shown(active.key) === null ? null : active.origin;
+}
+
 export function follow(active: Slide, event: PointerEvent, held: boolean): Place | null {
-  const item = document.querySelector<HTMLElement>(`[data-key="${active.key}"]`);
+  const item = shown(active.key);
   if (item === null) {
     store.sliding = null;
     return null;

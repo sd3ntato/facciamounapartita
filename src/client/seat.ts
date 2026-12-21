@@ -9,8 +9,7 @@ function details(table: TableView, index: number): string {
   return `${String(held.score)} punti${held.opened ? ' · aperto' : ''}`;
 }
 
-export function seatName(view: View, index: number | null): string {
-  if (index === null) return 'nessuno';
+export function seatName(view: View, index: number): string {
   const seat = entry(view.seats, index, 'seat');
   return index === view.you ? `${seat.name} (tu)` : seat.name;
 }

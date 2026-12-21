@@ -10,7 +10,7 @@ function click(id: string, action: () => void): void {
 
 async function copyLink(): Promise<void> {
   await navigator.clipboard.writeText(tableLink());
-  store.notice = 'link copiato, mandalo agli amici';
+  store.notice = { text: 'link copiato, mandalo agli amici', lasting: false };
   changed();
 }
 

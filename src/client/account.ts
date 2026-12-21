@@ -1,6 +1,6 @@
-import type { Stats } from '../protocol.ts';
+import type { Grant, Stats } from '../protocol.ts';
 import { send } from './channel.ts';
-import { forgetGrant, saveGrant, savedGrant } from './memory.ts';
+import { forgetGrant, saveGrant, stillSaved } from './memory.ts';
 import { grantOf, statsOf } from './shapes.ts';
 import { store } from './store.ts';
 
@@ -16,12 +16,10 @@ export async function signIn(credential: string): Promise<void> {
   if (store.view !== null) send({ type: 'resume', token: null, session: grant.session });
 }
 
-export async function myStats(): Promise<Stats | null> {
-  const grant = savedGrant();
-  if (grant === null) return null;
+export async function statsWith(grant: Grant): Promise<Stats | null> {
   const response = await fetch('/api/me', { headers: { Authorization: `Bearer ${grant.session}` } });
   if (response.status !== 401) return statsOf(await body(response));
-  forgetGrant();
+  if (stillSaved(grant)) forgetGrant();
   return null;
 }
 

@@ -1,7 +1,7 @@
 import { isJoker } from '../game/cards.ts';
 import { makeMeld } from '../game/combine.ts';
 import { type Meld, meldPoints, represented, SHORTEST_MELD } from '../game/meld.ts';
-import type { Draft } from '../game/state.ts';
+import type { Draft, Place } from '../game/state.ts';
 import type { TableView } from '../views.ts';
 import { placePiles } from './area.ts';
 import { send } from './channel.ts';
@@ -14,13 +14,13 @@ import { slidable } from './slide.ts';
 import { marked } from './spots.ts';
 import { store } from './store.ts';
 
-function laid(meld: Meld, index: number, seated: boolean): HTMLElement {
+function laid(meld: Meld, index: number, place: Place, seated: boolean): HTMLElement {
   const box = marked(make('div', 'meld', ''), 'meld', index);
   box.append(...meld.cards.map((id, at) => {
     const shown = face(id, represented(meld, at));
     return isJoker(id) ? marked(shown, 'joker', index) : shown;
   }));
-  return seated ? slidable(box, meldKey(index), (at, live) => { send({ type: 'place', meld: index, at, live }); }) : box;
+  return seated ? slidable(box, meldKey(index), place, (at, live) => { send({ type: 'place', meld: index, at, live }); }) : box;
 }
 
 function caption(ids: readonly number[], meld: Meld | null): string {
@@ -35,7 +35,7 @@ function pending(group: Draft, index: number, own: boolean, taken: number | null
   const row = make('div', 'row', '');
   row.append(...(meld === null ? group.cards.map(id => shown(id, null)) : meld.cards.map((id, at) => shown(id, represented(meld, at)))));
   box.append(row, make('span', '', caption(group.cards, meld)));
-  return own ? slidable(box, groupKey(group.key), (at, live) => { restage(group.key, at, live); }) : box;
+  return own ? slidable(box, groupKey(group.key), group.at, (at, live) => { restage(group.key, at, live); }) : box;
 }
 
 export function renderBoard(table: TableView, mine: boolean, seated: boolean): void {
@@ -49,7 +49,10 @@ export function renderBoard(table: TableView, mine: boolean, seated: boolean): v
   pile.disabled = !drawing;
   placePiles();
   arrange([
-    ...table.melds.map((meld, index): Item => ({ key: meldKey(index), element: laid(meld, index, seated), at: placeOf(table, index) })),
+    ...table.melds.map((meld, index): Item => {
+      const at = placeOf(table, index);
+      return { key: meldKey(index), element: laid(meld, index, at, seated), at };
+    }),
     ...drafts.map((group, index): Item => ({ key: groupKey(group.key), element: pending(group, index, mine, table.taken), at: group.at })),
   ]);
 }

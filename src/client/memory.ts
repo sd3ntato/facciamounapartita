@@ -52,3 +52,7 @@ export function saveGrant(grant: Grant): void {
 export function forgetGrant(): void {
   localStorage.removeItem(SESSION_KEY);
 }
+
+export function stillSaved(grant: Grant): boolean {
+  return savedGrant()?.session === grant.session;
+}

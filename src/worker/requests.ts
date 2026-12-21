@@ -4,6 +4,8 @@ import { jwt } from './seating.ts';
 
 const MAX_BODY = 4096;
 const BEARER = 'Bearer ';
+const IPV6_GROUPS = 8;
+const NETWORK_GROUPS = 4;
 
 export class Refused extends Error {
   readonly status: number;
@@ -22,10 +24,18 @@ export async function credentialOf(request: Request): Promise<string> {
   return jwt(record(body).credential);
 }
 
+export function networkOf(address: string): string {
+  if (!address.includes(':')) return address;
+  const [left, right] = address.split('::').map(half => half.split(':').filter(group => group !== ''));
+  if (left === undefined) throw new Error(`${address} is not an address`);
+  const zeros = right === undefined ? 0 : IPV6_GROUPS - left.length - right.length;
+  return `${[...left, ...Array.from({ length: zeros }, () => '0'), ...right ?? []].slice(0, NETWORK_GROUPS).join(':')}::/64`;
+}
+
 export function callerOf(request: Request): string {
   const address = request.headers.get('CF-Connecting-IP');
   if (address === null) throw new Error('CF-Connecting-IP is missing');
-  return address;
+  return networkOf(address);
 }
 
 export function bearer(request: Request): string {
