@@ -5,7 +5,7 @@ import { wire } from './controls.ts';
 import { showCursor } from './cursors.ts';
 import { wireDrag } from './drag.ts';
 import { socketUrl, tableCode } from './link.ts';
-import { saveSeat, savedGrant, savedName, savedSeat } from './memory.ts';
+import { forgetSeat, saveSeat, savedGrant, savedName, savedSeat } from './memory.ts';
 import { paint } from './screens.ts';
 import { Connection } from './socket.ts';
 import { receive, rejected } from './receive.ts';
@@ -16,7 +16,8 @@ import { wireAccount } from './signin.ts';
 import { wireAbsence } from './absence.ts';
 
 function listen(code: string, message: Message): void {
-  if (message.type === 'seat') saveSeat(code, message.token);
+  if (message.type === 'seat' && message.token === null) forgetSeat(code);
+  if (message.type === 'seat' && message.token !== null) saveSeat(code, message.token);
   if (message.type === 'view') receive(message.view);
   if (message.type === 'error') rejected(message.message);
   if (message.type === 'cursor') showCursor(message.seat, message.pointer);

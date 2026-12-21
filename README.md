@@ -12,6 +12,8 @@ Two decks with four jokers, 13 cards each. The opening must total at least 40 po
 
 A player who leaves during a game keeps their seat, and the table waits for them: the others see them as absent and get a notice they can close, and nobody plays or is skipped in their place, because a hand makes no sense without every player at the table. Leaving before the game starts frees the seat.
 
+Groups a player is building on the table are visible to everyone as soon as a card lands in them, as on a real table; only a card still being carried is shown face down.
+
 ## Development
 
 ```

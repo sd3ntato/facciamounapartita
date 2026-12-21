@@ -30,6 +30,14 @@ function fraction(value: unknown): number {
   return value;
 }
 
+export function parsed(text: string, failure: () => Error): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw failure();
+  }
+}
+
 export function place(value: unknown): Place {
   const body = record(value);
   return { x: fraction(body.x), y: fraction(body.y) };

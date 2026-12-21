@@ -1,9 +1,12 @@
 import type { View } from '../views.ts';
 import { element } from './dom.ts';
+import { store } from './store.ts';
+
+const GRACE = 5000;
 
 function absent(view: View | null): number[] {
   const table = view?.table ?? null;
-  if (view === null || table === null || table.phase === 'over') return [];
+  if (view === null || view.you === null || table === null || table.phase === 'over') return [];
   return view.seats.flatMap((seat, index) => seat.online || index === view.you ? [] : [index]);
 }
 
@@ -15,16 +18,21 @@ function message(view: View, gone: readonly number[]): string {
     : `${listed} hanno lasciato il tavolo: la partita aspetta che tornino.`;
 }
 
-export function noticeAbsence(before: View | null, after: View): void {
+function reveal(fresh: readonly number[]): void {
   const dialog = element('absent', HTMLDialogElement);
+  if (!dialog.open && absent(store.view).some(index => fresh.includes(index))) dialog.showModal();
+}
+
+export function noticeAbsence(before: View | null, after: View): void {
   const gone = absent(after);
   if (gone.length === 0) {
-    dialog.close();
+    element('absent', HTMLDialogElement).close();
     return;
   }
   element('absent-text', HTMLParagraphElement).textContent = message(after, gone);
   const earlier = absent(before);
-  if (!dialog.open && gone.some(index => !earlier.includes(index))) dialog.showModal();
+  const fresh = gone.filter(index => !earlier.includes(index));
+  if (fresh.length > 0) setTimeout(() => { reveal(fresh); }, GRACE);
 }
 
 export function wireAbsence(): void {

@@ -31,10 +31,7 @@ export function wire(): void {
     store.order = store.order === 'suit' ? 'rank' : 'suit';
     changed();
   });
-  click('next', () => {
-    if (store.view?.table?.phase === 'over') newTable();
-    else send({ type: 'next' });
-  });
+  click('next', () => { send({ type: 'next' }); });
   element('sit', HTMLFormElement).addEventListener('submit', event => {
     event.preventDefault();
     const name = element('name', HTMLInputElement).value.trim();

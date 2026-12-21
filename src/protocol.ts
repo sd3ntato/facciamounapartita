@@ -31,7 +31,7 @@ export interface Pointer {
 export type Inbound = Command | { readonly type: 'cursor'; readonly pointer: Pointer };
 
 export type Message =
-  | { readonly type: 'seat'; readonly token: string }
+  | { readonly type: 'seat'; readonly token: string | null }
   | { readonly type: 'view'; readonly view: View }
   | { readonly type: 'cursor'; readonly seat: number; readonly pointer: Pointer }
   | { readonly type: 'error'; readonly message: string };

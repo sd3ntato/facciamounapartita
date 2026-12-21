@@ -28,12 +28,13 @@ function follow(event: PointerEvent): void {
   lift.over = over;
 }
 
-function release(event: PointerEvent): void {
+function release(event: PointerEvent | null): void {
   if (lift === null) return;
   const { id, ghost, over, cx, cy } = lift;
   lift = null;
   lower(ghost, over);
-  const target: Target | undefined = ghost === null ? { kind: 'hand' } : spotAt(event.clientX, event.clientY, cx, cy)?.target;
+  const aimed = event === null ? undefined : spotAt(event.clientX, event.clientY, cx, cy)?.target;
+  const target: Target | undefined = ghost === null && event !== null ? { kind: 'hand' } : aimed;
   if (target === undefined) changed();
   else drop(id, target);
 }
@@ -50,5 +51,5 @@ export function draggable(element: HTMLElement, id: number): void {
 export function wireDrag(): void {
   addEventListener('pointermove', follow);
   addEventListener('pointerup', release);
-  addEventListener('pointercancel', release);
+  addEventListener('pointercancel', () => { release(null); });
 }

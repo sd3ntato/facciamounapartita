@@ -18,6 +18,11 @@ export function saveSeat(code: string, token: string): void {
   localStorage.setItem(TABLE_KEY, code);
 }
 
+export function forgetSeat(code: string): void {
+  localStorage.removeItem(seatKey(code));
+  if (localStorage.getItem(TABLE_KEY) === code) localStorage.removeItem(TABLE_KEY);
+}
+
 export function lastTable(): string | null {
   const code = localStorage.getItem(TABLE_KEY);
   return code !== null && savedSeat(code) !== null ? code : null;

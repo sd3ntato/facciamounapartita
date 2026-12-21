@@ -1,5 +1,5 @@
 import type { Move, Seating } from '../protocol.ts';
-import { present, refuse } from './errors.ts';
+import { entry, present, refuse } from './errors.ts';
 import { perform, type Room } from './room.ts';
 import { claim, join, seatOf } from './seats.ts';
 
@@ -16,7 +16,5 @@ export function apply(draft: Room, seat: number | null, move: Move): void {
 }
 
 export function secretOf(room: Room, seat: number): string {
-  const found = room.seats[seat];
-  if (found === undefined) throw new Error(`seat ${String(seat)} does not exist`);
-  return found.token;
+  return entry(room.seats, seat, 'seat').token;
 }

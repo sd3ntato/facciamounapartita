@@ -1,4 +1,4 @@
-import { refuse } from './errors.ts';
+import { entry, refuse } from './errors.ts';
 import { token } from './random.ts';
 import { MAX_SEATS, type Room } from './room.ts';
 
@@ -18,8 +18,7 @@ export function join(room: Room, name: string, account: string | null): number {
 }
 
 export function claim(room: Room, seat: number, account: string | null): number {
-  const held = room.seats[seat];
-  if (held === undefined) throw new Error(`seat ${String(seat)} does not exist`);
+  const held = entry(room.seats, seat, 'seat');
   if (account === null) return seat;
   refuse(room.seats.some((other, index) => index !== seat && other.account === account), 'il tuo account è già seduto a questo tavolo');
   room.seats[seat] = { ...held, account };

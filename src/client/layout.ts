@@ -1,14 +1,15 @@
 import type { Place } from '../game/state.ts';
+import type { TableView } from '../views.ts';
 import { area, island, settle, within } from './area.ts';
 import { LIVE_EVERY } from './channel.ts';
-import { type Box, free } from './packing.ts';
+import type { Box } from './packing.ts';
 import { toView } from './perspective.ts';
 import { store } from './store.ts';
 
 export interface Item {
   readonly key: string;
   readonly element: HTMLElement;
-  readonly at: Place | null;
+  readonly at: Place;
 }
 
 export function meldKey(index: number): string {
@@ -17,6 +18,12 @@ export function meldKey(index: number): string {
 
 export function groupKey(key: number): string {
   return `g${String(key)}`;
+}
+
+export function placeOf(table: TableView, meld: number): Place {
+  const at = table.places[String(meld)];
+  if (at === undefined) throw new Error(`meld ${String(meld)} has no place`);
+  return at;
 }
 
 export function put(item: HTMLElement, box: Box): void {
@@ -32,20 +39,20 @@ function glide(item: HTMLElement, from: Box | undefined, to: Box): void {
 export function arrange(items: readonly Item[]): void {
   const table = area();
   const before = new Map<string, Box>();
-  for (const old of table.querySelectorAll<HTMLElement>(':scope > [data-key]')) before.set(old.dataset.key ?? '', within(old.getBoundingClientRect()));
+  for (const old of table.querySelectorAll<HTMLElement>(':scope > [data-key]')) {
+    const key = old.dataset.key;
+    if (key === undefined) throw new Error('a table item lost its key');
+    before.set(key, within(old.getBoundingClientRect()));
+  }
   table.replaceChildren(...items.map(item => item.element));
   const { clientWidth: width, clientHeight: height } = table;
   const rock = island();
-  const boxes: Box[] = [rock];
-  for (const { key, element: item, at } of [...items.filter(held => held.at !== null), ...items.filter(held => held.at === null)]) {
+  for (const { key, element: item, at } of items) {
     item.dataset.key = key;
     const { offsetWidth: w, offsetHeight: h } = item;
     const sliding = store.sliding?.key === key ? store.sliding.at : null;
-    const wanted = sliding ?? at;
-    const seen = wanted === null ? null : toView(wanted);
-    const spot = seen === null ? free(boxes, w, h, width) : { x: seen.x * width - w / 2, y: seen.y * height - h / 2 };
-    const box = settle({ ...spot, w, h }, rock);
-    boxes.push(box);
+    const seen = toView(sliding ?? at);
+    const box = settle({ x: seen.x * width - w / 2, y: seen.y * height - h / 2, w, h }, rock);
     put(item, box);
     if (sliding === null) glide(item, before.get(key), box);
   }

@@ -1,6 +1,3 @@
-import type { Place } from '../game/state.ts';
-
-const STEP = 12;
 const GAP = 10;
 
 export interface Box {
@@ -12,12 +9,6 @@ export interface Box {
 
 function apart(a: Box, b: Box): boolean {
   return a.x + a.w + GAP <= b.x || b.x + b.w + GAP <= a.x || a.y + a.h + GAP <= b.y || b.y + b.h + GAP <= a.y;
-}
-
-export function free(boxes: readonly Box[], w: number, h: number, width: number): Place {
-  for (let y = 0; ; y += STEP)
-    for (let x = 0; x === 0 || x + w <= width; x += STEP)
-      if (boxes.every(box => apart(box, { x, y, w, h }))) return { x, y };
 }
 
 export function outside(box: Box, rock: Box, width: number, height: number): Box {

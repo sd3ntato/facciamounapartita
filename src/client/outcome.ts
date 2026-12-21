@@ -21,5 +21,5 @@ export function renderOutcome(view: View, table: TableView): void {
     return item;
   }));
   element('winner', HTMLParagraphElement).textContent = headline(view, table);
-  element('next', HTMLButtonElement).textContent = table.phase === 'over' ? 'nuovo tavolo' : 'prossima mano';
+  element('next', HTMLButtonElement).textContent = table.phase === 'over' ? 'nuova partita' : 'prossima mano';
 }

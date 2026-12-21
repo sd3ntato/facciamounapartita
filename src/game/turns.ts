@@ -1,10 +1,8 @@
-import { refuse } from './errors.ts';
+import { entry, refuse } from './errors.ts';
 import type { Game, Player } from './state.ts';
 
 export function player(game: Game, seat: number): Player {
-  const found = game.players[seat];
-  if (found === undefined) throw new Error(`seat ${String(seat)} has no player`);
-  return found;
+  return entry(game.players, seat, 'player');
 }
 
 export function following(players: readonly Player[], from: number): number {

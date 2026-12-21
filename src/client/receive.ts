@@ -1,7 +1,7 @@
 import type { Place } from '../game/state.ts';
 import type { TableView, View } from '../views.ts';
 import { noticeAbsence } from './absence.ts';
-import { groupKey, meldKey } from './layout.ts';
+import { groupKey, meldKey, placeOf } from './layout.ts';
 import { changed, mine, store } from './store.ts';
 
 function adopt(): void {
@@ -12,7 +12,7 @@ function adopt(): void {
 
 function placed(table: TableView, key: string): Place | null {
   const index = table.melds.findIndex((_, at) => meldKey(at) === key);
-  if (index >= 0) return table.places[String(index)] ?? null;
+  if (index >= 0) return placeOf(table, index);
   return table.draft.find(group => groupKey(group.key) === key)?.at ?? null;
 }
 

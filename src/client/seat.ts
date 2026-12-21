@@ -1,31 +1,27 @@
+import { entry } from '../game/errors.ts';
 import type { TableView, View } from '../views.ts';
 import { make } from './dom.ts';
 import { back } from './face.ts';
 
 function details(table: TableView, index: number): string {
-  const held = table.players[index];
-  if (held === undefined) throw new Error(`seat ${String(index)} has no player`);
+  const held = entry(table.players, index, 'player');
   if (held.out) return `fuori · ${String(held.score)}`;
   return `${String(held.score)} punti${held.opened ? ' · aperto' : ''}`;
 }
 
 export function seatName(view: View, index: number | null): string {
   if (index === null) return 'nessuno';
-  const seat = view.seats[index];
-  if (seat === undefined) throw new Error(`seat ${String(index)} does not exist`);
+  const seat = entry(view.seats, index, 'seat');
   return index === view.you ? `${seat.name} (tu)` : seat.name;
 }
 
 export function seatStatus(view: View, index: number): string {
-  const seat = view.seats[index];
-  if (seat === undefined) throw new Error(`seat ${String(index)} does not exist`);
-  return seat.online ? seatName(view, index) : `${seatName(view, index)} (assente)`;
+  return entry(view.seats, index, 'seat').online ? seatName(view, index) : `${seatName(view, index)} (assente)`;
 }
 
 export function seatBox(view: View, table: TableView, index: number): HTMLLIElement {
-  const held = table.players[index];
-  const seat = view.seats[index];
-  if (held === undefined || seat === undefined) throw new Error(`seat ${String(index)} does not exist`);
+  const held = entry(table.players, index, 'player');
+  const seat = entry(view.seats, index, 'seat');
   const playing = table.phase === 'draw' || table.phase === 'play';
   const box = make('li', 'seat', '');
   box.dataset.seat = String(index);

@@ -4,6 +4,7 @@ import type { Pointer } from '../protocol.ts';
 import { seatOf, send } from './wire.ts';
 
 const MAX_SOCKETS = 24;
+const PER_ADDRESS = 12;
 const CLOSED_FOR_IDLENESS = 4000;
 
 export class Sockets {
@@ -13,19 +14,19 @@ export class Sockets {
     this.ctx = ctx;
   }
 
-  full(): boolean {
-    return this.ctx.getWebSockets().length >= MAX_SOCKETS;
+  full(address: string): boolean {
+    return this.ctx.getWebSockets().length >= MAX_SOCKETS || this.ctx.getWebSockets(address).length >= PER_ADDRESS;
   }
 
-  open(): WebSocket {
+  open(address: string): WebSocket {
     const { 0: client, 1: server } = new WebSocketPair();
-    this.ctx.acceptWebSocket(server);
+    this.ctx.acceptWebSocket(server, [address]);
     server.serializeAttachment(null);
     return client;
   }
 
-  seat(socket: WebSocket, token: string): void {
-    socket.serializeAttachment(token);
+  seat(socket: WebSocket, token: string | null): void {
+    if (token !== null) socket.serializeAttachment(token);
     send(socket, { type: 'seat', token });
   }
 

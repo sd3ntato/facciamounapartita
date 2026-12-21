@@ -1,4 +1,4 @@
-import { record } from './fields.ts';
+import { parsed, record } from './fields.ts';
 import { jwt } from './seating.ts';
 
 const MAX_BODY = 4096;
@@ -17,13 +17,7 @@ export async function credentialOf(request: Request): Promise<string> {
   const length = request.headers.get('Content-Length');
   if (length === null) throw new Refused(411, 'length required');
   if (!(Number(length) <= MAX_BODY)) throw new Refused(413, 'request too large');
-  const text = await request.text();
-  let body: unknown;
-  try {
-    body = JSON.parse(text);
-  } catch {
-    throw new Refused(400, 'malformed request');
-  }
+  const body = parsed(await request.text(), () => new Refused(400, 'malformed request'));
   return jwt(record(body).credential);
 }
 

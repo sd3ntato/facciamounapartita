@@ -8,7 +8,7 @@ import { element, make } from './dom.ts';
 import { back, face } from './face.ts';
 import { ownCard } from './hand.ts';
 import { restage } from './intents.ts';
-import { arrange, groupKey, type Item, meldKey } from './layout.ts';
+import { arrange, groupKey, type Item, meldKey, placeOf } from './layout.ts';
 import { slidable } from './slide.ts';
 import { marked } from './spots.ts';
 import { store } from './store.ts';
@@ -47,7 +47,7 @@ export function renderBoard(table: TableView, mine: boolean, seated: boolean): v
   pile.disabled = !drawing;
   placePiles();
   arrange([
-    ...table.melds.map((meld, index): Item => ({ key: meldKey(index), element: laid(meld, index, seated), at: table.places[String(index)] ?? null })),
+    ...table.melds.map((meld, index): Item => ({ key: meldKey(index), element: laid(meld, index, seated), at: placeOf(table, index) })),
     ...drafts.map((group, index): Item => ({ key: groupKey(group.key), element: pending(group, index, mine, table.taken), at: group.at })),
   ]);
 }

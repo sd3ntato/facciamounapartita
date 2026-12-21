@@ -36,9 +36,10 @@ export async function seat(board: Board, socket: WebSocket, order: Seating): Pro
   const account = await identify(board, order);
   const draft = structuredClone(board.room);
   const seated = sit(draft, seatOf(socket, board.room), order, account);
-  await keep(board, draft);
-  if (seated !== null) board.sockets.seat(socket, secretOf(draft, seated));
-  board.sockets.broadcast(board.room, null);
+  const altered = JSON.stringify(draft) !== JSON.stringify(board.room);
+  if (altered) await keep(board, draft);
+  if (seated !== null || order.type === 'resume') board.sockets.seat(socket, seated === null ? null : secretOf(draft, seated));
+  if (altered || seated !== null) board.sockets.broadcast(board.room, null);
 }
 
 export async function play(board: Board, socket: WebSocket, move: Move): Promise<void> {
