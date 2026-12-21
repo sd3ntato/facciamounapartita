@@ -9,6 +9,7 @@ export interface Enqueue {
   readonly name: string;
   readonly session: string | null;
   readonly size: Size;
+  readonly device: string;
 }
 
 export type QueueMessage =

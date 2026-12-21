@@ -4,7 +4,7 @@ import { companions, gathered, present, type Ticket } from '../src/game/gatherin
 import { validName } from '../src/game/naming.ts';
 
 function ticket(name: string, size: 2 | 4, since: number, account: string | null): Ticket {
-  return { name, account, size, since };
+  return { name, account, size, since, seen: since, device: `${name} device` };
 }
 
 test('the players waiting longest for the same size are matched first', () => {
@@ -26,9 +26,15 @@ test('a gathered table starts at once, with the same names made different', () =
 
 test('a waiting player whose page stopped answering is left out', () => {
   const waiting = ticket('Anna', 2, 0, null);
-  assert.equal(present(waiting, null, 60_000), true);
-  assert.equal(present(waiting, null, 200_000), false);
-  assert.equal(present(waiting, 100_000, 200_000), true);
+  assert.equal(present(waiting, 60_000), true);
+  assert.equal(present(waiting, 200_000), false);
+  assert.equal(present({ ...waiting, seen: 100_000 }, 200_000), true);
+});
+
+test('two tabs of the same browser never meet', () => {
+  const tabs = [ticket('Anna', 2, 1, null), { ...ticket('Bea', 2, 2, null), device: 'Anna device' }];
+  assert.equal(companions(tabs, 2), null);
+  assert.deepEqual(companions([...tabs, ticket('Ciro', 2, 3, null)], 2)?.map(one => one.name), ['Anna', 'Ciro']);
 });
 
 test('names are letters or numbers, with spaces and dashes only inside', () => {

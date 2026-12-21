@@ -1,5 +1,6 @@
 import type { Size } from '../game/room.ts';
 import { type Enqueue, PING, PING_EVERY, PONG, type QueueMessage } from '../queueing.ts';
+import { device } from './device.ts';
 import { element } from './dom.ts';
 import { openTable, queueUrl } from './link.ts';
 import { savedGrant, saveSeat } from './memory.ts';
@@ -25,7 +26,7 @@ export function search(name: string, size: Size): void {
   opened.addEventListener('open', () => {
     const beat = setInterval(() => { opened.send(PING); }, PING_EVERY);
     opened.addEventListener('close', () => { clearInterval(beat); });
-    const order: Enqueue = { type: 'queue', name, session: savedGrant()?.session ?? null, size };
+    const order: Enqueue = { type: 'queue', name, session: savedGrant()?.session ?? null, size, device: device() };
     opened.send(JSON.stringify(order));
   });
   opened.addEventListener('message', event => {

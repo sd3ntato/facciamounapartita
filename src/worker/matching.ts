@@ -13,20 +13,19 @@ export function ticketOf(socket: WebSocket): Ticket | null {
   return socket.deserializeAttachment() as Ticket | null;
 }
 
-export function hold(socket: WebSocket, { name, account, size, since }: Ticket): void {
-  socket.serializeAttachment({ name, account, size, since } satisfies Ticket);
+export function hold(socket: WebSocket, { name, account, size, since, seen, device }: Ticket): void {
+  socket.serializeAttachment({ name, account, size, since, seen, device } satisfies Ticket);
 }
 
 function waiting(ctx: DurableObjectState, size: Size, leaving: WebSocket | null): Waiting[] {
   const now = Date.now();
   return live(ctx, leaving).flatMap(socket => {
     const ticket = ticketOf(socket);
-    const answered = ctx.getWebSocketAutoResponseTimestamp(socket)?.getTime() ?? null;
-    return ticket?.size === size && present(ticket, answered, now) ? [{ ...ticket, socket }] : [];
+    return ticket?.size === size && present(ticket, now) ? [{ ...ticket, socket }] : [];
   });
 }
 
-export async function match(ctx: DurableObjectState, env: Env, size: Size): Promise<void> {
+async function match(ctx: DurableObjectState, env: Env, size: Size): Promise<void> {
   const chosen = companions(waiting(ctx, size, null), size);
   if (chosen === null) return;
   for (const { socket } of chosen) socket.serializeAttachment(null);
@@ -43,4 +42,9 @@ export async function match(ctx: DurableObjectState, env: Env, size: Size): Prom
 export function announce(ctx: DurableObjectState, size: Size, leaving: WebSocket | null): void {
   const here = waiting(ctx, size, leaving);
   for (const { socket } of here) send(socket, { type: 'waiting', here: here.length, size });
+}
+
+export async function settle(ctx: DurableObjectState, env: Env, size: Size): Promise<void> {
+  await match(ctx, env, size);
+  announce(ctx, size, null);
 }
