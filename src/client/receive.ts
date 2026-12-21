@@ -2,9 +2,11 @@ import type { Place } from '../game/state.ts';
 import type { TableView, View } from '../views.ts';
 import { noticeAbsence } from './absence.ts';
 import { arrival } from './arrival.ts';
+import { cues } from './cues.ts';
 import { land } from './landing.ts';
 import { groupKey, meldKey, placeOf } from './layout.ts';
 import { refreshAccount } from './signin.ts';
+import { sound } from './sounds.ts';
 import { changed, mine, type Notice, store } from './store.ts';
 
 function adopt(): void {
@@ -35,6 +37,7 @@ export function receive(view: View): void {
   if (store.notice !== null && outdated(store.notice, store.view, view)) store.notice = null;
   if (view.table === null && store.view !== null && store.view.table !== null) refreshAccount();
   const arrived = arrival(store.view?.table ?? null, view.table);
+  sound(cues(store.view, view));
   if (arrived?.seat === view.you) store.drawn = { card: arrived.card, moved: false };
   else if (view.table?.turn !== view.you) store.drawn = null;
   store.view = view;

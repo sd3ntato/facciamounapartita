@@ -23,6 +23,7 @@ export function paint(): void {
   if (view === null) return;
   if (table === null) {
     show('order', false);
+    show('sound', false);
     renderWaiting(view);
     show('sit', view.you === null);
     show('bot', view.you !== null && view.seats.length < view.size);
@@ -37,4 +38,5 @@ export function paint(): void {
   show('hand', view.you !== null);
   element('dock', HTMLElement).classList.toggle('watching', view.you === null);
   show('order', view.you !== null);
+  show('sound', true);
 }

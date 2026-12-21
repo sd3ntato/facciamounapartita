@@ -30,6 +30,7 @@ button:disabled{color:#ccc;cursor:default}
 .offline,.out{opacity:.45}
 .icon{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border-radius:50%;background:#fff}
 .icon svg{width:18px;height:18px;fill:none;stroke:#555;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#sound.quiet .waves,#sound:not(.quiet) .mute{display:none}
 #corner{position:fixed;right:14px;bottom:14px;z-index:3;display:flex;gap:8px}
 dialog{border:0;border-radius:16px;padding:16px 20px;box-shadow:0 2px 14px rgb(0 0 0/.08);color:inherit;font:inherit}
 dialog::backdrop{background:rgb(0 0 0/.12)}
