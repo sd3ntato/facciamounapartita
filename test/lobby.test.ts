@@ -14,16 +14,16 @@ function names(room: Room): string[] {
 test('bots take free seats until the game starts and can be sent away', () => {
   const room = filled(['Anna', 'Bot']);
   assert.throws(() => { apply(room, null, { type: 'bot' }); }, /prima siediti/);
-  for (const expected of ['Bot 2', 'Bot 3', 'Bot 4', 'Bot 5']) {
+  for (const expected of ['Bot 2', 'Bot 3']) {
     apply(room, 0, { type: 'bot' });
     assert.equal(names(room).at(-1), expected);
   }
   assert.throws(() => { apply(room, 0, { type: 'bot' }); }, /il tavolo è pieno/);
-  for (const name of ['Bot', 'Bot 3', 'Bot 3']) apply(room, 0, { type: 'dismiss', name });
-  assert.deepEqual(names(room), ['Anna', 'Bot', 'Bot 2', 'Bot 4', 'Bot 5']);
+  for (const name of ['Bot', 'Bot 2', 'Bot 2']) apply(room, 0, { type: 'dismiss', name });
+  assert.deepEqual(names(room), ['Anna', 'Bot', 'Bot 3']);
   apply(room, 0, { type: 'start' });
   assert.throws(() => { apply(room, 0, { type: 'bot' }); }, /già iniziata/);
-  assert.throws(() => { apply(room, 0, { type: 'dismiss', name: 'Bot 2' }); }, /già iniziata/);
+  assert.throws(() => { apply(room, 0, { type: 'dismiss', name: 'Bot 3' }); }, /già iniziata/);
 });
 
 test('bots are always at the table, but leave it when the last person does', () => {
