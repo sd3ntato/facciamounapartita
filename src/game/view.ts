@@ -4,7 +4,7 @@ import { winner } from './score.ts';
 import type { Game } from './state.ts';
 import { player } from './turns.ts';
 
-function table(game: Game, seat: number | null): TableView {
+export function tableView(game: Game, seat: number | null): TableView {
   return {
     phase: game.phase,
     turn: game.turn,
@@ -25,6 +25,6 @@ export function view(room: Room, seat: number | null, online: ReadonlySet<number
   return {
     you: seat,
     seats: room.seats.map((held, index) => ({ name: held.name, online: held.bot || online.has(index), bot: held.bot })),
-    table: room.game === null ? null : table(room.game, seat),
+    table: room.game === null ? null : tableView(room.game, seat),
   };
 }

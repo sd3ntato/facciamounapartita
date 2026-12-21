@@ -30,7 +30,9 @@ const WEIGHT = 0.3;
 const GIFT = 5;
 
 export function bestPlan(position: Position): Plan | null {
-  const { hand, melds, opened, taken, top } = position;
+  const { melds, opened, taken, top } = position;
+  const pressing = (a: number, b: number): number => Number(b === taken) - Number(a === taken);
+  const hand = [...position.hand].sort((a, b) => Number(isJoker(a)) - Number(isJoker(b)) || pressing(a, b) || a - b);
   const must = (ids: readonly number[]): number => (taken !== null && ids.includes(taken) ? MUST : 0);
   const split = splitter(opened
     ? { together: meld => penalty(meld.cards) + must(meld.cards), alone: id => (attachable(melds, id) ? penalty([id]) + must([id]) : 0) }
@@ -43,7 +45,7 @@ export function bestPlan(position: Position): Plan | null {
     const opens = opened || points >= OPENING;
     const groups = opens ? found : [];
     const loose = without(kept, groups.flatMap(meld => meld.cards));
-    const attached = opens ? attachments(melds, loose) : [];
+    const attached = opens ? attachments(melds, [...loose].sort(pressing)) : [];
     const rest = without(loose, attached.map(one => one.card));
     if (taken !== null && [...rest, discard].includes(taken)) return null;
     if (opens && rest.length === 0) return { groups, attached, discard, worth: Infinity };

@@ -1,7 +1,7 @@
 import type { Draft, Place } from './game/state.ts';
 import type { View } from './views.ts';
 
-export type Lobby = { readonly type: 'bot' } | { readonly type: 'dismiss'; readonly seat: number };
+export type Lobby = { readonly type: 'bot' } | { readonly type: 'dismiss'; readonly name: string };
 
 export type Play =
   | { readonly type: 'start' }

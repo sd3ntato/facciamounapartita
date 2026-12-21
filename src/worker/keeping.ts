@@ -17,7 +17,8 @@ export async function load(storage: DurableObjectStorage): Promise<Room> {
 }
 
 export async function schedule(storage: DurableObjectStorage, room: Room): Promise<void> {
-  await storage.setAlarm(Date.now() + (botTurn(room) === null ? IDLE : PACE));
+  const waiting = botTurn(room) === null ? null : await storage.getAlarm() ?? Infinity;
+  await storage.setAlarm(waiting === null ? Date.now() + IDLE : Math.min(waiting, Date.now() + PACE));
 }
 
 export async function save(storage: DurableObjectStorage, room: Room): Promise<void> {

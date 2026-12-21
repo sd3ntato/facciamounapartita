@@ -19,12 +19,11 @@ test('bots take free seats until the game starts and can be sent away', () => {
     assert.equal(names(room).at(-1), expected);
   }
   assert.throws(() => { apply(room, 0, { type: 'bot' }); }, /il tavolo è pieno/);
-  assert.throws(() => { apply(room, 0, { type: 'dismiss', seat: 1 }); }, /non c’è un bot/);
-  apply(room, 0, { type: 'dismiss', seat: 3 });
+  for (const name of ['Bot', 'Bot 3', 'Bot 3']) apply(room, 0, { type: 'dismiss', name });
   assert.deepEqual(names(room), ['Anna', 'Bot', 'Bot 2', 'Bot 4', 'Bot 5']);
   apply(room, 0, { type: 'start' });
   assert.throws(() => { apply(room, 0, { type: 'bot' }); }, /già iniziata/);
-  assert.throws(() => { apply(room, 0, { type: 'dismiss', seat: 2 }); }, /già iniziata/);
+  assert.throws(() => { apply(room, 0, { type: 'dismiss', name: 'Bot 2' }); }, /già iniziata/);
 });
 
 test('bots are always at the table, but leave it when the last person does', () => {
