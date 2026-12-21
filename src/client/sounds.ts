@@ -18,6 +18,7 @@ function context(): AudioContext {
 export function sound(cues: readonly Cue[]): void {
   if (quiet() || cues.length === 0) return;
   const playing = context();
+  if (playing.state !== 'running') return;
   for (const cue of cues) VOICES[cue](playing, playing.currentTime);
 }
 
