@@ -4,7 +4,7 @@ import { invalid } from '../game/errors.ts';
 import type { Inbound } from '../protocol.ts';
 import type { Enqueue } from '../queueing.ts';
 import { below, cards, draft, flag, list, place, pointer, record, size } from './fields.ts';
-import { name, secret, session } from './seating.ts';
+import { key, name, secret, session } from './seating.ts';
 
 const MAX_GROUPS = HAND + 1;
 const MAX_MELDS = 200;
@@ -42,5 +42,5 @@ export function command(text: string): Inbound {
 export function enqueue(text: string): Enqueue {
   const body = record(parsed(text, invalid));
   if (body.type !== 'queue') throw invalid();
-  return { type: body.type, name: name(body.name), session: session(body.session), size: size(body.size) };
+  return { type: body.type, name: name(body.name), session: session(body.session), size: size(body.size), device: key(body.device) };
 }

@@ -5,6 +5,7 @@ import { element } from './dom.ts';
 import { store } from './store.ts';
 
 const GRACE = 5000;
+const AGAIN = 60_000;
 
 function absent(view: View | null): number[] {
   const table = view?.table ?? null;
@@ -38,7 +39,11 @@ export function noticeAbsence(before: View | null, after: View): void {
 }
 
 export function wireAbsence(): void {
-  element('absent-ok', HTMLButtonElement).addEventListener('click', () => { element('absent', HTMLDialogElement).close(); });
+  element('absent-ok', HTMLButtonElement).addEventListener('click', () => {
+    element('absent', HTMLDialogElement).close();
+    const waited = absent(store.view);
+    setTimeout(() => { reveal(waited); }, AGAIN);
+  });
   element('absent-bot', HTMLButtonElement).addEventListener('click', () => {
     element('absent', HTMLDialogElement).close();
     send({ type: 'cover' });

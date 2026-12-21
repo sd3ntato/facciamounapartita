@@ -9,10 +9,13 @@ export function name(value: unknown): string {
   return value;
 }
 
-export function secret(value: unknown): string | null {
-  if (value === null) return null;
+export function key(value: unknown): string {
   if (typeof value !== 'string' || !TOKEN_PATTERN.test(value)) throw invalid();
   return value;
+}
+
+export function secret(value: unknown): string | null {
+  return value === null ? null : key(value);
 }
 
 export function jwt(value: unknown): string {

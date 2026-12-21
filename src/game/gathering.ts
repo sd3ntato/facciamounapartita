@@ -10,19 +10,24 @@ export interface Guest {
 export interface Ticket extends Guest {
   readonly size: Size;
   readonly since: number;
+  readonly seen: number;
+  readonly device: string;
 }
 
 const STALE = 150_000;
 
-export function present(ticket: Ticket, answered: number | null, now: number): boolean {
-  return Math.max(ticket.since, answered ?? 0) > now - STALE;
+export function present(ticket: Ticket, now: number): boolean {
+  return ticket.seen > now - STALE;
+}
+
+function same(one: Ticket, other: Ticket): boolean {
+  return one.device === other.device || (one.account !== null && one.account === other.account);
 }
 
 export function companions<T extends Ticket>(tickets: readonly T[], size: Size): T[] | null {
   const chosen: T[] = [];
   for (const ticket of [...tickets].sort((a, b) => a.since - b.since)) {
-    const twice = ticket.account !== null && chosen.some(other => other.account === ticket.account);
-    if (ticket.size === size && !twice) chosen.push(ticket);
+    if (ticket.size === size && !chosen.some(other => same(ticket, other))) chosen.push(ticket);
     if (chosen.length === size) return chosen;
   }
   return null;
