@@ -27,7 +27,7 @@ function caption(ids: readonly number[], meld: Meld | null): string {
 }
 
 function pending(group: Draft, index: number, own: boolean, taken: number | null): HTMLElement {
-  const box = marked(make('div', 'group', ''), 'group', index);
+  const box = own ? marked(make('div', 'group', ''), 'group', index) : make('div', 'group', '');
   const meld = makeMeld(group.cards);
   const shown = (id: number, stands: number | null): HTMLElement => own ? ownCard(id, stands, taken) : face(id, stands);
   const row = make('div', 'row', '');

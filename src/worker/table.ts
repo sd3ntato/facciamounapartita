@@ -3,7 +3,7 @@ import { GameError, invalid } from '../game/errors.ts';
 import { MAX_MESSAGE } from '../protocol.ts';
 import type { Env } from './env.ts';
 import { emptyRoom, load } from './keeping.ts';
-import { type Board, play, seat } from './moves.ts';
+import { type Board, leave, play, seat } from './moves.ts';
 import { command } from './parse.ts';
 import { Sockets } from './sockets.ts';
 
@@ -29,7 +29,7 @@ export class Table extends DurableObject<Env> {
     try {
       if (typeof message !== 'string' || message.length > MAX_MESSAGE) throw invalid();
       const order = command(message);
-      if (order.type === 'cursor') this.board.sockets.relay(socket, order.pointer);
+      if (order.type === 'cursor') this.board.sockets.relay(socket, order.pointer, this.board.room);
       else if (order.type === 'join' || order.type === 'resume') await seat(this.board, socket, order);
       else await play(this.board, socket, order);
     } catch (error) {
@@ -38,8 +38,8 @@ export class Table extends DurableObject<Env> {
     }
   }
 
-  override webSocketClose(socket: WebSocket): void {
-    this.board.sockets.broadcast(this.board.room, socket);
+  override async webSocketClose(socket: WebSocket): Promise<void> {
+    await leave(this.board, socket);
   }
 
   override async alarm(): Promise<void> {

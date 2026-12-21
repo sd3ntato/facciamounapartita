@@ -8,6 +8,10 @@ https://scala40.sd3ntato.workers.dev
 
 Two decks with four jokers, 13 cards each. The opening must total at least 40 points; the ace counts low or high; a meld holds at most one joker. The top of the discard pile can be taken only to play it in the same turn. A hand closes by discarding the last card, and a player reaching 101 points is out.
 
+## Design notes
+
+A player who leaves during a game keeps their seat, and the table waits for them: the others see them as absent and get a notice they can close, and nobody plays or is skipped in their place, because a hand makes no sense without every player at the table. Leaving before the game starts frees the seat.
+
 ## Development
 
 ```

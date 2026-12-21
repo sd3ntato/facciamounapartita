@@ -13,7 +13,7 @@ export async function signIn(credential: string): Promise<void> {
   const response = await fetch('/api/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ credential }) });
   const grant = grantOf(await body(response));
   saveGrant(grant);
-  if (store.view?.you === null) send({ type: 'resume', token: null, session: grant.session });
+  if (store.view !== null) send({ type: 'resume', token: null, session: grant.session });
 }
 
 export async function myStats(): Promise<Stats | null> {

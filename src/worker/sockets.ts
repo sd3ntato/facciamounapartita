@@ -1,13 +1,10 @@
 import type { Room } from '../game/room.ts';
 import { view } from '../game/view.ts';
-import type { Message, Pointer } from '../protocol.ts';
+import type { Pointer } from '../protocol.ts';
+import { seatOf, send } from './wire.ts';
 
 const MAX_SOCKETS = 24;
 const CLOSED_FOR_IDLENESS = 4000;
-
-function send(socket: WebSocket, message: Message): void {
-  socket.send(JSON.stringify(message));
-}
 
 export class Sockets {
   private readonly ctx: DurableObjectState;
@@ -27,34 +24,35 @@ export class Sockets {
     return client;
   }
 
-  seatOf(socket: WebSocket): number | null {
-    const attached: unknown = socket.deserializeAttachment();
-    if (attached !== null && typeof attached !== 'number') throw new Error('a socket has a corrupt seat');
-    return attached;
-  }
-
-  seat(socket: WebSocket, seat: number, token: string): void {
-    socket.serializeAttachment(seat);
+  seat(socket: WebSocket, token: string): void {
+    socket.serializeAttachment(token);
     send(socket, { type: 'seat', token });
   }
 
+  holds(room: Room, seat: number, leaving: WebSocket): boolean {
+    return this.live(leaving).some(socket => seatOf(socket, room) === seat);
+  }
+
   broadcast(room: Room, leaving: WebSocket | null): void {
-    const live = this.ctx.getWebSockets().filter(socket => socket !== leaving && socket.readyState === WebSocket.READY_STATE_OPEN);
-    const online = new Set(live.map(socket => this.seatOf(socket)).filter(seat => seat !== null));
-    for (const socket of live) send(socket, { type: 'view', view: view(room, this.seatOf(socket), online) });
+    const live = this.live(leaving);
+    const online = new Set(live.map(socket => seatOf(socket, room)).filter(seat => seat !== null));
+    for (const socket of live) send(socket, { type: 'view', view: view(room, seatOf(socket, room), online) });
   }
 
   tell(socket: WebSocket, message: string): void {
     send(socket, { type: 'error', message });
   }
 
-  relay(from: WebSocket, pointer: Pointer): void {
-    const seat = this.seatOf(from);
-    if (seat === null) return;
-    for (const socket of this.ctx.getWebSockets()) if (socket !== from && socket.readyState === WebSocket.READY_STATE_OPEN) send(socket, { type: 'cursor', seat, pointer });
+  relay(from: WebSocket, pointer: Pointer, room: Room): void {
+    const seat = seatOf(from, room);
+    if (seat !== null) for (const socket of this.live(from)) send(socket, { type: 'cursor', seat, pointer });
   }
 
   closeAll(): void {
     for (const socket of this.ctx.getWebSockets()) socket.close(CLOSED_FOR_IDLENESS, 'tavolo chiuso per inattività');
+  }
+
+  private live(except: WebSocket | null): WebSocket[] {
+    return this.ctx.getWebSockets().filter(socket => socket !== except && socket.readyState === WebSocket.READY_STATE_OPEN);
   }
 }

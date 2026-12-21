@@ -8,7 +8,6 @@ function table(game: Game, seat: number | null): TableView {
   return {
     phase: game.phase,
     turn: game.turn,
-    dealer: game.dealer,
     players: game.players.map(held => ({ cards: held.hand.length, score: held.score, opened: held.opened, out: held.out })),
     hand: seat === null ? null : player(game, seat).hand,
     melds: game.melds,
@@ -17,7 +16,6 @@ function table(game: Game, seat: number | null): TableView {
     discard: game.discard.at(-1) ?? null,
     stock: game.stock.length,
     taken: game.taken?.card ?? null,
-    openedNow: game.openedNow,
     outcome: game.outcome,
     winner: winner(game),
   };

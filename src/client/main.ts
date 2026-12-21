@@ -13,6 +13,7 @@ import { wireSlide } from './slide.ts';
 import { onChange } from './store.ts';
 import { wireCursor } from './sharing.ts';
 import { wireAccount } from './signin.ts';
+import { wireAbsence } from './absence.ts';
 
 function listen(code: string, message: Message): void {
   if (message.type === 'seat') saveSeat(code, message.token);
@@ -33,6 +34,7 @@ wire();
 wireDrag();
 wireSlide();
 wireCursor();
+wireAbsence();
 element('name', HTMLInputElement).value = savedName() ?? '';
 wireAccount();
 const code = tableCode();

@@ -1,7 +1,7 @@
 import type { Place } from '../game/state.ts';
 import { element } from './dom.ts';
 import { type Box, outside } from './packing.ts';
-import { seatAngle, toTable } from './perspective.ts';
+import { clamp, seatAngle, toTable, unit } from './perspective.ts';
 
 const PILE_GAP = 12;
 
@@ -36,7 +36,7 @@ export function placePiles(): void {
 
 export function fraction(x: number, y: number): Place {
   const box = area().getBoundingClientRect();
-  return { x: Math.min(Math.max(x / box.width, 0), 1), y: Math.min(Math.max(y / box.height, 0), 1) };
+  return { x: unit(x / box.width), y: unit(y / box.height) };
 }
 
 export function landing(x: number, y: number): Place {
@@ -46,7 +46,7 @@ export function landing(x: number, y: number): Place {
 
 export function settle(wanted: Box, rock: Box): Box {
   const { clientWidth: width, clientHeight: height } = area();
-  const x = Math.min(Math.max(wanted.x, 0), Math.max(width - wanted.w, 0));
-  const y = Math.min(Math.max(wanted.y, 0), Math.max(height - wanted.h, 0));
+  const x = clamp(wanted.x, 0, Math.max(width - wanted.w, 0));
+  const y = clamp(wanted.y, 0, Math.max(height - wanted.h, 0));
   return outside({ ...wanted, x, y }, rock, width, height);
 }

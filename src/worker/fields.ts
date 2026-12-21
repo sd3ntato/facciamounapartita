@@ -1,6 +1,6 @@
 import { DECK } from '../game/cards.ts';
 import { invalid } from '../game/errors.ts';
-import type { Draft, Place } from '../game/state.ts';
+import { type Draft, type Place, REACH } from '../game/state.ts';
 import type { Pointer, Zone } from '../protocol.ts';
 
 const MAX_KEY = 1_000_000;
@@ -26,7 +26,7 @@ export function cards(value: unknown): number[] {
 }
 
 function fraction(value: unknown): number {
-  if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) throw invalid();
+  if (typeof value !== 'number' || !Number.isFinite(value) || value < -REACH || value > 1 + REACH) throw invalid();
   return value;
 }
 

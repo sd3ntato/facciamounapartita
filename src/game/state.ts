@@ -19,6 +19,8 @@ export interface Taken {
   readonly before: Game;
 }
 
+export const REACH = (Math.SQRT2 - 1) / 2;
+
 export interface Place {
   readonly x: number;
   readonly y: number;
@@ -40,7 +42,6 @@ export interface Game {
   melds: Meld[];
   places: Record<string, Place>;
   draft: Draft[];
-  openedNow: boolean;
   taken: Taken | null;
   outcome: Outcome | null;
 }

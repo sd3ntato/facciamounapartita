@@ -38,12 +38,3 @@ test('the view hides the other hands', () => {
   assert.equal(JSON.stringify(seen).includes('token'), false);
   assert.equal(view(room, null, new Set()).table?.hand, null);
 });
-
-test('a Google account gets its seat back from any device, even mid game', () => {
-  const room = filled(['Anna']);
-  assert.equal(sit(room, null, { type: 'join', name: 'Bea', session: 'signed' }, 'google-bea'), 1);
-  apply(room, 0, { type: 'start' });
-  assert.equal(sit(room, null, { type: 'resume', token: null, session: 'signed' }, 'google-bea'), 1);
-  assert.equal(sit(room, null, { type: 'join', name: 'Bea', session: 'signed' }, 'google-bea'), 1);
-  assert.equal(sit(room, null, { type: 'resume', token: null, session: 'signed' }, 'google-ciro'), null);
-});

@@ -28,3 +28,8 @@ test('turning to the table and back gives the same spot', () => {
   seat(2, 4);
   near(toView(toTable({ x: 0.3, y: 0.7 })), { x: 0.3, y: 0.7 });
 });
+
+test('with three players a group dropped in a corner stays where it was dropped', () => {
+  seat(1, 3);
+  near(toView(toTable({ x: 0.1, y: 0.1 })), { x: 0.1, y: 0.1 });
+});

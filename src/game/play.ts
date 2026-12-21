@@ -16,7 +16,6 @@ export function meld(game: Game, seat: number, groups: readonly (readonly number
     const points = melds.reduce((total, laid) => total + meldPoints(laid), 0);
     refuse(points < OPENING, `per aprire servono ${String(OPENING)} punti, ne hai ${String(points)}`);
     player.opened = true;
-    game.openedNow = true;
   }
   keepOne(player);
   game.melds.push(...melds);
@@ -24,7 +23,6 @@ export function meld(game: Game, seat: number, groups: readonly (readonly number
 
 function target(game: Game, player: Player, index: number): Meld {
   refuse(!player.opened, 'prima devi aprire');
-  refuse(game.openedNow, 'puoi toccare le combinazioni in tavola dal prossimo turno');
   return present(game.melds[index], 'quella combinazione non esiste');
 }
 

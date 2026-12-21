@@ -27,13 +27,13 @@ test('a card taken from the discard pile must be played or put back', () => {
   assert.deepEqual([restored.phase, restored.discard, restored.players[0]?.hand.length], ['draw', [card(9, CLUBS)], 2]);
 });
 
-test('opening needs forty points and the table waits a turn', () => {
+test('opening needs forty points and comes before touching the table', () => {
   const short = playingGame([seated([...OPENING_HAND], false), seated([], false)], [], [card(4, CLUBS)]);
   assert.throws(() => { meld(short, 0, [OPENING_HAND.slice(3, 6)]); }, /40 punti/);
   const game = playingGame([seated([...OPENING_HAND], false), seated([], false)], [], [card(4, CLUBS)]);
+  assert.throws(() => { attach(game, 0, 0, [card(9, CLUBS)]); }, /prima devi aprire/);
   meld(game, 0, [OPENING_HAND.slice(0, 3), OPENING_HAND.slice(3, 6)]);
   assert.equal(game.players[0]?.opened, true);
-  assert.throws(() => { attach(game, 0, 1, [card(9, CLUBS)]); }, /prossimo turno/);
 });
 
 test('a player keeps one card to discard', () => {

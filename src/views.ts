@@ -16,7 +16,6 @@ export interface PlayerView {
 export interface TableView {
   readonly phase: Phase;
   readonly turn: number;
-  readonly dealer: number;
   readonly players: readonly PlayerView[];
   readonly hand: readonly number[] | null;
   readonly melds: readonly Meld[];
@@ -25,7 +24,6 @@ export interface TableView {
   readonly discard: number | null;
   readonly stock: number;
   readonly taken: number | null;
-  readonly openedNow: boolean;
   readonly outcome: Outcome | null;
   readonly winner: number | null;
 }

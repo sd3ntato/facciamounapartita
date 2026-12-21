@@ -1,13 +1,9 @@
+import type { Place } from '../game/state.ts';
 import type { Pointer } from '../protocol.ts';
 import { area } from './area.ts';
 import { toView } from './perspective.ts';
 
-export interface Spot {
-  readonly x: number;
-  readonly y: number;
-}
-
-function onFan(seat: number, u: number, v: number): Spot | null {
+function onFan(seat: number, u: number, v: number): Place | null {
   const fan = document.querySelector(`.seats .seat[data-seat="${String(seat)}"] .fan`);
   const side = fan?.closest('.seats')?.id;
   if (fan === null || side === undefined) return null;
@@ -17,7 +13,7 @@ function onFan(seat: number, u: number, v: number): Spot | null {
   return { x: box.right - u * box.width, y: box.bottom - v * box.height };
 }
 
-export function whereIs(seat: number, pointer: Pointer): Spot | null {
+export function whereIs(seat: number, pointer: Pointer): Place | null {
   if (pointer.zone === 'hand') return onFan(seat, pointer.x, pointer.y);
   const box = area().getBoundingClientRect();
   const seen = toView(pointer);

@@ -15,6 +15,5 @@ export function discard(game: Game, seat: number, id: number): void {
   }
   game.turn = following(game.players, seat);
   game.phase = 'draw';
-  game.openedNow = false;
   game.taken = null;
 }

@@ -1,5 +1,6 @@
 import type { Place } from '../game/state.ts';
 import type { TableView, View } from '../views.ts';
+import { noticeAbsence } from './absence.ts';
 import { groupKey, meldKey } from './layout.ts';
 import { changed, mine, store } from './store.ts';
 
@@ -23,6 +24,7 @@ function landed(view: View): void {
 }
 
 export function receive(view: View): void {
+  noticeAbsence(store.view, view);
   store.view = view;
   store.notice = null;
   landed(view);

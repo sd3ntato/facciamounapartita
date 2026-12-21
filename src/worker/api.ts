@@ -2,21 +2,8 @@ import { GameError } from '../game/errors.ts';
 import type { Grant, Stats } from '../protocol.ts';
 import { enrol, statsOf } from './accounts.ts';
 import type { Env } from './env.ts';
-import { record } from './fields.ts';
-import { jwt } from './seating.ts';
+import { bearer, credentialOf, Refused } from './requests.ts';
 import { accountOf, fromGoogle, issue, sessionKey } from './sessions.ts';
-
-const MAX_BODY = 4096;
-const BEARER = 'Bearer ';
-
-class Refused extends Error {
-  readonly status: number;
-
-  constructor(status: number, message: string) {
-    super(message);
-    this.status = status;
-  }
-}
 
 async function answer(work: () => Promise<Grant | Stats>): Promise<Response> {
   try {
@@ -26,24 +13,6 @@ async function answer(work: () => Promise<Grant | Stats>): Promise<Response> {
     if (error instanceof GameError) return new Response(error.message, { status: 401 });
     throw error;
   }
-}
-
-async function credentialOf(request: Request): Promise<string> {
-  const text = await request.text();
-  if (text.length > MAX_BODY) throw new Refused(413, 'request too large');
-  let body: unknown;
-  try {
-    body = JSON.parse(text);
-  } catch {
-    throw new Refused(400, 'malformed request');
-  }
-  return jwt(record(body).credential);
-}
-
-function bearer(request: Request): string {
-  const header = request.headers.get('Authorization');
-  if (!header?.startsWith(BEARER)) throw new Refused(401, 'missing session');
-  return jwt(header.slice(BEARER.length));
 }
 
 export function openSession(request: Request, env: Env): Promise<Response> {
