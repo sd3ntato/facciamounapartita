@@ -49,8 +49,6 @@ export function wireHome(): void {
     stopSearching();
     step('sizes');
   });
-  element('sizes', HTMLFormElement).addEventListener('submit', event => {
-    event.preventDefault();
-    if (event.submitter instanceof HTMLButtonElement) choose(sizeOf(event.submitter.value));
-  });
+  element('sizes', HTMLFormElement).addEventListener('submit', event => { event.preventDefault(); });
+  for (const button of document.querySelectorAll<HTMLButtonElement>('#sizes .size')) button.addEventListener('click', () => { choose(sizeOf(button.value)); });
 }

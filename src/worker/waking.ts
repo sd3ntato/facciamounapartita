@@ -8,6 +8,7 @@ import { playBot } from './robot.ts';
 export async function woken(board: Board): Promise<void> {
   const seat = botTurn(board.room);
   if (seat !== null) return playBot(board, seat);
+  if (await board.storage.getAlarm() !== null) return;
   await board.storage.deleteAll();
   board.room = emptyRoom();
   board.sockets.closeAll();
