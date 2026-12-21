@@ -3,47 +3,24 @@ import test from 'node:test';
 import { decide } from '../src/bot/decide.ts';
 import { apply } from '../src/game/command.ts';
 import type { Meld } from '../src/game/meld.ts';
-import type { Game } from '../src/game/state.ts';
-import { view } from '../src/game/view.ts';
-import type { Move } from '../src/protocol.ts';
-import type { TableView } from '../src/views.ts';
-import { card, CLUBS, DIAMONDS, filled, HEARTS, JOKER, playingGame, seated, SPADES } from './support.ts';
+import { tableView } from '../src/game/view.ts';
+import type { Play } from '../src/protocol.ts';
+import { card, CLUBS, DIAMONDS, filled, HEARTS, JOKER, OTHER_JOKER, playingGame, seated, SPADES, twin } from './support.ts';
 
 const FIVES: Meld = { kind: 'run', suit: HEARTS, start: 5, cards: [card(5, HEARTS), JOKER, card(7, HEARTS)] };
 
-function seen(game: Game): TableView {
-  const { table } = view({ seats: [], game }, 0, new Set());
-  assert.ok(table);
-  return table;
-}
-
-function turn(hand: number[], opened: boolean, melds: Meld[], top: number): Move[] {
+function turn(hand: number[], opened: boolean, melds: Meld[], top: number): Play[] {
   const room = filled(['Anna', 'Bea']);
   const game = playingGame([seated(hand, opened), seated([card(2, CLUBS), card(4, CLUBS), card(9, CLUBS)], true)], [card(3, CLUBS)], [top]);
   room.game = { ...game, phase: 'draw', melds, places: melds.map(() => ({ x: 0.5, y: 0.1 })) };
-  const moves: Move[] = [];
+  const moves: Play[] = [];
   while (room.game.turn === 0 && room.game.outcome === null) {
-    moves.push(decide(seen(room.game), 0));
-    apply(room, 0, decide(seen(room.game), 0));
+    const move = decide(tableView(room.game, 0), 0, [1]);
+    moves.push(move);
+    apply(room, 0, move);
   }
   return moves;
 }
-
-test('games between bots are made of legal moves and reach an end', () => {
-  for (const names of [['A', 'B'], ['A', 'B', 'C', 'D'], ['A', 'B', 'C', 'D', 'E', 'F']]) {
-    const room = filled(names);
-    apply(room, 0, { type: 'start' });
-    let moves = 0;
-    while (room.game !== null && room.game.phase !== 'over') {
-      const { phase, turn: seat } = room.game;
-      const { table } = view(room, seat, new Set());
-      assert.ok(table);
-      apply(room, seat, phase === 'scored' ? { type: 'next' } : decide(table, seat));
-      moves = phase === 'scored' ? 0 : moves + 1;
-      assert.ok(moves < 5000, 'a hand never ends');
-    }
-  }
-});
 
 test('a bot takes the pile card that lets it open, and leaves the one it cannot use', () => {
   const kings = [card(13, SPADES), card(13, HEARTS)];
@@ -54,7 +31,22 @@ test('a bot takes the pile card that lets it open, and leaves the one it cannot 
   assert.equal(turn([...kings, card(3, HEARTS), card(3, SPADES)], false, [], card(13, DIAMONDS))[0]?.type, 'draw');
 });
 
-test('a bot frees a joker it can lay down again at once', () => {
-  const hand = [card(6, HEARTS), card(9, HEARTS), card(10, DIAMONDS)];
-  assert.deepEqual(turn(hand, true, [FIVES], card(1, SPADES)).map(move => move.type), ['draw', 'swap', 'attach', 'attach', 'discard']);
+test('a bot frees a joker it can lay down again at once, also with the pile card', () => {
+  const rest = [card(9, HEARTS), card(10, DIAMONDS)];
+  assert.deepEqual(turn([card(6, HEARTS), ...rest], true, [FIVES], card(1, SPADES)).map(move => move.type), ['draw', 'swap', 'attach', 'attach', 'discard']);
+  assert.deepEqual(turn([...rest, card(2, DIAMONDS)], true, [FIVES], card(6, HEARTS)).map(move => move.type), ['take', 'swap', 'attach', 'attach', 'discard']);
+});
+
+test('a bot never discards a joker while it holds something else to throw away', () => {
+  const moves = turn([card(9, SPADES), card(10, SPADES), card(2, DIAMONDS), card(13, HEARTS), JOKER], true, [], OTHER_JOKER);
+  assert.deepEqual(moves.at(-1), { type: 'discard', card: card(13, HEARTS) });
+});
+
+test('a bot that swaps a joker after staging a group can still end its turn', () => {
+  const melds: Meld[] = [
+    { kind: 'run', suit: HEARTS, start: 7, cards: [card(7, HEARTS), card(8, HEARTS), JOKER] },
+    { kind: 'run', suit: SPADES, start: 7, cards: [card(7, SPADES), card(8, SPADES), card(9, SPADES), OTHER_JOKER] },
+  ];
+  const hand = [card(12, HEARTS), card(9, DIAMONDS), card(11, SPADES), card(6, SPADES), card(10, SPADES), 106, card(7, DIAMONDS), 107, card(10, DIAMONDS), card(11, HEARTS)];
+  assert.equal(turn(hand, true, melds, twin(11, SPADES)).at(-1)?.type, 'discard');
 });

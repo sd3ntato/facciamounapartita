@@ -14,10 +14,9 @@ export function addBot(room: Room): void {
   room.seats.push({ name: freeName(room), token: token(), account: null, bot: true });
 }
 
-export function dismissBot(room: Room, seat: number): void {
+export function dismissBot(room: Room, name: string): void {
   refuse(room.game !== null, 'la partita è già iniziata');
-  refuse(room.seats[seat]?.bot !== true, 'lì non c’è un bot');
-  room.seats.splice(seat, 1);
+  room.seats = room.seats.filter(seat => !seat.bot || seat.name !== name);
 }
 
 export function botTurn(room: Room): number | null {

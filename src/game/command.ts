@@ -16,7 +16,7 @@ export function sit(draft: Room, seat: number | null, order: Seating, account: s
 export function apply(draft: Room, seat: number | null, move: Move): void {
   const mover = present(seat, 'prima siediti al tavolo');
   if (move.type === 'bot') addBot(draft);
-  else if (move.type === 'dismiss') dismissBot(draft, move.seat);
+  else if (move.type === 'dismiss') dismissBot(draft, move.name);
   else perform(draft, mover, move);
 }
 

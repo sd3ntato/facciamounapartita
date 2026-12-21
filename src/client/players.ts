@@ -23,17 +23,17 @@ export function renderPlayers(view: View, table: TableView): void {
   fill('me', view, table, view.you === null ? [] : [view.you]);
 }
 
-function dismissal(seat: number): HTMLButtonElement {
+function dismissal(name: string): HTMLButtonElement {
   const button = make('button', 'link quiet small', 'togli');
   button.type = 'button';
-  button.addEventListener('click', () => { send({ type: 'dismiss', seat }); });
+  button.addEventListener('click', event => { if (event.detail < 2) send({ type: 'dismiss', name }); });
   return button;
 }
 
 export function renderWaiting(view: View): void {
   element('waiting', HTMLOListElement).replaceChildren(...view.seats.map((seat, index) => {
     const item = make('li', seat.online ? '' : 'offline', seatStatus(view, index));
-    if (seat.bot && view.you !== null) item.append(' ', dismissal(index));
+    if (seat.bot && view.you !== null) item.append(' ', dismissal(seat.name));
     return item;
   }));
 }

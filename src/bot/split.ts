@@ -39,5 +39,5 @@ export function splitter(values: Values): (hand: readonly number[]) => Split {
     known.set(key, best);
     return best;
   };
-  return hand => split([...hand].sort((a, b) => a - b));
+  return split;
 }
