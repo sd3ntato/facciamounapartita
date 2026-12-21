@@ -1,6 +1,6 @@
 import { offset } from './offset.ts';
 
-const FLIGHT = 400;
+export const FLIGHT = 400;
 const SETTLE = 200;
 const FLIGHT_ID = 'flight';
 

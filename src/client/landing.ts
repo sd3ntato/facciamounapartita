@@ -3,7 +3,9 @@ import type { View } from '../views.ts';
 import type { Arrival } from './arrival.ts';
 import type { Departure } from './departure.ts';
 import { element } from './dom.ts';
-import { launch } from './motion.ts';
+import type { Cue } from './cues.ts';
+import { FLIGHT, launch } from './motion.ts';
+import { sound } from './sounds.ts';
 
 const STAGGER = 160;
 
@@ -24,9 +26,18 @@ export function land({ seat, from, card }: Arrival, view: View): void {
   launch(landed, source.getBoundingClientRect(), 0);
 }
 
-export function departing(leaving: readonly Departure[]): () => void {
+function landing(count: number): number {
+  return count === 0 ? 0 : (count - 1) * STAGGER + FLIGHT;
+}
+
+export function landings(leaving: readonly Departure[], heard: readonly Cue[]): () => void {
   const sources = leaving.map(({ seat }) => measured(fanOf(seat)));
   return () => {
-    leaving.forEach(({ card, to }, index) => { launch(`#${to} [data-card="${String(card)}"]`, entry(sources, index, 'card source'), index * STAGGER); });
+    leaving.forEach(({ card, to }, index) => {
+      launch(`#${to} [data-card="${String(card)}"]`, entry(sources, index, 'card source'), index * STAGGER);
+      sound([to === 'pile' ? 'discard' : 'meld'], index * STAGGER + FLIGHT);
+    });
+    const rest = leaving.length === 0 ? heard : heard.filter(cue => cue !== 'meld' && cue !== 'discard');
+    sound(rest, landing(leaving.length));
   };
 }
