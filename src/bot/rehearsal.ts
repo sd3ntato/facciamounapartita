@@ -29,7 +29,7 @@ function imagined(table: TableView, seat: number): Game {
 }
 
 export function finishes(table: TableView, seat: number, next: (table: TableView, seat: number, watching: readonly number[]) => Play | null): boolean {
-  const room: Room = { seats: [], game: imagined(table, seat) };
+  const room: Room = { size: 4, seats: [], game: imagined(table, seat) };
   perform(room, seat, { type: 'take' });
   for (let step = 0; step < MOST_MOVES; step += 1) {
     if (room.game?.turn !== seat || room.game.outcome !== null) return true;

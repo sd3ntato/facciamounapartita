@@ -1,7 +1,8 @@
 import { DECK } from '../game/cards.ts';
 import { invalid } from '../game/errors.ts';
+import { type Size, SIZES } from '../game/room.ts';
 import { type Draft, type Place, REACH } from '../game/state.ts';
-import type { Pointer, Zone } from '../protocol.ts';
+import type { Pointer, Zone } from '../pointers.ts';
 
 const MAX_KEY = 1_000_000;
 const ZONES: readonly Zone[] = ['table', 'hand'];
@@ -14,6 +15,12 @@ export function record(value: unknown): Record<string, unknown> {
 export function below(value: unknown, limit: number): number {
   if (typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value >= limit) throw invalid();
   return value;
+}
+
+export function size(value: unknown): Size {
+  const found = SIZES.find(known => known === value);
+  if (found === undefined) throw invalid();
+  return found;
 }
 
 export function list<T>(value: unknown, limit: number, item: (entry: unknown) => T): T[] {

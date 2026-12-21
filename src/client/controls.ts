@@ -1,6 +1,6 @@
 import { send } from './channel.ts';
 import { element } from './dom.ts';
-import { newTable, openTable, tableLink } from './link.ts';
+import { openTable, tableLink } from './link.ts';
 import { lastTable, saveName, savedGrant } from './memory.ts';
 import { changed, store } from './store.ts';
 
@@ -15,7 +15,6 @@ async function copyLink(): Promise<void> {
 }
 
 export function wire(): void {
-  click('create', newTable);
   element('title', HTMLHeadingElement).addEventListener('click', () => { element('glyph', HTMLImageElement).classList.toggle('shown'); });
   click('return', () => {
     const code = lastTable();

@@ -1,18 +1,18 @@
 import { botTurn } from '../game/bots.ts';
-import type { Room } from '../game/room.ts';
+import { MAX_SEATS, type Room } from '../game/room.ts';
 
 const KEY = 'room';
 const IDLE = 7 * 24 * 60 * 60 * 1000;
 const PACE = 900;
 
 export function emptyRoom(): Room {
-  return { seats: [], game: null };
+  return { size: MAX_SEATS, seats: [], game: null };
 }
 
 export async function load(storage: DurableObjectStorage): Promise<Room> {
-  const room = await storage.get<Room>(KEY) ?? emptyRoom();
+  const room = { ...emptyRoom(), ...await storage.get<Room>(KEY) };
   if (room.game !== null) room.game.places = Object.values(room.game.places);
-  room.seats = room.seats.map(seat => Object.assign({ bot: false }, seat));
+  room.seats = room.seats.map(seat => Object.assign({ bot: false, covered: false }, seat));
   return room;
 }
 

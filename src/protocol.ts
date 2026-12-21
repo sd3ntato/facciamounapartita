@@ -1,7 +1,12 @@
+import type { Size } from './game/room.ts';
 import type { Draft, Place } from './game/state.ts';
+import type { Pointer } from './pointers.ts';
 import type { View } from './views.ts';
 
-export type Lobby = { readonly type: 'bot' } | { readonly type: 'dismiss'; readonly name: string };
+export type Lobby =
+  | { readonly type: 'bot' }
+  | { readonly type: 'dismiss'; readonly name: string }
+  | { readonly type: 'size'; readonly size: Size };
 
 export type Play =
   | { readonly type: 'start' }
@@ -21,19 +26,10 @@ export type Seating =
 
 export type Move = Lobby | Play;
 
-export type Command = Move | Seating;
+export type Command = Move | Seating | { readonly type: 'cover' };
 
 export function fleeting(move: Move): boolean {
   return (move.type === 'place' || move.type === 'stage') && move.live;
-}
-
-export type Zone = 'table' | 'hand';
-
-export interface Pointer {
-  readonly zone: Zone;
-  readonly x: number;
-  readonly y: number;
-  readonly carrying: boolean;
 }
 
 export type Inbound = Command | { readonly type: 'cursor'; readonly pointer: Pointer };

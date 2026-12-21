@@ -1,3 +1,12 @@
+export type Zone = 'table' | 'hand';
+
+export interface Pointer {
+  readonly zone: Zone;
+  readonly x: number;
+  readonly y: number;
+  readonly carrying: boolean;
+}
+
 export const POINTER_COLORS = ['#c8643c', '#3f7fbf', '#4f9a5a', '#9a5fb0'] as const;
 
 export const HOTSPOT = '4 3';

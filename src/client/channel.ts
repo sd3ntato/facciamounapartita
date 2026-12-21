@@ -1,4 +1,5 @@
-import type { Command, Pointer } from '../protocol.ts';
+import type { Pointer } from '../pointers.ts';
+import type { Command } from '../protocol.ts';
 import type { Connection } from './socket.ts';
 import { store } from './store.ts';
 

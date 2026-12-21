@@ -22,6 +22,7 @@ button:disabled{color:#ccc;cursor:default}
 .page a{color:inherit}
 #note{min-height:1.5em;padding:0 16px 24px;text-align:center}
 #home{flex:1;width:min(340px,100%);justify-content:center;align-items:center;text-align:center}
+.steps{display:flex;flex-direction:column;align-items:center;gap:10px}
 #glyph{position:fixed;inset:0;z-index:-1;margin:auto;width:min(660px,100vw);height:auto;opacity:0;transform:scale(.9);filter:blur(4px);transition:opacity 10s ease-in,transform 10s ease-in,filter 10s ease-in;pointer-events:none}
 #glyph.shown{opacity:1;transform:none;filter:none}
 #waiting li{display:inline-block;margin-right:18px}

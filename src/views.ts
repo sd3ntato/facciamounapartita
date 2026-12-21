@@ -1,4 +1,5 @@
 import type { Meld } from './game/meld.ts';
+import type { Size } from './game/room.ts';
 import type { Draft, Outcome, Phase, Place } from './game/state.ts';
 
 export interface SeatView {
@@ -31,6 +32,7 @@ export interface TableView {
 
 export interface View {
   readonly you: number | null;
+  readonly size: Size;
   readonly seats: readonly SeatView[];
   readonly table: TableView | null;
 }

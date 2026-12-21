@@ -1,4 +1,4 @@
-import { token, TOKEN_PATTERN } from '../game/random.ts';
+import { TOKEN_PATTERN } from '../game/random.ts';
 
 export function tableCode(): string | null {
   const code = location.hash.slice(1);
@@ -9,15 +9,19 @@ export function openTable(code: string): void {
   location.hash = code;
 }
 
-export function newTable(): void {
-  openTable(token());
-}
-
 export function tableLink(): string {
   return location.href;
 }
 
-export function socketUrl(code: string): string {
+function endpoint(path: string): string {
   const scheme = location.protocol === 'https:' ? 'wss:' : 'ws:';
-  return `${scheme}//${location.host}/api/tables/${code}`;
+  return `${scheme}//${location.host}/api/${path}`;
+}
+
+export function socketUrl(code: string): string {
+  return endpoint(`tables/${code}`);
+}
+
+export function queueUrl(): string {
+  return endpoint('queue');
 }
