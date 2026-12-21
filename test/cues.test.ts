@@ -6,7 +6,7 @@ import { discard } from '../src/game/discard.ts';
 import type { Game } from '../src/game/state.ts';
 import type { Suit } from '../src/game/cards.ts';
 import { tableView } from '../src/game/view.ts';
-import type { View } from '../src/views.ts';
+import type { TableView, View } from '../src/views.ts';
 import { card, CLUBS, HEARTS, playingGame, seated, SPADES } from './support.ts';
 
 function seen(game: Game, you: number): View {
@@ -38,4 +38,23 @@ test('closing a hand ends it, and the first view or a repaint is silent', () => 
   assert.deepEqual(cues(seen(before, 1), seen(closed, 1)), ['discard', 'end']);
   assert.deepEqual(cues(null, seen(before, 1)), []);
   assert.deepEqual(cues(seen(before, 1), seen(before, 1)), []);
+});
+
+test('cards go down with a sound when they are staged, not again when the turn ends', () => {
+  const drawn = structuredClone(start());
+  draw(drawn, 0);
+  const table = tableView(drawn, 1);
+  const cards = [card(9, CLUBS), card(9, SPADES), card(9, HEARTS)];
+  const staged: TableView = { ...table, draft: [{ key: 0, cards, at: { x: 0.5, y: 0.8 } }] };
+  const view = (shown: TableView): View => ({ you: 1, size: 2, seats: [], table: shown });
+  assert.deepEqual(cues(view(table), view(staged)), ['meld']);
+  const committed: TableView = { ...staged, phase: 'draw', turn: 1, draft: [], melds: [{ kind: 'set', rank: 9, cards }], discard: card(12, CLUBS) };
+  assert.deepEqual(cues(view(staged), view(committed)), ['discard', 'turn']);
+});
+
+test('putting back a card taken from the pile is silent', () => {
+  const table = tableView(start(), 0);
+  const taken = { ...table, phase: 'play' as const, discard: null, taken: card(7, HEARTS) };
+  const back = { ...table, phase: 'draw' as const };
+  for (const you of [0, 1]) assert.deepEqual(cues({ you, size: 2, seats: [], table: taken }, { you, size: 2, seats: [], table: back }), []);
 });
