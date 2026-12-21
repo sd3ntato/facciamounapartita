@@ -3,13 +3,13 @@ import { makeMeld } from '../game/combine.ts';
 import { type Meld, meldPoints, represented, SHORTEST_MELD } from '../game/meld.ts';
 import type { Draft, Place } from '../game/state.ts';
 import type { TableView } from '../views.ts';
-import { placePiles } from './area.ts';
 import { send } from './channel.ts';
-import { element, make } from './dom.ts';
-import { back, face } from './face.ts';
+import { make } from './dom.ts';
+import { face } from './face.ts';
 import { ownCard } from './hand.ts';
 import { restage } from './intents.ts';
 import { arrange, groupKey, type Item, meldKey, placeOf } from './layout.ts';
+import { renderPiles } from './piles.ts';
 import { slidable } from './slide.ts';
 import { marked } from './spots.ts';
 import { store } from './store.ts';
@@ -40,14 +40,7 @@ function pending(group: Draft, index: number, own: boolean, taken: number | null
 
 export function renderBoard(table: TableView, mine: boolean, seated: boolean): void {
   const drafts = mine ? store.staged : table.draft;
-  const drawing = mine && table.phase === 'draw';
-  const stock = element('stock', HTMLButtonElement);
-  stock.replaceChildren(back(), make('span', '', `tallone ${String(table.stock)}`));
-  stock.disabled = !drawing;
-  const pile = element('pile', HTMLButtonElement);
-  pile.replaceChildren(table.discard === null ? make('span', 'slot', '') : face(table.discard, null), make('span', '', 'pozzo'));
-  pile.disabled = !drawing;
-  placePiles();
+  renderPiles(table, mine && table.phase === 'draw');
   arrange([
     ...table.melds.map((meld, index): Item => {
       const at = placeOf(table, index);

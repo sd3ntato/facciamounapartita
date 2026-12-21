@@ -14,6 +14,7 @@ export function tableView(game: Game, seat: number | null): TableView {
     places: game.places,
     draft: game.draft,
     discard: game.discard.at(-1) ?? null,
+    beneath: game.discard.at(-2) ?? null,
     stock: game.stock.length,
     taken: game.taken?.card ?? null,
     outcome: game.outcome,

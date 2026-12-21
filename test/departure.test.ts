@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { breakContinuity, previous } from '../src/client/continuity.ts';
 import { departures } from '../src/client/departure.ts';
 import type { TableView, View } from '../src/views.ts';
 
-const TABLE: TableView = { phase: 'play', turn: 1, players: [], hand: null, melds: [], places: [], draft: [], discard: 7, stock: 40, taken: null, outcome: null, winner: null };
+const TABLE: TableView = { phase: 'play', turn: 1, players: [], hand: null, melds: [], places: [], draft: [], discard: 7, beneath: null, stock: 40, taken: null, outcome: null, winner: null };
 
 function seen(table: TableView, bot: boolean): View {
   return { you: 0, size: 2, seats: [{ name: 'Anna', online: true, bot: false }, { name: 'Bot', online: true, bot }], table };
@@ -21,4 +22,13 @@ test('people, the first view and the draw phase move nothing', () => {
   assert.deepEqual(departures(seen(TABLE, false), seen(passed, false)), []);
   assert.deepEqual(departures(null, seen(passed, true)), []);
   assert.deepEqual(departures(seen({ ...TABLE, phase: 'draw' }, true), seen({ ...TABLE, discard: null }, true)), []);
+});
+
+test('after a reconnection the first view starts afresh', () => {
+  const view = seen(TABLE, true);
+  breakContinuity();
+  assert.equal(previous(view), null);
+  assert.equal(previous(view), view);
+  breakContinuity();
+  assert.equal(previous(view), null);
 });
