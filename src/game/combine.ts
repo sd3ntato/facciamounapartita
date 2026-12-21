@@ -1,4 +1,4 @@
-import { card, isPlain } from './cards.ts';
+import { card, isJoker, isPlain } from './cards.ts';
 import type { Meld } from './meld.ts';
 import { extendRun, makeRun, positions } from './runs.ts';
 import { makeSet } from './sets.ts';
@@ -20,7 +20,7 @@ function replaces(meld: Meld, index: number, id: number): boolean {
 }
 
 export function swapJoker(meld: Meld, id: number): Meld | null {
-  const index = meld.cards.findIndex(held => card(held).kind === 'joker');
+  const index = meld.cards.findIndex(isJoker);
   if (index < 0 || !replaces(meld, index, id)) return null;
   return { ...meld, cards: meld.cards.map((held, at) => (at === index ? id : held)) };
 }

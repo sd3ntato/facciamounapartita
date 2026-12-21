@@ -1,6 +1,7 @@
 import { TOKEN_PATTERN } from '../game/random.ts';
 import { myStats, openSession } from './api.ts';
 import type { Env } from './env.ts';
+import { callerOf } from './requests.ts';
 
 export { Table } from './table.ts';
 
@@ -11,9 +12,7 @@ function refusal(status: number, text: string): Response {
 }
 
 async function limited(request: Request, env: Env): Promise<boolean> {
-  const address = request.headers.get('CF-Connecting-IP');
-  if (address === null) throw new Error('CF-Connecting-IP is missing');
-  const { success } = await env.LIMITER.limit({ key: address });
+  const { success } = await env.LIMITER.limit({ key: callerOf(request) });
   return !success;
 }
 

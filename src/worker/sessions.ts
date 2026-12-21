@@ -1,7 +1,8 @@
-import { createRemoteJWKSet, errors, jwtVerify, SignJWT } from 'jose';
+import { createRemoteJWKSet, jwtVerify, SignJWT } from 'jose';
 import { GameError } from '../game/errors.ts';
 import { GOOGLE_CLIENT_ID } from '../google.ts';
 import type { Grant, Seating } from '../protocol.ts';
+import { checked } from './verified.ts';
 
 const GOOGLE_KEYS = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'));
 const GOOGLE_ISSUERS = ['https://accounts.google.com', 'accounts.google.com'];
@@ -20,15 +21,6 @@ export interface Identity {
 export function sessionKey(secret: string | undefined): Uint8Array {
   if (secret === undefined || secret.length < MIN_SECRET) throw new Error('SESSION_SECRET is missing or too short');
   return new TextEncoder().encode(secret);
-}
-
-async function checked<T>(verification: Promise<T>, refusal: string): Promise<T> {
-  try {
-    return await verification;
-  } catch (error) {
-    if (error instanceof errors.JOSEError && !(error instanceof errors.JWKSTimeout)) throw new GameError(refusal);
-    throw error;
-  }
 }
 
 export async function fromGoogle(credential: string): Promise<Identity> {

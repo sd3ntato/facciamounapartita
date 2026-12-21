@@ -13,11 +13,13 @@ const timers = new Map<number, ReturnType<typeof setTimeout>>();
 function cursorOf(seat: number, name: string): HTMLElement {
   const layer = element('cursors', HTMLElement);
   const found = layer.querySelector<HTMLElement>(`[data-seat="${String(seat)}"]`);
-  if (found !== null) return found;
+  if (found?.dataset.name === name) return found;
+  found?.remove();
   const color = POINTER_COLORS[seat];
   if (color === undefined) throw new Error(`seat ${String(seat)} has no pointer colour`);
   const cursor = make('div', 'cursor', '');
   cursor.dataset.seat = String(seat);
+  cursor.dataset.name = name;
   cursor.style.setProperty('--color', color);
   const arrow = make('img', 'arrow', '');
   arrow.src = pointerFile(seat);

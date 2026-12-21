@@ -12,7 +12,10 @@ export interface Slide {
   readonly top: number;
   readonly send: (at: Place, live: boolean) => void;
   sent: number;
+  moved: boolean;
 }
+
+export const THRESHOLD = 6;
 
 export function follow(active: Slide, event: PointerEvent, held: boolean): Place | null {
   const item = document.querySelector<HTMLElement>(`[data-key="${active.key}"]`);

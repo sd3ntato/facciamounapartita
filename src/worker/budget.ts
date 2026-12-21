@@ -7,14 +7,17 @@ interface Spending {
   count: number;
 }
 
-const spent = new Map<string, Spending>();
+export class Budget {
+  private readonly spent = new Map<string, Spending>();
 
-export function overspent(address: string, now: number): boolean {
-  const used = spent.get(address);
-  if (used === undefined || now - used.start >= WINDOW) {
-    spent.set(address, { start: now, count: 1 });
+  overspent(address: string, now: number): boolean {
+    const used = this.spent.get(address);
+    if (used !== undefined && now - used.start < WINDOW) {
+      used.count += 1;
+      return used.count > PER_WINDOW;
+    }
+    for (const [key, old] of this.spent) if (now - old.start >= WINDOW) this.spent.delete(key);
+    this.spent.set(address, { start: now, count: 1 });
     return false;
   }
-  used.count += 1;
-  return used.count > PER_WINDOW;
 }

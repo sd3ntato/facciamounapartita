@@ -8,7 +8,9 @@ export function emptyRoom(): Room {
 }
 
 export async function load(storage: DurableObjectStorage): Promise<Room> {
-  return await storage.get<Room>(KEY) ?? emptyRoom();
+  const room = await storage.get<Room>(KEY) ?? emptyRoom();
+  if (room.game !== null) room.game.places = Object.values(room.game.places);
+  return room;
 }
 
 export async function save(storage: DurableObjectStorage, room: Room): Promise<void> {

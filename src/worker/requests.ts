@@ -22,6 +22,12 @@ export async function credentialOf(request: Request): Promise<string> {
   return jwt(record(body).credential);
 }
 
+export function callerOf(request: Request): string {
+  const address = request.headers.get('CF-Connecting-IP');
+  if (address === null) throw new Error('CF-Connecting-IP is missing');
+  return address;
+}
+
 export function bearer(request: Request): string {
   const header = request.headers.get('Authorization');
   if (!header?.startsWith(BEARER)) throw new Refused(401, 'missing session');

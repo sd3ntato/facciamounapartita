@@ -1,9 +1,8 @@
 import { hover, lower, raise } from './ghost.ts';
 import { drop, type Target } from './intents.ts';
 import { type Spot, spotAt } from './spots.ts';
+import { THRESHOLD } from './sliding.ts';
 import { changed } from './store.ts';
-
-const THRESHOLD = 6;
 
 interface Lift {
   readonly id: number;

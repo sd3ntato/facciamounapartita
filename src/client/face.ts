@@ -1,4 +1,4 @@
-import { card } from '../game/cards.ts';
+import { card, isJoker } from '../game/cards.ts';
 import { make } from './dom.ts';
 
 const SUIT_NAMES = ['picche', 'cuori', 'quadri', 'fiori'] as const;
@@ -27,7 +27,7 @@ function picture(id: number): HTMLImageElement {
 export function face(id: number, represents: number | null): HTMLSpanElement {
   const shown = make('span', 'card', '');
   shown.append(picture(id));
-  if (represents !== null && card(id).kind === 'joker') shown.append(make('small', 'stands', rankName(represents)));
+  if (represents !== null && isJoker(id)) shown.append(make('small', 'stands', rankName(represents)));
   return shown;
 }
 

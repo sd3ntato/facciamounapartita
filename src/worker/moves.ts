@@ -3,6 +3,7 @@ import type { Room } from '../game/room.ts';
 import { vacate } from '../game/seats.ts';
 import { fleeting, type Move, type Seating } from '../protocol.ts';
 import { count } from './accounts.ts';
+import type { Budget } from './budget.ts';
 import { afford, altered } from './costs.ts';
 import type { Env } from './env.ts';
 import { save } from './keeping.ts';
@@ -14,6 +15,7 @@ export interface Board {
   room: Room;
   readonly storage: DurableObjectStorage;
   readonly sockets: Sockets;
+  readonly budget: Budget;
   readonly env: Env;
 }
 
