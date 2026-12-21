@@ -13,7 +13,11 @@ export type Move =
   | { readonly type: 'place'; readonly meld: number; readonly at: Place }
   | { readonly type: 'discard'; readonly card: number };
 
-export type Command = Move | { readonly type: 'join'; readonly name: string; readonly token: string | null };
+export type Seating =
+  | { readonly type: 'join'; readonly name: string; readonly session: string | null }
+  | { readonly type: 'resume'; readonly token: string | null; readonly session: string | null };
+
+export type Command = Move | Seating;
 
 export type Zone = 'table' | 'hand';
 
@@ -33,3 +37,15 @@ export type Message =
   | { readonly type: 'error'; readonly message: string };
 
 export const MAX_MESSAGE = 2048;
+
+export interface Grant {
+  readonly session: string;
+  readonly expires: number;
+  readonly name: string | null;
+}
+
+export interface Stats {
+  readonly played: number;
+  readonly won: number;
+  readonly closed: number;
+}

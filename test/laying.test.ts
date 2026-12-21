@@ -19,8 +19,8 @@ test('a discard lays the staged groups where they were placed', () => {
   game.phase = 'play';
   const short = structuredClone(room);
   apply(short, 0, { type: 'stage', groups: [{ key: 0, cards: kings, at: CORNER }] });
-  assert.throws(() => apply(short, 0, { type: 'discard', card: card(7, HEARTS) }), /40 punti/);
-  assert.throws(() => apply(room, 0, { type: 'stage', groups: [{ key: 0, cards: [card(5, CLUBS)], at: CORNER }] }), /non sono in mano/);
+  assert.throws(() => { apply(short, 0, { type: 'discard', card: card(7, HEARTS) }); }, /40 punti/);
+  assert.throws(() => { apply(room, 0, { type: 'stage', groups: [{ key: 0, cards: [card(5, CLUBS)], at: CORNER }] }); }, /non sono in mano/);
   apply(room, 0, { type: 'stage', groups: [{ key: 0, cards: run, at: CORNER }, { key: 1, cards: kings, at: MIDDLE }] });
   apply(room, 0, { type: 'discard', card: card(7, HEARTS) });
   assert.deepEqual([game.melds.length, game.turn, player.hand, game.draft], [2, 1, [card(2, DIAMONDS)], []]);

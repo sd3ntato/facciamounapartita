@@ -20,5 +20,13 @@
   "durable_objects": {
     "bindings": [{ "name": "TABLES", "class_name": "Table" }]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Table"] }]
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Table"] }],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "scala40",
+      "database_id": "8bb00412-ba71-47c8-b4e4-c09a853db542",
+      "migrations_dir": "migrations"
+    }
+  ]
 }

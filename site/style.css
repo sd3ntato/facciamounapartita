@@ -10,6 +10,8 @@ button{cursor:pointer}
 button:disabled{color:#ccc;cursor:default}
 .quiet,#note{color:#aaa}
 .small{font-size:12px}
+#account{position:fixed;top:12px;right:16px;margin:0;display:flex;gap:8px;align-items:center}
+.link{padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline}
 .quiet a{color:inherit}
 #sit{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #sit .small{flex-basis:100%}

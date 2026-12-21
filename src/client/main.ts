@@ -5,13 +5,14 @@ import { wire } from './controls.ts';
 import { showCursor } from './cursors.ts';
 import { wireDrag } from './drag.ts';
 import { socketUrl, tableCode } from './link.ts';
-import { saveSeat, savedName, savedSeat } from './memory.ts';
+import { saveSeat, savedGrant, savedName, savedSeat } from './memory.ts';
 import { paint } from './screens.ts';
 import { Connection } from './socket.ts';
 import { receive, rejected } from './receive.ts';
 import { wireSlide } from './slide.ts';
 import { onChange } from './store.ts';
 import { wireCursor } from './sharing.ts';
+import { wireAccount } from './signin.ts';
 
 function listen(code: string, message: Message): void {
   if (message.type === 'seat') saveSeat(code, message.token);
@@ -20,10 +21,10 @@ function listen(code: string, message: Message): void {
   if (message.type === 'cursor') showCursor(message.seat, message.pointer);
 }
 
-function join(code: string, connection: Connection): void {
+function resume(code: string, connection: Connection): void {
   const token = savedSeat(code);
-  const name = savedName();
-  if (token !== null && name !== null) connection.send({ type: 'join', name, token });
+  const session = savedGrant()?.session ?? null;
+  if (token !== null || session !== null) connection.send({ type: 'resume', token, session });
 }
 
 addEventListener('hashchange', () => { location.reload(); });
@@ -33,9 +34,10 @@ wireDrag();
 wireSlide();
 wireCursor();
 element('name', HTMLInputElement).value = savedName() ?? '';
+wireAccount();
 const code = tableCode();
 if (code !== null) {
-  const connection = new Connection(socketUrl(code), message => { listen(code, message); }, () => { join(code, connection); });
+  const connection = new Connection(socketUrl(code), message => { listen(code, message); }, () => { resume(code, connection); });
   useConnection(connection);
   connection.open();
 }

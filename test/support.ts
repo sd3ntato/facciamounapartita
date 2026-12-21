@@ -1,5 +1,5 @@
 import type { Suit } from '../src/game/cards.ts';
-import { apply } from '../src/game/command.ts';
+import { sit } from '../src/game/command.ts';
 import type { Room } from '../src/game/room.ts';
 import type { Game, Player } from '../src/game/state.ts';
 
@@ -31,6 +31,6 @@ export function playingGame(players: Player[], stock: number[], discard: number[
 
 export function filled(names: string[]): Room {
   const room: Room = { seats: [], game: null };
-  for (const name of names) apply(room, null, { type: 'join', name, token: null });
+  for (const name of names) sit(room, null, { type: 'join', name, session: null }, null);
   return room;
 }

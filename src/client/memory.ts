@@ -1,3 +1,7 @@
+import type { Grant } from '../protocol.ts';
+import { grantOf } from './shapes.ts';
+
+const SESSION_KEY = 'scala40-session';
 const NAME_KEY = 'scala40-name';
 
 function seatKey(code: string): string {
@@ -18,4 +22,21 @@ export function savedName(): string | null {
 
 export function saveName(name: string): void {
   localStorage.setItem(NAME_KEY, name);
+}
+
+export function savedGrant(): Grant | null {
+  const text = localStorage.getItem(SESSION_KEY);
+  if (text === null) return null;
+  const grant = grantOf(JSON.parse(text));
+  if (grant.expires * 1000 > Date.now()) return grant;
+  forgetGrant();
+  return null;
+}
+
+export function saveGrant(grant: Grant): void {
+  localStorage.setItem(SESSION_KEY, JSON.stringify(grant));
+}
+
+export function forgetGrant(): void {
+  localStorage.removeItem(SESSION_KEY);
 }

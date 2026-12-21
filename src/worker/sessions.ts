@@ -1,0 +1,49 @@
+import { createRemoteJWKSet, errors, jwtVerify, SignJWT } from 'jose';
+import { GameError } from '../game/errors.ts';
+import { GOOGLE_CLIENT_ID } from '../google.ts';
+import type { Grant } from '../protocol.ts';
+
+const GOOGLE_KEYS = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'));
+const GOOGLE_ISSUERS = ['https://accounts.google.com', 'accounts.google.com'];
+const ISSUER = 'scala40';
+const ALGORITHM = 'HS256';
+const LIFETIME = 30 * 24 * 60 * 60;
+const MIN_SECRET = 32;
+
+export interface Identity {
+  readonly account: string;
+  readonly name: string | null;
+}
+
+export function sessionKey(secret: string | undefined): Uint8Array {
+  if (secret === undefined || secret.length < MIN_SECRET) throw new Error('SESSION_SECRET is missing or too short');
+  return new TextEncoder().encode(secret);
+}
+
+async function checked<T>(verification: Promise<T>, refusal: string): Promise<T> {
+  try {
+    return await verification;
+  } catch (error) {
+    if (error instanceof errors.JOSEError && !(error instanceof errors.JWKSTimeout)) throw new GameError(refusal);
+    throw error;
+  }
+}
+
+export async function fromGoogle(credential: string): Promise<Identity> {
+  const { payload } = await checked(jwtVerify(credential, GOOGLE_KEYS, { issuer: GOOGLE_ISSUERS, audience: GOOGLE_CLIENT_ID, algorithms: ['RS256'] }), 'accesso con Google non valido');
+  if (typeof payload.sub !== 'string') throw new GameError('accesso con Google non valido');
+  const name = typeof payload.given_name === 'string' ? payload.given_name : null;
+  return { account: payload.sub, name };
+}
+
+export async function issue(identity: Identity, key: Uint8Array): Promise<Grant> {
+  const expires = Math.floor(Date.now() / 1000) + LIFETIME;
+  const session = await new SignJWT().setProtectedHeader({ alg: ALGORITHM }).setIssuer(ISSUER).setSubject(identity.account).setIssuedAt().setExpirationTime(expires).sign(key);
+  return { session, expires, name: identity.name };
+}
+
+export async function accountOf(session: string, key: Uint8Array): Promise<string> {
+  const { payload } = await checked(jwtVerify(session, key, { issuer: ISSUER, algorithms: [ALGORITHM] }), 'accesso scaduto, rientra con Google');
+  if (typeof payload.sub !== 'string') throw new GameError('accesso scaduto, rientra con Google');
+  return payload.sub;
+}

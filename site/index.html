@@ -3,18 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; connect-src 'self' https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Scala 40 – gioca online con gli amici</title>
 <meta name="description" content="Scala 40 gratis online: crea un tavolo, manda il link agli amici e giocate subito, senza registrazione.">
 <meta name="google-site-verification" content="eNxUn5bImkXpbhLeAKM2wArkxlOI5FvhY0BYW-qdft4">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<p id="account" class="quiet small"><button id="signin" type="button" class="link">accedi con Google</button><span id="gsi" hidden></span><span id="who"></span> <button id="signout" type="button" class="link" hidden>esci</button></p>
 <main id="home" hidden>
 <h1>scala 40</h1>
 <p class="quiet">crea un tavolo e manda il link agli amici</p>
 <p><button id="create" type="button">nuovo tavolo</button></p>
-<p class="quiet small">niente cookie e niente registrazione · <a href="/privacy">privacy</a></p>
+<p class="quiet small">niente cookie, accesso con Google facoltativo · <a href="/privacy">privacy</a></p>
 </main>
 <main id="lobby" hidden>
 <h1>scala 40</h1>

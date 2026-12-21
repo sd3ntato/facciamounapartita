@@ -1,14 +1,15 @@
-import type { Command } from '../protocol.ts';
+import type { Move, Seating } from '../protocol.ts';
 import { present, refuse } from './errors.ts';
-import { join, perform, type Room } from './room.ts';
+import { perform, type Room } from './room.ts';
+import { join, seatOf } from './seats.ts';
 
-export function apply(draft: Room, seat: number | null, order: Command): number | null {
-  if (order.type === 'join') {
-    refuse(seat !== null, 'sei già seduto al tavolo');
-    return join(draft, order.name, order.token);
-  }
-  perform(draft, present(seat, 'prima siediti al tavolo'), order);
-  return null;
+export function sit(draft: Room, seat: number | null, order: Seating, account: string | null): number | null {
+  refuse(seat !== null, 'sei già seduto al tavolo');
+  return order.type === 'join' ? join(draft, order.name, account) : seatOf(draft, order.token, account);
+}
+
+export function apply(draft: Room, seat: number | null, move: Move): void {
+  perform(draft, present(seat, 'prima siediti al tavolo'), move);
 }
 
 export function secretOf(room: Room, seat: number): string {

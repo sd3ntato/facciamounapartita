@@ -1,7 +1,7 @@
 import { send } from './channel.ts';
 import { element } from './dom.ts';
 import { newTable, tableLink } from './link.ts';
-import { saveName } from './memory.ts';
+import { saveName, savedGrant } from './memory.ts';
 import { changed, store } from './store.ts';
 
 function click(id: string, action: () => void): void {
@@ -33,6 +33,6 @@ export function wire(): void {
     event.preventDefault();
     const name = element('name', HTMLInputElement).value.trim();
     saveName(name);
-    send({ type: 'join', name, token: null });
+    send({ type: 'join', name, session: savedGrant()?.session ?? null });
   });
 }

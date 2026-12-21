@@ -5,12 +5,12 @@ import { draw, take, undo } from './draw.ts';
 import { present, refuse } from './errors.ts';
 import { attach, swap } from './play.ts';
 import { commit, place, stage } from './staging.ts';
-import { token } from './random.ts';
 import type { Game } from './state.ts';
 
 export interface Seat {
   readonly name: string;
   readonly token: string;
+  readonly account: string | null;
 }
 
 export interface Room {
@@ -20,16 +20,6 @@ export interface Room {
 
 export const MAX_SEATS = 6;
 const MIN_PLAYERS = 2;
-
-export function join(room: Room, name: string, secret: string | null): number {
-  const returning = room.seats.findIndex(seat => seat.token === secret);
-  if (secret !== null && returning >= 0) return returning;
-  refuse(room.game !== null, 'la partita è già iniziata');
-  refuse(room.seats.length >= MAX_SEATS, 'il tavolo è pieno');
-  refuse(room.seats.some(seat => seat.name.toLowerCase() === name.toLowerCase()), 'quel nome è già al tavolo');
-  room.seats.push({ name, token: token() });
-  return room.seats.length - 1;
-}
 
 function play(game: Game, seat: number, move: Exclude<Move, { type: 'start' }>): Game {
   switch (move.type) {

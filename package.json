@@ -21,5 +21,8 @@
     "build": "node scripts/build.ts",
     "dev": "npm run build && wrangler dev",
     "deploy": "npm run build && wrangler deploy"
+  },
+  "dependencies": {
+    "jose": "^6.3.1"
   }
 }
