@@ -24,6 +24,7 @@ export interface TableView {
   readonly places: readonly Place[];
   readonly draft: readonly Draft[];
   readonly discard: number | null;
+  readonly beneath: number | null;
   readonly stock: number;
   readonly taken: number | null;
   readonly outcome: Outcome | null;

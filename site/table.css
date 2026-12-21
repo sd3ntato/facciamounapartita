@@ -36,3 +36,5 @@
 #left .fan{margin-left:calc(var(--half)*-1)}
 #right .fan{margin-right:calc(var(--half)*-1)}
 .back{display:block;box-sizing:border-box;aspect-ratio:180/262;border:1px solid #c3cdc6;border-radius:8%/5.5%;box-shadow:inset 0 0 0 2px #fff;background:repeating-linear-gradient(45deg,#8fa898 0 2px,#a9bfb1 2px 4px)}
+.stack{display:grid}
+.stack>*{grid-area:1/1}

@@ -1,5 +1,6 @@
 import type { Message } from '../protocol.ts';
 import { useConnection } from './channel.ts';
+import { breakContinuity } from './continuity.ts';
 import { showCursor } from './cursors.ts';
 import { socketUrl } from './link.ts';
 import { forgetSeat, saveSeat, savedGrant, savedSeat } from './memory.ts';
@@ -18,6 +19,7 @@ function listen(code: string, message: Message): void {
 }
 
 function resume(code: string, connection: Connection): void {
+  breakContinuity();
   const token = savedSeat(code);
   const session = savedGrant()?.session ?? null;
   if (token !== null || session !== null) {
