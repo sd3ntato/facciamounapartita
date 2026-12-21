@@ -1,7 +1,9 @@
 import type { Draft, Place } from './game/state.ts';
 import type { View } from './views.ts';
 
-export type Move =
+export type Lobby = { readonly type: 'bot' } | { readonly type: 'dismiss'; readonly seat: number };
+
+export type Play =
   | { readonly type: 'start' }
   | { readonly type: 'draw' }
   | { readonly type: 'take' }
@@ -16,6 +18,8 @@ export type Move =
 export type Seating =
   | { readonly type: 'join'; readonly name: string; readonly session: string | null }
   | { readonly type: 'resume'; readonly token: string | null; readonly session: string | null };
+
+export type Move = Lobby | Play;
 
 export type Command = Move | Seating;
 

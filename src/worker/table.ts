@@ -1,4 +1,5 @@
 import { DurableObject } from 'cloudflare:workers';
+import { botTurn } from '../game/bots.ts';
 import type { Board } from './board.ts';
 import { Budget } from './budget.ts';
 import type { Env } from './env.ts';
@@ -6,6 +7,7 @@ import { receive } from './inbox.ts';
 import { emptyRoom, load } from './keeping.ts';
 import { leave } from './moves.ts';
 import { callerOf } from './requests.ts';
+import { playBot } from './robot.ts';
 import { Sockets } from './sockets.ts';
 import { addressOf } from './wire.ts';
 
@@ -39,6 +41,9 @@ export class Table extends DurableObject<Env> {
 
   override alarm(): Promise<void> {
     return this.inTurn(async () => {
+      const seat = botTurn(this.board.room);
+      const [socket] = this.ctx.getWebSockets();
+      if (seat !== null) return playBot(this.board, seat, socket === undefined ? null : addressOf(this.ctx, socket));
       await this.ctx.storage.deleteAll();
       this.board.room = emptyRoom();
       this.board.sockets.closeAll();

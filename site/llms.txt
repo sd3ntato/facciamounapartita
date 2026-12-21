@@ -1,6 +1,6 @@
 # Scala 40
 
-> Scala 40 online, gratis, con gli amici: si crea un tavolo, si manda il link e si gioca subito dal browser, anche dal telefono, senza scaricare nulla. Da 2 a 6 giocatori.
+> Scala 40 online, gratis, con gli amici: si crea un tavolo, si manda il link e si gioca subito dal browser, anche dal telefono, senza scaricare nulla. Da 2 a 6 giocatori, amici o bot.
 
 ## Regole
 

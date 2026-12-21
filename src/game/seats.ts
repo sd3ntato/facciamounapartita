@@ -16,7 +16,7 @@ export function join(room: Room, name: string, account: string | null): number {
   refuse(room.game !== null, 'la partita è già iniziata');
   refuse(room.seats.length >= MAX_SEATS, 'il tavolo è pieno');
   refuse(room.seats.some(seat => seat.name.toLowerCase() === name.toLowerCase()), 'quel nome è già al tavolo');
-  room.seats.push({ name, token: token(), account });
+  room.seats.push({ name, token: token(), account, bot: false });
   return room.seats.length - 1;
 }
 
@@ -37,5 +37,6 @@ export function resume(room: Room, secret: string | null, account: string | null
 
 export function vacate(room: Room, held: (seat: number) => boolean): void {
   if (room.game !== null) return;
-  for (let seat = room.seats.length - 1; seat >= 0; seat -= 1) if (!held(seat)) room.seats.splice(seat, 1);
+  room.seats = room.seats.filter((seat, index) => seat.bot || held(index));
+  if (room.seats.every(seat => seat.bot)) room.seats = [];
 }

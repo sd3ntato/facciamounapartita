@@ -6,7 +6,11 @@ export function altered(before: Room, after: Room): boolean {
   return JSON.stringify(before) !== JSON.stringify(after);
 }
 
-export async function afford(env: Env, address: string): Promise<void> {
+export async function affordable(env: Env, address: string): Promise<boolean> {
   const { success } = await env.MOVES.limit({ key: address });
-  refuse(!success, 'troppe mosse in poco tempo, aspetta un attimo');
+  return success;
+}
+
+export async function afford(env: Env, address: string): Promise<void> {
+  refuse(!await affordable(env, address), 'troppe mosse in poco tempo, aspetta un attimo');
 }

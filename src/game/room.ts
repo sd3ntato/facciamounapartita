@@ -1,4 +1,4 @@
-import type { Move } from '../protocol.ts';
+import type { Play } from '../protocol.ts';
 import { newGame, nextHand } from './deal.ts';
 import { discard } from './discard.ts';
 import { draw, take, undo } from './draw.ts';
@@ -11,6 +11,7 @@ export interface Seat {
   readonly name: string;
   readonly token: string;
   readonly account: string | null;
+  readonly bot: boolean;
 }
 
 export interface Room {
@@ -21,7 +22,7 @@ export interface Room {
 export const MAX_SEATS = 6;
 const MIN_PLAYERS = 2;
 
-function play(game: Game, seat: number, move: Exclude<Move, { type: 'start' }>): Game {
+function play(game: Game, seat: number, move: Exclude<Play, { type: 'start' }>): Game {
   switch (move.type) {
     case 'draw': draw(game, seat); return game;
     case 'take': take(game, seat); return game;
@@ -35,7 +36,7 @@ function play(game: Game, seat: number, move: Exclude<Move, { type: 'start' }>):
   }
 }
 
-export function perform(room: Room, seat: number, move: Move): void {
+export function perform(room: Room, seat: number, move: Play): void {
   if (move.type === 'start') {
     refuse(room.game !== null, 'la partita è già iniziata');
     refuse(room.seats.length < MIN_PLAYERS, `servono almeno ${String(MIN_PLAYERS)} giocatori`);
