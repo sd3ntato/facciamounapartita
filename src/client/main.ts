@@ -13,6 +13,7 @@ import { paint } from './screens.ts';
 import { wireCursor } from './sharing.ts';
 import { wireAccount } from './signin.ts';
 import { wireSlide } from './slide.ts';
+import { wireSound } from './sounds.ts';
 import { changed, onChange } from './store.ts';
 
 addEventListener('hashchange', () => { location.reload(); });
@@ -25,6 +26,7 @@ wireDrag();
 wireSlide();
 wireCursor();
 wireAbsence();
+wireSound();
 wireHome();
 element('name', HTMLInputElement).value = savedName() ?? '';
 wireAccount();

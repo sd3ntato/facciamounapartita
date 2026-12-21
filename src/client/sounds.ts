@@ -1,0 +1,39 @@
+import type { Cue } from './cues.ts';
+import { element } from './dom.ts';
+import { VOICES } from './voices.ts';
+
+const QUIET_KEY = 'scala40-quiet';
+
+let audio: AudioContext | null = null;
+
+function quiet(): boolean {
+  return localStorage.getItem(QUIET_KEY) !== null;
+}
+
+function context(): AudioContext {
+  audio ??= new AudioContext();
+  return audio;
+}
+
+export function sound(cues: readonly Cue[]): void {
+  if (quiet() || cues.length === 0) return;
+  const playing = context();
+  for (const cue of cues) VOICES[cue](playing, playing.currentTime);
+}
+
+function label(): void {
+  const button = element('sound', HTMLButtonElement);
+  button.classList.toggle('quiet', quiet());
+  button.title = quiet() ? 'rimetti i suoni' : 'togli i suoni';
+  button.setAttribute('aria-label', button.title);
+}
+
+export function wireSound(): void {
+  addEventListener('pointerdown', () => { if (!quiet()) void context().resume(); });
+  element('sound', HTMLButtonElement).addEventListener('click', () => {
+    if (quiet()) localStorage.removeItem(QUIET_KEY);
+    else localStorage.setItem(QUIET_KEY, 'yes');
+    label();
+  });
+  label();
+}
