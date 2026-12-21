@@ -12,6 +12,12 @@ export interface Ticket extends Guest {
   readonly since: number;
 }
 
+const STALE = 150_000;
+
+export function present(ticket: Ticket, answered: number | null, now: number): boolean {
+  return Math.max(ticket.since, answered ?? 0) > now - STALE;
+}
+
 export function companions<T extends Ticket>(tickets: readonly T[], size: Size): T[] | null {
   const chosen: T[] = [];
   for (const ticket of [...tickets].sort((a, b) => a.since - b.since)) {

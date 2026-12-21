@@ -2,7 +2,8 @@ import { token } from '../game/random.ts';
 import { type Size, SIZES } from '../game/room.ts';
 import { element, show } from './dom.ts';
 import { openTable } from './link.ts';
-import { saveName, savedName } from './memory.ts';
+import { savedName } from './memory.ts';
+import { chosenName, wireNames } from './naming.ts';
 import { savePlan } from './plan.ts';
 import { search, stopSearching } from './searching.ts';
 
@@ -23,8 +24,8 @@ function sizeOf(value: string): Size {
 }
 
 function choose(size: Size): void {
-  const name = element('player', HTMLInputElement).value.trim();
-  saveName(name);
+  const name = chosenName('player');
+  if (name === null) return;
   if (mode === 'search') {
     step('searching');
     search(name, size);
@@ -36,13 +37,11 @@ function choose(size: Size): void {
 }
 
 export function wireHome(): void {
+  wireNames();
   for (const chosen of MODES)
     element(chosen, HTMLButtonElement).addEventListener('click', () => {
       mode = chosen;
-      const player = element('player', HTMLInputElement);
-      player.value ||= savedName() ?? '';
-      player.disabled = player.value !== '';
-      player.hidden = player.disabled;
+      element('player', HTMLInputElement).value ||= savedName() ?? '';
       step('sizes');
     });
   element('back', HTMLButtonElement).addEventListener('click', () => { step('modes'); });

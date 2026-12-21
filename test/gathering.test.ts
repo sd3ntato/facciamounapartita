@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { companions, gathered, type Ticket } from '../src/game/gathering.ts';
+import { companions, gathered, present, type Ticket } from '../src/game/gathering.ts';
+import { validName } from '../src/game/naming.ts';
 
 function ticket(name: string, size: 2 | 4, since: number, account: string | null): Ticket {
   return { name, account, size, since };
@@ -21,4 +22,16 @@ test('a gathered table starts at once, with the same names made different', () =
   assert.deepEqual(room.seats.map(seat => [seat.name, seat.account]), [['Anna', null], ['anna 2', 'google-anna']]);
   assert.equal(room.size, 2);
   assert.equal(room.game?.phase, 'draw');
+});
+
+test('a waiting player whose page stopped answering is left out', () => {
+  const waiting = ticket('Anna', 2, 0, null);
+  assert.equal(present(waiting, null, 60_000), true);
+  assert.equal(present(waiting, null, 200_000), false);
+  assert.equal(present(waiting, 100_000, 200_000), true);
+});
+
+test('names are letters or numbers, with spaces and dashes only inside', () => {
+  assert.deepEqual(['Anna', 'anna 2', "D'Amico", 'Ünal-B'].map(validName), [true, true, true, true]);
+  assert.deepEqual(['', 'Anna!', ' Anna', 'abcdefghijklmnopq'].map(validName), [false, false, false, false]);
 });

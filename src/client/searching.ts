@@ -1,5 +1,5 @@
 import type { Size } from '../game/room.ts';
-import type { Enqueue, QueueMessage } from '../queueing.ts';
+import { type Enqueue, PING, PING_EVERY, PONG, type QueueMessage } from '../queueing.ts';
 import { element } from './dom.ts';
 import { openTable, queueUrl } from './link.ts';
 import { savedGrant, saveSeat } from './memory.ts';
@@ -23,10 +23,15 @@ export function search(name: string, size: Size): void {
   const opened = new WebSocket(queueUrl());
   say('cerco giocatori…');
   opened.addEventListener('open', () => {
+    const beat = setInterval(() => { opened.send(PING); }, PING_EVERY);
+    opened.addEventListener('close', () => { clearInterval(beat); });
     const order: Enqueue = { type: 'queue', name, session: savedGrant()?.session ?? null, size };
     opened.send(JSON.stringify(order));
   });
-  opened.addEventListener('message', event => { heard(JSON.parse(String(event.data)) as QueueMessage); });
+  opened.addEventListener('message', event => {
+    const text = String(event.data);
+    if (text !== PONG) heard(JSON.parse(text) as QueueMessage);
+  });
   opened.addEventListener('close', () => { if (socket === opened) say('connessione persa: torna indietro e riprova'); });
   socket = opened;
 }
