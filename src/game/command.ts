@@ -1,4 +1,5 @@
 import type { Move, Seating } from '../protocol.ts';
+import { addBot, dismissBot } from './bots.ts';
 import { entry, present, refuse } from './errors.ts';
 import { perform, type Room } from './room.ts';
 import { claim, join, resume } from './seats.ts';
@@ -13,7 +14,10 @@ export function sit(draft: Room, seat: number | null, order: Seating, account: s
 }
 
 export function apply(draft: Room, seat: number | null, move: Move): void {
-  perform(draft, present(seat, 'prima siediti al tavolo'), move);
+  const mover = present(seat, 'prima siediti al tavolo');
+  if (move.type === 'bot') addBot(draft);
+  else if (move.type === 'dismiss') dismissBot(draft, move.seat);
+  else perform(draft, mover, move);
 }
 
 export function secretOf(room: Room, seat: number): string {

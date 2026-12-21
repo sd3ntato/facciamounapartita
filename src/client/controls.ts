@@ -23,6 +23,7 @@ export function wire(): void {
     openTable(code);
   });
   click('copy', () => { void copyLink(); });
+  click('bot', () => { send({ type: 'bot' }); });
   click('start', () => { send({ type: 'start' }); });
   click('stock', () => { send({ type: 'draw' }); });
   click('pile', () => { send({ type: 'take' }); });

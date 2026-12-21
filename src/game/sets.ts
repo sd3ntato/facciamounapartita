@@ -1,7 +1,7 @@
 import { card, isPlain } from './cards.ts';
 import { jokerCount, MAX_JOKERS, type SetMeld, SHORTEST_MELD } from './meld.ts';
 
-const LARGEST = 4;
+export const LARGEST = 4;
 
 export function makeSet(ids: readonly number[]): SetMeld | null {
   const plains = ids.map(card).filter(isPlain);

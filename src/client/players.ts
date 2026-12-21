@@ -1,4 +1,5 @@
 import type { TableView, View } from '../views.ts';
+import { send } from './channel.ts';
 import { element, make } from './dom.ts';
 import { seatBox, seatStatus } from './seat.ts';
 
@@ -22,7 +23,17 @@ export function renderPlayers(view: View, table: TableView): void {
   fill('me', view, table, view.you === null ? [] : [view.you]);
 }
 
+function dismissal(seat: number): HTMLButtonElement {
+  const button = make('button', 'link quiet small', 'togli');
+  button.type = 'button';
+  button.addEventListener('click', () => { send({ type: 'dismiss', seat }); });
+  return button;
+}
+
 export function renderWaiting(view: View): void {
-  element('waiting', HTMLOListElement).replaceChildren(...view.seats.map((seat, index) =>
-    make('li', seat.online ? '' : 'offline', seatStatus(view, index))));
+  element('waiting', HTMLOListElement).replaceChildren(...view.seats.map((seat, index) => {
+    const item = make('li', seat.online ? '' : 'offline', seatStatus(view, index));
+    if (seat.bot && view.you !== null) item.append(' ', dismissal(index));
+    return item;
+  }));
 }

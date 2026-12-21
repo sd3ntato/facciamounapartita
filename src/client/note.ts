@@ -21,7 +21,7 @@ function describe(view: View | null): string {
   const table = view.table;
   if (table === null) {
     if (view.you === null) return 'scegli un nome e siediti';
-    return view.seats.length < 2 ? 'manda il link agli amici e aspettali qui' : 'quando ci siete tutti, inizia la partita';
+    return view.seats.length < 2 ? 'manda il link agli amici e aspettali qui, o aggiungi un bot' : 'quando ci siete tutti, inizia la partita';
   }
   if (table.phase === 'scored') return 'mano finita';
   if (table.phase === 'over') return 'partita finita';

@@ -1,7 +1,7 @@
 import { card, isJoker, isPlain } from './cards.ts';
 import type { Meld } from './meld.ts';
-import { extendRun, makeRun, positions } from './runs.ts';
-import { makeSet } from './sets.ts';
+import { extendRun, LONGEST, makeRun, positions } from './runs.ts';
+import { LARGEST, makeSet } from './sets.ts';
 
 export function makeMeld(ids: readonly number[]): Meld | null {
   return makeSet(ids) ?? makeRun(ids);
@@ -9,6 +9,10 @@ export function makeMeld(ids: readonly number[]): Meld | null {
 
 export function extendMeld(meld: Meld, ids: readonly number[]): Meld | null {
   return meld.kind === 'set' ? makeSet([...meld.cards, ...ids]) : extendRun(meld, ids);
+}
+
+export function complete(meld: Meld): boolean {
+  return meld.cards.length === (meld.kind === 'set' ? LARGEST : LONGEST);
 }
 
 function replaces(meld: Meld, index: number, id: number): boolean {

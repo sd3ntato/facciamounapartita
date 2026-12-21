@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; connect-src 'self' https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>Scala 40 – gioca online con gli amici</title>
-<meta name="description" content="Scala 40 gratis online: crea un tavolo, manda il link agli amici e giocate subito.">
+<meta name="description" content="Scala 40 gratis online: crea un tavolo, manda il link agli amici e giocate subito, o gioca contro il bot.">
 <meta name="google-site-verification" content="eNxUn5bImkXpbhLeAKM2wArkxlOI5FvhY0BYW-qdft4">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Scala 40","url":"https://scala40.sd3ntato.workers.dev/","description":"Scala 40 online gratis con gli amici: crei un tavolo, mandi il link e giocate subito.","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"it","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Scala 40","url":"https://scala40.sd3ntato.workers.dev/","description":"Scala 40 online gratis con gli amici: crei un tavolo, mandi il link e giocate subito, o giochi contro il bot.","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"it","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="table.css">
 <link rel="stylesheet" href="cards.css">
@@ -17,7 +17,7 @@
 <main id="home">
 <h1 id="title">scala 40</h1>
 <p>il gioco di carte, online e gratis: due mazzi, quattro jolly, si apre con 40 punti e a 101 si è fuori</p>
-<p class="quiet">crea un tavolo e manda il link agli amici</p>
+<p class="quiet">crea un tavolo e manda il link agli amici, o gioca contro il bot</p>
 <p><button id="create" type="button">nuovo tavolo</button> <button id="return" type="button" hidden>torna al tavolo</button></p>
 <p class="quiet small">niente cookie, accesso con Google facoltativo · <a href="/privacy">privacy</a></p>
 <img id="glyph" src="logogram.svg" alt="" width="320" height="320">
@@ -27,7 +27,7 @@
 <p><button id="copy" type="button">copia il link</button></p>
 <ol id="waiting"></ol>
 <form id="sit" hidden><input id="name" type="text" maxlength="16" placeholder="il tuo nome" autocomplete="nickname" required> <button>siediti</button><span class="quiet small">al tavolo gli altri vedono il tuo nome e il tuo puntatore; il browser ricorda solo nome e posto · <a href="/privacy">privacy</a></span></form>
-<p><button id="start" type="button" hidden>inizia la partita</button></p>
+<p><button id="bot" type="button" hidden>aggiungi un bot</button> <button id="start" type="button" hidden>inizia la partita</button></p>
 </main>
 <main id="game" hidden data-drop="table">
 <ol id="across" class="seats"></ol>

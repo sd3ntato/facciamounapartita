@@ -1,7 +1,7 @@
 import { ACE, card, HIGH_ACE, isPlain, type Suit } from './cards.ts';
 import { jokerCount, MAX_JOKERS, type RunMeld, SHORTEST_MELD } from './meld.ts';
 
-const LONGEST = 13;
+export const LONGEST = 13;
 
 export function positions(rank: number): readonly number[] {
   return rank === ACE ? [ACE, HIGH_ACE] : [rank];

@@ -24,7 +24,7 @@ function table(game: Game, seat: number | null): TableView {
 export function view(room: Room, seat: number | null, online: ReadonlySet<number>): View {
   return {
     you: seat,
-    seats: room.seats.map((held, index) => ({ name: held.name, online: online.has(index) })),
+    seats: room.seats.map((held, index) => ({ name: held.name, online: held.bot || online.has(index), bot: held.bot })),
     table: room.game === null ? null : table(room.game, seat),
   };
 }

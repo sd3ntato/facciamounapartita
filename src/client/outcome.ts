@@ -5,7 +5,8 @@ import { seatName } from './seat.ts';
 function headline(view: View, table: TableView): string {
   if (table.phase === 'over') return table.winner === null ? 'nessuno è rimasto in gioco' : `ha vinto ${seatName(view, table.winner)}`;
   const closer = table.outcome?.closer ?? null;
-  return closer === null ? 'il tallone è finito' : `${seatName(view, closer)} ha chiuso`;
+  if (closer !== null) return `${seatName(view, closer)} ha chiuso`;
+  return table.stock === 0 ? 'il tallone è finito' : 'nessuno può più chiudere';
 }
 
 export function renderOutcome(view: View, table: TableView): void {

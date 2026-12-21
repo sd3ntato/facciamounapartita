@@ -1,8 +1,14 @@
+import { complete } from './combine.ts';
 import { refuse } from './errors.ts';
 import { remove } from './hand.ts';
+import { SHORTEST_MELD } from './meld.ts';
 import { settle } from './score.ts';
 import type { Game } from './state.ts';
 import { following, playing } from './turns.ts';
+
+function stuck(game: Game): boolean {
+  return game.melds.every(complete) && game.players.every(held => held.out || held.hand.length < SHORTEST_MELD);
+}
 
 export function discard(game: Game, seat: number, id: number): void {
   const player = playing(game, seat);
@@ -16,4 +22,5 @@ export function discard(game: Game, seat: number, id: number): void {
   game.turn = following(game.players, seat);
   game.phase = 'draw';
   game.taken = null;
+  if (stuck(game)) settle(game, null);
 }

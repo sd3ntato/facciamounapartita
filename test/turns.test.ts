@@ -10,7 +10,7 @@ import { card, CLUBS, DIAMONDS, HEARTS, playingGame, seated, SPADES } from './su
 const OPENING_HAND = [card(12, HEARTS), card(13, HEARTS), card(1, HEARTS), card(9, SPADES), card(9, HEARTS), card(9, DIAMONDS), card(2, CLUBS)];
 
 test('drawing then discarding passes the turn', () => {
-  const game = playingGame([seated([card(2, SPADES)], false), seated([card(3, SPADES)], false)], [card(4, SPADES)], [card(5, SPADES)]);
+  const game = playingGame([seated([card(2, SPADES), card(7, HEARTS), card(9, CLUBS)], false), seated([card(3, SPADES)], false)], [card(4, SPADES)], [card(5, SPADES)]);
   game.phase = 'draw';
   assert.throws(() => { draw(game, 1); }, GameError);
   draw(game, 0);

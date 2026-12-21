@@ -4,6 +4,7 @@ import type { Draft, Outcome, Phase, Place } from './game/state.ts';
 export interface SeatView {
   readonly name: string;
   readonly online: boolean;
+  readonly bot: boolean;
 }
 
 export interface PlayerView {
