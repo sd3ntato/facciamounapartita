@@ -14,6 +14,7 @@ test('a bot can play for someone who left, until they come back', () => {
   assert.ok(room.game);
   cover(room, 0, seat => seat === 0);
   assert.deepEqual(view(room, 0, new Set([0])).seats.map(seat => [seat.name, seat.online]), [['Anna', true], ['Bea (bot)', true]]);
+  assert.deepEqual(view(room, 0, new Set([0])).seats.map(seat => seat.bot), [false, true]);
   room.game.turn = 1;
   assert.equal(botTurn(room), 1);
   sit(room, null, { type: 'resume', token: secretOf(room, 1), session: null }, null);

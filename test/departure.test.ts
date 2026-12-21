@@ -6,7 +6,7 @@ import type { TableView, View } from '../src/views.ts';
 const TABLE: TableView = { phase: 'play', turn: 1, players: [], hand: null, melds: [], places: [], draft: [], discard: 7, stock: 40, taken: null, outcome: null, winner: null };
 
 function seen(table: TableView, bot: boolean): View {
-  return { you: 0, seats: [{ name: 'Anna', online: true, bot: false }, { name: 'Bot', online: true, bot }], table };
+  return { you: 0, size: 2, seats: [{ name: 'Anna', online: true, bot: false }, { name: 'Bot', online: true, bot }], table };
 }
 
 test('a bot lays its cards one by one and then discards', () => {
