@@ -3,7 +3,8 @@ import type { TableView, View } from '../views.ts';
 import { noticeAbsence } from './absence.ts';
 import { arrival } from './arrival.ts';
 import { cues } from './cues.ts';
-import { land } from './landing.ts';
+import { departures } from './departure.ts';
+import { departing, land } from './landing.ts';
 import { groupKey, meldKey, placeOf } from './layout.ts';
 import { refreshAccount } from './signin.ts';
 import { sound } from './sounds.ts';
@@ -40,11 +41,13 @@ export function receive(view: View): void {
   sound(cues(store.view, view));
   if (arrived?.seat === view.you) store.drawn = { card: arrived.card, moved: false };
   else if (view.table?.turn !== view.you) store.drawn = null;
+  const leave = departing(departures(store.view, view));
   store.view = view;
   landed(view);
   adopt();
   changed();
   if (arrived !== null) land(arrived, view);
+  leave();
 }
 
 export function rejected(notice: Notice): void {

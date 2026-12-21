@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { departures } from '../src/client/departure.ts';
+import type { TableView, View } from '../src/views.ts';
+
+const TABLE: TableView = { phase: 'play', turn: 1, players: [], hand: null, melds: [], places: [], draft: [], discard: 7, stock: 40, taken: null, outcome: null, winner: null };
+
+function seen(table: TableView, bot: boolean): View {
+  return { you: 0, seats: [{ name: 'Anna', online: true, bot: false }, { name: 'Bot', online: true, bot }], table };
+}
+
+test('a bot lays its cards one by one and then discards', () => {
+  const staged = { ...TABLE, draft: [{ key: 0, cards: [3, 4, 5], at: { x: 0.5, y: 0.2 } }] };
+  assert.deepEqual(departures(seen(TABLE, true), seen(staged, true)).map(({ card, to }) => [card, to]), [[3, 'melds'], [4, 'melds'], [5, 'melds']]);
+  const passed = { ...staged, phase: 'draw' as const, turn: 0, discard: 9 };
+  assert.deepEqual(departures(seen(staged, true), seen(passed, true)), [{ seat: 1, card: 9, to: 'pile' }]);
+});
+
+test('people, the first view and the draw phase move nothing', () => {
+  const passed = { ...TABLE, phase: 'draw' as const, turn: 0, discard: 9 };
+  assert.deepEqual(departures(seen(TABLE, false), seen(passed, false)), []);
+  assert.deepEqual(departures(null, seen(passed, true)), []);
+  assert.deepEqual(departures(seen({ ...TABLE, phase: 'draw' }, true), seen({ ...TABLE, discard: null }, true)), []);
+});
