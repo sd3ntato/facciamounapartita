@@ -1,3 +1,5 @@
+import { offset } from './offset.ts';
+
 const FLIGHT = 400;
 const SETTLE = 200;
 const FLIGHT_ID = 'flight';
@@ -19,14 +21,9 @@ export function shift(item: HTMLElement, from: string, duration: number, easing:
   return item.animate([{ transform: from }, { transform: 'none' }], { duration, easing, composite: 'add', id });
 }
 
-function offset(item: HTMLElement, from: DOMRect): string | null {
-  const to = item.getBoundingClientRect();
-  const lying = to.width > to.height;
-  const x = from.left + from.width / 2 - to.left - to.width / 2;
-  const y = from.top + from.height / 2 - to.top - to.height / 2;
-  const scale = from.width / (lying ? to.height : to.width);
-  if (!lying && Math.hypot(x, y) < 1 && Math.abs(scale - 1) < 0.01) return null;
-  return `translate(${String(x)}px, ${String(y)}px) rotate(${lying ? '90' : '0'}deg) scale(${String(scale)})`;
+function fly(item: HTMLElement, start: string, elapsed: number): void {
+  const animation = item.animate([{ transform: start, visibility: 'hidden' }, { transform: 'none', visibility: 'visible' }], { duration: FLIGHT, easing: 'ease-out', composite: 'add', fill: 'backwards', id: FLIGHT_ID });
+  animation.currentTime = elapsed;
 }
 
 export function airborne(item: HTMLElement): boolean {
@@ -45,13 +42,12 @@ export function replay(): void {
     const item = document.querySelector<HTMLElement>(flight.selector);
     if (item === null || item.getAnimations().some(running => running.id === FLIGHT_ID)) continue;
     const start = offset(item, flight.from);
-    const animation = start === null ? null : shift(item, start, FLIGHT, 'ease-out', FLIGHT_ID);
-    if (animation !== null) animation.currentTime = now - flight.started;
+    if (start !== null) fly(item, start, now - flight.started);
   }
 }
 
-export function launch(selector: string, from: DOMRect): void {
+export function launch(selector: string, from: DOMRect, delay: number): void {
   if (still()) return;
-  flights.push({ selector, from, started: performance.now() });
+  flights.push({ selector, from, started: performance.now() + delay });
   replay();
 }

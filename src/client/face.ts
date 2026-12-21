@@ -26,6 +26,7 @@ function picture(id: number): HTMLImageElement {
 
 export function face(id: number, represents: number | null): HTMLSpanElement {
   const shown = make('span', 'card', '');
+  shown.dataset.card = String(id);
   shown.append(picture(id));
   if (represents !== null && isJoker(id)) shown.append(make('small', 'stands', rankName(represents)));
   return shown;

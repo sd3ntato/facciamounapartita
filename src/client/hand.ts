@@ -20,7 +20,6 @@ function weight(id: number, order: Order): number {
 export function ownCard(id: number, represents: number | null, taken: number | null): HTMLSpanElement {
   const shown = face(id, represents);
   shown.classList.add('own');
-  shown.dataset.card = String(id);
   shown.classList.toggle('lifted', store.lifted === id);
   shown.classList.toggle('must', id === taken);
   draggable(shown, id);
