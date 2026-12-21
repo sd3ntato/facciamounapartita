@@ -25,7 +25,7 @@ export function view(room: Room, seat: number | null, online: ReadonlySet<number
   return {
     you: seat,
     size: room.size,
-    seats: room.seats.map((held, index) => ({ name: held.covered ? `${held.name} (bot)` : held.name, online: automatic(held) || online.has(index), bot: held.bot })),
+    seats: room.seats.map((held, index) => ({ name: held.covered ? `${held.name} (bot)` : held.name, online: automatic(held) || online.has(index), bot: automatic(held) })),
     table: room.game === null ? null : tableView(room.game, seat),
   };
 }
