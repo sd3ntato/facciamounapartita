@@ -1,5 +1,5 @@
 import { renderBoard } from './board.ts';
-import { show } from './dom.ts';
+import { element, show } from './dom.ts';
 import { renderHand } from './hand.ts';
 import { tableCode } from './link.ts';
 import { lastTable } from './memory.ts';
@@ -33,6 +33,7 @@ export function paint(): void {
   renderBoard(table, mine(), view.you !== null);
   renderOutcome(view, table);
   renderHand(table);
-  show('dock', view.you !== null);
+  show('hand', view.you !== null);
+  element('dock', HTMLElement).classList.toggle('watching', view.you === null);
   show('order', view.you !== null);
 }

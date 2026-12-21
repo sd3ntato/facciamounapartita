@@ -2,6 +2,7 @@ import type { Place } from '../game/state.ts';
 import type { TableView, View } from '../views.ts';
 import { noticeAbsence } from './absence.ts';
 import { groupKey, meldKey, placeOf } from './layout.ts';
+import { refreshAccount } from './signin.ts';
 import { changed, mine, type Notice, store } from './store.ts';
 
 function adopt(): void {
@@ -30,6 +31,7 @@ function outdated(notice: Notice, before: View | null, after: View): boolean {
 export function receive(view: View): void {
   noticeAbsence(store.view, view);
   if (store.notice !== null && outdated(store.notice, store.view, view)) store.notice = null;
+  if (view.table === null && store.view !== null && store.view.table !== null) refreshAccount();
   store.view = view;
   landed(view);
   adopt();

@@ -1,9 +1,10 @@
 import { DurableObject } from 'cloudflare:workers';
+import type { Board } from './board.ts';
 import { Budget } from './budget.ts';
 import type { Env } from './env.ts';
 import { receive } from './inbox.ts';
 import { emptyRoom, load } from './keeping.ts';
-import { type Board, leave } from './moves.ts';
+import { leave } from './moves.ts';
 import { callerOf } from './requests.ts';
 import { Sockets } from './sockets.ts';
 import { addressOf } from './wire.ts';
@@ -14,7 +15,7 @@ export class Table extends DurableObject<Env> {
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
-    this.board = { room: emptyRoom(), storage: ctx.storage, sockets: new Sockets(ctx), budget: new Budget(), env };
+    this.board = { room: emptyRoom(), unsaved: false, storage: ctx.storage, sockets: new Sockets(ctx), budget: new Budget(), env };
     void ctx.blockConcurrencyWhile(async () => {
       this.board.room = await load(ctx.storage);
     });

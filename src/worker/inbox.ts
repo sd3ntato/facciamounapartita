@@ -1,7 +1,8 @@
 import { GameError, invalid } from '../game/errors.ts';
 import { MAX_MESSAGE } from '../protocol.ts';
+import type { Board } from './board.ts';
 import { CLOSED_FOR_FLOODING } from './budget.ts';
-import { type Board, play, seat } from './moves.ts';
+import { play, seat } from './moves.ts';
 import { command } from './parse.ts';
 
 export async function receive(board: Board, socket: WebSocket, message: string | ArrayBuffer, address: string): Promise<void> {

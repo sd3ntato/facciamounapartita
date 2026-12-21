@@ -10,6 +10,7 @@ import { forgetSeat, saveSeat, savedGrant, savedName, savedSeat } from './memory
 import { paint } from './screens.ts';
 import { Connection } from './socket.ts';
 import { receive, rejected } from './receive.ts';
+import { afterResuming, startResuming } from './resuming.ts';
 import { wireSlide } from './slide.ts';
 import { changed, onChange } from './store.ts';
 import { wireCursor } from './sharing.ts';
@@ -19,7 +20,8 @@ import { wireAbsence } from './absence.ts';
 function listen(code: string, message: Message): void {
   if (message.type === 'seat' && message.token === null) forgetSeat(code);
   if (message.type === 'seat' && message.token !== null) saveSeat(code, message.token);
-  if (message.type === 'view') receive(message.view);
+  const view = afterResuming(message);
+  if (view !== null) receive(view);
   if (message.type === 'error') rejected({ text: message.message, lasting: true });
   if (message.type === 'cursor') showCursor(message.seat, message.pointer);
 }
@@ -27,7 +29,9 @@ function listen(code: string, message: Message): void {
 function resume(code: string, connection: Connection): void {
   const token = savedSeat(code);
   const session = savedGrant()?.session ?? null;
-  if (token !== null || session !== null) connection.send({ type: 'resume', token, session });
+  if (token === null && session === null) return;
+  startResuming();
+  connection.send({ type: 'resume', token, session });
 }
 
 addEventListener('hashchange', () => { location.reload(); });

@@ -3,12 +3,9 @@ import { signIn, signOut, statsWith } from './account.ts';
 import { element, show } from './dom.ts';
 import { drawn, loadGoogle } from './gsi.ts';
 import { savedGrant, stillSaved } from './memory.ts';
+import { tallied } from './tallied.ts';
 
 let loaded = false;
-
-function counted(count: number, one: string, many: string): string {
-  return `${String(count)} ${count === 1 ? one : many}`;
-}
 
 async function render(): Promise<void> {
   const grant = savedGrant();
@@ -20,9 +17,8 @@ async function render(): Promise<void> {
   const stats = await statsWith(grant);
   if (stats === null) return render();
   if (!stillSaved(grant)) return;
-  const name = element('name', HTMLInputElement);
-  if (name.value === '' && grant.name !== null) name.value = grant.name;
-  element('who', HTMLSpanElement).textContent = `${grant.name ?? 'il tuo account'} · ${counted(stats.played, 'partita', 'partite')} · ${counted(stats.won, 'vinta', 'vinte')} · ${counted(stats.closed, 'chiusura', 'chiusure')}`;
+  element('name', HTMLInputElement).value ||= grant.name ?? '';
+  element('who', HTMLSpanElement).textContent = tallied(grant, stats);
 }
 
 function failed(error: unknown): void {
@@ -50,11 +46,15 @@ async function offerGoogle(): Promise<void> {
   }
 }
 
+export function refreshAccount(): void {
+  render().catch(failed);
+}
+
 export function wireAccount(): void {
   element('signin', HTMLButtonElement).addEventListener('click', () => { offerGoogle().catch(failed); });
   element('signout', HTMLButtonElement).addEventListener('click', () => {
     signOut();
-    render().catch(failed);
+    refreshAccount();
   });
-  render().catch(failed);
+  refreshAccount();
 }
