@@ -49,4 +49,6 @@ test('a player who is already out cannot hand the others to bots', () => {
   assert.ok(room.game);
   room.game.players = room.game.players.map((held, index) => (index === 0 ? { ...held, out: true } : held));
   assert.throws(() => { cover(room, 0, seat => seat === 0); }, /già fuori/);
+  cover(room, 1, seat => seat === 1);
+  assert.deepEqual(room.seats.map(seat => seat.covered), [false, false, true]);
 });

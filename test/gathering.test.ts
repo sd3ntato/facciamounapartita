@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { companions, gathered, present, type Ticket } from '../src/game/gathering.ts';
+import { companions, distinct, gathered, present, type Ticket } from '../src/game/gathering.ts';
 import { validName } from '../src/game/naming.ts';
 
 function ticket(name: string, size: 2 | 4, since: number, account: string | null): Ticket {
@@ -35,6 +35,7 @@ test('two tabs of the same browser never meet', () => {
   const tabs = [ticket('Anna', 2, 1, null), { ...ticket('Bea', 2, 2, null), device: 'Anna device' }];
   assert.equal(companions(tabs, 2), null);
   assert.deepEqual(companions([...tabs, ticket('Ciro', 2, 3, null)], 2)?.map(one => one.name), ['Anna', 'Ciro']);
+  assert.equal(distinct(tabs).length, 1);
 });
 
 test('names are letters or numbers, with spaces and dashes only inside', () => {
