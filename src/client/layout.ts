@@ -4,7 +4,9 @@ import type { Box } from '../geometry.ts';
 import type { TableView } from '../views.ts';
 import { area, island, settle, within } from './area.ts';
 import { LIVE_EVERY } from './channel.ts';
+import { shift } from './motion.ts';
 import { toView } from './perspective.ts';
+import { remember } from './remember.ts';
 import { store } from './store.ts';
 
 export interface Item {
@@ -30,19 +32,15 @@ export function put(item: HTMLElement, box: Box): void {
   item.style.top = `${String(box.y)}px`;
 }
 
-function glide(item: HTMLElement, from: Box | undefined, to: Box): void {
-  if (from === undefined || (from.x === to.x && from.y === to.y)) return;
-  item.animate([{ transform: `translate(${String(from.x - to.x)}px, ${String(from.y - to.y)}px)` }, { transform: 'none' }], { duration: LIVE_EVERY, easing: 'linear' });
+function glide(item: HTMLElement, seen: DOMRect | undefined, to: Box): void {
+  const from = seen === undefined ? null : within(seen);
+  if (from === null || (from.x === to.x && from.y === to.y)) return;
+  shift(item, `translate(${String(from.x - to.x)}px, ${String(from.y - to.y)}px)`, LIVE_EVERY, 'linear', 'glide');
 }
 
 export function arrange(items: readonly Item[]): void {
   const table = area();
-  const before = new Map<string, Box>();
-  for (const old of table.querySelectorAll<HTMLElement>(':scope > [data-key]')) {
-    const key = old.dataset.key;
-    if (key === undefined) throw new Error('a table item lost its key');
-    before.set(key, within(old.getBoundingClientRect()));
-  }
+  const before = remember(table, ':scope > [data-key]', 'key');
   table.replaceChildren(...items.map(item => item.element));
   const { clientWidth: width, clientHeight: height } = table;
   const rock = island();

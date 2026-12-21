@@ -3,7 +3,9 @@ import type { TableView } from '../views.ts';
 import { element } from './dom.ts';
 import { draggable } from './drag.ts';
 import { face } from './face.ts';
-import { nudge } from './motion.ts';
+import { settleFrom } from './motion.ts';
+import { keepDrawn, raised } from './raised.ts';
+import { remember } from './remember.ts';
 import { type Order, stagedCards, store } from './store.ts';
 
 const JOKERS_LAST = 1000;
@@ -25,23 +27,12 @@ export function ownCard(id: number, represents: number | null, taken: number | n
   return shown;
 }
 
-function handCard(id: number, taken: number | null): HTMLSpanElement {
-  const shown = ownCard(id, null, taken);
-  if (id !== store.drawn) return shown;
-  shown.classList.add('drawn');
-  shown.addEventListener('pointerleave', () => {
-    store.drawn = null;
-    shown.classList.remove('drawn');
-  });
-  return shown;
-}
-
 function rearrange(hand: HTMLElement, cards: readonly HTMLElement[]): void {
-  const before = new Map([...hand.querySelectorAll<HTMLElement>('.card')].map(old => [old.dataset.card, old.getBoundingClientRect().left]));
+  const before = remember(hand, '.card', 'card');
   hand.replaceChildren(...cards);
   for (const shown of cards) {
-    const left = before.get(shown.dataset.card);
-    if (left !== undefined) nudge(shown, left);
+    const from = before.get(shown.dataset.card ?? '');
+    if (from !== undefined) settleFrom(shown, from);
   }
 }
 
@@ -50,8 +41,8 @@ export function renderHand(table: TableView): void {
   const held = (table.hand ?? []).filter(id => !staged.has(id)).sort((a, b) => weight(a, store.order) - weight(b, store.order) || a - b);
   const hand = element('hand', HTMLElement);
   hand.style.setProperty('--count', String(held.length));
-  if (store.drawn !== null && !held.includes(store.drawn)) store.drawn = null;
-  rearrange(hand, held.map(id => handCard(id, table.taken)));
+  keepDrawn(held);
+  rearrange(hand, held.map(id => raised(ownCard(id, null, table.taken), id)));
   const order = element('order', HTMLButtonElement);
   order.title = ORDER_LABELS[store.order];
   order.setAttribute('aria-label', order.title);

@@ -44,3 +44,4 @@
 #hand{padding-right:64px}
 .seats{gap:14px}
 }
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}

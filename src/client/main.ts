@@ -7,6 +7,7 @@ import { wireDrag } from './drag.ts';
 import { wireGestures } from './gesture.ts';
 import { socketUrl, tableCode } from './link.ts';
 import { forgetSeat, saveSeat, savedGrant, savedName, savedSeat } from './memory.ts';
+import { replay } from './motion.ts';
 import { paint } from './screens.ts';
 import { Connection } from './socket.ts';
 import { receive, rejected } from './receive.ts';
@@ -37,6 +38,7 @@ function resume(code: string, connection: Connection): void {
 addEventListener('hashchange', () => { location.reload(); });
 addEventListener('resize', changed);
 onChange(paint);
+onChange(replay);
 wire();
 wireGestures();
 wireDrag();
