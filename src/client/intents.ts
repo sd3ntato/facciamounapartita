@@ -8,8 +8,7 @@ export type Target =
   | { readonly kind: 'table'; readonly at: Place }
   | { readonly kind: 'hand' }
   | { readonly kind: 'pile' }
-  | { readonly kind: 'group'; readonly index: number }
-  | { readonly kind: 'meld'; readonly index: number };
+  | { readonly kind: 'group' | 'meld' | 'joker'; readonly index: number };
 
 export function stagedPoints(): number {
   return store.staged.reduce((total, group) => {
@@ -25,7 +24,7 @@ export function restage(key: number, at: Place, live: boolean): void {
   send({ type: 'stage', groups: store.staged, live });
 }
 
-function touch(id: number, index: number): void {
+function onJoker(id: number, index: number): void {
   const laid = store.view?.table?.melds[index];
   if (laid === undefined) throw new Error(`meld ${String(index)} is not on the table`);
   if (swapJoker(laid, id) === null) send({ type: 'attach', meld: index, cards: [id] });
@@ -48,9 +47,9 @@ export function drop(id: number, target: Target): void {
     group.cards.push(id);
   }
   store.staged = groups.filter(group => group.cards.length > 0);
-  store.notice = null;
   if (JSON.stringify(store.staged) !== before) send({ type: 'stage', groups: store.staged, live: false });
-  if (target.kind === 'meld') touch(id, target.index);
+  if (target.kind === 'meld') send({ type: 'attach', meld: target.index, cards: [id] });
+  if (target.kind === 'joker') onJoker(id, target.index);
   if (target.kind === 'pile') throwAway(id);
   changed();
 }

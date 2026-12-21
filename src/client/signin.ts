@@ -53,7 +53,6 @@ export function wireAccount(): void {
   element('signin', HTMLButtonElement).addEventListener('click', () => { offerGoogle().catch(failed); });
   element('signout', HTMLButtonElement).addEventListener('click', () => {
     signOut();
-    if (loaded) google.accounts.id.disableAutoSelect();
     render().catch(failed);
   });
   render().catch(failed);

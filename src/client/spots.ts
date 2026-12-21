@@ -10,7 +10,7 @@ function read(element: HTMLElement, x: number, y: number): Target {
   const kind = element.dataset.drop;
   if (kind === 'table') return { kind, at: landing(x, y) };
   if (kind === 'hand' || kind === 'pile') return { kind };
-  if (kind === 'group' || kind === 'meld') return { kind, index: Number(element.dataset.index) };
+  if (kind === 'group' || kind === 'meld' || kind === 'joker') return { kind, index: Number(element.dataset.index) };
   throw new Error(`unknown drop target ${String(kind)}`);
 }
 

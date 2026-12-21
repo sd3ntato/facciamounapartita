@@ -18,7 +18,6 @@ interface GoogleButtonOptions {
 interface GoogleId {
   initialize(configuration: GoogleIdConfiguration): void;
   renderButton(parent: HTMLElement, options: GoogleButtonOptions): void;
-  disableAutoSelect(): void;
 }
 
 declare const google: { readonly accounts: { readonly id: GoogleId } };

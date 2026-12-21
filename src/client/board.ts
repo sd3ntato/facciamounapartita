@@ -1,3 +1,4 @@
+import { isJoker } from '../game/cards.ts';
 import { makeMeld } from '../game/combine.ts';
 import { type Meld, meldPoints, represented, SHORTEST_MELD } from '../game/meld.ts';
 import type { Draft } from '../game/state.ts';
@@ -15,7 +16,10 @@ import { store } from './store.ts';
 
 function laid(meld: Meld, index: number, seated: boolean): HTMLElement {
   const box = marked(make('div', 'meld', ''), 'meld', index);
-  box.append(...meld.cards.map((id, at) => face(id, represented(meld, at))));
+  box.append(...meld.cards.map((id, at) => {
+    const shown = face(id, represented(meld, at));
+    return isJoker(id) ? marked(shown, 'joker', index) : shown;
+  }));
   return seated ? slidable(box, meldKey(index), (at, live) => { send({ type: 'place', meld: index, at, live }); }) : box;
 }
 

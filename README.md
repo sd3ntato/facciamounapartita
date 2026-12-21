@@ -1,6 +1,6 @@
 # Scala 40
 
-Play Scala 40 online with friends: create a table, send the link, play. No sign-up.
+Play Scala 40 online with friends: create a table, send the link, play.
 
 https://scala40.sd3ntato.workers.dev
 

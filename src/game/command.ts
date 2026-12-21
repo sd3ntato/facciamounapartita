@@ -1,7 +1,7 @@
 import type { Move, Seating } from '../protocol.ts';
 import { entry, present, refuse } from './errors.ts';
 import { perform, type Room } from './room.ts';
-import { claim, join, seatOf } from './seats.ts';
+import { claim, join, resume } from './seats.ts';
 
 export function sit(draft: Room, seat: number | null, order: Seating, account: string | null): number | null {
   if (seat !== null) {
@@ -9,8 +9,7 @@ export function sit(draft: Room, seat: number | null, order: Seating, account: s
     return claim(draft, seat, account);
   }
   if (order.type === 'join') return join(draft, order.name, account);
-  const found = seatOf(draft, order.token, account);
-  return found === null ? null : claim(draft, found, account);
+  return resume(draft, order.token, account);
 }
 
 export function apply(draft: Room, seat: number | null, move: Move): void {

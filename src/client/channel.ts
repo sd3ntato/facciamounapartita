@@ -1,5 +1,6 @@
 import type { Command, Pointer } from '../protocol.ts';
 import type { Connection } from './socket.ts';
+import { store } from './store.ts';
 
 export const LIVE_EVERY = 100;
 
@@ -15,6 +16,7 @@ function open(): Connection {
 }
 
 export function send(command: Command): void {
+  store.notice = null;
   open().send(command);
 }
 

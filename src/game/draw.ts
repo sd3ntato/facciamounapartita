@@ -1,4 +1,4 @@
-import { present } from './errors.ts';
+import { entry, present } from './errors.ts';
 import { shuffled } from './random.ts';
 import { settle } from './score.ts';
 import type { Game } from './state.ts';
@@ -35,5 +35,8 @@ export function take(game: Game, seat: number): void {
 
 export function undo(game: Game, seat: number): Game {
   playing(game, seat);
-  return { ...present(game.taken, 'non hai preso carte dal pozzo').before, places: game.places };
+  const before = present(game.taken, 'non hai preso carte dal pozzo').before;
+  const hand = entry(before.players, seat, 'player').hand;
+  const draft = game.draft.map(group => ({ ...group, cards: group.cards.filter(id => hand.includes(id)) })).filter(group => group.cards.length > 0);
+  return { ...before, places: game.places, draft };
 }

@@ -26,7 +26,6 @@ function landed(view: View): void {
 export function receive(view: View): void {
   noticeAbsence(store.view, view);
   store.view = view;
-  store.notice = null;
   landed(view);
   adopt();
   changed();

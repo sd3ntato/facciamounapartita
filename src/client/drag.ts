@@ -1,3 +1,4 @@
+import { begin, holding } from './gesture.ts';
 import { hover, lower, raise } from './ghost.ts';
 import { drop, type Target } from './intents.ts';
 import { type Spot, spotAt } from './spots.ts';
@@ -5,7 +6,6 @@ import { THRESHOLD } from './sliding.ts';
 import { changed } from './store.ts';
 
 interface Lift {
-  readonly pointer: number;
   readonly id: number;
   readonly x: number;
   readonly y: number;
@@ -20,7 +20,7 @@ interface Lift {
 let lift: Lift | null = null;
 
 function follow(event: PointerEvent): void {
-  if (lift?.pointer !== event.pointerId) return;
+  if (lift === null || !holding(event)) return;
   if (lift.ghost === null && Math.hypot(event.clientX - lift.x, event.clientY - lift.y) >= THRESHOLD) lift.ghost = raise(lift.id);
   if (lift.ghost === null) return;
   const over = spotAt(event.clientX, event.clientY, lift.cx, lift.cy);
@@ -29,7 +29,7 @@ function follow(event: PointerEvent): void {
 }
 
 function release(event: PointerEvent, dropped: boolean): void {
-  if (lift?.pointer !== event.pointerId) return;
+  if (lift === null) return;
   const { id, ghost, over, cx, cy } = lift;
   lift = null;
   lower(ghost, over);
@@ -41,16 +41,12 @@ function release(event: PointerEvent, dropped: boolean): void {
 
 export function draggable(element: HTMLElement, id: number): void {
   element.addEventListener('pointerdown', event => {
-    if (event.button !== 0 || (lift !== null && lift.pointer !== event.pointerId)) return;
-    event.preventDefault();
-    release(event, false);
+    if (!begin(event, release)) return;
     const box = element.getBoundingClientRect();
-    lift = { pointer: event.pointerId, id, x: event.clientX, y: event.clientY, dx: event.clientX - box.left, dy: event.clientY - box.top, cx: box.left + box.width / 2 - event.clientX, cy: box.top + box.height / 2 - event.clientY, ghost: null, over: null };
+    lift = { id, x: event.clientX, y: event.clientY, dx: event.clientX - box.left, dy: event.clientY - box.top, cx: box.left + box.width / 2 - event.clientX, cy: box.top + box.height / 2 - event.clientY, ghost: null, over: null };
   });
 }
 
 export function wireDrag(): void {
   addEventListener('pointermove', follow);
-  addEventListener('pointerup', event => { release(event, true); });
-  addEventListener('pointercancel', event => { release(event, false); });
 }

@@ -4,6 +4,7 @@ import { element } from './dom.ts';
 import { wire } from './controls.ts';
 import { showCursor } from './cursors.ts';
 import { wireDrag } from './drag.ts';
+import { wireGestures } from './gesture.ts';
 import { socketUrl, tableCode } from './link.ts';
 import { forgetSeat, saveSeat, savedGrant, savedName, savedSeat } from './memory.ts';
 import { paint } from './screens.ts';
@@ -32,6 +33,7 @@ function resume(code: string, connection: Connection): void {
 addEventListener('hashchange', () => { location.reload(); });
 onChange(paint);
 wire();
+wireGestures();
 wireDrag();
 wireSlide();
 wireCursor();

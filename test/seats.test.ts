@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { apply, sit } from '../src/game/command.ts';
+import { apply, secretOf, sit } from '../src/game/command.ts';
 import { vacate } from '../src/game/seats.ts';
 import { filled } from './support.ts';
 
@@ -27,4 +27,12 @@ test('signing in while seated ties the seat to the account', () => {
   assert.equal(sit(room, 0, { type: 'resume', token: null, session: 'signed' }, 'google-anna'), 0);
   assert.equal(sit(room, null, { type: 'resume', token: null, session: 'signed' }, 'google-anna'), 0);
   assert.throws(() => sit(room, 1, { type: 'resume', token: null, session: 'signed' }, 'google-anna'), /già seduto a questo tavolo/);
+});
+
+test('a device keeps its own seat when its account already sits elsewhere', () => {
+  const room = filled(['Anna', 'Bea', 'Ciro']);
+  sit(room, 0, { type: 'resume', token: null, session: 'signed' }, 'google-anna');
+  assert.equal(sit(room, null, { type: 'resume', token: secretOf(room, 2), session: 'signed' }, 'google-anna'), 2);
+  assert.equal(sit(room, null, { type: 'resume', token: secretOf(room, 1), session: 'signed' }, 'google-bea'), 1);
+  assert.deepEqual(room.seats.map(held => held.account), ['google-anna', 'google-bea', null]);
 });
