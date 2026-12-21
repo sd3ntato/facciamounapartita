@@ -1,5 +1,6 @@
 import type { Place } from '../game/state.ts';
 import type { TableView, View } from '../views.ts';
+import type { Drawn } from './drawn.ts';
 
 export type Order = 'suit' | 'rank';
 
@@ -26,7 +27,7 @@ export interface Store {
   keys: number;
   sliding: Sliding | null;
   lifted: number | null;
-  drawn: number | null;
+  drawn: Drawn | null;
   order: Order;
   notice: Notice | null;
 }
