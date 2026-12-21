@@ -1,6 +1,6 @@
 # Scala 40
 
-Play Scala 40 online with friends: create a table, send the link, play. Bots can fill the empty seats, or be the only opponents.
+Play Scala 40 online, two or four at a table: with friends by sending them the link, against bots, or with whoever else is looking for a game.
 
 https://scala40.sd3ntato.workers.dev
 
@@ -10,7 +10,9 @@ Two decks with four jokers, 13 cards each. The opening must total at least 40 po
 
 ## Design notes
 
-A player who leaves during a game keeps their seat, and the table waits for them: the others see them as absent and get a notice they can close, and nobody plays or is skipped in their place, because a hand makes no sense without every player at the table. Leaving before the game starts frees the seat.
+A player who leaves during a game keeps their seat, and the table waits for them: the others see them as absent and get a notice where they can choose to wait or let a bot play for them. Nobody is skipped, because a hand makes no sense without every player at the table, and a player who comes back takes over from the bot. Leaving before the game starts frees the seat.
+
+Looking for a game puts the player in a single queue (`src/worker/queue.ts`) for a table of two or four; as soon as there are enough people, the longest waiting ones get a new table with the game already started, and nobody is matched against their own account.
 
 Groups a player is building on the table are visible to everyone as soon as a card lands in them, as on a real table; only a card still being carried is shown face down.
 

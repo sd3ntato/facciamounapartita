@@ -1,4 +1,3 @@
-import { MAX_SEATS } from '../game/room.ts';
 import { renderBoard } from './board.ts';
 import { element, show } from './dom.ts';
 import { renderHand } from './hand.ts';
@@ -26,7 +25,7 @@ export function paint(): void {
     show('order', false);
     renderWaiting(view);
     show('sit', view.you === null);
-    show('bot', view.you !== null && view.seats.length < MAX_SEATS);
+    show('bot', view.you !== null && view.seats.length < view.size);
     show('start', view.you !== null && view.seats.length >= 2);
     return;
   }

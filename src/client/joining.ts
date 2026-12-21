@@ -1,0 +1,34 @@
+import type { Message } from '../protocol.ts';
+import { useConnection } from './channel.ts';
+import { showCursor } from './cursors.ts';
+import { socketUrl } from './link.ts';
+import { forgetSeat, saveSeat, savedGrant, savedSeat } from './memory.ts';
+import { planned } from './plan.ts';
+import { receive, rejected } from './receive.ts';
+import { afterResuming, startResuming } from './resuming.ts';
+import { Connection } from './socket.ts';
+
+function listen(code: string, message: Message): void {
+  if (message.type === 'seat' && message.token === null) forgetSeat(code);
+  if (message.type === 'seat' && message.token !== null) saveSeat(code, message.token);
+  const view = afterResuming(message);
+  if (view !== null) receive(view);
+  if (message.type === 'error') rejected({ text: message.message, lasting: true });
+  if (message.type === 'cursor') showCursor(message.seat, message.pointer);
+}
+
+function resume(code: string, connection: Connection): void {
+  const token = savedSeat(code);
+  const session = savedGrant()?.session ?? null;
+  if (token !== null || session !== null) {
+    startResuming();
+    connection.send({ type: 'resume', token, session });
+  }
+  for (const order of planned(code)) connection.send(order);
+}
+
+export function joinTable(code: string): void {
+  const connection = new Connection(socketUrl(code), message => { listen(code, message); }, () => { resume(code, connection); }, text => { rejected({ text, lasting: false }); });
+  useConnection(connection);
+  connection.open();
+}

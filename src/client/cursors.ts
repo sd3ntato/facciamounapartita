@@ -1,5 +1,5 @@
 import { HOTSPOT, POINTER_COLORS, pointerFile } from '../pointers.ts';
-import type { Pointer } from '../protocol.ts';
+import type { Pointer } from '../pointers.ts';
 import { element, make } from './dom.ts';
 import { back } from './face.ts';
 import { whereIs } from './pointing.ts';

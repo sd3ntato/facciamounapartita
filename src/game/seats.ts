@@ -1,6 +1,6 @@
 import { entry, refuse } from './errors.ts';
 import { token } from './random.ts';
-import { MAX_SEATS, type Room } from './room.ts';
+import type { Room, Size } from './room.ts';
 
 function holderOf(room: Room, account: string | null): number {
   return room.seats.findIndex(seat => account !== null && seat.account === account);
@@ -10,13 +10,27 @@ function elsewhere(room: Room, seat: number, account: string): boolean {
   return room.seats.some((other, index) => index !== seat && other.account === account);
 }
 
+export function admit(room: Room, name: string, account: string | null, bot: boolean): void {
+  room.seats.push({ name, token: token(), account, bot, covered: false });
+}
+
+export function welcoming(room: Room): void {
+  refuse(room.game !== null, 'la partita è già iniziata');
+  refuse(room.seats.length >= room.size, 'il tavolo è pieno');
+}
+
+export function resize(room: Room, size: Size): void {
+  refuse(room.game !== null, 'la partita è già iniziata');
+  refuse(room.seats.length > size, 'al tavolo siete già di più');
+  room.size = size;
+}
+
 export function join(room: Room, name: string, account: string | null): number {
   const returning = holderOf(room, account);
   if (returning >= 0) return returning;
-  refuse(room.game !== null, 'la partita è già iniziata');
-  refuse(room.seats.length >= MAX_SEATS, 'il tavolo è pieno');
+  welcoming(room);
   refuse(room.seats.some(seat => seat.name.toLowerCase() === name.toLowerCase()), 'quel nome è già al tavolo');
-  room.seats.push({ name, token: token(), account, bot: false });
+  admit(room, name, account, false);
   return room.seats.length - 1;
 }
 

@@ -1,5 +1,5 @@
 import type { TableView, View } from '../views.ts';
-import type { Room } from './room.ts';
+import { automatic, type Room } from './room.ts';
 import { winner } from './score.ts';
 import type { Game } from './state.ts';
 import { player } from './turns.ts';
@@ -24,7 +24,8 @@ export function tableView(game: Game, seat: number | null): TableView {
 export function view(room: Room, seat: number | null, online: ReadonlySet<number>): View {
   return {
     you: seat,
-    seats: room.seats.map((held, index) => ({ name: held.name, online: held.bot || online.has(index), bot: held.bot })),
+    size: room.size,
+    seats: room.seats.map((held, index) => ({ name: held.covered ? `${held.name} (bot)` : held.name, online: automatic(held) || online.has(index), bot: held.bot })),
     table: room.game === null ? null : tableView(room.game, seat),
   };
 }

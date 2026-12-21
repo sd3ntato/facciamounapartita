@@ -1,4 +1,5 @@
 import { apply, secretOf, sit } from '../game/command.ts';
+import { cover as coverSeats } from '../game/covering.ts';
 import { vacate } from '../game/seats.ts';
 import { fleeting, type Move, type Seating } from '../protocol.ts';
 import { count } from './accounts.ts';
@@ -28,6 +29,13 @@ export async function play(board: Board, socket: WebSocket, move: Move, address:
   else if (board.unsaved || altered(before, draft)) await charge(board, draft, address);
   board.sockets.broadcast(board.room, null);
   await count(board.env.DB, before, board.room);
+}
+
+export async function cover(board: Board, socket: WebSocket, address: string): Promise<void> {
+  const draft = structuredClone(board.room);
+  coverSeats(draft, seatOf(socket, draft), index => board.sockets.holds(draft, index, null));
+  if (altered(board.room, draft)) await charge(board, draft, address);
+  board.sockets.broadcast(board.room, null);
 }
 
 export async function leave(board: Board, socket: WebSocket): Promise<void> {

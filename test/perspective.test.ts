@@ -5,7 +5,7 @@ import { toTable, toView } from '../src/client/perspective.ts';
 import { store } from '../src/client/store.ts';
 
 function seat(you: number, count: number): void {
-  store.view = { you, seats: Array.from({ length: count }, (_, index) => ({ name: `p${String(index)}`, online: true, bot: false })), table: null };
+  store.view = { you, size: 4, seats: Array.from({ length: count }, (_, index) => ({ name: `p${String(index)}`, online: true, bot: false })), table: null };
 }
 
 function near(actual: Place, expected: Place): void {

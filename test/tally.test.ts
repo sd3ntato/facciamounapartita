@@ -8,7 +8,8 @@ import { card, HEARTS, playingGame, seated } from './support.ts';
 function room(scores: number[]): Room {
   const players = scores.map(score => ({ ...seated([card(13, HEARTS)], true), score }));
   return {
-    seats: [{ name: 'Anna', token: 'a', account: 'google-anna', bot: false }, { name: 'Bea', token: 'b', account: null, bot: false }, { name: 'Ciro', token: 'c', account: 'google-ciro', bot: false }],
+    size: 4,
+    seats: [{ name: 'Anna', token: 'a', account: 'google-anna', bot: false, covered: false }, { name: 'Bea', token: 'b', account: null, bot: false, covered: false }, { name: 'Ciro', token: 'c', account: 'google-ciro', bot: false, covered: false }],
     game: playingGame(players, [], []),
   };
 }

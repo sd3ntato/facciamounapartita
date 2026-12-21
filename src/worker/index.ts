@@ -3,6 +3,7 @@ import { myStats, openSession } from './api.ts';
 import type { Env } from './env.ts';
 import { callerOf } from './requests.ts';
 
+export { Queue } from './queue.ts';
 export { Table } from './table.ts';
 
 const TABLES = '/api/tables/';
@@ -16,11 +17,18 @@ async function limited(request: Request, env: Env): Promise<boolean> {
   return !success;
 }
 
+function upgraded(request: Request, target: Fetcher): Promise<Response> | Response {
+  return request.headers.get('Upgrade') === 'websocket' ? target.fetch(request) : refusal(426, 'expected a websocket');
+}
+
 function table(request: Request, env: Env, url: URL): Promise<Response> | Response {
   const code = url.pathname.slice(TABLES.length);
   if (!TOKEN_PATTERN.test(code)) return refusal(404, 'not found');
-  if (request.headers.get('Upgrade') !== 'websocket') return refusal(426, 'expected a websocket');
-  return env.TABLES.getByName(code).fetch(request);
+  return upgraded(request, env.TABLES.getByName(code));
+}
+
+function queue(request: Request, env: Env): Promise<Response> | Response {
+  return upgraded(request, env.QUEUE.getByName('queue'));
 }
 
 interface Route {
@@ -32,6 +40,7 @@ interface Route {
 function route(url: URL): Route | null {
   if (url.pathname === '/api/session') return { method: 'POST', guarded: true, handle: openSession };
   if (url.pathname === '/api/me') return { method: 'GET', guarded: false, handle: myStats };
+  if (url.pathname === '/api/queue') return { method: 'GET', guarded: true, handle: queue };
   if (url.pathname.startsWith(TABLES)) return { method: 'GET', guarded: true, handle: table };
   return null;
 }

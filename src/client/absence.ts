@@ -1,5 +1,6 @@
 import { entry } from '../game/errors.ts';
 import type { View } from '../views.ts';
+import { send } from './channel.ts';
 import { element } from './dom.ts';
 import { store } from './store.ts';
 
@@ -38,4 +39,8 @@ export function noticeAbsence(before: View | null, after: View): void {
 
 export function wireAbsence(): void {
   element('absent-ok', HTMLButtonElement).addEventListener('click', () => { element('absent', HTMLDialogElement).close(); });
+  element('absent-bot', HTMLButtonElement).addEventListener('click', () => {
+    element('absent', HTMLDialogElement).close();
+    send({ type: 'cover' });
+  });
 }

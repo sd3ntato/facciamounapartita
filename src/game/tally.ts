@@ -17,7 +17,7 @@ export function tally(before: Room, after: Room): Tally[] {
   const over = game.phase === 'over';
   const champion = winner(game);
   return after.seats.flatMap((seat, index): Tally[] => {
-    const counts = { played: over ? 1 : 0, won: over && champion === index ? 1 : 0, closed: outcome.closer === index ? 1 : 0 };
+    const counts = { played: over ? 1 : 0, won: over && champion === index && !seat.covered ? 1 : 0, closed: outcome.closer === index && !seat.covered ? 1 : 0 };
     const counted = counts.played + counts.won + counts.closed > 0;
     return seat.account === null || !counted ? [] : [{ account: seat.account, ...counts }];
   });

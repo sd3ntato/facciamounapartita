@@ -2,6 +2,7 @@ import { createRemoteJWKSet, jwtVerify, SignJWT } from 'jose';
 import { GameError } from '../game/errors.ts';
 import { GOOGLE_CLIENT_ID } from '../google.ts';
 import type { Grant, Seating } from '../protocol.ts';
+import type { Enqueue } from '../queueing.ts';
 import { checked } from './verified.ts';
 
 const GOOGLE_KEYS = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'));
@@ -35,7 +36,7 @@ export async function issue(identity: Identity, key: Uint8Array): Promise<Grant>
   return { session, expires, name: identity.name };
 }
 
-export async function identify(secret: string | undefined, order: Seating): Promise<string | null> {
+export async function identify(secret: string | undefined, order: Seating | Enqueue): Promise<string | null> {
   if (order.session === null) return null;
   try {
     return await accountOf(order.session, sessionKey(secret));

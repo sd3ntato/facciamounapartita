@@ -17,7 +17,7 @@ async function render(): Promise<void> {
   const stats = await statsWith(grant);
   if (stats === null) return render();
   if (!stillSaved(grant)) return;
-  element('name', HTMLInputElement).value ||= grant.name ?? '';
+  for (const id of ['name', 'player']) element(id, HTMLInputElement).value ||= grant.name ?? '';
   element('who', HTMLSpanElement).textContent = tallied(grant, stats);
 }
 

@@ -1,7 +1,25 @@
 import type { Room } from '../game/room.ts';
 import type { Message } from '../protocol.ts';
+import type { QueueMessage } from '../queueing.ts';
 
-export function send(socket: WebSocket, message: Message): void {
+const PER_ADDRESS = 12;
+
+export function crowded(ctx: DurableObjectState, address: string): boolean {
+  return ctx.getWebSockets(address).length >= PER_ADDRESS;
+}
+
+export function accept(ctx: DurableObjectState, address: string): WebSocket {
+  const { 0: client, 1: server } = new WebSocketPair();
+  ctx.acceptWebSocket(server, [address]);
+  server.serializeAttachment(null);
+  return client;
+}
+
+export function live(ctx: DurableObjectState, except: WebSocket | null): WebSocket[] {
+  return ctx.getWebSockets().filter(socket => socket !== except && socket.readyState === WebSocket.READY_STATE_OPEN);
+}
+
+export function send(socket: WebSocket, message: Message | QueueMessage): void {
   socket.send(JSON.stringify(message));
 }
 

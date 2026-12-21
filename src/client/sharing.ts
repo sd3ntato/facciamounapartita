@@ -1,4 +1,4 @@
-import type { Pointer } from '../protocol.ts';
+import type { Pointer } from '../pointers.ts';
 import { area, landing } from './area.ts';
 import { LIVE_EVERY, offer } from './channel.ts';
 import { element } from './dom.ts';

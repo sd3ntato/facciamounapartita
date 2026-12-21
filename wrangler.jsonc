@@ -23,9 +23,15 @@
     }
   ],
   "durable_objects": {
-    "bindings": [{ "name": "TABLES", "class_name": "Table" }]
+    "bindings": [
+      { "name": "TABLES", "class_name": "Table" },
+      { "name": "QUEUE", "class_name": "Queue" }
+    ]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Table"] }],
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Table"] },
+    { "tag": "v2", "new_sqlite_classes": ["Queue"] }
+  ],
   "d1_databases": [
     {
       "binding": "DB",
