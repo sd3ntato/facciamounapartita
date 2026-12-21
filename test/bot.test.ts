@@ -50,3 +50,9 @@ test('a bot that swaps a joker after staging a group can still end its turn', ()
   const hand = [card(12, HEARTS), card(9, DIAMONDS), card(11, SPADES), card(6, SPADES), card(10, SPADES), 106, card(7, DIAMONDS), 107, card(10, DIAMONDS), card(11, HEARTS)];
   assert.equal(turn(hand, true, melds, twin(11, SPADES)).at(-1)?.type, 'discard');
 });
+
+test('a bot does not throw away the card that frees a joker for the next player', () => {
+  const moves = turn([card(6, HEARTS), card(2, CLUBS), card(3, DIAMONDS)], false, [FIVES], card(13, DIAMONDS));
+  assert.deepEqual(moves.map(move => move.type), ['draw', 'discard']);
+  assert.notDeepEqual(moves.at(-1), { type: 'discard', card: card(6, HEARTS) });
+});

@@ -1,7 +1,18 @@
 import type { Place } from './game/state.ts';
 
+export interface Box {
+  readonly x: number;
+  readonly y: number;
+  readonly w: number;
+  readonly h: number;
+}
+
 export function clamp(value: number, low: number, high: number): number {
   return Math.min(Math.max(value, low), high);
+}
+
+export function angleOf(seat: number, seats: number): number {
+  return (2 * Math.PI * seat) / seats;
 }
 
 export function rotate(at: Place, angle: number, low: number, high: number): Place {

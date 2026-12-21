@@ -1,11 +1,6 @@
-const GAP = 10;
+import type { Box } from '../geometry.ts';
 
-export interface Box {
-  readonly x: number;
-  readonly y: number;
-  readonly w: number;
-  readonly h: number;
-}
+const GAP = 10;
 
 function apart(a: Box, b: Box): boolean {
   return a.x + a.w + GAP <= b.x || b.x + b.w + GAP <= a.x || a.y + a.h + GAP <= b.y || b.y + b.h + GAP <= a.y;

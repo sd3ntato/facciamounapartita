@@ -1,15 +1,8 @@
 import { entry } from '../game/errors.ts';
 import type { Meld } from '../game/meld.ts';
 import type { Place } from '../game/state.ts';
-import { clamp, rotate } from '../rotation.ts';
+import { angleOf, type Box, clamp, rotate } from '../geometry.ts';
 import type { TableView } from '../views.ts';
-
-interface Box {
-  readonly x: number;
-  readonly y: number;
-  readonly w: number;
-  readonly h: number;
-}
 
 interface Laid {
   readonly at: Place;
@@ -49,7 +42,7 @@ function freest(cards: number, laid: readonly Laid[], angles: readonly number[])
 }
 
 export function spots(table: TableView, groups: readonly Meld[], watching: readonly number[]): Place[] {
-  const angles = watching.map(seat => (2 * Math.PI * seat) / table.players.length);
+  const angles = watching.map(seat => angleOf(seat, table.players.length));
   const laid = table.melds.map((meld, index): Laid => ({ at: entry(table.places, index, 'meld place'), cards: meld.cards.length }));
   for (const group of groups) laid.push({ at: freest(group.cards.length, laid, angles), cards: group.cards.length });
   return laid.slice(table.melds.length).map(({ at }) => at);

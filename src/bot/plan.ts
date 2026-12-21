@@ -2,7 +2,7 @@ import { isJoker } from '../game/cards.ts';
 import { type Meld, meldPoints } from '../game/meld.ts';
 import { OPENING } from '../game/play.ts';
 import { penalty } from '../game/points.ts';
-import { attachable, type Attachment, attachments } from './attaching.ts';
+import { attachable, type Attachment, attachments, welcome } from './attaching.ts';
 import { outs, unseen } from './outs.ts';
 import { splitter, without } from './split.ts';
 
@@ -49,7 +49,7 @@ export function bestPlan(position: Position): Plan | null {
     const rest = without(loose, attached.map(one => one.card));
     if (taken !== null && [...rest, discard].includes(taken)) return null;
     if (opens && rest.length === 0) return { groups, attached, discard, worth: Infinity };
-    const gift = attachable([...melds, ...groups], discard) ? GIFT : 0;
+    const gift = welcome([...melds, ...groups], discard) ? GIFT : 0;
     const progress = opens ? OPENED - penalty(rest) : PROGRESS * points - WEIGHT * penalty(rest);
     return { groups, attached, discard, worth: progress + OUT * outs(rest, left) - gift - (isJoker(discard) ? JOKER_KEPT : 0) };
   };

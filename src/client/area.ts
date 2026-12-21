@@ -1,7 +1,7 @@
 import type { Place } from '../game/state.ts';
-import { clamp } from '../rotation.ts';
+import { type Box, clamp } from '../geometry.ts';
 import { element } from './dom.ts';
-import { type Box, outside } from './packing.ts';
+import { outside } from './packing.ts';
 import { seatAngle, toTable, unit } from './perspective.ts';
 
 const PILE_GAP = 12;

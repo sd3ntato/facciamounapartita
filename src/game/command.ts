@@ -1,5 +1,5 @@
 import type { Move, Seating } from '../protocol.ts';
-import { addBot, dismissBot } from './bots.ts';
+import { addBot, dismissBot, endWithoutPeople } from './bots.ts';
 import { entry, present, refuse } from './errors.ts';
 import { perform, type Room } from './room.ts';
 import { claim, join, resume } from './seats.ts';
@@ -17,7 +17,10 @@ export function apply(draft: Room, seat: number | null, move: Move): void {
   const mover = present(seat, 'prima siediti al tavolo');
   if (move.type === 'bot') addBot(draft);
   else if (move.type === 'dismiss') dismissBot(draft, move.name);
-  else perform(draft, mover, move);
+  else {
+    perform(draft, mover, move);
+    endWithoutPeople(draft);
+  }
 }
 
 export function secretOf(room: Room, seat: number): string {

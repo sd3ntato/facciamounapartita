@@ -1,11 +1,11 @@
 import { type Place, REACH } from '../game/state.ts';
-import { clamp, rotate } from '../rotation.ts';
+import { angleOf, clamp, rotate } from '../geometry.ts';
 import { store } from './store.ts';
 
 export function seatAngle(): number {
   const view = store.view;
   if (view === null || view.you === null) return 0;
-  return (2 * Math.PI * view.you) / view.seats.length;
+  return angleOf(view.you, view.seats.length);
 }
 
 export function unit(value: number): number {
