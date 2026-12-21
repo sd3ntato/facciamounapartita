@@ -1,9 +1,9 @@
 import type { Place } from '../game/state.ts';
 import { entry } from '../game/errors.ts';
+import type { Box } from '../geometry.ts';
 import type { TableView } from '../views.ts';
 import { area, island, settle, within } from './area.ts';
 import { LIVE_EVERY } from './channel.ts';
-import type { Box } from './packing.ts';
 import { toView } from './perspective.ts';
 import { store } from './store.ts';
 

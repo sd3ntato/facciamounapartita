@@ -1,4 +1,4 @@
-import { extendMeld } from '../game/combine.ts';
+import { extendMeld, swapJoker } from '../game/combine.ts';
 import { entry } from '../game/errors.ts';
 import type { Meld } from '../game/meld.ts';
 
@@ -9,6 +9,10 @@ export interface Attachment {
 
 export function attachable(melds: readonly Meld[], id: number): boolean {
   return melds.some(meld => extendMeld(meld, [id]) !== null);
+}
+
+export function welcome(melds: readonly Meld[], id: number): boolean {
+  return attachable(melds, id) || melds.some(meld => swapJoker(meld, id) !== null);
 }
 
 function next(melds: readonly Meld[], cards: readonly number[]): Attachment | null {

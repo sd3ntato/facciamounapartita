@@ -1,4 +1,4 @@
-import { present, refuse } from './errors.ts';
+import { entry, present, refuse } from './errors.ts';
 import { token } from './random.ts';
 import { MAX_SEATS, type Room } from './room.ts';
 
@@ -23,4 +23,10 @@ export function botTurn(room: Room): number | null {
   const game = room.game;
   if (game === null || (game.phase !== 'draw' && game.phase !== 'play')) return null;
   return room.seats[game.turn]?.bot === true ? game.turn : null;
+}
+
+export function endWithoutPeople(room: Room): void {
+  const game = room.game;
+  if (game?.phase !== 'scored') return;
+  if (room.seats.every((held, seat) => held.bot || entry(game.players, seat, 'player').out)) game.phase = 'over';
 }

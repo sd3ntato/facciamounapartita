@@ -3,5 +3,5 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["scripts", "test", "src/bot", "src/game", "src/protocol.ts", "src/views.ts", "src/pointers.ts", "src/rotation.ts", "src/google.ts"]
+  "include": ["scripts", "test", "src/bot", "src/game", "src/protocol.ts", "src/views.ts", "src/pointers.ts", "src/geometry.ts", "src/google.ts"]
 }

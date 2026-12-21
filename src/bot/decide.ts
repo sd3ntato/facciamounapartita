@@ -4,7 +4,7 @@ import type { Draft } from '../game/state.ts';
 import type { Play } from '../protocol.ts';
 import type { TableView } from '../views.ts';
 import { bestPlan, type Plan, type Position } from './plan.ts';
-import { finishes } from './rehearsal.ts';
+import { finishes, handOf } from './rehearsal.ts';
 import { without } from './split.ts';
 import { spots } from './spots.ts';
 import { bestSwap, type Swap } from './swaps.ts';
@@ -36,8 +36,7 @@ function playing(table: TableView, position: Position, watching: readonly number
 }
 
 function next(table: TableView, seat: number, watching: readonly number[]): Play | null {
-  if (table.hand === null) throw new Error('a bot cannot play without its hand');
-  return playing(table, { hand: table.hand, melds: table.melds, opened: entry(table.players, seat, 'player').opened, taken: table.taken, top: table.discard }, watching);
+  return playing(table, { hand: handOf(table), melds: table.melds, opened: entry(table.players, seat, 'player').opened, taken: table.taken, top: table.discard }, watching);
 }
 
 export function decide(table: TableView, seat: number, watching: readonly number[]): Play {

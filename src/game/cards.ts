@@ -17,8 +17,8 @@ export type Card = Plain | Joker;
 export const ACE = 1;
 export const KING = 13;
 export const HIGH_ACE = 14;
-const SUITS: readonly Suit[] = [0, 1, 2, 3];
-const DECKS = 2;
+export const SUITS: readonly Suit[] = [0, 1, 2, 3];
+export const DECKS = 2;
 const JOKERS = 4;
 
 function plains(): Plain[] {

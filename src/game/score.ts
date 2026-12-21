@@ -18,6 +18,8 @@ export function settle(game: Game, closer: number | null): void {
 
 export function winner(game: Game): number | null {
   if (game.phase !== 'over') return null;
-  const seat = game.players.findIndex(held => !held.out);
-  return seat < 0 ? null : seat;
+  const left = game.players.filter(held => !held.out);
+  const lowest = Math.min(...left.map(held => held.score));
+  const champion = left.find(held => held.score === lowest);
+  return champion === undefined ? null : game.players.indexOf(champion);
 }

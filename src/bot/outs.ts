@@ -1,14 +1,11 @@
-import { ACE, card, HIGH_ACE, isPlain, KING, type Plain, type Suit } from '../game/cards.ts';
+import { ACE, card, DECKS, HIGH_ACE, isPlain, KING, type Plain, type Suit, SUITS } from '../game/cards.ts';
 import { positions } from '../game/runs.ts';
-
-const COPIES = 2;
-const SUITS: readonly Suit[] = [0, 1, 2, 3];
 
 export type Unseen = (rank: number, suit: Suit) => number;
 
 export function unseen(seen: readonly number[]): Unseen {
   const plains = seen.map(card).filter(isPlain);
-  return (rank, suit) => COPIES - plains.filter(held => held.rank === rank && held.suit === suit).length;
+  return (rank, suit) => DECKS - plains.filter(held => held.rank === rank && held.suit === suit).length;
 }
 
 function between(low: number, high: number): number[] {

@@ -6,8 +6,13 @@ import type { TableView } from '../views.ts';
 
 const MOST_MOVES = 60;
 
+export function handOf(table: TableView): readonly number[] {
+  if (table.hand === null) throw new Error('a bot cannot play without its hand');
+  return table.hand;
+}
+
 function imagined(table: TableView, seat: number): Game {
-  const players = table.players.map((held, index) => ({ hand: index === seat ? [...table.hand ?? []] : [], opened: held.opened, score: held.score, out: held.out }));
+  const players = table.players.map((held, index) => ({ hand: index === seat ? [...handOf(table)] : [], opened: held.opened, score: held.score, out: held.out }));
   return {
     players,
     dealer: seat,
