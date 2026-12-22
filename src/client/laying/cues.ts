@@ -1,33 +1,28 @@
-import type { TableView } from '../../scala40/table.ts';
 import type { View } from '../../views.ts';
 import type { Cue } from '../cue.ts';
-import { arrival } from './arrival.ts';
+import { laidCards, type LaidTable } from './laying.ts';
 
-function laid(table: TableView): number[] {
-  return [...table.melds, ...table.draft].flatMap(group => group.cards);
-}
-
-function playing(table: TableView): boolean {
+function playing(table: LaidTable): boolean {
   return table.phase === 'draw' || table.phase === 'play';
 }
 
-function ours(table: TableView, you: number | null): boolean {
+function ours(table: LaidTable, you: number | null): boolean {
   return playing(table) && table.turn === you;
 }
 
-function discarded(old: TableView, now: TableView): boolean {
+function discarded(old: LaidTable, now: LaidTable): boolean {
   return old.phase === 'play' && now.discard !== old.discard && (now.turn !== old.turn || !playing(now));
 }
 
-export function cues(before: View<TableView> | null, after: View<TableView>): Cue[] {
+export function cues(before: View<LaidTable> | null, after: View<LaidTable>): Cue[] {
   const now = after.table;
   if (before === null || now === null) return [];
   const old = before.table;
   if (old === null) return ours(now, after.you) ? ['turn'] : [];
-  const known = new Set(laid(old));
+  const known = new Set(laidCards(old));
   const found: Cue[] = [];
-  if (arrival(old, now) !== null) found.push('draw');
-  if (laid(now).some(card => !known.has(card))) found.push('meld');
+  if (old.phase === 'draw' && now.phase === 'play' && old.turn === now.turn) found.push('draw');
+  if (laidCards(now).some(card => !known.has(card))) found.push('meld');
   if (discarded(old, now)) found.push('discard');
   if (ours(now, after.you) && !ours(old, after.you)) found.push('turn');
   if (playing(old) && !playing(now)) found.push('end');

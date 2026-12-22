@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { extendMeld, makeMeld, swapJoker } from '../src/scala40/combine.ts';
-import type { Meld } from '../src/scala40/meld.ts';
+import type { Meld } from '../src/game/meld.ts';
 import { card, DIAMONDS, HEARTS, JOKER, OTHER_JOKER, SPADES, twin } from './support.ts';
 
 function laid(ids: number[]): Meld {

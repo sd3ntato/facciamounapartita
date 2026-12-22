@@ -1,38 +1,31 @@
 import { send } from '../channel.ts';
-import { element } from '../dom.ts';
 import { picture } from '../french.ts';
 import { renderHand } from '../hand.ts';
-import { alone } from '../carrying.ts';
+import { laidInput, wireLaid } from '../laying/input.ts';
+import { stagedCards } from '../laying/laying.ts';
 import { openPage } from '../opening.ts';
 import { mine } from '../store.ts';
 import { renderBoard } from './board.ts';
-import { drop } from './intents.ts';
-import { ownTable, ownView, stagedCards } from './laying.ts';
+import { act } from './intents.ts';
+import { ownTable, ownView } from './laying.ts';
 import { look } from './look.ts';
 import { reached } from './milestones.ts';
 import { note } from './note.ts';
 import { renderOutcome } from './outcome.ts';
-import { arrive, rejected } from './receive.ts';
-import { wireSlide } from './slide.ts';
-import { spotAt } from './spots.ts';
+import { arrive } from './receive.ts';
 import { weight } from './weight.ts';
+import { welcomed } from './welcomed.ts';
 
-element('stock', HTMLButtonElement).addEventListener('click', () => { send({ type: 'draw' }); });
-element('pile', HTMLButtonElement).addEventListener('click', () => { send({ type: 'take' }); });
-wireSlide();
+wireLaid(() => { send({ type: 'take' }); });
 openPage({
   game: 'scala40',
   paired: false,
   lengths: null,
   picture,
   weight,
-  spotAt,
-  carried: alone,
-  drop,
-  tap: id => { drop(id, { kind: 'hand' }); },
+  ...laidInput(welcomed, act),
   look: shown => look(ownTable(shown)),
   arrive,
-  rejected,
   paint: shown => {
     const view = ownView(shown);
     if (view.table === null) throw new Error('there is no table to paint');

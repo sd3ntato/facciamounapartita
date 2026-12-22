@@ -8,7 +8,7 @@ import { store } from './store.ts';
 let sent = 0;
 
 function point(event: PointerEvent): Pointer {
-  const carrying = store.lifted.length > 0;
+  const carrying = store.lifted !== null;
   const hand = element('hand', HTMLElement);
   const band = hand.getBoundingClientRect();
   const cards = [...hand.querySelectorAll('.card')];

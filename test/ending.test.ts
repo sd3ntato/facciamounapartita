@@ -21,7 +21,7 @@ test('the game ends when only bots are left, and the bot with fewer points wins'
   assert.equal(room.game.phase, 'over');
   assert.equal(winner(room.game), 2);
   apply(room, 0, { type: 'next' });
-  assert.equal(room.game, null);
+  assert.deepEqual([room.game.phase, room.game.players.map(({ score }) => score)], ['draw', [0, 0, 0]]);
 });
 
 test('the game goes on while a person is still in', () => {

@@ -10,8 +10,8 @@ function dealt(seats: number, scores: readonly number[], quick: boolean, dealer:
   const pots = scores.map(() => stock.splice(-HAND));
   const players = Array.from({ length: seats }, () => ({ hand: stock.splice(-HAND) }));
   const pile = stock.splice(-1);
-  const sides = scores.map(score => ({ melds: [], pot: false, score }));
-  return { players, sides, quick, dealer, turn: (dealer + 1) % seats, phase: 'draw', stock, pile, pots, barred: null, idle: 0, outcome: null, ready: [] };
+  const sides = scores.map(score => ({ pot: false, score }));
+  return { players, sides, quick, dealer, turn: (dealer + 1) % seats, phase: 'draw', stock, pile, pots, melds: [], places: [], owners: [], draft: [], barred: null, idle: 0, outcome: null, ready: [] };
 }
 
 function following(game: Game): number {
@@ -19,7 +19,7 @@ function following(game: Game): number {
 }
 
 function untouched(game: Game): boolean {
-  return game.phase === 'draw' && game.turn === following(game) && game.pile.length === 1 && game.players.every(({ hand }) => hand.length === HAND) && game.sides.every(({ melds, pot }) => melds.length === 0 && !pot);
+  return game.phase === 'draw' && game.turn === following(game) && game.pile.length === 1 && game.players.every(({ hand }) => hand.length === HAND) && game.melds.length === 0 && game.sides.every(({ pot }) => !pot);
 }
 
 export function newGame(seats: number, quick: boolean): Game {

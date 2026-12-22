@@ -1,21 +1,6 @@
 import { ACE, card, HIGH_ACE, isPlain, type Plain, positions, type Suit } from '../game/french.ts';
+import { type Meld, type RunMeld, type SetMeld, SHORTEST_MELD } from '../game/meld.ts';
 
-export interface RunMeld {
-  readonly kind: 'run';
-  readonly suit: Suit;
-  readonly start: number;
-  readonly cards: readonly number[];
-}
-
-export interface SetMeld {
-  readonly kind: 'set';
-  readonly rank: number;
-  readonly cards: readonly number[];
-}
-
-export type Meld = RunMeld | SetMeld;
-
-export const SHORTEST_MELD = 3;
 export const BURRACO = 7;
 const DEUCE = 2;
 const MAX_WILDS = 1;
@@ -68,10 +53,6 @@ export function makeMeld(ids: readonly number[]): Meld | null {
 export function extendMeld(meld: Meld, ids: readonly number[]): Meld | null {
   const cards = [...meld.cards, ...ids];
   return meld.kind === 'set' ? makeSet(cards) : makeRun(cards);
-}
-
-export function represented(meld: Meld, index: number): number {
-  return meld.kind === 'set' ? meld.rank : meld.start + index;
 }
 
 export function wildOf(meld: Meld): number | null {

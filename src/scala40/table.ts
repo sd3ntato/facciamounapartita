@@ -1,7 +1,8 @@
 import type { Place } from '../geometry.ts';
-import type { Meld } from './meld.ts';
+import type { Meld } from '../game/meld.ts';
 import { winner } from './score.ts';
-import type { Draft, Game, Outcome, Phase } from './state.ts';
+import type { Draft } from '../game/laid.ts';
+import type { Game, Outcome, Phase } from './state.ts';
 import { player } from './turns.ts';
 
 export interface PlayerView {
@@ -26,6 +27,7 @@ export interface TableView {
   readonly taken: number | null;
   readonly outcome: Outcome | null;
   readonly winner: number | null;
+  readonly ready: readonly number[];
 }
 
 export function tableView(game: Game, seat: number | null): TableView {
@@ -44,5 +46,6 @@ export function tableView(game: Game, seat: number | null): TableView {
     taken: game.taken?.card ?? null,
     outcome: game.outcome,
     winner: winner(game),
+    ready: game.ready,
   };
 }

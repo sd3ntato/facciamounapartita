@@ -1,5 +1,5 @@
 import { card, isJoker, isPlain, positions } from '../game/french.ts';
-import type { Meld } from './meld.ts';
+import type { Meld } from '../game/meld.ts';
 import { extendRun, LONGEST, makeRun } from './runs.ts';
 import { LARGEST, makeSet } from './sets.ts';
 

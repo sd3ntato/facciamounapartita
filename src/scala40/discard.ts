@@ -1,7 +1,7 @@
 import { complete } from './combine.ts';
 import { refuse } from '../game/errors.ts';
-import { remove } from './hand.ts';
-import { SHORTEST_MELD } from './meld.ts';
+import { remove } from '../game/hand.ts';
+import { SHORTEST_MELD } from '../game/meld.ts';
 import { settle } from './score.ts';
 import type { Game } from './state.ts';
 import { following, playing } from './turns.ts';

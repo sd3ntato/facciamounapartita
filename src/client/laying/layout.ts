@@ -1,7 +1,7 @@
 import type { Place } from '../../geometry.ts';
 import { entry } from '../../game/errors.ts';
 import type { Box } from '../../geometry.ts';
-import type { TableView } from '../../scala40/table.ts';
+import type { Laid } from '../../game/laid.ts';
 import { area } from '../area.ts';
 import { island, settle, within } from './felt.ts';
 import { LIVE_EVERY } from '../channel.ts';
@@ -20,7 +20,7 @@ export interface Item {
 
 const PADDING = 5;
 const GLIDE = 'glide';
-const SCALES = [1, 0.9, 0.8, 0.7, 0.6] as const;
+const SCALES = [1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.42] as const;
 
 interface Packed {
   readonly boxes: ReadonlyMap<string, Box>;
@@ -35,7 +35,7 @@ export function groupKey(key: number): string {
   return `g${String(key)}`;
 }
 
-export function placeOf(table: TableView, meld: number): Place {
+export function placeOf(table: Laid, meld: number): Place {
   return entry(table.places, meld, 'meld place');
 }
 

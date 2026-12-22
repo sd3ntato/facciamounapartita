@@ -1,5 +1,6 @@
 import { ACE, card, HIGH_ACE, isPlain, positions, type Suit, SUITS } from '../game/french.ts';
-import { extendMeld, isWild, makeMeld, type Meld } from './meld.ts';
+import type { Meld } from '../game/meld.ts';
+import { extendMeld, isWild, makeMeld } from './meld.ts';
 import { stuck } from './play.ts';
 
 export interface Position {

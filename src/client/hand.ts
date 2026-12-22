@@ -10,7 +10,7 @@ const ORDER_LABELS = { suit: 'ordina per valore', rank: 'ordina per seme' } as c
 
 export function own(shown: HTMLSpanElement, id: number): HTMLSpanElement {
   shown.classList.add('own');
-  shown.classList.toggle('lifted', store.lifted.includes(id));
+  shown.classList.toggle('lifted', store.lifted === id);
   draggable(shown, id);
   return shown;
 }

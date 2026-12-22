@@ -14,11 +14,10 @@ export function within(rect: DOMRect): Box {
 }
 
 export function island(): Box {
-  const a = within(element('stock', HTMLElement).getBoundingClientRect());
-  const b = within(element('pile', HTMLElement).getBoundingClientRect());
-  const x = Math.min(a.x, b.x);
-  const y = Math.min(a.y, b.y);
-  return swollen({ x, y, w: Math.max(a.x + a.w, b.x + b.w) - x, h: Math.max(a.y + a.h, b.y + b.h) - y }, SHORE);
+  const boxes = [...element('piles', HTMLElement).children].map(shown => within(shown.getBoundingClientRect())).filter(({ w }) => w > 0);
+  const x = Math.min(...boxes.map(box => box.x));
+  const y = Math.min(...boxes.map(box => box.y));
+  return swollen({ x, y, w: Math.max(...boxes.map(box => box.x + box.w)) - x, h: Math.max(...boxes.map(box => box.y + box.h)) - y }, SHORE);
 }
 
 function perch(button: HTMLElement, dx: number, dy: number): void {

@@ -1,3 +1,6 @@
+import type { Draft } from '../game/laid.ts';
+import type { Meld } from '../game/meld.ts';
+import type { Place } from '../geometry.ts';
 import { type Game, type Outcome, type Phase, playerAt, type Side } from './state.ts';
 
 export interface PlayerView {
@@ -13,6 +16,11 @@ export interface TableView {
   readonly hand: readonly number[] | null;
   readonly stock: number;
   readonly pile: readonly number[];
+  readonly discard: number | null;
+  readonly melds: readonly Meld[];
+  readonly places: readonly Place[];
+  readonly owners: readonly number[];
+  readonly draft: readonly Draft[];
   readonly pots: number;
   readonly barred: number | null;
   readonly quick: boolean;
@@ -30,6 +38,11 @@ export function tableView(game: Game, seat: number | null): TableView {
     hand: seat === null ? null : playerAt(game, seat).hand,
     stock: game.stock.length,
     pile: game.pile,
+    discard: game.pile.at(-1) ?? null,
+    melds: game.melds,
+    places: game.places,
+    owners: game.owners,
+    draft: game.draft,
     pots: game.pots.length,
     barred: game.barred,
     quick: game.quick,

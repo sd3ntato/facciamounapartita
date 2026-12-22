@@ -23,12 +23,12 @@ let lift: Lift | null = null;
 
 function follow(event: PointerEvent): void {
   if (lift === null || !holding(event)) return;
-  if (lift.ghost === null && Math.hypot(event.clientX - lift.x, event.clientY - lift.y) >= THRESHOLD) lift.ghost = raise(page().carried(lift.id));
+  if (lift.ghost === null && Math.hypot(event.clientX - lift.x, event.clientY - lift.y) >= THRESHOLD) lift.ghost = raise(lift.id);
   if (lift.ghost === null) return;
   carry(lift.ghost, event.clientX - lift.dx, event.clientY - lift.dy);
   const carried = lift.ghost.getBoundingClientRect();
   const over = page().spotAt(event.clientX, event.clientY, lift.id, carried);
-  if (over?.target.kind === 'hand') moveInHand(store.lifted, carried.x + carried.width / 2);
+  if (over?.target.kind === 'hand') moveInHand(lift.id, carried.x + carried.width / 2);
   else arrangeAs(lift.arranged);
   highlight(lift.over, over);
   lift.over = over;

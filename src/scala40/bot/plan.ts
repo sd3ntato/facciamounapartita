@@ -1,5 +1,6 @@
 import { isJoker } from '../../game/french.ts';
-import { type Meld, meldPoints } from '../meld.ts';
+import type { Meld } from '../../game/meld.ts';
+import { meldPoints } from '../meld.ts';
 import { OPENING } from '../play.ts';
 import { penalty } from '../points.ts';
 import { attachable, type Attachment, attachments, welcome } from './attaching.ts';

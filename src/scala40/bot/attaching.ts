@@ -1,6 +1,6 @@
 import { extendMeld, swapJoker } from '../combine.ts';
 import { entry } from '../../game/errors.ts';
-import type { Meld } from '../meld.ts';
+import type { Meld } from '../../game/meld.ts';
 
 export interface Attachment {
   readonly meld: number;

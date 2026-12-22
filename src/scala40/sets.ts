@@ -1,5 +1,6 @@
 import { card, isPlain } from '../game/french.ts';
-import { jokerCount, MAX_JOKERS, type SetMeld, SHORTEST_MELD } from './meld.ts';
+import { type SetMeld, SHORTEST_MELD } from '../game/meld.ts';
+import { jokerCount, MAX_JOKERS } from './meld.ts';
 
 export const LARGEST = 4;
 

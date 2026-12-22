@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { Draft } from '../src/scala40/state.ts';
+import type { Draft } from '../src/game/laid.ts';
 import { apply, card, CLUBS, DIAMONDS, filled, HEARTS, JOKER, playingGame, type Room, seated, SPADES } from './support.ts';
 
 const AT = { x: 0.5, y: 0.5 };
