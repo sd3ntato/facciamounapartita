@@ -20,7 +20,7 @@
 #melds .burraco .card+.card{margin-left:calc(var(--laid)*-.68)}
 #melds .meld.open{border:1px dashed #999}
 #melds .meld.over{border:1px solid #111}
-.meld>small{position:absolute;right:5px;bottom:5px;padding:2px 6px;border-radius:999px;background:#fff;color:#555;font:500 10px/1.2 system-ui,sans-serif;box-shadow:0 0 0 1px #ccc}
+.meld>small{position:absolute;right:5px;bottom:5px;padding:2px 6px;border-radius:999px;background:#fff;color:#555;font:500 max(8px,calc(10px*var(--scale)))/1.2 system-ui,sans-serif;box-shadow:0 0 0 1px #ccc}
 .meld>.clean{background:#111;color:#fff;box-shadow:none}
 #hand .chosen{transform:translateY(-14px)}
 #hand .chosen img{filter:drop-shadow(0 0 1px #111) drop-shadow(0 0 1px #111)}
@@ -29,3 +29,13 @@
 #lengths span{display:inline-block;padding:4px 12px;border:1px solid transparent;border-radius:999px;color:#888;cursor:pointer}
 #lengths :checked+span{border-color:#111;color:#111}
 #lengths :focus-visible+span{outline:2px solid #111;outline-offset:2px}
+@media (max-height:500px) and (min-width:480px){
+:root{--pile:34px}
+#melds{grid-template:minmax(0,1fr)/minmax(0,1fr) 36% minmax(0,1fr)}
+#theirs,#ours{align-content:center}
+#theirs,#ours{gap:2px 4px}
+#middle{align-items:center;gap:8px}
+#melds .meld{padding:1px}
+}
+@media (min-width:641px){#hand{padding-right:130px}}
+@media (min-width:1201px){#hand{padding-left:130px}}

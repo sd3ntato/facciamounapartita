@@ -20,6 +20,12 @@ Si gioca con gli amici mandando il link, contro il computer o con chi cerca una 
 
 Mazzo da 40 carte, tre in mano e quattro in tavola. Una carta prende quella di valore uguale, altrimenti più carte che sommate fanno il suo valore. Un punto a chi ha più carte, più denari, il settebello, la primiera migliore, e uno per ogni scopa. Vince chi arriva a 11.
 
+## Burraco
+
+Si gioca con gli amici mandando il link, contro il computer o con chi cerca una partita. In 2, o in 4 a coppie. Il codice è pubblico su GitHub.
+
+Due mazzi con quattro jolly, undici carte a testa e due pozzetti. Si pesca una carta o si prendono tutti gli scarti. Jolly e pinelle (i 2) sostituiscono qualsiasi carta, uno per combinazione. Per chiudere servono il pozzetto, un burraco di almeno sette carte e uno scarto finale. Burraco pulito 200, sporco 100, chiusura 100, pozzetto non preso 100 in meno. Si arriva a 2005 punti, o si gioca una mano sola.
+
 ## Link
 
 - [Tutti i giochi](https://facciamounapartita.it/)
@@ -32,5 +38,8 @@ Mazzo da 40 carte, tre in mano e quattro in tavola. Una carta prende quella di v
 - [Gioca a Scopa](https://facciamounapartita.it/scopa)
 - [Regole della Scopa](https://facciamounapartita.it/scopa/regole)
 - [Scopa, i dubbi al tavolo](https://facciamounapartita.it/scopa/dubbi)
+- [Gioca a Burraco](https://facciamounapartita.it/burraco)
+- [Regole del Burraco](https://facciamounapartita.it/burraco/regole)
+- [Burraco, i dubbi al tavolo](https://facciamounapartita.it/burraco/dubbi)
 - [Privacy](https://facciamounapartita.it/privacy)
 - [Codice](https://github.com/sd3ntato/scala40)
