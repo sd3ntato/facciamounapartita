@@ -16,12 +16,15 @@ interface Laid {
 interface Choice {
   readonly card: number;
   readonly options: readonly (readonly number[])[];
+  readonly opened: number;
 }
 
 interface Laying {
   laid: Laid | null;
   choice: Choice | null;
 }
+
+const SETTLING = 450;
 
 export const laying: Laying = { laid: null, choice: null };
 
@@ -72,8 +75,12 @@ export function play(card: number, from: DOMRect): void {
     lay(card, only ?? [], from);
     return;
   }
-  laying.choice = { card, options };
+  laying.choice = { card, options, opened: performance.now() };
   changed();
+}
+
+export function settling(): boolean {
+  return laying.choice !== null && performance.now() - laying.choice.opened < SETTLING;
 }
 
 export function choose(index: number): void {

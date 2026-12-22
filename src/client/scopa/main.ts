@@ -7,7 +7,7 @@ import { changed } from '../store.ts';
 import { tableOf } from '../tables.ts';
 import type { Spot } from '../target.ts';
 import { renderBoard } from './board.ts';
-import { giveUp, laying, play, playable, takeBack } from './laying.ts';
+import { giveUp, laying, play, playable, settling, takeBack } from './laying.ts';
 import { look } from './look.ts';
 import { reached } from './milestones.ts';
 import { note } from './note.ts';
@@ -24,6 +24,7 @@ function spotAt(x: number, y: number): Spot | null {
   return playable() === null ? null : { element: over, target: { kind: 'table', at: landing(x, y) } };
 }
 
+element('choice', HTMLElement).addEventListener('click', event => { if (settling()) event.stopPropagation(); }, { capture: true });
 element('undo', HTMLButtonElement).addEventListener('click', giveUp);
 
 openPage({
