@@ -8,6 +8,6 @@ Due mazzi con quattro jolly, tredici carte a testa. Per aprire servono almeno 40
 
 ## Link
 
-- [Gioca](https://scala40.sd3ntato.workers.dev/)
-- [Privacy](https://scala40.sd3ntato.workers.dev/privacy)
+- [Gioca](https://facciamounapartita.it/)
+- [Privacy](https://facciamounapartita.it/privacy)
 - [Codice](https://github.com/sd3ntato/scala40)
