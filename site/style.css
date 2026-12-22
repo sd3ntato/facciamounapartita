@@ -11,7 +11,8 @@ button{cursor:pointer}
 button:disabled{color:#ccc;cursor:default}
 .quiet,#note{color:#aaa}
 .small{font-size:12px}
-#account{position:fixed;top:12px;right:16px;margin:0;display:flex;gap:8px;align-items:center}
+#others{position:fixed;top:12px;left:16px;line-height:28px;color:#555;text-decoration:none}
+#account{position:fixed;top:12px;right:16px;max-width:calc(100vw - 144px);margin:0;display:flex;gap:8px;align-items:center}
 .hub #account{position:absolute}
 .hub #home{padding-top:56px}
 #signin{padding:0 10px}

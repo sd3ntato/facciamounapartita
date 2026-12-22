@@ -5,6 +5,7 @@ export function face(id: number): HTMLSpanElement {
   const { src, alt } = page().picture(id);
   const image = make('img', '', '');
   image.draggable = false;
+  image.decoding = 'sync';
   image.src = src;
   image.alt = alt;
   const shown = make('span', 'card', '');
