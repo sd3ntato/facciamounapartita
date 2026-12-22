@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { makeMeld } from '../src/game/combine.ts';
-import { meldPoints } from '../src/game/meld.ts';
+import { makeMeld } from '../src/scala40/combine.ts';
+import { meldPoints } from '../src/scala40/meld.ts';
 import { card, CLUBS, DIAMONDS, HEARTS, JOKER, OTHER_JOKER, SPADES, twin } from './support.ts';
 
 test('a set needs three or four ranks of distinct suits', () => {

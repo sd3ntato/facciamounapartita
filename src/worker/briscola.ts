@@ -1,0 +1,15 @@
+import { DECK } from '../briscola/cards.ts';
+import type { Play } from '../briscola/moves.ts';
+import { BRISCOLA } from '../briscola/rules.ts';
+import type { Game } from '../briscola/state.ts';
+import type { TableView } from '../briscola/table.ts';
+import { invalid } from '../game/errors.ts';
+import { below } from './fields.ts';
+import type { Kind } from './kind.ts';
+
+export function parse(body: Record<string, unknown>): Play {
+  if (body.type !== 'throw') throw invalid();
+  return { type: body.type, card: below(body.card, DECK.length) };
+}
+
+export const BRISCOLA_KIND: Kind<Game, Play, TableView> = { name: 'briscola', rules: BRISCOLA, parse, fleeting: () => false, mended: room => room };

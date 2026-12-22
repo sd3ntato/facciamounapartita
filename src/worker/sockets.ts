@@ -1,4 +1,5 @@
 import type { Room } from '../game/room.ts';
+import type { Rules } from '../game/rules.ts';
 import { view } from '../game/view.ts';
 import type { Pointer } from '../pointers.ts';
 import { accept, addressOf, crowded, live, seatOf, send } from './wire.ts';
@@ -31,17 +32,17 @@ export class Sockets {
     send(socket, { type: 'seat', token });
   }
 
-  holds(room: Room, seat: number, leaving: WebSocket | null): boolean {
+  holds(room: Room<unknown>, seat: number, leaving: WebSocket | null): boolean {
     return live(this.ctx, leaving).some(socket => seatOf(socket, room) === seat);
   }
 
-  broadcast(room: Room, leaving: WebSocket | null): void {
+  broadcast<G, P, T>(rules: Rules<G, P, T>, room: Room<G>, leaving: WebSocket | null): void {
     const open = live(this.ctx, leaving);
     const online = new Set(open.map(socket => seatOf(socket, room)).filter(seat => seat !== null));
-    for (const socket of open) send(socket, { type: 'view', view: view(room, seatOf(socket, room), online) });
+    for (const socket of open) send(socket, { type: 'view', view: view(rules, room, seatOf(socket, room), online) });
   }
 
-  relay(from: WebSocket, pointer: Pointer, room: Room): void {
+  relay(from: WebSocket, pointer: Pointer, room: Room<unknown>): void {
     const seat = seatOf(from, room);
     if (seat !== null) for (const socket of live(this.ctx, from)) send(socket, { type: 'cursor', seat, pointer });
   }

@@ -1,16 +1,7 @@
-import { card } from '../game/cards.ts';
-import type { Order } from './store.ts';
+export type Order = 'suit' | 'rank';
 
-const JOKERS_LAST = 1000;
-
-function weight(id: number, order: Order): number {
-  const held = card(id);
-  if (held.kind === 'joker') return JOKERS_LAST + id;
-  return order === 'suit' ? held.suit * 100 + held.rank : held.rank * 10 + held.suit;
-}
-
-export function ordered(held: readonly number[], order: Order, arranged: readonly number[] | null): number[] {
-  if (arranged === null) return [...held].sort((a, b) => weight(a, order) - weight(b, order) || a - b);
+export function ordered(held: readonly number[], weigh: (id: number) => number, arranged: readonly number[] | null): number[] {
+  if (arranged === null) return [...held].sort((a, b) => weigh(a) - weigh(b) || a - b);
   return [...arranged.filter(id => held.includes(id)), ...held.filter(id => !arranged.includes(id))];
 }
 

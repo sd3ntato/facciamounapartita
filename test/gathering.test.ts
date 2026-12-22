@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { companions, distinct, gathered, present, type Ticket } from '../src/game/gathering.ts';
+import { SCALA40 } from '../src/scala40/rules.ts';
 import { validName } from '../src/game/naming.ts';
 
 function ticket(name: string, size: 2 | 4, since: number, account: string | null): Ticket {
@@ -18,7 +19,7 @@ test('an account is never matched against itself', () => {
 });
 
 test('a gathered table starts at once, with the same names made different', () => {
-  const room = gathered([{ name: 'Anna', account: null }, { name: 'anna', account: 'google-anna' }], 2);
+  const room = gathered(SCALA40, [{ name: 'Anna', account: null }, { name: 'anna', account: 'google-anna' }], 2);
   assert.deepEqual(room.seats.map(seat => [seat.name, seat.account]), [['Anna', null], ['anna 2', 'google-anna']]);
   assert.equal(room.size, 2);
   assert.equal(room.game?.phase, 'draw');

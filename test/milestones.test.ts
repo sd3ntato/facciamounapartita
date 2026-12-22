@@ -1,11 +1,17 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { milestones } from '../src/client/milestones.ts';
-import { tableView } from '../src/game/view.ts';
-import type { TableView, View } from '../src/views.ts';
-import { card, playingGame, seated, SPADES } from './support.ts';
+import { type Milestone, milestones as anyMilestones } from '../src/client/milestones.ts';
+import { ownTable } from '../src/client/scala40/laying.ts';
+import { reached } from '../src/client/scala40/milestones.ts';
+import { tableView } from '../src/scala40/table.ts';
+import type { TableView } from '../src/scala40/table.ts';
+import { card, playingGame, seated, SPADES, type View } from './support.ts';
 
 const TABLE = tableView(playingGame([seated([card(2, SPADES)], false), seated([card(3, SPADES)], false)], [], []), 0);
+
+function milestones(before: View | null, after: View): Milestone[] {
+  return anyMilestones(before, after, (old, now, seen) => reached(ownTable(old), ownTable(now), seen));
+}
 
 function view(table: TableView | null, you: number | null = 0): View {
   return { you, size: 2, seats: [{ name: 'Anna', online: true, bot: false }, { name: 'Bot', online: true, bot: true }], table };

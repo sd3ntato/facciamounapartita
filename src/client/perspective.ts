@@ -1,4 +1,4 @@
-import { type Place, REACH } from '../game/state.ts';
+import { type Place, REACH } from '../geometry.ts';
 import { angleOf, clamp, rotate } from '../geometry.ts';
 import { store } from './store.ts';
 

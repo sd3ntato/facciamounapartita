@@ -1,0 +1,49 @@
+import type { GameName } from '../game/rules.ts';
+import type { AnyTable, AnyView } from '../views.ts';
+import type { Milestone } from './milestones.ts';
+import type { Order } from './ordering.ts';
+import type { Spot, Target } from './target.ts';
+
+export interface Picture {
+  readonly src: string;
+  readonly alt: string;
+}
+
+export interface SeatLook {
+  readonly cards: number;
+  readonly detail: string;
+  readonly out: boolean;
+}
+
+export interface Look {
+  readonly turn: number | null;
+  readonly over: boolean;
+  readonly places: readonly SeatLook[];
+}
+
+export interface Page {
+  readonly game: GameName;
+  readonly paired: boolean;
+  readonly picture: (id: number) => Picture;
+  readonly weight: (id: number, order: Order) => number;
+  readonly spotAt: (x: number, y: number, id: number, carried: DOMRect) => Spot | null;
+  readonly drop: (id: number, target: Target, from: DOMRect) => void;
+  readonly tap: (id: number, from: DOMRect) => void;
+  readonly look: (table: AnyTable) => Look;
+  readonly arrive: (view: AnyView, before: AnyView | null, continuous: AnyView | null) => () => void;
+  readonly rejected: () => void;
+  readonly paint: (view: AnyView, table: AnyTable) => void;
+  readonly note: (view: AnyView, table: AnyTable) => string;
+  readonly reached: (before: AnyTable, after: AnyTable, view: AnyView) => Milestone[];
+}
+
+let current: Page | null = null;
+
+export function usePage(page: Page): void {
+  current = page;
+}
+
+export function page(): Page {
+  if (current === null) throw new Error('no game has opened the page');
+  return current;
+}

@@ -1,0 +1,37 @@
+import type { Play as BriscolaPlay } from '../briscola/moves.ts';
+import type { Game as BriscolaGame } from '../briscola/state.ts';
+import type { TableView as BriscolaView } from '../briscola/table.ts';
+import type { Guest } from '../game/gathering.ts';
+import type { Size } from '../game/room.ts';
+import type { Play } from '../scala40/moves.ts';
+import type { Game } from '../scala40/state.ts';
+import type { TableView } from '../scala40/table.ts';
+import { BRISCOLA_KIND } from './briscola.ts';
+import type { Env } from './env.ts';
+import { WaitingRoom } from './queue.ts';
+import { SCALA40_KIND } from './scala40.ts';
+import { GameTable } from './table.ts';
+
+export class Table extends GameTable<Game, Play, TableView> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env, SCALA40_KIND);
+  }
+}
+
+export class BriscolaTable extends GameTable<BriscolaGame, BriscolaPlay, BriscolaView> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env, BRISCOLA_KIND);
+  }
+}
+
+export class Queue extends WaitingRoom {
+  protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
+    return this.env.TABLES.getByName(code).gather(guests, size);
+  }
+}
+
+export class BriscolaQueue extends WaitingRoom {
+  protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
+    return this.env.BRISCOLA_TABLES.getByName(code).gather(guests, size);
+  }
+}

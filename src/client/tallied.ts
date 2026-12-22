@@ -5,5 +5,7 @@ function counted(count: number, one: string, many: string): string {
 }
 
 export function tallied(grant: Grant, stats: Stats): string {
-  return `${grant.name ?? 'il tuo account'} · ${counted(stats.played, 'partita', 'partite')} · ${counted(stats.won, 'vinta', 'vinte')} · ${counted(stats.closed, 'chiusura', 'chiusure')}`;
+  const counts = [counted(stats.played, 'partita', 'partite'), counted(stats.won, 'vinta', 'vinte')];
+  if (stats.closed !== null) counts.push(counted(stats.closed, 'chiusura', 'chiusure'));
+  return [grant.name ?? 'il tuo account', ...counts].join(' · ');
 }

@@ -1,19 +1,22 @@
 import { entry } from '../game/errors.ts';
-import type { View } from '../views.ts';
+import type { AnyView } from '../views.ts';
 import { send } from './channel.ts';
 import { element } from './dom.ts';
+import { page } from './page.ts';
 import { store } from './store.ts';
 
 const GRACE = 5000;
 const AGAIN = 60_000;
 
-function absent(view: View | null): number[] {
+function absent(view: AnyView | null): number[] {
   const table = view?.table ?? null;
-  if (view === null || view.you === null || table === null || table.phase === 'over' || entry(table.players, view.you, 'player').out) return [];
-  return view.seats.flatMap((seat, index) => seat.online || index === view.you || entry(table.players, index, 'player').out ? [] : [index]);
+  if (view === null || view.you === null || table === null) return [];
+  const { over, places } = page().look(table);
+  if (over || entry(places, view.you, 'player').out) return [];
+  return view.seats.flatMap((seat, index) => seat.online || index === view.you || entry(places, index, 'player').out ? [] : [index]);
 }
 
-function message(view: View, gone: readonly number[]): string {
+function message(view: AnyView, gone: readonly number[]): string {
   const names = view.seats.filter((_, index) => gone.includes(index)).map(seat => seat.name);
   const listed = names.length === 1 ? names.join('') : `${names.slice(0, -1).join(', ')} e ${names.slice(-1).join('')}`;
   return names.length === 1
@@ -26,7 +29,7 @@ function reveal(fresh: readonly number[]): void {
   if (!dialog.open && absent(store.view).some(index => fresh.includes(index))) dialog.showModal();
 }
 
-export function noticeAbsence(before: View | null, after: View): void {
+export function noticeAbsence(before: AnyView | null, after: AnyView): void {
   const gone = absent(after);
   if (gone.length === 0) {
     element('absent', HTMLDialogElement).close();

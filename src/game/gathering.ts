@@ -1,5 +1,7 @@
 import { freeName } from './bots.ts';
-import { perform, type Room, type Size } from './room.ts';
+import { start } from './command.ts';
+import type { Room, Size } from './room.ts';
+import type { Rules } from './rules.ts';
 import { admit } from './seats.ts';
 
 export interface Guest {
@@ -35,9 +37,9 @@ export function companions<T extends Ticket>(tickets: readonly T[], size: Size):
   return chosen.length >= size ? chosen.slice(0, size) : null;
 }
 
-export function gathered(guests: readonly Guest[], size: Size): Room {
-  const room: Room = { size, seats: [], game: null };
+export function gathered<G, P, T>(rules: Rules<G, P, T>, guests: readonly Guest[], size: Size): Room<G> {
+  const room: Room<G> = { size, seats: [], game: null };
   for (const guest of guests) admit(room, freeName(room, guest.name), guest.account, false);
-  perform(room, 0, { type: 'start' });
+  start(rules, room);
   return room;
 }

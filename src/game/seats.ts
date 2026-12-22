@@ -1,31 +1,42 @@
 import { entry, refuse } from './errors.ts';
 import { token } from './random.ts';
-import type { Room, Size } from './room.ts';
+import { type Held, MAX_SEATS, type Room, type Size } from './room.ts';
 
-function holderOf(room: Room, account: string | null): number {
+function holderOf(room: Room<unknown>, account: string | null): number {
   return room.seats.findIndex(seat => account !== null && seat.account === account);
 }
 
-function elsewhere(room: Room, seat: number, account: string): boolean {
+function elsewhere(room: Room<unknown>, seat: number, account: string): boolean {
   return room.seats.some((other, index) => index !== seat && other.account === account);
 }
 
-export function admit(room: Room, name: string, account: string | null, bot: boolean): void {
+export function admit(room: Room<unknown>, name: string, account: string | null, bot: boolean): void {
   room.seats.push({ name, token: token(), account, bot, covered: false });
 }
 
-export function welcoming(room: Room): void {
+export function welcoming(room: Room<unknown>): void {
   refuse(room.game !== null, 'la partita è già iniziata');
   refuse(room.seats.length >= room.size, 'il tavolo è pieno');
 }
 
-export function resize(room: Room, size: Size): void {
+export function resize(room: Room<unknown>, size: Size): void {
   refuse(room.game !== null, 'la partita è già iniziata');
   refuse(room.seats.length > size, 'al tavolo siete già di più');
   room.size = size;
 }
 
-export function join(room: Room, name: string, account: string | null): number {
+export function partner(room: Room<unknown>, seat: number, name: string): void {
+  refuse(room.game !== null, 'la partita è già iniziata');
+  refuse(room.seats.length < MAX_SEATS, 'le coppie si fanno in quattro');
+  const facing = (seat + MAX_SEATS / 2) % MAX_SEATS;
+  const wanted = room.seats.findIndex(other => other.name === name);
+  refuse(wanted < 0 || wanted === seat, 'quel giocatore non è al tavolo');
+  const moved = entry(room.seats, facing, 'seat');
+  room.seats[facing] = entry(room.seats, wanted, 'seat');
+  room.seats[wanted] = moved;
+}
+
+export function join(room: Room<unknown>, name: string, account: string | null): number {
   const returning = holderOf(room, account);
   if (returning >= 0) return returning;
   welcoming(room);
@@ -34,7 +45,7 @@ export function join(room: Room, name: string, account: string | null): number {
   return room.seats.length - 1;
 }
 
-export function claim(room: Room, seat: number, account: string | null): number {
+export function claim(room: Room<unknown>, seat: number, account: string | null): number {
   const held = entry(room.seats, seat, 'seat');
   if (account === null) return seat;
   refuse(elsewhere(room, seat, account), 'il tuo account è già seduto a questo tavolo');
@@ -42,14 +53,14 @@ export function claim(room: Room, seat: number, account: string | null): number 
   return seat;
 }
 
-export function resume(room: Room, secret: string | null, account: string | null): number | null {
+export function resume(room: Room<unknown>, secret: string | null, account: string | null): number | null {
   const kept = room.seats.findIndex(seat => secret !== null && seat.token === secret);
   if (kept >= 0) return account === null || elsewhere(room, kept, account) ? kept : claim(room, kept, account);
   const returning = holderOf(room, account);
   return returning < 0 ? null : returning;
 }
 
-export function vacate(room: Room, held: (seat: number) => boolean): void {
+export function vacate(room: Room<unknown>, held: Held): void {
   if (room.game !== null) return;
   room.seats = room.seats.filter((seat, index) => seat.bot || held(index));
   if (room.seats.every(seat => seat.bot)) room.seats = [];

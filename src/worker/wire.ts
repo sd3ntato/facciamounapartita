@@ -19,7 +19,7 @@ export function live(ctx: DurableObjectState, except: WebSocket | null): WebSock
   return ctx.getWebSockets().filter(socket => socket !== except && socket.readyState === WebSocket.READY_STATE_OPEN);
 }
 
-export function send(socket: WebSocket, message: Message | QueueMessage): void {
+export function send(socket: WebSocket, message: Message<unknown> | QueueMessage): void {
   socket.send(JSON.stringify(message));
 }
 
@@ -29,7 +29,7 @@ export function addressOf(ctx: DurableObjectState, socket: WebSocket): string {
   return address;
 }
 
-export function seatOf(socket: WebSocket, room: Room): number | null {
+export function seatOf(socket: WebSocket, room: Room<unknown>): number | null {
   const attached: unknown = socket.deserializeAttachment();
   if (attached !== null && typeof attached !== 'string') throw new Error('a socket has a corrupt seat');
   const seat = room.seats.findIndex(held => held.token === attached);

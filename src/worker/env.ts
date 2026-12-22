@@ -1,9 +1,10 @@
-import type { Queue } from './queue.ts';
-import type { Table } from './table.ts';
+import type { BriscolaQueue, BriscolaTable, Queue, Table } from './tables.ts';
 
 export interface Env {
   readonly TABLES: DurableObjectNamespace<Table>;
   readonly QUEUE: DurableObjectNamespace<Queue>;
+  readonly BRISCOLA_TABLES: DurableObjectNamespace<BriscolaTable>;
+  readonly BRISCOLA_QUEUE: DurableObjectNamespace<BriscolaQueue>;
   readonly LIMITER: RateLimit;
   readonly MOVES: RateLimit;
   readonly VISITS: RateLimit;

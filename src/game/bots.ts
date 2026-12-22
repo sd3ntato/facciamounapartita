@@ -1,31 +1,30 @@
 import { entry, present, refuse } from './errors.ts';
 import { automatic, MAX_SEATS, type Room } from './room.ts';
+import type { Rules } from './rules.ts';
 import { admit, welcoming } from './seats.ts';
 
-export function freeName(room: Room, wanted: string): string {
+export function freeName(room: Room<unknown>, wanted: string): string {
   const taken = new Set(room.seats.map(seat => seat.name.toLowerCase()));
   const names = [wanted, ...Array.from({ length: MAX_SEATS }, (_, index) => `${wanted} ${String(index + 2)}`)];
   return present(names.find(name => !taken.has(name.toLowerCase())), 'il tavolo è pieno');
 }
 
-export function addBot(room: Room): void {
+export function addBot(room: Room<unknown>): void {
   welcoming(room);
   admit(room, freeName(room, 'Bot'), null, true);
 }
 
-export function dismissBot(room: Room, name: string): void {
+export function dismissBot(room: Room<unknown>, name: string): void {
   refuse(room.game !== null, 'la partita è già iniziata');
   room.seats = room.seats.filter(seat => !seat.bot || seat.name !== name);
 }
 
-export function botTurn(room: Room): number | null {
-  const game = room.game;
-  if (game === null || (game.phase !== 'draw' && game.phase !== 'play')) return null;
-  return automatic(entry(room.seats, game.turn, 'seat')) ? game.turn : null;
+export function botTurn<G, P, T>(rules: Rules<G, P, T>, room: Room<G>): number | null {
+  const seat = room.game === null ? null : rules.turn(room.game);
+  return seat !== null && automatic(entry(room.seats, seat, 'seat')) ? seat : null;
 }
 
-export function endWithoutPeople(room: Room): void {
+export function endWithoutPeople<G, P, T>(rules: Rules<G, P, T>, room: Room<G>): void {
   const game = room.game;
-  if (game?.phase !== 'scored') return;
-  if (room.seats.every((held, seat) => automatic(held) || entry(game.players, seat, 'player').out)) game.phase = 'over';
+  if (game !== null && room.seats.every((held, seat) => automatic(held) || !rules.active(game, seat))) room.game = rules.unattended(game);
 }

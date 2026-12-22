@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { decide } from '../src/bot/decide.ts';
-import { apply } from '../src/game/command.ts';
-import { view } from '../src/game/view.ts';
-import { filled } from './support.ts';
+import { decide } from '../src/scala40/bot/decide.ts';
+import { apply, filled, view } from './support.ts';
 
 test('games between bots are made of legal moves and reach an end', () => {
   for (const names of [['A', 'B'], ['A', 'B', 'C', 'D'], ['A', 'B', 'C']]) {

@@ -1,24 +1,35 @@
-import { decide } from '../bot/decide.ts';
 import { apply } from '../game/command.ts';
-import { automatic } from '../game/room.ts';
-import { tableView } from '../game/view.ts';
+import { automatic, type Room } from '../game/room.ts';
 import { count } from './accounts.ts';
-import { type Board, keep } from './board.ts';
+import { type Board, keep, show } from './board.ts';
 import { affordable } from './costs.ts';
 import { schedule } from './keeping.ts';
 
-export async function playBot(board: Board, seat: number): Promise<void> {
+async function finish<G, P, T>(board: Board<G, P, T>, draft: Room<G>): Promise<void> {
+  const before = board.room;
+  await keep(board, draft);
+  show(board, null);
+  await count(board, before);
+}
+
+export async function playBot<G, P, T>(board: Board<G, P, T>, seat: number): Promise<void> {
+  const { rules } = board.kind;
   const address = board.sockets.someone();
   if (address !== null && !await affordable(board.env, `bots ${address}`)) {
-    await schedule(board.storage, board.room);
+    await schedule(rules, board.storage, board.room);
     return;
   }
   const before = board.room;
   if (before.game === null) throw new Error('a bot has the turn without a game');
   const people = before.seats.flatMap((held, index) => (automatic(held) ? [] : [index]));
   const draft = structuredClone(before);
-  apply(draft, seat, decide(tableView(before.game, seat), seat, people));
-  await keep(board, draft);
-  board.sockets.broadcast(draft, null);
-  await count(board.env.DB, before, draft);
+  apply(rules, draft, seat, { type: 'play', play: rules.decide(rules.table(before.game, seat), seat, people) }, () => true);
+  await finish(board, draft);
+}
+
+export async function proceed<G, P, T>(board: Board<G, P, T>): Promise<void> {
+  const draft = structuredClone(board.room);
+  if (draft.game === null) throw new Error('nothing is resting on an empty table');
+  draft.game = board.kind.rules.proceed(draft.game);
+  await finish(board, draft);
 }

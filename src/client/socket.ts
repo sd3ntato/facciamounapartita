@@ -1,4 +1,7 @@
-import type { Inbound, Message } from '../protocol.ts';
+import type { Command, Cursor, Message } from '../protocol.ts';
+import type { AnyTable } from '../views.ts';
+
+type Outgoing = Command | Cursor;
 
 const DELAYS = [500, 1000, 2000, 4000, 8000];
 
@@ -6,11 +9,11 @@ export class Connection {
   private socket: WebSocket | null = null;
   private failures = 0;
   private readonly url: string;
-  private readonly listen: (message: Message) => void;
+  private readonly listen: (message: Message<AnyTable>) => void;
   private readonly greet: () => void;
   private readonly warn: (text: string) => void;
 
-  constructor(url: string, listen: (message: Message) => void, greet: () => void, warn: (text: string) => void) {
+  constructor(url: string, listen: (message: Message<AnyTable>) => void, greet: () => void, warn: (text: string) => void) {
     this.url = url;
     this.listen = listen;
     this.greet = greet;
@@ -24,7 +27,7 @@ export class Connection {
       this.greet();
     });
     socket.addEventListener('message', event => {
-      this.listen(JSON.parse(String(event.data)) as Message);
+      this.listen(JSON.parse(String(event.data)) as Message<AnyTable>);
     });
     socket.addEventListener('close', () => {
       const delay = DELAYS[Math.min(this.failures, DELAYS.length - 1)];
@@ -35,7 +38,7 @@ export class Connection {
     this.socket = socket;
   }
 
-  send(order: Inbound): void {
+  send(order: Outgoing): void {
     if (this.socket?.readyState !== WebSocket.OPEN) {
       this.warn('non sei connesso, riprovo…');
       return;
@@ -43,7 +46,7 @@ export class Connection {
     this.socket.send(JSON.stringify(order));
   }
 
-  offer(order: Inbound): void {
+  offer(order: Outgoing): void {
     if (this.socket?.readyState === WebSocket.OPEN) this.socket.send(JSON.stringify(order));
   }
 }

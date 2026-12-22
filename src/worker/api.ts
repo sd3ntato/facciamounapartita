@@ -1,4 +1,5 @@
 import { GameError } from '../game/errors.ts';
+import type { GameName } from '../game/rules.ts';
 import type { Grant, Stats } from '../protocol.ts';
 import { enrol, statsOf } from './accounts.ts';
 import type { Env } from './env.ts';
@@ -23,6 +24,6 @@ export function openSession(request: Request, env: Env): Promise<Response> {
   });
 }
 
-export function myStats(request: Request, env: Env): Promise<Response> {
-  return answer(async () => statsOf(env.DB, await accountOf(bearer(request), sessionKey(env.SESSION_SECRET))));
+export function myStats(request: Request, env: Env, game: GameName): Promise<Response> {
+  return answer(async () => statsOf(env.DB, game, await accountOf(bearer(request), sessionKey(env.SESSION_SECRET))));
 }

@@ -1,4 +1,5 @@
 import type { Message } from '../protocol.ts';
+import type { AnyTable } from '../views.ts';
 import { useConnection } from './channel.ts';
 import { breakContinuity } from './continuity.ts';
 import { showCursor } from './cursors.ts';
@@ -9,7 +10,7 @@ import { receive, rejected } from './receive.ts';
 import { afterResuming, startResuming } from './resuming.ts';
 import { Connection } from './socket.ts';
 
-function listen(code: string, message: Message): void {
+function listen(code: string, message: Message<AnyTable>): void {
   if (message.type === 'seat' && message.token === null) forgetSeat(code);
   if (message.type === 'seat' && message.token !== null) saveSeat(code, message.token);
   const view = afterResuming(message);

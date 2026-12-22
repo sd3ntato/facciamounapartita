@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { apply } from '../src/game/command.ts';
-import type { Room } from '../src/game/room.ts';
-import type { Draft } from '../src/game/state.ts';
-import { card, CLUBS, DIAMONDS, filled, HEARTS, JOKER, playingGame, seated, SPADES } from './support.ts';
+import type { Draft } from '../src/scala40/state.ts';
+import { apply, card, CLUBS, DIAMONDS, filled, HEARTS, JOKER, playingGame, type Room, seated, SPADES } from './support.ts';
 
 const AT = { x: 0.5, y: 0.5 };
 const KINGS: Draft = { key: 0, cards: [card(13, SPADES), card(13, HEARTS), card(13, DIAMONDS)], at: AT };

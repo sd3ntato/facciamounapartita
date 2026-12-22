@@ -1,19 +1,19 @@
-import type { TableView, View } from '../views.ts';
+import type { AnyTable, AnyView } from '../views.ts';
 import { send } from './channel.ts';
 import { element, make } from './dom.ts';
 import { seatBox, seatStatus } from './seat.ts';
 
-function around(view: View): number[] {
+function around(view: AnyView): number[] {
   const count = view.seats.length;
   const from = view.you ?? 0;
   return Array.from({ length: count - 1 }, (_, step) => (from + step + 1) % count);
 }
 
-function fill(id: string, view: View, table: TableView, seats: readonly number[]): void {
+function fill(id: string, view: AnyView, table: AnyTable, seats: readonly number[]): void {
   element(id, HTMLOListElement).replaceChildren(...seats.map(index => seatBox(view, table, index)));
 }
 
-export function renderPlayers(view: View, table: TableView): void {
+export function renderPlayers(view: AnyView, table: AnyTable): void {
   const others = around(view);
   const sides = others.length > 1;
   fill('left', view, table, sides ? others.slice(0, 1) : []);
@@ -30,7 +30,7 @@ function dismissal(name: string): HTMLButtonElement {
   return button;
 }
 
-export function renderWaiting(view: View): void {
+export function renderWaiting(view: AnyView): void {
   element('waiting', HTMLOListElement).replaceChildren(...view.seats.map((seat, index) => {
     const item = make('li', seat.online ? '' : 'offline', seatStatus(view, index));
     if (seat.bot && view.you !== null) item.append(' ', dismissal(seat.name));

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { outside } from '../src/client/packing.ts';
+import { outside } from '../src/client/scala40/packing.ts';
 
 const ROCK = { x: 100, y: 100, w: 50, h: 80 };
 

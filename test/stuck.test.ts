@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { discard } from '../src/game/discard.ts';
-import type { Meld } from '../src/game/meld.ts';
-import type { Game } from '../src/game/state.ts';
+import { discard } from '../src/scala40/discard.ts';
+import type { Meld } from '../src/scala40/meld.ts';
+import type { Game } from '../src/scala40/state.ts';
 import { card, CLUBS, DIAMONDS, HEARTS, JOKER, OTHER_JOKER, playingGame, seated, SPADES } from './support.ts';
 
 const NINES: Meld = { kind: 'set', rank: 9, cards: [SPADES, HEARTS, DIAMONDS, CLUBS].map(suit => card(9, suit)) };

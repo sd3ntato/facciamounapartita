@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { fleeting } from '../src/protocol.ts';
+import { fleeting } from '../src/scala40/moves.ts';
 import { Budget } from '../src/worker/budget.ts';
 
 test('an address may send sixty messages a second, then it is cut off until the next second', () => {

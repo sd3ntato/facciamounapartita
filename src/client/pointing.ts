@@ -1,4 +1,4 @@
-import type { Place } from '../game/state.ts';
+import type { Place } from '../geometry.ts';
 import type { Pointer } from '../pointers.ts';
 import { area } from './area.ts';
 import { toView } from './perspective.ts';

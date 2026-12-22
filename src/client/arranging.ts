@@ -1,6 +1,11 @@
 import { element } from './dom.ts';
 import { moved, ordered } from './ordering.ts';
-import { changed, store } from './store.ts';
+import { page } from './page.ts';
+import { changed, shownTable, store } from './store.ts';
+
+export function inOrder(hand: readonly number[]): number[] {
+  return ordered(hand, id => page().weight(id, store.order), store.arranged);
+}
 
 function centre(shown: HTMLElement): number {
   const parent = shown.offsetParent;
@@ -21,9 +26,9 @@ export function arrangeAs(order: number[] | null): void {
 }
 
 export function moveInHand(id: number, x: number): void {
-  const hand = store.view?.table?.hand ?? [];
+  const hand = shownTable()?.hand ?? [];
   if (!hand.includes(id)) return;
-  const now = ordered(hand, store.order, store.arranged);
+  const now = inOrder(hand);
   const next = moved(now, id, following(id, x));
   if (next.every((held, at) => held === now[at])) return;
   arrangeAs(next);

@@ -1,15 +1,15 @@
 import type { Message } from '../protocol.ts';
-import type { View } from '../views.ts';
+import type { AnyTable, AnyView } from '../views.ts';
 
 let waiting = false;
-let early: View | null = null;
+let early: AnyView | null = null;
 
 export function startResuming(): void {
   waiting = true;
   early = null;
 }
 
-export function afterResuming(message: Message): View | null {
+export function afterResuming(message: Message<AnyTable>): AnyView | null {
   if (message.type === 'view') {
     if (!waiting || message.view.you !== null) return message.view;
     early = message.view;

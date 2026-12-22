@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { Place } from '../src/game/state.ts';
+import type { Place } from '../src/geometry.ts';
 import { toTable, toView } from '../src/client/perspective.ts';
 import { store } from '../src/client/store.ts';
 

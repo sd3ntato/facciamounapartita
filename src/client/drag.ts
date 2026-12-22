@@ -1,13 +1,15 @@
 import { arrangeAs, moveInHand } from './arranging.ts';
 import { begin, holding } from './gesture.ts';
 import { carry, highlight, lower, raise } from './ghost.ts';
-import { drop, type Target } from './intents.ts';
-import { type Spot, spotAt } from './spots.ts';
-import { THRESHOLD } from './sliding.ts';
+import { page } from './page.ts';
 import { changed, store } from './store.ts';
+import type { Spot } from './target.ts';
+
+export const THRESHOLD = 6;
 
 interface Lift {
   readonly id: number;
+  readonly box: DOMRect;
   readonly x: number;
   readonly y: number;
   readonly dx: number;
@@ -25,7 +27,7 @@ function follow(event: PointerEvent): void {
   if (lift.ghost === null) return;
   carry(lift.ghost, event.clientX - lift.dx, event.clientY - lift.dy);
   const carried = lift.ghost.getBoundingClientRect();
-  const over = spotAt(event.clientX, event.clientY, lift.id, carried);
+  const over = page().spotAt(event.clientX, event.clientY, lift.id, carried);
   if (over?.target.kind === 'hand') moveInHand(lift.id, carried.x + carried.width / 2);
   else arrangeAs(lift.arranged);
   highlight(lift.over, over);
@@ -34,21 +36,25 @@ function follow(event: PointerEvent): void {
 
 function release(event: PointerEvent, dropped: boolean): void {
   if (lift === null) return;
-  const { id, ghost, over, arranged } = lift;
+  const { id, box, ghost, over, arranged } = lift;
   lift = null;
-  const aimed = dropped && ghost !== null ? spotAt(event.clientX, event.clientY, id, ghost.getBoundingClientRect())?.target : undefined;
+  if (ghost === null) {
+    if (dropped) page().tap(id, box);
+    return;
+  }
+  const from = ghost.getBoundingClientRect();
+  const target = dropped ? page().spotAt(event.clientX, event.clientY, id, from)?.target : undefined;
   lower(ghost, over);
-  const target: Target | undefined = ghost === null && dropped ? { kind: 'hand' } : aimed;
   if (target?.kind !== 'hand') store.arranged = arranged;
   if (target === undefined) changed();
-  else drop(id, target);
+  else page().drop(id, target, from);
 }
 
 export function draggable(element: HTMLElement, id: number): void {
   element.addEventListener('pointerdown', event => {
     if (!begin(event, release)) return;
     const box = element.getBoundingClientRect();
-    lift = { id, x: event.clientX, y: event.clientY, dx: event.clientX - box.left, dy: event.clientY - box.top, arranged: store.arranged, ghost: null, over: null };
+    lift = { id, box, x: event.clientX, y: event.clientY, dx: event.clientX - box.left, dy: event.clientY - box.top, arranged: store.arranged, ghost: null, over: null };
   });
 }
 

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { apply, secretOf, sit } from '../src/game/command.ts';
+import { secretOf, sit } from '../src/game/command.ts';
 import { vacate } from '../src/game/seats.ts';
-import { filled } from './support.ts';
+import { apply, filled } from './support.ts';
 
 test('a Google account gets its seat back from any device, even mid game', () => {
   const room = filled(['Anna']);

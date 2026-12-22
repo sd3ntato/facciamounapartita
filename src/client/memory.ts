@@ -1,9 +1,13 @@
 import type { Grant } from '../protocol.ts';
+import { page } from './page.ts';
 import { grantOf } from './shapes.ts';
 
 const SESSION_KEY = 'scala40-session';
 const NAME_KEY = 'scala40-name';
-const TABLE_KEY = 'scala40-table';
+
+function tableKey(): string {
+  return `${page().game}-table`;
+}
 
 function seatKey(code: string): string {
   return `scala40-seat-${code}`;
@@ -15,16 +19,16 @@ export function savedSeat(code: string): string | null {
 
 export function saveSeat(code: string, token: string): void {
   localStorage.setItem(seatKey(code), token);
-  localStorage.setItem(TABLE_KEY, code);
+  localStorage.setItem(tableKey(), code);
 }
 
 export function forgetSeat(code: string): void {
   localStorage.removeItem(seatKey(code));
-  if (localStorage.getItem(TABLE_KEY) === code) localStorage.removeItem(TABLE_KEY);
+  if (localStorage.getItem(tableKey()) === code) localStorage.removeItem(tableKey());
 }
 
 export function lastTable(): string | null {
-  const code = localStorage.getItem(TABLE_KEY);
+  const code = localStorage.getItem(tableKey());
   return code !== null && savedSeat(code) !== null ? code : null;
 }
 

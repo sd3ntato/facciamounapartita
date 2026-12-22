@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { command } from '../src/worker/parse.ts';
+import { command as anyCommand } from '../src/worker/parse.ts';
+import { parse } from '../src/worker/scala40.ts';
+
+function command(text: string): unknown {
+  const order = anyCommand(text, parse);
+  return order.type === 'play' ? order.play : order;
+}
 
 test('well formed commands are accepted', () => {
   assert.deepEqual(command('{"type":"draw"}'), { type: 'draw' });
@@ -14,7 +20,7 @@ test('well formed commands are accepted', () => {
 
 test('every card of a full hand can lie on the table by itself', () => {
   const loose = (count: number): string => JSON.stringify({ type: 'stage', groups: Array.from({ length: count }, (_, key) => ({ key, cards: [key], at: { x: 0.5, y: 0.5 } })), live: false });
-  assert.equal(command(loose(14)).type, 'stage');
+  assert.equal((command(loose(14)) as { type: string }).type, 'stage');
   assert.throws(() => command(loose(15)), /messaggio non valido/);
 });
 

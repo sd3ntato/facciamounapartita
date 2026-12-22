@@ -1,27 +1,34 @@
 import { botTurn } from '../game/bots.ts';
 import { MAX_SEATS, type Room } from '../game/room.ts';
+import type { Rules } from '../game/rules.ts';
 
 const KEY = 'room';
 const IDLE = 7 * 24 * 60 * 60 * 1000;
 const PACE = 900;
+const REST = 1300;
 
-export function emptyRoom(): Room {
+export function emptyRoom<G>(): Room<G> {
   return { size: MAX_SEATS, seats: [], game: null };
 }
 
-export async function load(storage: DurableObjectStorage): Promise<Room> {
-  const room = { ...emptyRoom(), ...await storage.get<Room>(KEY) };
-  if (room.game !== null) room.game.places = Object.values(room.game.places);
+export async function load<G>(storage: DurableObjectStorage): Promise<Room<G>> {
+  const room = { ...emptyRoom<G>(), ...await storage.get<Room<G>>(KEY) };
   room.seats = room.seats.map(seat => Object.assign({ bot: false, covered: false }, seat));
   return room;
 }
 
-export async function schedule(storage: DurableObjectStorage, room: Room): Promise<void> {
-  const waiting = botTurn(room) === null ? null : await storage.getAlarm() ?? Infinity;
-  await storage.setAlarm(waiting === null ? Date.now() + IDLE : Math.min(waiting, Date.now() + PACE));
+function pause<G, P, T>(rules: Rules<G, P, T>, room: Room<G>): number | null {
+  if (room.game !== null && rules.resting(room.game)) return REST;
+  return botTurn(rules, room) === null ? null : PACE;
 }
 
-export async function save(storage: DurableObjectStorage, room: Room): Promise<void> {
+export async function schedule<G, P, T>(rules: Rules<G, P, T>, storage: DurableObjectStorage, room: Room<G>): Promise<void> {
+  const wait = pause(rules, room);
+  const due = wait === null ? Infinity : await storage.getAlarm() ?? Infinity;
+  await storage.setAlarm(wait === null ? Date.now() + IDLE : Math.min(due, Date.now() + wait));
+}
+
+export async function save<G, P, T>(rules: Rules<G, P, T>, storage: DurableObjectStorage, room: Room<G>): Promise<void> {
   await storage.put(KEY, room);
-  await schedule(storage, room);
+  await schedule(rules, storage, room);
 }

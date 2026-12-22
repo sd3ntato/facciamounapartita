@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { arrival } from '../src/client/arrival.ts';
-import { draw, take } from '../src/game/draw.ts';
-import type { Game } from '../src/game/state.ts';
-import { tableView } from '../src/game/view.ts';
+import { arrival } from '../src/client/scala40/arrival.ts';
+import { draw, take } from '../src/scala40/draw.ts';
+import type { Game } from '../src/scala40/state.ts';
+import { tableView } from '../src/scala40/table.ts';
 import { card, CLUBS, HEARTS, playingGame, seated, SPADES } from './support.ts';
 
 function drawing(): Game {

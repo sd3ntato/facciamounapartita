@@ -14,5 +14,5 @@ export function grantOf(value: unknown): Grant {
 
 export function statsOf(value: unknown): Stats {
   if (typeof value !== 'object' || value === null || !('played' in value) || !('won' in value) || !('closed' in value)) throw new Error('stats are malformed');
-  return { played: count(value.played), won: count(value.won), closed: count(value.closed) };
+  return { played: count(value.played), won: count(value.won), closed: value.closed === null ? null : count(value.closed) };
 }

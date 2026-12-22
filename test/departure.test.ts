@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { breakContinuity, previous } from '../src/client/continuity.ts';
-import { departures } from '../src/client/departure.ts';
-import type { TableView, View } from '../src/views.ts';
+import { departures } from '../src/client/scala40/departure.ts';
+import type { TableView } from '../src/scala40/table.ts';
+import { type View } from './support.ts';
 
-const TABLE: TableView = { phase: 'play', turn: 1, players: [], hand: null, melds: [], places: [], draft: [], discard: 7, beneath: null, stock: 40, taken: null, outcome: null, winner: null };
+const TABLE: TableView = { game: 'scala40', phase: 'play', turn: 1, players: [], hand: null, melds: [], places: [], draft: [], discard: 7, beneath: null, stock: 40, taken: null, outcome: null, winner: null };
 
 function seen(table: TableView, bot: boolean): View {
   return { you: 0, size: 2, seats: [{ name: 'Anna', online: true, bot: false }, { name: 'Bot', online: true, bot }], table };
@@ -12,7 +13,7 @@ function seen(table: TableView, bot: boolean): View {
 
 test('a bot lays its cards one by one and then discards', () => {
   const staged = { ...TABLE, draft: [{ key: 0, cards: [3, 4, 5], at: { x: 0.5, y: 0.2 } }] };
-  assert.deepEqual(departures(seen(TABLE, true), seen(staged, true)).map(({ card, to }) => [card, to]), [[3, 'melds'], [4, 'melds'], [5, 'melds']]);
+  assert.deepEqual(departures(seen(TABLE, true), seen(staged, true)).map(({ card, to }) => [card, to]), [[3, 'area'], [4, 'area'], [5, 'area']]);
   const passed = { ...staged, phase: 'draw' as const, turn: 0, discard: 9 };
   assert.deepEqual(departures(seen(staged, true), seen(passed, true)), [{ seat: 1, card: 9, to: 'pile' }]);
 });

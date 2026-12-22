@@ -1,4 +1,4 @@
-import type { Cue } from './cues.ts';
+import type { Cue } from './cue.ts';
 
 type Voice = (audio: AudioContext, at: number) => void;
 

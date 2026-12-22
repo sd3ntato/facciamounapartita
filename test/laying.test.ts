@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { apply } from '../src/game/command.ts';
-import { card, CLUBS, DIAMONDS, filled, HEARTS, SPADES } from './support.ts';
+import { apply, card, CLUBS, DIAMONDS, filled, HEARTS, SPADES } from './support.ts';
 
 const CORNER = { x: 0, y: 0 };
 const MIDDLE = { x: 0.5, y: 0.5 };

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { afterResuming, startResuming } from '../src/client/resuming.ts';
-import type { View } from '../src/views.ts';
+import { type View } from './support.ts';
 
 const WATCHING: View = { you: null, size: 4, seats: [], table: null };
 const SEATED: View = { you: 0, size: 4, seats: [], table: null };
