@@ -19,7 +19,7 @@ button:disabled{color:#ccc;cursor:default}
 .quiet a{color:inherit}
 #sit{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:center}
 #sit .small{flex-basis:100%}
-.page{max-width:640px;gap:6px}
+.page{max-width:560px;gap:6px;padding-bottom:96px}
 .page h2{font-weight:400;font-size:16px;margin:18px 0 0}
 .page a{color:inherit}
 .page ul,.page ol{margin:0;padding:0 0 0 20px}
