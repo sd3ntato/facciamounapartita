@@ -14,7 +14,12 @@ function gone({ covered, online }: SeatView): boolean {
   return covered || !online;
 }
 
+function warning({ seats, you }: AnyView, ready: readonly number[], answered: string): string {
+  if (you === null || !seats.some(gone)) return '';
+  return ready.includes(you) && answered === '' ? 'qualcuno è uscito: premi di nuovo rivincita per tornare in sala' : 'qualcuno è uscito: con la rivincita si torna in sala';
+}
+
 export function rematch(view: AnyView, ready: readonly number[]): string {
-  const warning = view.you !== null && view.seats.some(gone) ? 'qualcuno è uscito: con la rivincita si torna in sala' : '';
-  return [answers(view, ready), warning].filter(line => line !== '').join('\n');
+  const answered = answers(view, ready);
+  return [answered, warning(view, ready, answered)].filter(line => line !== '').join('\n');
 }

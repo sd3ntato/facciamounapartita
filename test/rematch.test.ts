@@ -22,7 +22,7 @@ test('who left is not waited for, and the way back to the lobby is told', () => 
   assert.equal(rematch(table(0, ['Dina']), [3]), warning);
   assert.equal(rematch(table(0, ['Dina']), [1, 3]), `Bea vuole la rivincita\n${warning}`);
   assert.equal(rematch(table(0, ['Dina']), [0, 1]), `manca Ciro\n${warning}`);
-  assert.equal(rematch(table(0, ['Dina']), [0, 1, 2]), warning);
+  assert.equal(rematch(table(0, ['Dina']), [0, 1, 2]), 'qualcuno è uscito: premi di nuovo rivincita per tornare in sala');
   assert.equal(rematch(table(null, ['Dina']), [0, 1, 2]), '');
   const whole = table(0);
   const covered: AnyView = { ...whole, seats: whole.seats.map((seat, index) => (index === 3 ? { ...seat, bot: true, covered: true } : seat)) };
