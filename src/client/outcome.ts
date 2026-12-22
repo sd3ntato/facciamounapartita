@@ -24,4 +24,5 @@ export function renderOutcome(view: View, table: TableView): void {
   element('winner', HTMLParagraphElement).textContent = headline(view, table);
   element('next', HTMLButtonElement).textContent = table.phase === 'over' ? 'nuova partita' : 'prossima mano';
   show('next', view.you !== null);
+  show('support', table.phase === 'over');
 }
