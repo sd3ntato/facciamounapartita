@@ -1,4 +1,5 @@
 import { MAX_SEATS } from '../game/room.ts';
+import type { Command } from '../protocol.ts';
 import type { AnyTable, AnyView } from '../views.ts';
 import { send } from './channel.ts';
 import { element, make } from './dom.ts';
@@ -26,17 +27,10 @@ export function renderPlayers(view: AnyView, table: AnyTable): void {
   fill('me', view, table, view.you === null ? [] : [view.you]);
 }
 
-function dismissal(name: string): HTMLButtonElement {
-  const button = make('button', 'link quiet small', 'togli');
+function action(label: string, command: Command): HTMLButtonElement {
+  const button = make('button', 'link quiet small', label);
   button.type = 'button';
-  button.addEventListener('click', event => { if (event.detail < 2) send({ type: 'dismiss', name }); });
-  return button;
-}
-
-function pairing(name: string): HTMLButtonElement {
-  const button = make('button', 'link quiet small', 'in coppia con me');
-  button.type = 'button';
-  button.addEventListener('click', () => { send({ type: 'partner', name }); });
+  button.addEventListener('click', event => { if (event.detail < 2) send(command); });
   return button;
 }
 
@@ -53,8 +47,8 @@ function pairs(view: AnyView): string {
 export function renderWaiting(view: AnyView): void {
   element('waiting', HTMLOListElement).replaceChildren(...view.seats.map((seat, index) => {
     const item = make('li', seat.online ? '' : 'offline', seatStatus(view, index));
-    if (seat.bot && view.you !== null) item.append(' ', dismissal(seat.name));
-    if (pairable(view, index)) item.append(' ', pairing(seat.name));
+    if (seat.bot && view.you !== null) item.append(' ', action('togli', { type: 'dismiss', name: seat.name }));
+    if (pairable(view, index)) item.append(' ', action('in coppia con me', { type: 'partner', name: seat.name }));
     return item;
   }));
   if (page().paired) element('pairs', HTMLParagraphElement).textContent = pairs(view);
