@@ -20,12 +20,22 @@ button:disabled{color:#ccc;cursor:default}
 .page{max-width:640px;gap:6px}
 .page h2{font-weight:400;font-size:16px;margin:18px 0 0}
 .page a{color:inherit}
+.page ul,.page ol{margin:0;padding:0 0 0 20px}
+.page ul{list-style:disc}
+.page ol{list-style:decimal}
+.page b{font-weight:500}
 #note{min-height:1.5em;padding:0 16px 24px;text-align:center}
 #home{flex:1;width:min(340px,100%);justify-content:center;align-items:center;text-align:center}
 .steps{display:flex;flex-direction:column;align-items:center;gap:10px}
+#games a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 24px 18px;border:1px solid #ddd;border-radius:16px;background:#fff;color:inherit;font-size:18px;text-decoration:none}
+#games a:hover{border-color:#aaa}
+.fan{display:flex;justify-content:center;margin-bottom:10px}
+.fan img{width:64px;height:auto;margin:0 -7px;border-radius:4px;box-shadow:0 1px 5px rgb(0 0 0/.18)}
+.fan img:first-child{transform:rotate(-10deg) translateY(4px)}
+.fan img:last-child{transform:rotate(10deg) translateY(4px)}
 #code{position:fixed;right:14px;bottom:14px;display:flex;align-items:center;gap:6px;padding:4px 12px 4px 8px;border:1px solid #ddd;border-radius:999px;background:#fff;color:#555;text-decoration:none}
 #code svg{width:16px;height:16px;fill:currentColor}
-@media (max-height:420px){#code{position:static}}
+@media (max-height:480px){#code{position:static}}
 #glyph{position:fixed;inset:0;z-index:-1;margin:auto;width:min(660px,100vw);height:auto;opacity:0;transform:scale(.9);filter:blur(4px);transition:opacity 10s ease-in,transform 10s ease-in,filter 10s ease-in;pointer-events:none}
 #glyph.shown{opacity:1;transform:none;filter:none}
 #waiting li{display:inline-block;margin-right:18px}

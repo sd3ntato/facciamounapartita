@@ -1,8 +1,12 @@
-# Scala 40
+# Facciamo una partita
+
+Card games in the browser, free and with no ads: https://facciamounapartita.it
+
+## Scala 40
 
 Play Scala 40 online, free and with no ads, two or four at a table: with friends by sending them the link, against bots, or with whoever else is looking for a game.
 
-https://facciamounapartita.it
+https://facciamounapartita.it/scala40
 
 ## Rules
 
@@ -19,6 +23,10 @@ Groups a player is building on the table are visible to everyone as soon as a ca
 The bot (`src/bot`) plays by rules and sees only what a player in its seat sees: the function that picks its next move takes the same view the browser gets. It opens as soon as it can, takes the top of the pile whenever it can play it, lays everything it can, and otherwise discards the card that costs the least progress. Its moves are made by the table's alarm, one at a time, so a turn survives a restart of the server.
 
 A hand nobody can close any more, because every meld is complete and nobody has enough cards for a new one, ends there and everyone counts their cards.
+
+## Pages
+
+`site/index.html` lists the games, and each game lives under its own path. Table links sent before the games had their own paths (`/#code`) are forwarded to `/scala40` by `src/client/hub.ts`.
 
 ## Development
 
