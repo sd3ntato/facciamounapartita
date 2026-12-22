@@ -30,7 +30,7 @@ function total(ids: readonly number[], measure: (id: number) => number): number 
 function held(rank: number, table: TableView, rest: readonly number[], hand: readonly number[], take: readonly number[]): number {
   const rival = table.players[(table.turn + 1) % table.players.length]?.cards ?? 0;
   const hidden = table.stock + total(table.players.map(({ cards }) => cards), cards => cards) - hand.length;
-  const copies = COPIES - [...rest, ...hand, ...take].filter(id => card(id).rank === rank).length;
+  const copies = COPIES - [...new Set([...rest, ...hand, ...take])].filter(id => card(id).rank === rank).length;
   if (hidden <= 0 || copies <= 0) return 0;
   return 1 - (1 - Math.min(1, copies / hidden)) ** (rival === 0 ? 1 : rival);
 }

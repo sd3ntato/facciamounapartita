@@ -30,6 +30,7 @@ function renderLying(table: TableView): void {
   const taken = table.take?.cards ?? (laid === null || laid.take.length === 0 ? [] : [...laid.take, laid.card]);
   const reached = reachable(table);
   const place = element('lying', HTMLElement);
+  place.style.setProperty('--count', String(lying.length));
   place.classList.toggle('many', lying.length > MANY);
   place.classList.toggle('taking', taken.length > 0);
   rearrange(place, lying.map(id => {

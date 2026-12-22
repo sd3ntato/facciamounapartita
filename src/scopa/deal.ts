@@ -34,7 +34,12 @@ export function newGame(seats: number): Game {
   return dealt(Array.from({ length: seats }, () => 0), seats - 1);
 }
 
+function untouched(game: Game): boolean {
+  return game.phase === 'play' && game.players.every(({ hand, won }) => hand.length === HAND && won.length === 0);
+}
+
 export function nextHand(game: Game): Game {
+  if (untouched(game)) return game;
   refuse(game.phase !== 'scored', 'la mano non è ancora finita');
   return dealt(game.players.map(({ score }) => score), following(game));
 }

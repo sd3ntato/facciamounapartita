@@ -137,7 +137,9 @@ test('eleven points win only alone ahead, otherwise another hand is played', () 
   assert.deepEqual(ended([11, 9, 11, 9]).outcome?.winners, [0, 2]);
   const next = nextHand(ended([10, 3]));
   assert.deepEqual([next.players.map(({ score }) => score), next.dealer, next.turn], [[10, 3], 0, 1]);
-  assert.throws(() => nextHand(newGame(2)), /non è ancora finita/);
+  assert.deepEqual(nextHand(structuredClone(next)), next);
+  const begun = newGame(2);
+  assert.throws(() => nextHand(perform(begun, 0, bot(begun))), /non è ancora finita/);
   assert.deepEqual(rematch(ended([11, 9])).players.map(({ score }) => score), [0, 0]);
 });
 
