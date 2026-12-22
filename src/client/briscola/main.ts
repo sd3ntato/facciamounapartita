@@ -1,17 +1,18 @@
 import { landing } from '../area.ts';
 import { renderHand } from '../hand.ts';
+import { picture } from '../neapolitan.ts';
 import { openPage } from '../opening.ts';
 import type { Spot } from '../target.ts';
 import { changed } from '../store.ts';
 import { tableOf } from '../tables.ts';
 import { renderBoard } from './board.ts';
-import { picture, weight } from './face.ts';
 import { look } from './look.ts';
 import { reached } from './milestones.ts';
 import { note } from './note.ts';
 import { renderOutcome } from './outcome.ts';
 import { arrive } from './receive.ts';
 import { canThrow, takeBack, throwCard, thrown } from './throwing.ts';
+import { weight } from './weight.ts';
 
 const GAME = 'briscola';
 

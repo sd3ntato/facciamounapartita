@@ -16,7 +16,7 @@ export function seatStatus(view: AnyView, index: number): string {
 
 export function seatBox(view: AnyView, table: AnyTable, index: number): HTMLLIElement {
   const { turn, places } = page().look(table);
-  const { cards, detail, out, won } = entry(places, index, 'player');
+  const { cards, detail, out, won, swept } = entry(places, index, 'player');
   const seat = entry(view.seats, index, 'seat');
   const box = make('li', 'seat', '');
   box.dataset.seat = String(index);
@@ -31,6 +31,6 @@ export function seatBox(view: AnyView, table: AnyTable, index: number): HTMLLIEl
   }
   const fan = make('div', 'fan', '');
   fan.append(...Array.from({ length: cards }, back));
-  box.append(fan, tag, ...wonPile(index, won));
+  box.append(fan, tag, ...wonPile(index, won, swept));
   return box;
 }

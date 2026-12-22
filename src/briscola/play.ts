@@ -1,5 +1,6 @@
 import { entry, refuse } from '../game/errors.ts';
-import { beats, card } from './cards.ts';
+import { beats } from './cards.ts';
+import { card } from '../game/neapolitan.ts';
 import type { Play } from './moves.ts';
 import type { Game, Thrown } from './state.ts';
 

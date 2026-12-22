@@ -1,6 +1,6 @@
 import type { Room } from './room.ts';
 
-export type GameName = 'scala40' | 'briscola';
+export type GameName = 'scala40' | 'briscola' | 'scopa';
 
 export interface Tally {
   readonly account: string;
@@ -19,7 +19,7 @@ export interface Rules<Game, Play, Table> {
   readonly over: (game: Game) => boolean;
   readonly active: (game: Game, seat: number) => boolean;
   readonly turn: (game: Game) => number | null;
-  readonly resting: (game: Game) => boolean;
+  readonly rest: (game: Game) => number | null;
   readonly proceed: (game: Game) => Game;
   readonly unattended: (game: Game) => Game;
   readonly relinquish: (game: Game) => Game;

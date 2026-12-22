@@ -1,6 +1,6 @@
 import { refuse } from '../game/errors.ts';
 import { shuffled } from '../game/random.ts';
-import { DECK } from './cards.ts';
+import { DECK } from '../game/neapolitan.ts';
 import type { Game } from './state.ts';
 
 export const HAND = 3;

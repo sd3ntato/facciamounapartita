@@ -1,0 +1,37 @@
+import { entry } from '../game/errors.ts';
+import type { Game, Outcome, Phase, Take } from './state.ts';
+
+export interface PlayerView {
+  readonly cards: number;
+  readonly won: number;
+  readonly swept: readonly number[];
+  readonly score: number;
+}
+
+export interface TableView {
+  readonly game: 'scopa';
+  readonly phase: Phase;
+  readonly turn: number;
+  readonly players: readonly PlayerView[];
+  readonly hand: readonly number[] | null;
+  readonly stock: number;
+  readonly lying: readonly number[];
+  readonly take: Take | null;
+  readonly outcome: Outcome | null;
+  readonly ready: readonly number[];
+}
+
+export function tableView(game: Game, seat: number | null): TableView {
+  return {
+    game: 'scopa',
+    phase: game.phase,
+    turn: game.turn,
+    players: game.players.map(({ hand, won, swept, score }) => ({ cards: hand.length, won: won.length, swept, score })),
+    hand: seat === null ? null : entry(game.players, seat, 'player').hand,
+    stock: game.stock.length,
+    lying: game.lying,
+    take: game.take,
+    outcome: game.outcome,
+    ready: game.ready,
+  };
+}

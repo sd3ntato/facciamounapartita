@@ -1,13 +1,12 @@
-import type { Thrown } from '../../briscola/state.ts';
-import { face } from '../face.ts';
-import { measured } from '../landing.ts';
-import { still } from '../motion.ts';
-import { pileOf } from '../won.ts';
+import { face } from './face.ts';
+import { measured } from './landing.ts';
+import { still } from './motion.ts';
+import { pileOf } from './won.ts';
 
 export const SWEEP = 500;
 
-export function sweep(trick: readonly Thrown[], taker: number): () => void {
-  const lying = trick.map(({ card }) => ({ card, box: measured(`#trick [data-card="${String(card)}"]`) }));
+export function sweep(cards: readonly number[], place: string, taker: number): () => void {
+  const lying = cards.map(card => ({ card, box: measured(`${place} [data-card="${String(card)}"]`) }));
   const width = Math.max(...lying.map(({ box }) => box.width));
   return () => {
     if (still()) return;

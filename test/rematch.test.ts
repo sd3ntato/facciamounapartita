@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { rematch } from '../src/client/briscola/rematch.ts';
+import { rematch } from '../src/client/rematch.ts';
 import type { AnyView } from '../src/views.ts';
 
 function table(you: number | null, offline: readonly string[] = []): AnyView {

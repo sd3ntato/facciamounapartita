@@ -1,6 +1,7 @@
 import type { Play as BriscolaPlay } from './briscola/moves.ts';
 import type { Size } from './game/room.ts';
 import type { Play as ScalaPlay } from './scala40/moves.ts';
+import type { Play as ScopaPlay } from './scopa/moves.ts';
 import type { Pointer } from './pointers.ts';
 import type { View } from './views.ts';
 
@@ -27,7 +28,7 @@ export interface Cursor {
   readonly pointer: Pointer;
 }
 
-export type Command = Lobby | Progress | Seating | Cover | ScalaPlay | BriscolaPlay;
+export type Command = Lobby | Progress | Seating | Cover | ScalaPlay | BriscolaPlay | ScopaPlay;
 
 export type Inbound<Play> = Move<Play> | Seating | Cover | Cursor;
 

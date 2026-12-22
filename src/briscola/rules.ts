@@ -7,6 +7,8 @@ import type { Game } from './state.ts';
 import { type TableView, tableView } from './table.ts';
 import { tally } from './tally.ts';
 
+const REST = 2000;
+
 function same(game: Game): Game {
   return game;
 }
@@ -21,7 +23,7 @@ export const BRISCOLA: Rules<Game, Play, TableView> = {
   over: game => game.phase === 'over',
   active: () => true,
   turn: game => (game.phase === 'play' ? game.turn : null),
-  resting: game => game.phase === 'taken',
+  rest: game => (game.phase === 'taken' ? REST : null),
   proceed: collect,
   unattended: same,
   relinquish: same,

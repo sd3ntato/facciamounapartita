@@ -1,0 +1,51 @@
+import { landing } from '../area.ts';
+import { element } from '../dom.ts';
+import { renderHand } from '../hand.ts';
+import { picture } from '../neapolitan.ts';
+import { openPage } from '../opening.ts';
+import { changed } from '../store.ts';
+import { tableOf } from '../tables.ts';
+import type { Spot } from '../target.ts';
+import { renderBoard } from './board.ts';
+import { giveUp, laying, play, playable, takeBack } from './laying.ts';
+import { look } from './look.ts';
+import { reached } from './milestones.ts';
+import { note } from './note.ts';
+import { renderOutcome } from './outcome.ts';
+import { arrive } from './receive.ts';
+import { weight } from './weight.ts';
+
+const GAME = 'scopa';
+
+function spotAt(x: number, y: number): Spot | null {
+  const over = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-drop]') ?? null;
+  if (over === null) return null;
+  if (over.dataset.drop === 'hand') return { element: over, target: { kind: 'hand' } };
+  return playable() === null ? null : { element: over, target: { kind: 'table', at: landing(x, y) } };
+}
+
+element('undo', HTMLButtonElement).addEventListener('click', giveUp);
+
+openPage({
+  game: GAME,
+  paired: true,
+  picture,
+  weight,
+  spotAt,
+  drop: (id, target, from) => {
+    if (target.kind === 'hand') changed();
+    else play(id, from);
+  },
+  tap: play,
+  look: table => look(tableOf(GAME, table)),
+  arrive,
+  rejected: takeBack,
+  paint: (view, shown) => {
+    const table = tableOf(GAME, shown);
+    renderBoard(view, table);
+    renderOutcome(view, table);
+    renderHand(table.hand ?? [], laying.laid === null ? [] : [laying.laid.card], laying.choice?.card ?? null);
+  },
+  note: (view, table) => note(view, tableOf(GAME, table)),
+  reached: (before, after, view) => reached(tableOf(GAME, before), tableOf(GAME, after), view),
+});

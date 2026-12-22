@@ -46,3 +46,16 @@ test('a finished game goes back to the lobby of the same table', () => {
   apply(room, 1, { type: 'next' });
   assert.deepEqual([room.game, room.seats.length], [null, 2]);
 });
+
+test('asking twice for the next hand deals it once, and never in the middle of one', () => {
+  const room = filled(['Anna', 'Bea']);
+  apply(room, 0, { type: 'start' });
+  assert.ok(room.game);
+  room.game = { ...room.game, phase: 'scored' };
+  apply(room, 0, { type: 'next' });
+  const dealt = structuredClone(room.game);
+  apply(room, 1, { type: 'next' });
+  assert.deepEqual(room.game, dealt);
+  apply(room, 1, { type: 'draw' });
+  assert.throws(() => { apply(room, 1, { type: 'next' }); }, /non è ancora finita/);
+});

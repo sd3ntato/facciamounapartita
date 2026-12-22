@@ -1,4 +1,4 @@
-import { DECK } from '../briscola/cards.ts';
+import { DECK } from '../game/neapolitan.ts';
 import type { Play } from '../briscola/moves.ts';
 import { BRISCOLA } from '../briscola/rules.ts';
 import type { Game } from '../briscola/state.ts';

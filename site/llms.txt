@@ -14,6 +14,12 @@ Si gioca con gli amici mandando il link, contro il computer o con chi cerca una 
 
 Mazzo da 40 carte, tre in mano. L'asso vale 11, il tre 10, il re 4, il cavallo 3, il fante 2, le altre 0. Non c'è obbligo di seguire il seme. Chi supera 60 punti vince, 60 a 60 è pari. Si gioca una partita secca, con la rivincita.
 
+## Scopa
+
+Si gioca con gli amici mandando il link, contro il computer o con chi cerca una partita, con le carte napoletane. In 2, o in 4 a coppie. Il codice è pubblico su GitHub.
+
+Mazzo da 40 carte, tre in mano e quattro in tavola. Una carta prende quella di valore uguale, altrimenti più carte che sommate fanno il suo valore. Un punto a chi ha più carte, più denari, il settebello, la primiera migliore, e uno per ogni scopa. Vince chi arriva a 11.
+
 ## Link
 
 - [Tutti i giochi](https://facciamounapartita.it/)
@@ -23,5 +29,8 @@ Mazzo da 40 carte, tre in mano. L'asso vale 11, il tre 10, il re 4, il cavallo 3
 - [Gioca a Briscola](https://facciamounapartita.it/briscola)
 - [Regole della Briscola](https://facciamounapartita.it/briscola/regole)
 - [Briscola, i dubbi al tavolo](https://facciamounapartita.it/briscola/dubbi)
+- [Gioca a Scopa](https://facciamounapartita.it/scopa)
+- [Regole della Scopa](https://facciamounapartita.it/scopa/regole)
+- [Scopa, i dubbi al tavolo](https://facciamounapartita.it/scopa/dubbi)
 - [Privacy](https://facciamounapartita.it/privacy)
 - [Codice](https://github.com/sd3ntato/scala40)

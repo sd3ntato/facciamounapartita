@@ -25,7 +25,12 @@ export function newGame(seats: number): Game {
   return dealHand(players, seats - 1);
 }
 
+function untouched(game: Game): boolean {
+  return game.phase === 'draw' && game.discard.length === 1 && game.turn === following(game.players, game.dealer);
+}
+
 export function nextHand(game: Game): Game {
+  if (untouched(game)) return game;
   refuse(game.phase !== 'scored', 'la mano non è ancora finita');
   return dealHand(game.players, following(game.players, game.dealer));
 }
