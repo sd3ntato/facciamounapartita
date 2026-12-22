@@ -3,6 +3,8 @@ import type { TableView, View } from '../views.ts';
 import { noticeAbsence } from './absence.ts';
 import { arrival } from './arrival.ts';
 import { previous } from './continuity.ts';
+import { deal } from './dealing.ts';
+import { dealt } from './dealt.ts';
 import { cues } from './cues.ts';
 import { departures } from './departure.ts';
 import { landings } from './departing.ts';
@@ -46,10 +48,12 @@ export function receive(view: View): void {
   const after = landings(departures(before, view), cues(before, view));
   const held = store.view?.table ?? null;
   if (held === null || view.table === null || !sameHand(held, view.table)) store.arranged = null;
+  const fresh = dealt(held, view.table);
   store.view = view;
   landed(view);
   adopt();
   changed();
+  if (fresh && view.table !== null) deal(view.table, view.you);
   if (arrived !== null) land(arrived, view);
   after();
 }

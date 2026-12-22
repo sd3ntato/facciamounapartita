@@ -9,8 +9,12 @@ const STAGGER = 160;
 
 let free = 0;
 
+export function hold(length: number): void {
+  free = performance.now() + length;
+}
+
 function landing(count: number): number {
-  return count === 0 ? 0 : (count - 1) * STAGGER + FLIGHT;
+  return (count - 1) * STAGGER + FLIGHT;
 }
 
 function framed(leaving: readonly Departure[], wait: number): void {
@@ -29,6 +33,11 @@ export function landings(leaving: readonly Departure[], heard: readonly Cue[]): 
   const sources = leaving.map(({ seat }) => measured(fanOf(seat)));
   return () => {
     const wait = Math.max(0, free - performance.now());
+    if (leaving.length === 0) {
+      sound(heard.filter(cue => cue !== 'turn'), 0);
+      sound(heard.filter(cue => cue === 'turn'), wait);
+      return;
+    }
     framed(leaving, wait);
     leaving.forEach(({ card, to }, index) => {
       const delay = wait + index * STAGGER;
@@ -36,7 +45,7 @@ export function landings(leaving: readonly Departure[], heard: readonly Cue[]): 
       sound([to === 'pile' ? 'discard' : 'meld'], delay + FLIGHT);
     });
     const done = wait + landing(leaving.length);
-    if (leaving.length > 0) free = performance.now() + done;
-    sound(leaving.length === 0 ? heard : heard.filter(cue => cue !== 'meld' && cue !== 'discard'), done);
+    free = performance.now() + done;
+    sound(heard.filter(cue => cue !== 'meld' && cue !== 'discard'), done);
   };
 }

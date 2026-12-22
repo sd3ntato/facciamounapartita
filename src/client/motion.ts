@@ -10,9 +10,15 @@ interface Flight {
   readonly started: number;
 }
 
+export interface Launch {
+  readonly selector: string;
+  readonly from: DOMRect | null;
+  readonly delay: number;
+}
+
 let flights: Flight[] = [];
 
-function still(): boolean {
+export function still(): boolean {
   return matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
@@ -31,8 +37,13 @@ function fly(item: HTMLElement, start: string, elapsed: number): void {
   animation.currentTime = elapsed;
 }
 
+function flying(flight: Flight, now: number): boolean {
+  return now - flight.started < FLIGHT;
+}
+
 export function airborne(item: HTMLElement): boolean {
-  return flights.some(flight => item.matches(flight.selector));
+  const now = performance.now();
+  return flights.some(flight => flying(flight, now) && item.matches(flight.selector));
 }
 
 export function settleFrom(item: HTMLElement, from: DOMRect): void {
@@ -42,7 +53,7 @@ export function settleFrom(item: HTMLElement, from: DOMRect): void {
 
 export function replay(): void {
   const now = performance.now();
-  flights = flights.filter(flight => now - flight.started < FLIGHT);
+  flights = flights.filter(flight => flying(flight, now));
   for (const flight of flights) {
     const item = document.querySelector<HTMLElement>(flight.selector);
     if (item === null || item.getAnimations().some(running => running.id === FLIGHT_ID)) continue;
@@ -52,8 +63,13 @@ export function replay(): void {
   }
 }
 
-export function launch(selector: string, from: DOMRect | null, delay: number): void {
+export function launchAll(launches: readonly Launch[]): void {
   if (still()) return;
-  flights.push({ selector, from, started: performance.now() + delay });
+  const now = performance.now();
+  flights.push(...launches.map(({ selector, from, delay }) => ({ selector, from, started: now + delay })));
   replay();
+}
+
+export function launch(selector: string, from: DOMRect | null, delay: number): void {
+  launchAll([{ selector, from, delay }]);
 }
