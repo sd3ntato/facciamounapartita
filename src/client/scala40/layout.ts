@@ -54,7 +54,8 @@ function slidingAt(key: string): Place | null {
 
 function packed(items: readonly Item[], table: HTMLElement, longestFirst: boolean): Packed {
   const { clientWidth: width, clientHeight: height } = table;
-  const taken = [island()];
+  const rock = island();
+  const taken = [rock];
   const boxes = new Map<string, Box>();
   let clear = true;
   const wanted = items.map(({ key, element: item, at }) => {
@@ -64,9 +65,12 @@ function packed(items: readonly Item[], table: HTMLElement, longestFirst: boolea
   });
   if (longestFirst) wanted.sort((a, b) => b.box.w - a.box.w);
   for (const { key, box } of wanted) {
+    if (slidingAt(key) !== null) {
+      boxes.set(key, settle(box, [rock]));
+      continue;
+    }
     const shown = settle(swollen(box, -PADDING), taken);
     boxes.set(key, swollen(shown, PADDING));
-    if (slidingAt(key) !== null) continue;
     clear &&= taken.every(other => apart(shown, other));
     taken.push(shown);
   }

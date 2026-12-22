@@ -40,6 +40,7 @@
 #scores li span{color:#aaa;margin-left:8px}
 @media (max-width:1200px){#hand{padding-right:100px}#me{position:static;height:auto}}
 @media (max-width:640px){
+#me b{display:inline-block;max-width:26vw;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}
 #game{padding-left:calc(var(--half) + 26px);padding-right:calc(var(--half) + 26px)}
 #bar{grid-template-columns:auto 1fr auto;padding-right:64px}
 #corner{flex-direction:column}
