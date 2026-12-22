@@ -4,7 +4,7 @@ import { uncover } from './covering.ts';
 import { entry, present, refuse } from './errors.ts';
 import { automatic, type Held, MIN_PLAYERS, type Room } from './room.ts';
 import type { Rules } from './rules.ts';
-import { claim, join, partner, resize, resume, vacate } from './seats.ts';
+import { claim, join, pace, partner, resize, resume, vacate } from './seats.ts';
 
 function seated(draft: Room<unknown>, seat: number | null, order: Seating, account: string | null): number | null {
   if (seat !== null) {
@@ -24,7 +24,7 @@ export function sit(draft: Room<unknown>, seat: number | null, order: Seating, a
 export function start<G, P, T>(rules: Rules<G, P, T>, room: Room<G>): void {
   refuse(room.game !== null, 'la partita è già iniziata');
   refuse(room.seats.length < MIN_PLAYERS, `servono almeno ${String(MIN_PLAYERS)} giocatori`);
-  room.game = rules.begin(room.seats.length);
+  room.game = rules.begin(room.seats.length, room.quick);
 }
 
 function next<G, P, T>(rules: Rules<G, P, T>, room: Room<G>, seat: number, held: Held): void {
@@ -50,6 +50,7 @@ export function apply<G, P, T>(rules: Rules<G, P, T>, draft: Room<G>, seat: numb
     case 'bot': addBot(draft); return;
     case 'dismiss': dismissBot(draft, move.name); return;
     case 'size': resize(draft, move.size); return;
+    case 'quick': pace(draft, move.quick); return;
     case 'partner': partner(draft, mover, move.name); return;
     case 'start': start(rules, draft); break;
     case 'next': next(rules, draft, mover, held); break;

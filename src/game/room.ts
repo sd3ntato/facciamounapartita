@@ -11,6 +11,7 @@ export type Size = (typeof SIZES)[number];
 
 export interface Room<Game> {
   size: Size;
+  quick: boolean;
   seats: Seat[];
   game: Game | null;
 }

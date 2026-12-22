@@ -1,4 +1,4 @@
-import { DECK, isJoker } from './cards.ts';
+import { DECK, isJoker } from '../game/french.ts';
 import { refuse } from '../game/errors.ts';
 import { shuffled } from '../game/random.ts';
 import type { Game, Player } from './state.ts';

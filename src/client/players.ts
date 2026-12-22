@@ -52,5 +52,7 @@ export function renderWaiting(view: AnyView): void {
     if (pairable(view, index)) item.append(' ', action('in coppia con me', { type: 'partner', name: seat.name }));
     return item;
   }));
-  if (page().paired) element('pairs', HTMLParagraphElement).textContent = pairs(view);
+  const { lengths, paired } = page();
+  if (lengths !== null) element('length', HTMLParagraphElement).textContent = view.quick ? lengths.quick : lengths.full;
+  if (paired) element('pairs', HTMLParagraphElement).textContent = pairs(view);
 }

@@ -6,6 +6,7 @@ export function view<G, P, T>(rules: Rules<G, P, T>, room: Room<G>, seat: number
   return {
     you: seat,
     size: room.size,
+    quick: room.quick,
     seats: room.seats.map((held, index) => ({ name: held.covered ? `${held.name} (bot)` : held.name, online: automatic(held) || online.has(index), bot: automatic(held), covered: held.covered })),
     table: room.game === null ? null : rules.table(room.game, seat),
   };

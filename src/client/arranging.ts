@@ -13,8 +13,8 @@ function centre(shown: HTMLElement): number {
   return parent.getBoundingClientRect().left + parent.clientLeft + shown.offsetLeft + shown.offsetWidth / 2;
 }
 
-function following(id: number, x: number): number | null {
-  const others = [...element('hand', HTMLElement).querySelectorAll<HTMLElement>('.card')].filter(shown => shown.dataset.card !== String(id));
+function following(group: readonly number[], x: number): number | null {
+  const others = [...element('hand', HTMLElement).querySelectorAll<HTMLElement>('.card')].filter(shown => !group.includes(Number(shown.dataset.card)));
   const next = others.find(shown => centre(shown) > x);
   return next === undefined ? null : Number(next.dataset.card);
 }
@@ -25,11 +25,11 @@ export function arrangeAs(order: number[] | null): void {
   changed();
 }
 
-export function moveInHand(id: number, x: number): void {
+export function moveInHand(group: readonly number[], x: number): void {
   const hand = shownTable()?.hand ?? [];
-  if (!hand.includes(id)) return;
+  if (!group.every(id => hand.includes(id))) return;
   const now = inOrder(hand);
-  const next = moved(now, id, following(id, x));
+  const next = moved(now, group, following(group, x));
   if (next.every((held, at) => held === now[at])) return;
   arrangeAs(next);
 }

@@ -49,3 +49,7 @@ export function isPlain(candidate: Card): candidate is Plain {
 export function isJoker(id: number): boolean {
   return card(id).kind === 'joker';
 }
+
+export function positions(rank: number): readonly number[] {
+  return rank === ACE ? [ACE, HIGH_ACE] : [rank];
+}

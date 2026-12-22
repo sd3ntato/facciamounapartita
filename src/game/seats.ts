@@ -25,6 +25,11 @@ export function resize(room: Room<unknown>, size: Size): void {
   room.size = size;
 }
 
+export function pace(room: Room<unknown>, quick: boolean): void {
+  refuse(room.game !== null, 'la partita è già iniziata');
+  room.quick = quick;
+}
+
 export function partner(room: Room<unknown>, seat: number, name: string): void {
   refuse(room.game !== null, 'la partita è già iniziata');
   refuse(room.seats.length < MAX_SEATS, 'le coppie si fanno in quattro');

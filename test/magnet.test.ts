@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { touching, welcome } from '../src/client/scala40/magnet.ts';
+import { touching } from '../src/geometry.ts';
+import { welcome } from '../src/client/scala40/magnet.ts';
 import { makeMeld } from '../src/scala40/combine.ts';
 import { card, HEARTS, JOKER, SPADES } from './support.ts';
 

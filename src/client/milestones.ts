@@ -16,3 +16,16 @@ export function milestones(before: AnyView | null, after: AnyView, reached: (bef
   if (before === null || table === null || after.you === null) return [];
   return before.table === null ? [{ kind: 'started', detail: company(after) }] : reached(before.table, table, after);
 }
+
+interface Stage {
+  readonly phase: string;
+  readonly outcome: { readonly winners: readonly number[] } | null;
+}
+
+export function reachedByHands(before: Stage, { outcome, phase }: Stage, view: AnyView): Milestone[] {
+  const found: Milestone[] = [];
+  if (before.phase === 'over' && phase !== 'over') found.push({ kind: 'started', detail: company(view) });
+  if (before.outcome === null && outcome !== null) found.push({ kind: 'hand', detail: '' });
+  if (before.phase !== 'over' && phase === 'over') found.push({ kind: 'over', detail: view.you !== null && outcome?.winners.includes(view.you) === true ? 'vinta' : 'persa' });
+  return found;
+}

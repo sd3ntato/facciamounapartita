@@ -7,7 +7,7 @@ const IDLE = 7 * 24 * 60 * 60 * 1000;
 const PACE = 900;
 
 export function emptyRoom<G>(): Room<G> {
-  return { size: MAX_SEATS, seats: [], game: null };
+  return { size: MAX_SEATS, quick: false, seats: [], game: null };
 }
 
 export async function load<G>(storage: DurableObjectStorage): Promise<Room<G>> {

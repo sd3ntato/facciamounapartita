@@ -1,20 +1,11 @@
 import { entry } from '../../game/errors.ts';
-import { sidesOf } from '../../game/pairing.ts';
 import { TARGET } from '../../scopa/score.ts';
 import type { Count } from '../../scopa/state.ts';
 import type { TableView } from '../../scopa/table.ts';
 import type { AnyView } from '../../views.ts';
-import { element, make, show } from '../dom.ts';
-import { renderNext, renderReplay } from '../replay.ts';
-import { namesOf, victory } from '../sides.ts';
-
-function row(label: string, cells: readonly string[]): HTMLTableRowElement {
-  const line = make('tr', '', '');
-  const head = make('th', '', label);
-  head.scope = 'row';
-  line.append(head, ...cells.map(cell => make('td', '', cell)));
-  return line;
-}
+import { show } from '../dom.ts';
+import { renderCounts, renderEnding, row } from '../ending.ts';
+import { victory } from '../sides.ts';
 
 function best(values: readonly number[]): string[] {
   const top = Math.max(...values);
@@ -37,16 +28,7 @@ function lines(counts: readonly Count[], totals: readonly number[]): HTMLTableRo
 export function renderOutcome(view: AnyView, { outcome, phase, players, ready }: TableView): void {
   show('outcome', outcome !== null);
   if (outcome === null) return;
-  const sides = sidesOf(view.seats.length);
-  const firsts = sides.map(seats => entry(seats, 0, 'side'));
   const over = phase === 'over';
-  element('counts', HTMLTableElement).replaceChildren(
-    row('', sides.map(seats => namesOf(view, seats))),
-    ...lines(firsts.map(seat => entry(outcome.counts, seat, 'count')), firsts.map(seat => entry(players, seat, 'player').score)),
-  );
-  element('winner', HTMLParagraphElement).textContent = over ? victory(view, outcome.winners) : `si arriva a ${String(TARGET)}`;
-  if (over) renderReplay(view, ready);
-  else renderNext('prossima mano');
-  show('next', view.you !== null);
-  show('support', over);
+  renderCounts(view, firsts => lines(firsts.map(seat => entry(outcome.counts, seat, 'count')), firsts.map(seat => entry(players, seat, 'player').score)));
+  renderEnding(view, over ? victory(view, outcome.winners) : `si arriva a ${String(TARGET)}`, over, ready);
 }

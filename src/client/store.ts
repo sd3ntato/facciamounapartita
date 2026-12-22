@@ -9,14 +9,14 @@ export interface Notice {
 
 export interface Store {
   view: AnyView | null;
-  lifted: number | null;
+  lifted: readonly number[];
   drawn: Drawn | null;
   order: Order;
   arranged: number[] | null;
   notice: Notice | null;
 }
 
-export const store: Store = { view: null, lifted: null, drawn: null, order: 'suit', arranged: null, notice: null };
+export const store: Store = { view: null, lifted: [], drawn: null, order: 'suit', arranged: null, notice: null };
 
 const painters: (() => void)[] = [];
 

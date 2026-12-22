@@ -4,6 +4,7 @@ import { element, show } from './dom.ts';
 import { openTable } from './link.ts';
 import { savedName } from './memory.ts';
 import { chosenName, wireNames } from './naming.ts';
+import { page } from './page.ts';
 import { savePlan } from './plan.ts';
 import { search, stopSearching } from './searching.ts';
 import { tell } from './visits.ts';
@@ -34,7 +35,7 @@ function choose(size: Size): void {
     return;
   }
   const code = token();
-  savePlan(code, { size, bots: mode === 'ai' ? size - 1 : 0 });
+  savePlan(code, { size, quick: page().lengths !== null && element('quick', HTMLInputElement).checked, bots: mode === 'ai' ? size - 1 : 0 });
   openTable(code);
 }
 
@@ -44,6 +45,10 @@ export function wireHome(): void {
     element(chosen, HTMLButtonElement).addEventListener('click', () => {
       mode = chosen;
       element('player', HTMLInputElement).value ||= savedName() ?? '';
+      if (page().lengths !== null) {
+        show('lengths', chosen !== 'search');
+        show('brisk', chosen === 'search');
+      }
       step('sizes');
     });
   element('back', HTMLButtonElement).addEventListener('click', () => { step('modes'); });

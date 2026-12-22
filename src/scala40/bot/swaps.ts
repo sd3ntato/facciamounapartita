@@ -1,4 +1,4 @@
-import { isJoker } from '../cards.ts';
+import { isJoker } from '../../game/french.ts';
 import { swapJoker } from '../combine.ts';
 import { bestPlan, type Position } from './plan.ts';
 import { without } from './split.ts';

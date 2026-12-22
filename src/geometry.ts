@@ -1,4 +1,5 @@
 export const REACH = (Math.SQRT2 - 1) / 2;
+const TOUCH = 8;
 
 export interface Place {
   readonly x: number;
@@ -26,4 +27,10 @@ export function rotate(at: Place, angle: number, low: number, high: number): Pla
   const cos = Math.cos(angle);
   const sin = Math.sin(angle);
   return { x: clamp((u * cos - w * sin + 1) / 2, low, high), y: clamp((u * sin + w * cos + 1) / 2, low, high) };
+}
+
+export function touching(a: Box, b: Box): number {
+  const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+  const h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+  return w < TOUCH || h < TOUCH ? 0 : w * h;
 }

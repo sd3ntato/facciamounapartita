@@ -1,7 +1,7 @@
 import { invalid } from '../game/errors.ts';
 import type { Inbound } from '../protocol.ts';
 import type { Enqueue } from '../queueing.ts';
-import { pointer, record, size } from './fields.ts';
+import { flag, pointer, record, size } from './fields.ts';
 import { key, name, secret, session } from './seating.ts';
 
 const BARE = ['bot', 'cover', 'start', 'next'] as const;
@@ -23,6 +23,7 @@ export function command<P>(text: string, play: (body: Record<string, unknown>) =
   if (type === 'join') return { type, name: name(body.name), session: session(body.session) };
   if (type === 'resume') return { type, token: secret(body.token), session: session(body.session) };
   if (type === 'dismiss' || type === 'partner') return { type, name: name(body.name) };
+  if (type === 'quick') return { type, quick: flag(body.quick) };
   if (type === 'size') return { type, size: size(body.size) };
   return { type: 'play', play: play(body) };
 }

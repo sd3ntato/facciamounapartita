@@ -1,10 +1,11 @@
 import { send } from '../channel.ts';
 import { element } from '../dom.ts';
+import { picture } from '../french.ts';
 import { renderHand } from '../hand.ts';
+import { alone } from '../carrying.ts';
 import { openPage } from '../opening.ts';
 import { mine } from '../store.ts';
 import { renderBoard } from './board.ts';
-import { picture } from './face.ts';
 import { drop } from './intents.ts';
 import { ownTable, ownView, stagedCards } from './laying.ts';
 import { look } from './look.ts';
@@ -22,9 +23,11 @@ wireSlide();
 openPage({
   game: 'scala40',
   paired: false,
+  lengths: null,
   picture,
   weight,
   spotAt,
+  carried: alone,
   drop,
   tap: id => { drop(id, { kind: 'hand' }); },
   look: shown => look(ownTable(shown)),

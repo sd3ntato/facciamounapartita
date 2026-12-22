@@ -1,5 +1,4 @@
-import { ACE, card, DECKS, HIGH_ACE, isPlain, KING, type Plain, type Suit, SUITS } from '../cards.ts';
-import { positions } from '../runs.ts';
+import { ACE, card, DECKS, HIGH_ACE, isPlain, KING, type Plain, positions, type Suit, SUITS } from '../../game/french.ts';
 
 export type Unseen = (rank: number, suit: Suit) => number;
 

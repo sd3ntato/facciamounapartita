@@ -1,4 +1,5 @@
 import { landing } from '../area.ts';
+import { alone } from '../carrying.ts';
 import { renderHand } from '../hand.ts';
 import { picture } from '../neapolitan.ts';
 import { openPage } from '../opening.ts';
@@ -26,9 +27,11 @@ function spotAt(x: number, y: number): Spot | null {
 openPage({
   game: GAME,
   paired: true,
+  lengths: null,
   picture,
   weight,
   spotAt,
+  carried: alone,
   drop: (id, target, from) => {
     if (target.kind === 'hand') changed();
     else throwCard(id, from);

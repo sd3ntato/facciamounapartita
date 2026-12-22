@@ -1,4 +1,5 @@
 import { invalid } from '../game/errors.ts';
+import { DECK } from '../game/french.ts';
 import { type Size, SIZES } from '../game/room.ts';
 import { type Place, REACH } from '../geometry.ts';
 import type { Pointer, Zone } from '../pointers.ts';
@@ -29,6 +30,10 @@ export function list<T>(value: unknown, limit: number, item: (entry: unknown) =>
 function fraction(value: unknown): number {
   if (typeof value !== 'number' || !Number.isFinite(value) || value < -REACH || value > 1 + REACH) throw invalid();
   return value;
+}
+
+export function frenchCards(value: unknown): number[] {
+  return list(value, DECK.length, entry => below(entry, DECK.length));
 }
 
 export function flag(value: unknown): boolean {

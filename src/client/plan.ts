@@ -4,6 +4,7 @@ import { savedGrant, savedName } from './memory.ts';
 
 interface Plan {
   readonly size: Size;
+  readonly quick: boolean;
   readonly bots: number;
 }
 
@@ -20,8 +21,8 @@ export function planned(code: string): Command[] {
   sessionStorage.removeItem(planKey(code));
   const name = savedName();
   if (text === null || name === null) return [];
-  const { size, bots } = JSON.parse(text) as Plan;
-  const seated: Command[] = [{ type: 'join', name, session: savedGrant()?.session ?? null }, { type: 'size', size }];
+  const { size, quick, bots } = JSON.parse(text) as Plan;
+  const seated: Command[] = [{ type: 'join', name, session: savedGrant()?.session ?? null }, { type: 'size', size }, { type: 'quick', quick }];
   const robots = Array.from({ length: bots }, (): Command => ({ type: 'bot' }));
   return bots === 0 ? seated : [...seated, ...robots, { type: 'start' }];
 }
