@@ -27,6 +27,10 @@ async function greeting(grant: Grant): Promise<string | null> {
   return tallied(grant, stats);
 }
 
+function keepScale(): void {
+  element('viewport', HTMLMetaElement).content += ', maximum-scale=1';
+}
+
 export function openPage(page: Page): void {
   usePage(page);
   wireVisits();
@@ -47,7 +51,10 @@ export function openPage(page: Page): void {
   element('name', HTMLInputElement).value = savedName() ?? '';
   wireAccount(greeting);
   const code = tableCode();
-  if (code !== null) joinTable(code);
+  if (code !== null) {
+    keepScale();
+    joinTable(code);
+  }
   announceFound();
   paint();
 }

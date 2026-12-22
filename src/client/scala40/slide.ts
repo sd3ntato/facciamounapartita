@@ -33,6 +33,7 @@ function finish(event: PointerEvent, dropped: boolean): void {
 }
 
 export function slidable(item: HTMLElement, key: string, origin: Place, send: (at: Place, live: boolean) => void): HTMLElement {
+  item.dataset.origin = `${String(origin.x)} ${String(origin.y)}`;
   item.addEventListener('pointerdown', event => {
     if (event.target instanceof Element && event.target.closest('.own') !== null) return;
     if (!begin(event, finish)) return;

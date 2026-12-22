@@ -8,6 +8,7 @@ import { LIVE_EVERY } from '../channel.ts';
 import { shift } from '../motion.ts';
 import { toView } from '../perspective.ts';
 import { remember } from '../remember.ts';
+import { renew } from '../renewing.ts';
 import { apart, swollen } from './packing.ts';
 import { laying } from './laying.ts';
 
@@ -18,6 +19,7 @@ export interface Item {
 }
 
 const PADDING = 5;
+const GLIDE = 'glide';
 const SCALES = [1, 0.9, 0.8, 0.7, 0.6] as const;
 
 interface Packed {
@@ -44,8 +46,9 @@ export function put(item: HTMLElement, box: Box): void {
 
 function glide(item: HTMLElement, seen: DOMRect | undefined, to: Box): void {
   const from = seen === undefined ? null : within(seen);
+  for (const running of item.getAnimations()) if (running.id === GLIDE) running.cancel();
   if (from === null || (from.x === to.x && from.y === to.y)) return;
-  shift(item, `translate(${String(from.x - to.x)}px, ${String(from.y - to.y)}px)`, LIVE_EVERY, 'linear', 'glide');
+  shift(item, `translate(${String(from.x - to.x)}px, ${String(from.y - to.y)}px)`, LIVE_EVERY, 'linear', GLIDE);
 }
 
 function slidingAt(key: string): Place | null {
@@ -88,11 +91,12 @@ function fitted(items: readonly Item[], table: HTMLElement): ReadonlyMap<string,
   return packed(items, table, false).boxes;
 }
 
-export function arrange(items: readonly Item[]): void {
+export function arrange(fresh: readonly Item[]): void {
   const table = area();
   const before = remember(table, ':scope > [data-key]', 'key');
-  for (const { key, element: item } of items) item.dataset.key = key;
-  table.replaceChildren(...items.map(item => item.element));
+  for (const { key, element: item } of fresh) item.dataset.key = key;
+  const shown = renew(table, fresh.map(item => item.element));
+  const items = fresh.map((item, index): Item => ({ ...item, element: entry(shown, index, 'table item') }));
   const boxes = fitted(items, table);
   for (const { key, element: item } of items) {
     const box = boxes.get(key);
