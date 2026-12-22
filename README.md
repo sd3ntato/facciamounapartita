@@ -1,6 +1,6 @@
 # Scala 40
 
-Play Scala 40 online, two or four at a table: with friends by sending them the link, against bots, or with whoever else is looking for a game.
+Play Scala 40 online, free and with no ads, two or four at a table: with friends by sending them the link, against bots, or with whoever else is looking for a game.
 
 https://scala40.sd3ntato.workers.dev
 

@@ -1,6 +1,6 @@
 # Scala 40
 
-> Scala 40 online, gratis: si gioca con gli amici mandando il link, contro il computer o con chi cerca una partita, dal browser e anche dal telefono, senza scaricare nulla. In 2 o in 4.
+> Scala 40 online, gratis e senza pubblicità: si gioca con gli amici mandando il link, contro il computer o con chi cerca una partita, dal browser e anche dal telefono, senza scaricare nulla. In 2 o in 4. Il codice è pubblico su GitHub.
 
 ## Regole
 
@@ -10,3 +10,4 @@ Due mazzi con quattro jolly, tredici carte a testa. Per aprire servono almeno 40
 
 - [Gioca](https://scala40.sd3ntato.workers.dev/)
 - [Privacy](https://scala40.sd3ntato.workers.dev/privacy)
+- [Codice](https://github.com/sd3ntato/scala40)
