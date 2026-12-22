@@ -16,7 +16,7 @@ import { groupKey, meldKey, placeOf } from './layout.ts';
 const DEAL = 1500;
 
 function adopt(view: View<TableView>): void {
-  const own = view.table?.turn === view.you ? view.table?.draft ?? [] : [];
+  const own = view.table?.turn === view.you ? view.table.draft : [];
   laying.staged = own.map(group => ({ key: group.key, cards: [...group.cards], at: group.at }));
   laying.keys = Math.max(laying.keys, ...own.map(group => group.key + 1));
 }

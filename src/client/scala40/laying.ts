@@ -2,6 +2,7 @@ import type { Place } from '../../geometry.ts';
 import type { TableView } from '../../scala40/table.ts';
 import type { AnyTable, AnyView, View } from '../../views.ts';
 import { shownTable } from '../store.ts';
+import { tableOf, viewOf } from '../tables.ts';
 
 export interface Staged {
   readonly key: number;
@@ -24,12 +25,11 @@ export interface Laying {
 export const laying: Laying = { staged: [], keys: 0, sliding: null };
 
 export function ownTable(table: AnyTable): TableView {
-  if (table.game !== 'scala40') throw new Error(`a ${table.game} table is not a scala40 one`);
-  return table;
+  return tableOf('scala40', table);
 }
 
 export function ownView(view: AnyView): View<TableView> {
-  return { ...view, table: view.table === null ? null : ownTable(view.table) };
+  return viewOf('scala40', view);
 }
 
 export function current(): TableView | null {

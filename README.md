@@ -8,9 +8,19 @@ Play Scala 40 online, free and with no ads, two or four at a table: with friends
 
 https://facciamounapartita.it/scala40
 
-## Rules
+## Briscola
+
+Play Briscola online with Neapolitan cards, two at a table or four in pairs, in the same ways: friends, bots, or whoever is looking for a game.
+
+https://facciamounapartita.it/briscola
+
+## Rules of Scala 40
 
 Two decks with four jokers, 13 cards each. The opening must total at least 40 points, and from that same turn a player can add cards to any meld; the ace counts low or high; a meld holds at most one joker. The top of the discard pile can be taken only to play it in the same turn. A hand closes by discarding the last card, and a player reaching 101 points is out.
+
+## Rules of Briscola
+
+A 40 card deck, three cards in hand, and the card turned up under the stock sets the trump suit. Ace 11 points, three 10, king 4, knight 3, jack 2; there is no duty to follow suit. More than 60 points win and 60 each is a draw. With four players the partners sit opposite each other; with three the two of cups is left out and the most points win. One game at a time, with a rematch at the same table that starts from the next player.
 
 ## Design notes
 
@@ -20,11 +30,17 @@ Looking for a game puts the player in a single queue (`src/worker/queue.ts`) for
 
 Groups a player is building on the table are visible to everyone as soon as a card lands in them, as on a real table; only a card still being carried is shown face down.
 
-The bot (`src/bot`) plays by rules and sees only what a player in its seat sees: the function that picks its next move takes the same view the browser gets. It opens as soon as it can, takes the top of the pile whenever it can play it, lays everything it can, and otherwise discards the card that costs the least progress. Its moves are made by the table's alarm, one at a time, so a turn survives a restart of the server.
+The Scala 40 bot (`src/scala40/bot`) plays by rules and sees only what a player in its seat sees: the function that picks its next move takes the same view the browser gets. It opens as soon as it can, takes the top of the pile whenever it can play it, lays everything it can, and otherwise discards the card that costs the least progress. Its moves are made by the table's alarm, one at a time, so a turn survives a restart of the server.
+
+The Briscola bot (`src/briscola/decide.ts`) weighs every card by the points at stake, how likely the rivals still to play are to take them, and what a trump is worth keeping. Partners count as one side.
+
+In Briscola a full trick stays on the table for a moment before the server collects it, so that everybody sees who takes it.
 
 A hand nobody can close any more, because every meld is complete and nobody has enough cards for a new one, ends there and everyone counts their cards.
 
 ## Pages
+
+What every game shares lives in `src/game`, `src/worker` and `src/client`: seats, lobby, bots, spectators, reconnections, the queue, pointers, animations and sounds. A game adds its rules as one `Rules` object (`src/scala40/rules.ts`, `src/briscola/rules.ts`), how the server reads its moves (`src/worker/scala40.ts`, `src/worker/briscola.ts`) and what its page shows as one `Page` object (`src/client/scala40/main.ts`, `src/client/briscola/main.ts`). Each game has its own Durable Objects for tables and queue.
 
 `site/index.html` lists the games, and each game lives under its own path. Table links sent before the games had their own paths (`/#code`) are forwarded to `/scala40` by `src/client/pages.ts`.
 
@@ -42,7 +58,9 @@ npm run dev
 
 ## Cards
 
-The card faces come from Byron Knoll's [vector playing cards](https://github.com/notpeter/vector-playing-cards), released into the public domain. `node scripts/cards.ts <cards-svg folder>` renders them to `site/cards` (needs `rsvg-convert` and `cwebp`).
+The card faces come from Byron Knoll's [vector playing cards](https://github.com/notpeter/vector-playing-cards), released into the public domain. `node scripts/cards.ts <cards-svg folder> site/cards 180` renders them (needs `rsvg-convert` and `cwebp`).
+
+The Neapolitan cards are traced from a deck printed by Luigi Pignalosa in Naples in the late nineteenth century, now at the [British Museum](https://commons.wikimedia.org/wiki/File:Print,_playing-card_(BM_1875,1211.172-211).jpg) and in the public domain. The vector files are in `cards/napoletane`, and `node scripts/cards.ts cards/napoletane site/napoletane 300` renders them.
 
 ## License
 

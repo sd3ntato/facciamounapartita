@@ -1,0 +1,29 @@
+:root{--tall:1.613;--card:clamp(60px,min(23vw,17vh),124px);--pile:clamp(44px,min(12vw,10vh),74px);--thrown:clamp(52px,min(17vw,13.5vh),100px)}
+#game{padding-bottom:calc(var(--card)*var(--tall) + 58px)}
+#hand{margin-bottom:0;padding-bottom:12px}
+#hand .card+.card{margin-left:10px}
+.card img,.back,.fan>img{border-radius:6%/3.7%}
+#piles{inset:auto;left:0;top:50%;transform:translateY(-50%);color:#888;font-size:12px;line-height:1.4}
+#stock{position:relative;width:calc(var(--pile)*(var(--tall) + .6));height:calc(var(--pile)*var(--tall));margin-bottom:8px}
+#stock .back{position:absolute;left:0;top:0;width:var(--pile)}
+.turned{position:absolute;left:calc(var(--pile)*.6);top:50%;width:calc(var(--pile)*var(--tall));height:var(--pile);margin-top:calc(var(--pile)*-.5)}
+.turned .card{position:absolute;left:50%;top:50%;width:var(--pile);transform:translate(-50%,-50%) rotate(90deg)}
+.turned.spent{left:0;opacity:.35}
+#trick{position:absolute;left:50%;top:50%;pointer-events:none}
+#trick .card{position:absolute;width:var(--thrown);margin:calc(var(--thrown)*var(--tall)*-.5) 0 0 calc(var(--thrown)*-.5);transition:opacity .2s}
+#trick .below{top:calc(var(--thrown)*var(--tall)*.54)}
+#trick .across{top:calc(var(--thrown)*var(--tall)*-.54)}
+#trick .left{left:calc(var(--thrown)*-1.1)}
+#trick .right{left:calc(var(--thrown)*1.1)}
+#trick .beaten{opacity:.5}
+@media (max-width:640px){
+#piles{top:0;transform:none}
+#across{left:58%}
+}
+@media (max-height:480px) and (min-width:480px){
+#left,#right{top:36%}
+#trick .below{top:calc(var(--thrown)*.12);left:calc(var(--thrown)*-.56)}
+#trick .across{top:calc(var(--thrown)*-.12);left:calc(var(--thrown)*.56)}
+#trick .left{left:calc(var(--thrown)*-1.68)}
+#trick .right{left:calc(var(--thrown)*1.68)}
+}

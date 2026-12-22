@@ -1,0 +1,17 @@
+import type { GameName } from '../game/rules.ts';
+import type { AnyTable, AnyView, View } from '../views.ts';
+
+export type TableOf<G extends GameName> = Extract<AnyTable, { game: G }>;
+
+function belongs<G extends GameName>(table: AnyTable, game: G): table is TableOf<G> {
+  return table.game === game;
+}
+
+export function tableOf<G extends GameName>(game: G, table: AnyTable): TableOf<G> {
+  if (!belongs(table, game)) throw new Error(`a ${table.game} table is not a ${game} one`);
+  return table;
+}
+
+export function viewOf<G extends GameName>(game: G, view: AnyView): View<TableOf<G>> {
+  return { ...view, table: view.table === null ? null : tableOf(game, view.table) };
+}
