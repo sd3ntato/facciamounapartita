@@ -56,6 +56,6 @@ test('asking twice for the next hand deals it once, and never in the middle of o
   const dealt = structuredClone(room.game);
   apply(room, 1, { type: 'next' });
   assert.deepEqual(room.game, dealt);
-  apply(room, 1, { type: 'play', play: { type: 'draw' } });
+  apply(room, 1, { type: 'draw' });
   assert.throws(() => { apply(room, 1, { type: 'next' }); }, /non è ancora finita/);
 });
