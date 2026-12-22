@@ -58,5 +58,6 @@ export function wireAccount(greet: Greeting): void {
     signOut();
     refreshAccount();
   });
+  addEventListener('pageshow', ({ persisted }) => { if (persisted) refreshAccount(); });
   refreshAccount();
 }
