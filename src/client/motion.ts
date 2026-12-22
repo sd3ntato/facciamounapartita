@@ -10,9 +10,15 @@ interface Flight {
   readonly started: number;
 }
 
+export interface Launch {
+  readonly selector: string;
+  readonly from: DOMRect | null;
+  readonly delay: number;
+}
+
 let flights: Flight[] = [];
 
-function still(): boolean {
+export function still(): boolean {
   return matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
@@ -52,8 +58,13 @@ export function replay(): void {
   }
 }
 
-export function launch(selector: string, from: DOMRect | null, delay: number): void {
+export function launchAll(launches: readonly Launch[]): void {
   if (still()) return;
-  flights.push({ selector, from, started: performance.now() + delay });
+  const now = performance.now();
+  flights.push(...launches.map(({ selector, from, delay }) => ({ selector, from, started: now + delay })));
   replay();
+}
+
+export function launch(selector: string, from: DOMRect | null, delay: number): void {
+  launchAll([{ selector, from, delay }]);
 }

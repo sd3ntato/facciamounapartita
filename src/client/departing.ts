@@ -9,6 +9,10 @@ const STAGGER = 160;
 
 let free = 0;
 
+export function hold(length: number): void {
+  free = performance.now() + length;
+}
+
 function landing(count: number): number {
   return count === 0 ? 0 : (count - 1) * STAGGER + FLIGHT;
 }
