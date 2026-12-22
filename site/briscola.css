@@ -9,6 +9,7 @@
 .turned{position:absolute;left:calc(var(--pile)*.6);top:50%;width:calc(var(--pile)*var(--tall));height:var(--pile);margin-top:calc(var(--pile)*-.5)}
 .turned .card{position:absolute;left:50%;top:50%;width:var(--pile);transform:translate(-50%,-50%) rotate(90deg)}
 .turned.spent{left:0;opacity:.35}
+#rematch{white-space:pre-line}
 #rematch:empty{display:none}
 #trick{position:absolute;left:50%;top:50%;pointer-events:none}
 #trick .card{position:absolute;width:var(--thrown);margin:calc(var(--thrown)*var(--tall)*-.5) 0 0 calc(var(--thrown)*-.5);transition:opacity .2s}

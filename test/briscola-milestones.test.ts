@@ -12,7 +12,7 @@ function finished(winners: number[]): TableView {
 }
 
 test('the end of a game tells its result, and a rematch counts as a game started', () => {
-  const view: AnyView = { you: 0, size: 2, seats: [{ name: 'Anna', online: true, bot: false }, { name: 'Bot', online: true, bot: true }], table: TABLE };
+  const view: AnyView = { you: 0, size: 2, seats: [{ name: 'Anna', online: true, bot: false, covered: false }, { name: 'Bot', online: true, bot: true, covered: false }], table: TABLE };
   for (const [winners, detail] of [[[0], 'vinta'], [[1], 'persa'], [[], 'pari']] as const) assert.deepEqual(reached(TABLE, finished([...winners]), view), [{ kind: 'over', detail }]);
   assert.deepEqual(reached(finished([0]), TABLE, view), [{ kind: 'started', detail: '1 persone, 1 bot' }]);
   assert.deepEqual([reached(TABLE, TABLE, view), reached(finished([0]), finished([0]), view)], [[], []]);

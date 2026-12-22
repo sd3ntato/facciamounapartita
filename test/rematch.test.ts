@@ -4,7 +4,7 @@ import { rematch } from '../src/client/briscola/rematch.ts';
 import type { AnyView } from '../src/views.ts';
 
 function table(you: number | null, offline: readonly string[] = []): AnyView {
-  return { you, size: 4, seats: ['Anna', 'Bea', 'Ciro', 'Dina'].map(name => ({ name, online: !offline.includes(name), bot: false })), table: null };
+  return { you, size: 4, seats: ['Anna', 'Bea', 'Ciro', 'Dina'].map(name => ({ name, online: !offline.includes(name), bot: false, covered: false })), table: null };
 }
 
 test('the result tells who asked for a rematch and who is missing', () => {
@@ -16,8 +16,15 @@ test('the result tells who asked for a rematch and who is missing', () => {
   assert.equal(rematch(table(null), [0, 1, 2]), 'manca Dina');
 });
 
-test('who left is not waited for', () => {
-  assert.equal(rematch(table(0, ['Dina']), [0, 1]), 'manca Ciro');
-  assert.equal(rematch(table(0, ['Dina']), [0, 1, 2]), "Dina non c'è più, premi rivincita per tornare in sala");
+test('who left is not waited for, and the way back to the lobby is told', () => {
+  const warning = 'qualcuno è uscito: con la rivincita si torna in sala';
+  assert.equal(rematch(table(0, ['Dina']), []), warning);
+  assert.equal(rematch(table(0, ['Dina']), [3]), warning);
+  assert.equal(rematch(table(0, ['Dina']), [1, 3]), `Bea vuole la rivincita\n${warning}`);
+  assert.equal(rematch(table(0, ['Dina']), [0, 1]), `manca Ciro\n${warning}`);
+  assert.equal(rematch(table(0, ['Dina']), [0, 1, 2]), warning);
   assert.equal(rematch(table(null, ['Dina']), [0, 1, 2]), '');
+  const whole = table(0);
+  const covered: AnyView = { ...whole, seats: whole.seats.map((seat, index) => (index === 3 ? { ...seat, bot: true, covered: true } : seat)) };
+  assert.equal(rematch(covered, [0]), `mancano Bea e Ciro\n${warning}`);
 });

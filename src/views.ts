@@ -6,6 +6,7 @@ export interface SeatView {
   readonly name: string;
   readonly online: boolean;
   readonly bot: boolean;
+  readonly covered: boolean;
 }
 
 export type AnyTable = ScalaTable | BriscolaTable;
