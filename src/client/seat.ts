@@ -3,6 +3,7 @@ import type { AnyTable, AnyView } from '../views.ts';
 import { make } from './dom.ts';
 import { back } from './face.ts';
 import { page } from './page.ts';
+import { wonPile } from './won.ts';
 
 export function seatName(view: AnyView, index: number): string {
   const seat = entry(view.seats, index, 'seat');
@@ -15,7 +16,7 @@ export function seatStatus(view: AnyView, index: number): string {
 
 export function seatBox(view: AnyView, table: AnyTable, index: number): HTMLLIElement {
   const { turn, places } = page().look(table);
-  const { cards, detail, out } = entry(places, index, 'player');
+  const { cards, detail, out, won } = entry(places, index, 'player');
   const seat = entry(view.seats, index, 'seat');
   const box = make('li', 'seat', '');
   box.dataset.seat = String(index);
@@ -30,6 +31,6 @@ export function seatBox(view: AnyView, table: AnyTable, index: number): HTMLLIEl
   }
   const fan = make('div', 'fan', '');
   fan.append(...Array.from({ length: cards }, back));
-  box.append(fan, tag);
+  box.append(fan, tag, ...wonPile(index, won));
   return box;
 }

@@ -5,7 +5,7 @@ import type { Rules } from '../game/rules.ts';
 const KEY = 'room';
 const IDLE = 7 * 24 * 60 * 60 * 1000;
 const PACE = 900;
-const REST = 1300;
+const REST = 2000;
 
 export function emptyRoom<G>(): Room<G> {
   return { size: MAX_SEATS, seats: [], game: null };

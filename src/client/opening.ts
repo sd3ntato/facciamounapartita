@@ -1,4 +1,6 @@
+import type { Grant } from '../protocol.ts';
 import { wireAbsence } from './absence.ts';
+import { statsWith } from './account.ts';
 import { wire } from './controls.ts';
 import { element } from './dom.ts';
 import { wireDrag } from './drag.ts';
@@ -7,7 +9,7 @@ import { wireGestures } from './gesture.ts';
 import { wireHome } from './home.ts';
 import { joinTable } from './joining.ts';
 import { tableCode } from './link.ts';
-import { savedName } from './memory.ts';
+import { savedName, stillSaved } from './memory.ts';
 import { replay } from './motion.ts';
 import { type Page, usePage } from './page.ts';
 import { paint } from './screens.ts';
@@ -15,7 +17,15 @@ import { wireCursor } from './sharing.ts';
 import { wireAccount } from './signin.ts';
 import { wireSound } from './sounds.ts';
 import { changed, onChange } from './store.ts';
+import { tallied } from './tallied.ts';
 import { carryVisit, wireVisits } from './visits.ts';
+
+async function greeting(grant: Grant): Promise<string | null> {
+  const stats = await statsWith(grant);
+  if (stats === null) return null;
+  if (stillSaved(grant)) for (const id of ['name', 'player']) element(id, HTMLInputElement).value ||= grant.name ?? '';
+  return tallied(grant, stats);
+}
 
 export function openPage(page: Page): void {
   usePage(page);
@@ -35,7 +45,7 @@ export function openPage(page: Page): void {
   wireSound();
   wireHome();
   element('name', HTMLInputElement).value = savedName() ?? '';
-  wireAccount();
+  wireAccount(greeting);
   const code = tableCode();
   if (code !== null) joinTable(code);
   announceFound();

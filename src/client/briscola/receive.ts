@@ -10,6 +10,7 @@ import { hold, waiting } from '../pacing.ts';
 import { sound } from '../sounds.ts';
 import { store } from '../store.ts';
 import { viewOf } from '../tables.ts';
+import { pileOf } from '../won.ts';
 import { changes, closing, dealt } from './changes.ts';
 import { SWEEP, sweep } from './sweep.ts';
 import { keepThrown, thrown as sent } from './throwing.ts';
@@ -37,8 +38,10 @@ function collecting(old: TableView, now: TableView, taker: number, drawn: readon
   const leave = sweep(old.trick, taker);
   const stock = drawn.length === 0 ? null : measured('#stock .back');
   const own = now.hand?.find(id => old.hand?.includes(id) === false);
+  const first = old.players[taker]?.tricks === 0;
   return () => {
     leave();
+    if (first) launch(pileOf(taker), null, SWEEP);
     sound(['meld'], 0);
     drawn.forEach((seat, turn) => {
       const delay = SWEEP + turn * STAGGER;

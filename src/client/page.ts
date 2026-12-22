@@ -13,6 +13,7 @@ export interface SeatLook {
   readonly cards: number;
   readonly detail: string;
   readonly out: boolean;
+  readonly won: number;
 }
 
 export interface Look {
