@@ -1,7 +1,8 @@
+import { agree, agreed } from '../game/agreeing.ts';
 import type { Rules } from '../game/rules.ts';
 import { entry } from '../game/errors.ts';
 import { decide } from './bot/decide.ts';
-import { newGame, nextHand } from './deal.ts';
+import { newGame, nextHand, rematch } from './deal.ts';
 import { undo } from './draw.ts';
 import type { Play } from './moves.ts';
 import { perform } from './perform.ts';
@@ -21,9 +22,9 @@ export const SCALA40: Rules<Game, Play, TableView> = {
   begin: newGame,
   play: perform,
   next: nextHand,
-  agree: same,
-  agreed: () => true,
-  again: () => null,
+  agree,
+  agreed,
+  again: rematch,
   over: game => game.phase === 'over',
   active: (game, seat) => !entry(game.players, seat, 'player').out,
   turn,

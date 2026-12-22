@@ -17,15 +17,21 @@ export function milestones(before: AnyView | null, after: AnyView, reached: (bef
   return before.table === null ? [{ kind: 'started', detail: company(after) }] : reached(before.table, table, after);
 }
 
-interface Stage {
+export interface Stage {
   readonly phase: string;
   readonly outcome: { readonly winners: readonly number[] } | null;
 }
 
-export function reachedByHands(before: Stage, { outcome, phase }: Stage, view: AnyView): Milestone[] {
+export function closer(view: AnyView, seat: number | null): string {
+  if (seat === null) return 'nessuno';
+  if (seat === view.you) return 'io';
+  return view.seats[seat]?.bot === true ? 'bot' : 'altro';
+}
+
+export function reachedByHands(before: Stage, { outcome, phase }: Stage, view: AnyView, detail: string): Milestone[] {
   const found: Milestone[] = [];
   if (before.phase === 'over' && phase !== 'over') found.push({ kind: 'started', detail: company(view) });
-  if (before.outcome === null && outcome !== null) found.push({ kind: 'hand', detail: '' });
+  if (before.outcome === null && outcome !== null) found.push({ kind: 'hand', detail });
   if (before.phase !== 'over' && phase === 'over') found.push({ kind: 'over', detail: view.you !== null && outcome?.winners.includes(view.you) === true ? 'vinta' : 'persa' });
   return found;
 }

@@ -1,12 +1,12 @@
 import { entry } from '../../game/errors.ts';
-import type { Meld } from '../meld.ts';
-import type { Draft } from '../state.ts';
+import type { Meld } from '../../game/meld.ts';
+import type { Draft } from '../../game/laid.ts';
 import type { Play } from '../moves.ts';
 import type { TableView } from '../table.ts';
 import { bestPlan, type Plan, type Position } from './plan.ts';
 import { finishes, handOf } from './rehearsal.ts';
 import { without } from './split.ts';
-import { type Sides, spots } from './spots.ts';
+import { type Sides, spots } from '../../game/spots.ts';
 import { bestSwap, type Swap } from './swaps.ts';
 
 function staged(draft: readonly Draft[], groups: readonly Meld[]): boolean {

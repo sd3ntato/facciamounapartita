@@ -24,6 +24,7 @@ function imagined(table: TableView, seat: number): Game {
     draft: [],
     taken: null,
     outcome: null,
+    ready: [],
   };
 }
 

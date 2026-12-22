@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { spots } from '../src/scala40/bot/spots.ts';
-import type { Meld } from '../src/scala40/meld.ts';
+import { spots } from '../src/game/spots.ts';
+import type { Meld } from '../src/game/meld.ts';
 import { tableView } from '../src/scala40/table.ts';
 import { angleOf, rotate } from '../src/geometry.ts';
 import { card, CLUBS, DIAMONDS, HEARTS, playingGame, seated, SPADES } from './support.ts';

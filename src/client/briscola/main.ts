@@ -1,10 +1,7 @@
-import { landing } from '../area.ts';
-import { alone } from '../carrying.ts';
+import { throwInput } from '../dropping.ts';
 import { renderHand } from '../hand.ts';
 import { picture } from '../neapolitan.ts';
 import { openPage } from '../opening.ts';
-import type { Spot } from '../target.ts';
-import { changed } from '../store.ts';
 import { tableOf } from '../tables.ts';
 import { renderBoard } from './board.ts';
 import { look } from './look.ts';
@@ -17,26 +14,13 @@ import { weight } from './weight.ts';
 
 const GAME = 'briscola';
 
-function spotAt(x: number, y: number): Spot | null {
-  const element = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-drop]') ?? null;
-  if (element === null) return null;
-  if (element.dataset.drop === 'hand') return { element, target: { kind: 'hand' } };
-  return canThrow() ? { element, target: { kind: 'table', at: landing(x, y) } } : null;
-}
-
 openPage({
   game: GAME,
   paired: true,
   lengths: null,
   picture,
   weight,
-  spotAt,
-  carried: alone,
-  drop: (id, target, from) => {
-    if (target.kind === 'hand') changed();
-    else throwCard(id, from);
-  },
-  tap: throwCard,
+  ...throwInput(canThrow, throwCard),
   look: table => look(tableOf(GAME, table)),
   arrive,
   rejected: takeBack,

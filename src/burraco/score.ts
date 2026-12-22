@@ -1,7 +1,8 @@
 import { ACE, card } from '../game/french.ts';
+import type { Meld } from '../game/meld.ts';
 import { leadersOf } from '../game/pairing.ts';
 import { burracoOf, isWild } from './meld.ts';
-import { type Count, type Game, type Side, sideAt, sideOf } from './state.ts';
+import { type Count, type Game, meldsOf, sideAt, sideOf } from './state.ts';
 
 export const TARGET = 2005;
 export const CLEAN = 200;
@@ -27,7 +28,7 @@ export function total(ids: readonly number[]): number {
   return ids.reduce((sum, id) => sum + pointsOf(id), 0);
 }
 
-function counted({ melds, pot }: Side, hand: readonly number[], closed: boolean): Count {
+function counted(melds: readonly Meld[], pot: boolean, hand: readonly number[], closed: boolean): Count {
   const cards = total(melds.flatMap(meld => meld.cards));
   const kinds = melds.map(burracoOf);
   const clean = CLEAN * kinds.filter(kind => kind === 'clean').length;
@@ -41,12 +42,13 @@ function counted({ melds, pot }: Side, hand: readonly number[], closed: boolean)
 export function settle(game: Game, closer: number | null): void {
   const counts = game.sides.map((side, index) => {
     const hand = game.players.flatMap((player, seat) => (sideOf(seat) === index ? player.hand : []));
-    const count = counted(side, hand, closer !== null && sideOf(closer) === index);
+    const count = counted(meldsOf(game, index), side.pot, hand, closer !== null && sideOf(closer) === index);
     side.score += count.points;
     return count;
   });
   const scores = game.players.map((_, seat) => sideAt(game, seat).score);
   const winners = game.quick || Math.max(...scores) >= TARGET ? leadersOf(scores) : [];
+  game.draft = [];
   game.outcome = { closer, counts, winners };
   game.phase = game.quick || winners.length > 0 ? 'over' : 'scored';
 }

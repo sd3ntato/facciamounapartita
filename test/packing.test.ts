@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { outside, swollen } from '../src/client/scala40/packing.ts';
+import { outside, swollen } from '../src/client/laying/packing.ts';
 
 const ROCK = [swollen({ x: 100, y: 100, w: 50, h: 80 }, 10)];
 

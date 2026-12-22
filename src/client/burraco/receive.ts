@@ -1,70 +1,57 @@
 import type { TableView } from '../../burraco/table.ts';
 import type { AnyView } from '../../views.ts';
-import { closing } from '../closing.ts';
 import { deal } from '../dealing.ts';
 import { measured } from '../landing.ts';
-import { FLIGHT, type Launch, launchAll } from '../motion.ts';
-import { hold, waiting } from '../pacing.ts';
-import { sound } from '../sounds.ts';
-import { handOf } from '../source.ts';
+import { adoptLaid } from '../laying/adopting.ts';
+import { cues } from '../laying/cues.ts';
+import { landings } from '../laying/departing.ts';
+import { departures } from '../laying/departure.ts';
+import { FLIGHT, launch } from '../motion.ts';
+import { waiting } from '../pacing.ts';
 import { store } from '../store.ts';
-import { viewOf } from '../tables.ts';
-import { type Changes, changes, dealt } from './changes.ts';
-import { keepChosen, laying } from './laying.ts';
-import { look } from './look.ts';
+import { dealt } from './dealt.ts';
+import { spreadOpen } from './spread.ts';
+import { ownView } from './tables.ts';
 
-const DEAL = 1300;
-const STAGGER = 40;
+const DEAL = 1500;
+const STAGGER = 30;
 
-function ownCard(id: number): string {
-  return `#hand [data-card="${String(id)}"]`;
-}
-
-function lastOf(seat: number, cards: number, fresh: number): string[] {
+function received(old: TableView, now: TableView, you: number | null): string[] {
+  const seat = old.turn;
+  if (seat === you) return now.hand?.filter(id => old.hand?.includes(id) === false).map(id => `#hand [data-card="${String(id)}"]`) ?? [];
+  const cards = now.players[seat]?.cards ?? 0;
+  const fresh = now.pots < old.pots ? cards : Math.max(cards - (old.players[seat]?.cards ?? 0), 0);
   return Array.from({ length: fresh }, (_, index) => `.seats [data-seat="${String(seat)}"] .back:nth-child(${String(cards - fresh + index + 1)})`);
 }
 
-function moving(old: TableView, now: TableView, change: Changes, you: number | null): () => void {
-  const { seat, drew, took, laid, discarded, reached } = change;
-  const own = seat === you;
-  const from = (id: number): DOMRect => laying.sent.get(id) ?? (own ? measured(ownCard(id)) : handOf(seat));
-  const received = own ? now.hand?.filter(id => old.hand?.includes(id) === false) ?? [] : [];
-  const into = (fresh: number): string[] => (own ? received.map(ownCard) : lastOf(seat, now.players[seat]?.cards ?? 0, fresh));
-  const launches: Launch[] = [
-    ...laid.map(id => ({ selector: `#melds [data-card="${String(id)}"]`, from: from(id), delay: 0 })),
-    ...discarded === null ? [] : [{ selector: `#pile [data-card="${String(discarded)}"]`, from: from(discarded), delay: 0 }],
-  ];
-  if (drew) launches.push(...into(1).map(selector => ({ selector, from: measured('#stock .back'), delay: 0 })));
-  const lying = took.map(id => measured(`#pile [data-card="${String(id)}"]`));
-  if (took.length > 0) launches.push(...into(took.length).map((selector, index) => ({ selector, from: lying[own ? took.indexOf(received[index] ?? 0) : index] ?? null, delay: index * STAGGER / 2 })));
-  if (reached) {
-    const pot = measured('#pots .back');
-    launches.push(...into(now.players[seat]?.cards ?? 0).map((selector, index) => ({ selector, from: pot, delay: FLIGHT + index * STAGGER })));
-  }
+function receiving(old: TableView, now: TableView, you: number | null): () => void {
+  const reached = now.pots < old.pots;
+  const into = received(old, now, you);
+  const lying = old.pile.map(id => measured(spreadOpen() ? `#spread [data-card="${String(id)}"]` : '#pile > :first-child'));
+  const spot = measured(reached ? '#pots .back' : '#stock .back');
+  const taken = !reached && now.stock === old.stock;
   return () => {
-    const wait = waiting();
-    launchAll(launches.map(one => ({ ...one, delay: wait + one.delay })));
-    if (drew || took.length > 0) sound(['draw'], wait);
-    if (laid.length > 0) sound(['meld'], wait + FLIGHT);
-    if (discarded !== null) sound(['discard'], wait + FLIGHT);
-    if (reached) sound(['draw'], wait + FLIGHT);
-    if (launches.length > 0) hold(wait + FLIGHT);
+    const wait = reached ? waiting() + FLIGHT : 0;
+    into.forEach((selector, index) => { launch(selector, taken ? lying[index] ?? null : spot, wait + index * STAGGER); });
   };
 }
 
 export function arrive(shown: AnyView, last: AnyView | null, continuous: AnyView | null): () => void {
-  const { table: now, you } = viewOf('burraco', shown);
-  const old = continuous === null ? null : viewOf('burraco', continuous).table;
-  const fresh = dealt(last === null ? null : viewOf('burraco', last).table, now);
-  const change = changes(old, now);
-  const move = old === null || now === null || change === null ? null : moving(old, now, change, you);
-  if (fresh || change?.reached === true) store.arranged = null;
-  if (change?.drew === true && change.seat === you) store.drawn = { card: now?.hand?.find(id => old?.hand?.includes(id) === false) ?? null, moved: false };
-  else if (now?.turn !== you) store.drawn = null;
-  keepChosen(now);
+  const view = ownView(shown);
+  const before = continuous === null ? null : ownView(continuous);
+  const { table, you } = view;
+  const old = before?.table ?? null;
+  const fresh = dealt(last === null ? null : ownView(last).table, table);
+  const receive = old === null || table === null || old.outcome !== null ? null : receiving(old, table, you);
+  if (fresh || (old !== null && table !== null && table.pots < old.pots && old.turn === you)) store.arranged = null;
+  const drew = old?.phase === 'draw' && table?.phase === 'play' && old.turn === you;
+  if (drew && table.stock < old.stock) store.drawn = { card: table.hand?.find(id => old.hand?.includes(id) === false) ?? null, moved: false };
+  else if (table?.turn !== you) store.drawn = null;
+  const after = landings(departures(before, view), cues(before, view));
+  adoptLaid(view);
   return () => {
-    if (fresh && now !== null) deal(now, you, now.pile.map(id => `#pile [data-card="${String(id)}"]`), DEAL, 0);
-    move?.();
-    if (continuous !== null) sound(closing(look, old, now, you), waiting());
+    if (fresh && table !== null) deal(table, you, table.pile.map(id => `#pile [data-card="${String(id)}"]`), DEAL, 0);
+    receive?.();
+    after();
   };
 }

@@ -1,5 +1,5 @@
 import { card } from '../../game/french.ts';
-import type { Meld } from '../meld.ts';
+import type { Meld } from '../../game/meld.ts';
 import { groupsWith } from './groups.ts';
 
 export interface Split {

@@ -17,12 +17,15 @@ export function dealHand(previous: readonly Player[], dealer: number): Game {
   const stock = shuffled(DECK.map(held => held.id));
   const players = previous.map(held => ({ ...held, hand: held.out ? [] : stock.splice(-HAND), opened: false }));
   const discard = [opener(stock)];
-  return { players, dealer, turn: following(players, dealer), phase: 'draw', stock, discard, melds: [], places: [], draft: [], taken: null, outcome: null };
+  return { players, dealer, turn: following(players, dealer), phase: 'draw', stock, discard, melds: [], places: [], draft: [], taken: null, outcome: null, ready: [] };
+}
+
+function fresh(seats: number): Player[] {
+  return Array.from({ length: seats }, () => ({ hand: [], opened: false, score: 0, out: false }));
 }
 
 export function newGame(seats: number): Game {
-  const players = Array.from({ length: seats }, (): Player => ({ hand: [], opened: false, score: 0, out: false }));
-  return dealHand(players, seats - 1);
+  return dealHand(fresh(seats), seats - 1);
 }
 
 function untouched(game: Game): boolean {
@@ -33,4 +36,9 @@ export function nextHand(game: Game): Game {
   if (untouched(game)) return game;
   refuse(game.phase !== 'scored', 'la mano non è ancora finita');
   return dealHand(game.players, following(game.players, game.dealer));
+}
+
+export function rematch(game: Game): Game {
+  const seats = game.players.length;
+  return dealHand(fresh(seats), (game.dealer + 1) % seats);
 }

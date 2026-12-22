@@ -3,7 +3,8 @@ import type { TableView } from '../../scala40/table.ts';
 import type { AnyView } from '../../views.ts';
 import { seatStatus } from '../seat.ts';
 import { stagedPoints } from './intents.ts';
-import { holdingTaken, laying, stagedCards } from './laying.ts';
+import { laying, stagedCards } from '../laying/laying.ts';
+import { holdingTaken } from './laying.ts';
 
 export function note(view: AnyView, table: TableView): string {
   if (table.phase === 'scored') return 'mano finita';

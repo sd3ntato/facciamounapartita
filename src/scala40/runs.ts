@@ -1,5 +1,6 @@
 import { ACE, card, HIGH_ACE, isPlain, positions, type Suit } from '../game/french.ts';
-import { jokerCount, MAX_JOKERS, type RunMeld, SHORTEST_MELD } from './meld.ts';
+import { type RunMeld, SHORTEST_MELD } from '../game/meld.ts';
+import { jokerCount, MAX_JOKERS } from './meld.ts';
 
 export const LONGEST = 13;
 

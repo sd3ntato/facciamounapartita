@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { HAND, newGame, nextHand, rematch } from '../src/burraco/deal.ts';
 import { decide } from '../src/burraco/decide.ts';
-import { burracoOf, extendMeld, makeMeld, type Meld, wildOf } from '../src/burraco/meld.ts';
+import type { Meld } from '../src/game/meld.ts';
+import { burracoOf, extendMeld, makeMeld, wildOf } from '../src/burraco/meld.ts';
 import type { Play } from '../src/burraco/moves.ts';
 import { IDLE_TURNS, perform } from '../src/burraco/play.ts';
 import { BURRACO_RULES } from '../src/burraco/rules.ts';
@@ -10,9 +11,11 @@ import type { Game } from '../src/burraco/state.ts';
 import { tableView } from '../src/burraco/table.ts';
 import { DECK } from '../src/game/french.ts';
 import { parse } from '../src/worker/burraco.ts';
+import type { Place } from '../src/geometry.ts';
 import { card, CLUBS, DIAMONDS, HEARTS, JOKER, OTHER_JOKER, SPADES, twin } from './support.ts';
 
 const HEARTS_RUN = [3, 4, 5, 6, 7, 8, 9].map(rank => card(rank, HEARTS));
+const AT: Place = { x: 0.3, y: 0.8 };
 const POT = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map(rank => twin(rank, SPADES));
 
 function meld(ids: number[]): Meld {
@@ -21,11 +24,16 @@ function meld(ids: number[]): Meld {
   return made;
 }
 
+function lay(cards: number[]): Play {
+  return { type: 'lay', cards, at: AT };
+}
+
 function game(hand: number[], pot: boolean, melds: Meld[]): Game {
   const stock = [3, 5, 7, 9].map(rank => twin(rank, DIAMONDS));
   return {
     players: [{ hand }, { hand: [card(4, CLUBS), card(9, CLUBS)] }],
-    sides: [{ melds, pot, score: 0 }, { melds: [], pot: false, score: 0 }],
+    sides: [{ pot, score: 0 }, { pot: false, score: 0 }],
+    melds, places: melds.map(() => AT), owners: melds.map(() => 0), draft: [],
     quick: false, dealer: 1, turn: 0, phase: 'play', stock, pile: [card(12, CLUBS)], pots: pot ? [[...POT]] : [[card(1, CLUBS)], [...POT]], barred: null, idle: 0, outcome: null, ready: [],
   };
 }
@@ -102,18 +110,49 @@ test('the whole pile is taken, and a single card cannot be thrown back at once',
 
 test('an empty hand takes the pot, and goes on playing unless it discarded', () => {
   const run = [card(5, CLUBS), card(6, CLUBS), card(7, CLUBS)];
-  const flying = after(game(run, false, []), { type: 'lay', cards: run });
+  const flying = after(game(run, false, []), lay(run));
   assert.deepEqual([flying.turn, flying.phase, flying.players[0]?.hand.length, flying.sides[0]?.pot, flying.pots.length], [0, 'play', HAND, true, 1]);
-  const walking = after(game([...run, card(2, SPADES)], false, []), { type: 'lay', cards: run }, { type: 'discard', card: card(2, SPADES) });
+  const walking = after(game([...run, card(2, SPADES)], false, []), lay(run), { type: 'discard', card: card(2, SPADES) });
   assert.deepEqual([walking.turn, walking.phase, walking.players[0]?.hand.length], [1, 'draw', HAND]);
+});
+
+test('groups on the table are laid with the discard, where they were left', () => {
+  const run = [card(5, CLUBS), card(6, CLUBS), card(7, CLUBS)];
+  const before = game([...run, card(4, SPADES), card(9, SPADES)], false, []);
+  const at = { x: 0.7, y: 0.2 };
+  const staged = after(before, { type: 'stage', groups: [{ key: 0, cards: run, at }], live: false });
+  assert.deepEqual([staged.melds.length, staged.players[0]?.hand.length, staged.draft.length], [0, 5, 1]);
+  const done = after(staged, { type: 'discard', card: card(4, SPADES) });
+  assert.deepEqual([done.melds[0]?.cards, done.places, done.owners, done.draft, done.players[0]?.hand], [run, [at], [0], [], [card(9, SPADES)]]);
+  const lone = after(before, { type: 'stage', groups: [{ key: 0, cards: [card(9, SPADES)], at }], live: false });
+  assert.throws(() => after(lone, { type: 'discard', card: card(4, SPADES) }), /non è valida/);
+});
+
+test('putting the whole hand on the table takes the pot at once', () => {
+  const run = [card(5, CLUBS), card(6, CLUBS), card(7, CLUBS)];
+  const stage = (live: boolean): Play => ({ type: 'stage', groups: [{ key: 0, cards: run, at: AT }], live });
+  const moving = after(game(run, false, []), stage(true));
+  assert.deepEqual([moving.sides[0]?.pot, moving.draft.length], [false, 1]);
+  const flying = after(game(run, false, []), stage(false));
+  assert.deepEqual([flying.sides[0]?.pot, flying.turn, flying.phase, flying.players[0]?.hand.length, flying.melds.length, flying.draft.length], [true, 0, 'play', HAND, 1, 0]);
+  const last = after(game([...run, card(10, HEARTS)], false, [meld(HEARTS_RUN)]), stage(false), { type: 'attach', meld: 0, cards: [card(10, HEARTS)] });
+  assert.deepEqual([last.sides[0]?.pot, last.melds.length], [true, 2]);
+  assert.equal(after(game(run, true, []), stage(false)).draft.length, 1);
+});
+
+test('melds can be moved by anyone, but only their side adds to them', () => {
+  const before = { ...game([card(10, HEARTS), card(4, SPADES)], false, [meld(HEARTS_RUN)]), owners: [1] };
+  assert.throws(() => after(before, { type: 'attach', meld: 0, cards: [card(10, HEARTS)] }), /avversari/);
+  const at = { x: 0.1, y: 0.1 };
+  assert.deepEqual(perform(structuredClone(before), 1, { type: 'place', meld: 0, at, live: false }).places, [at]);
 });
 
 test('closing takes the pot, a burraco and a last card that is not wild', () => {
   const run = [card(5, CLUBS), card(6, CLUBS), card(7, CLUBS)];
-  assert.throws(() => after(game([...run, card(9, SPADES)], true, []), { type: 'lay', cards: run }), /senza un burraco/);
-  assert.throws(() => after(game([...run, JOKER], true, [meld(HEARTS_RUN)]), { type: 'lay', cards: run }), /jolly o una pinella/);
-  assert.throws(() => after(game(run, true, [meld(HEARTS_RUN)]), { type: 'lay', cards: run }), /tenere una carta/);
-  const closed = after(game([...run, card(9, SPADES)], true, [meld(HEARTS_RUN)]), { type: 'lay', cards: run }, { type: 'discard', card: card(9, SPADES) });
+  assert.throws(() => after(game([...run, card(9, SPADES)], true, []), lay(run)), /senza un burraco/);
+  assert.throws(() => after(game([...run, JOKER], true, [meld(HEARTS_RUN)]), lay(run)), /jolly o una pinella/);
+  assert.throws(() => after(game(run, true, [meld(HEARTS_RUN)]), lay(run)), /tenere una carta/);
+  const closed = after(game([...run, card(9, SPADES)], true, [meld(HEARTS_RUN)]), lay(run), { type: 'discard', card: card(9, SPADES) });
   assert.equal(closed.phase, 'scored');
   assert.deepEqual(closed.outcome?.counts, [
     { cards: 60, clean: 200, dirty: 0, closing: 100, potless: 0, held: 0, points: 360 },
@@ -125,8 +164,8 @@ test('a side has one set of each rank, and its own runs only', () => {
   const eights = meld([card(8, HEARTS), card(8, CLUBS), card(8, SPADES)]);
   const more = [twin(8, HEARTS), twin(8, CLUBS), twin(8, SPADES)];
   const before = game([...more, card(4, SPADES), card(5, SPADES)], false, [eights]);
-  assert.throws(() => after(before, { type: 'lay', cards: more }), /c’è già/);
-  assert.equal(after(before, { type: 'attach', meld: 0, cards: more }).sides[0]?.melds[0]?.cards.length, 6);
+  assert.throws(() => after(before, lay(more)), /c’è già/);
+  assert.equal(after(before, { type: 'attach', meld: 0, cards: more }).melds[0]?.cards.length, 6);
   assert.throws(() => after(before, { type: 'attach', meld: 1, cards: more }), /non esiste/);
 });
 
@@ -173,9 +212,9 @@ test('games between bots are made of legal moves and reach an end', () => {
     let moves = 0;
     while (now.phase !== 'over') {
       if (now.phase === 'scored') now = nextHand(now);
-      now = BURRACO_RULES.play(now, now.turn, decide(tableView(now, now.turn), now.turn));
+      now = BURRACO_RULES.play(now, now.turn, decide(tableView(now, now.turn), now.turn, []));
       moves += 1;
-      const cards = [...now.players.flatMap(({ hand }) => hand), ...now.pots.flat(), ...now.pile, ...now.stock, ...now.sides.flatMap(({ melds }) => melds.flatMap(laid => laid.cards))];
+      const cards = [...now.players.flatMap(({ hand }) => hand), ...now.pots.flat(), ...now.pile, ...now.stock, ...now.melds.flatMap(laid => laid.cards)];
       assert.equal(new Set(cards).size, DECK.length);
       assert.equal(cards.length, DECK.length);
       assert.ok(moves < 20_000);
@@ -185,12 +224,14 @@ test('games between bots are made of legal moves and reach an end', () => {
 
 test('a bot left with wild cards only draws, instead of swapping them with the pile', () => {
   const now: Game = { ...game([JOKER, card(2, SPADES)], true, []), phase: 'draw', pile: [OTHER_JOKER], stock: DECK.slice(0, 40).map(({ id }) => id) };
-  assert.deepEqual(decide(tableView(now, 0), 0), { type: 'draw' });
-  assert.deepEqual(decide(tableView({ ...now, players: [{ hand: [JOKER, card(9, SPADES)] }, ...now.players.slice(1)] }, 0), 0), { type: 'take' });
+  assert.deepEqual(decide(tableView(now, 0), 0, []), { type: 'draw' });
+  assert.deepEqual(decide(tableView({ ...now, players: [{ hand: [JOKER, card(9, SPADES)] }, ...now.players.slice(1)] }, 0), 0, []), { type: 'take' });
 });
 
 test('moves from the page are checked', () => {
-  assert.deepEqual(parse({ type: 'lay', cards: [1, 2, 3] }), { type: 'lay', cards: [1, 2, 3] });
+  const staging = { type: 'stage', groups: [{ key: 0, cards: [1, 2, 3], at: AT }], live: false };
+  assert.deepEqual(parse(staging), staging);
+  assert.deepEqual(parse({ type: 'place', meld: 1, at: AT, live: true }), { type: 'place', meld: 1, at: AT, live: true });
   assert.deepEqual(parse({ type: 'attach', meld: 2, cards: [107] }), { type: 'attach', meld: 2, cards: [107] });
-  for (const wrong of [{ type: 'lay', cards: [108] }, { type: 'attach', meld: 40, cards: [1] }, { type: 'discard' }, { type: 'swap' }]) assert.throws(() => parse(wrong), /non valido/);
+  for (const wrong of [{ type: 'lay', cards: [1, 2, 3], at: AT }, { type: 'attach', meld: 200, cards: [1] }, { type: 'discard' }, { type: 'swap' }]) assert.throws(() => parse(wrong), /non valido/);
 });

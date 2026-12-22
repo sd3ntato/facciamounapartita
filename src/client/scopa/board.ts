@@ -21,8 +21,8 @@ function renderStock({ stock }: TableView): void {
 }
 
 function reachable(table: TableView): number[] {
-  const held = laying.choice?.card ?? store.lifted[0];
-  return held === undefined || playable() === null || table.hand?.includes(held) !== true ? [] : takes(table.lying, held).flat();
+  const held = laying.choice?.card ?? store.lifted;
+  return held === null || playable() === null || table.hand?.includes(held) !== true ? [] : takes(table.lying, held).flat();
 }
 
 function renderLying(table: TableView): void {

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cues } from '../src/client/scala40/cues.ts';
+import { cues } from '../src/client/laying/cues.ts';
 import { draw } from '../src/scala40/draw.ts';
 import { discard } from '../src/scala40/discard.ts';
 import type { Game } from '../src/scala40/state.ts';

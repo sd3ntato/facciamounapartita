@@ -4,7 +4,7 @@ import { discard } from '../src/scala40/discard.ts';
 import { draw, take, undo } from '../src/scala40/draw.ts';
 import { GameError } from '../src/game/errors.ts';
 import { attach, meld } from '../src/scala40/play.ts';
-import { stage } from '../src/scala40/staging.ts';
+import { stage } from '../src/game/laid.ts';
 import { card, CLUBS, DIAMONDS, HEARTS, playingGame, seated, SPADES } from './support.ts';
 
 const OPENING_HAND = [card(12, HEARTS), card(13, HEARTS), card(1, HEARTS), card(9, SPADES), card(9, HEARTS), card(9, DIAMONDS), card(2, CLUBS)];
@@ -28,7 +28,7 @@ test('a card taken from the discard pile must be played or put back', () => {
   assert.throws(() => { discard(game, 0, card(2, SPADES)); }, /devi usare/);
   game.places = [{ x: 0.9, y: 0.9 }];
   const at = { x: 0.5, y: 0.5 };
-  stage(game, 0, [{ key: 1, cards: [card(9, CLUBS)], at }, { key: 2, cards: [card(2, SPADES), card(3, SPADES)], at }]);
+  stage(game, seated([card(9, CLUBS), card(2, SPADES), card(3, SPADES)], false), [{ key: 1, cards: [card(9, CLUBS)], at }, { key: 2, cards: [card(2, SPADES), card(3, SPADES)], at }]);
   const restored = undo(game, 0);
   assert.deepEqual([restored.phase, restored.discard, restored.players[0]?.hand.length, restored.places], ['draw', [card(9, CLUBS)], 2, [{ x: 0.9, y: 0.9 }]]);
   assert.deepEqual(restored.draft, [{ key: 2, cards: [card(2, SPADES), card(3, SPADES)], at }]);

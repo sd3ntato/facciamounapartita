@@ -1,8 +1,9 @@
 import { isJoker } from '../game/french.ts';
 import { extendMeld, makeMeld, swapJoker } from './combine.ts';
 import { present, refuse } from '../game/errors.ts';
-import { keepOne, remove } from './hand.ts';
-import { type Meld, meldPoints } from './meld.ts';
+import { keepOne, remove } from '../game/hand.ts';
+import type { Meld } from '../game/meld.ts';
+import { meldPoints } from './meld.ts';
 import type { Game, Player } from './state.ts';
 import { playing } from './turns.ts';
 

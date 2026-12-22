@@ -1,11 +1,13 @@
 import { entry } from '../game/errors.ts';
 import { card, isPlain } from '../game/french.ts';
-import { BURRACO, burracoOf, extendMeld, isWild, type Meld, wildOf } from './meld.ts';
+import { spots } from '../game/spots.ts';
+import type { Meld } from '../game/meld.ts';
+import { BURRACO, burracoOf, extendMeld, isWild, wildOf } from './meld.ts';
 import type { Play } from './moves.ts';
 import { type Option, optionsOf, type Position } from './options.ts';
 import { closable } from './play.ts';
 import { CLEAN, DIRTY, pointsOf, total } from './score.ts';
-import { sideOf } from './state.ts';
+import { meldsOf, sideOf } from './state.ts';
 import type { TableView } from './table.ts';
 
 const PROMISE = 0.3;
@@ -49,7 +51,7 @@ function settled(position: Position, kept: number): Position {
 function emptied({ hand, melds, pot }: Position): boolean {
   if (!pot) return hand.length <= 1;
   const [last, ...others] = hand;
-  return last !== undefined && others.length === 0 && !isWild(last) && closable({ melds });
+  return last !== undefined && others.length === 0 && !isWild(last) && closable(melds);
 }
 
 function rushing(position: Position): Option | null {
@@ -64,8 +66,8 @@ function rushing(position: Position): Option | null {
   return first;
 }
 
-function threatened({ sides, players, stock }: TableView, own: number): boolean {
-  return stock <= LAST_CARDS || sides.some((side, index) => index !== own && side.pot && closable(side) && players.some(({ cards }, seat) => sideOf(seat) === index && cards <= FEW_CARDS));
+function threatened({ sides, players, stock, melds, owners }: TableView, own: number): boolean {
+  return stock <= LAST_CARDS || sides.some((side, index) => index !== own && side.pot && closable(meldsOf({ melds, owners }, index)) && players.some(({ cards }, seat) => sideOf(seat) === index && cards <= FEW_CARDS));
 }
 
 function useful(id: number, hand: readonly number[]): number {
@@ -102,14 +104,16 @@ function drawing({ pile }: TableView, position: Position, kept: number): Play {
   return { type: !swapping && valueOf(after, kept) > valueOf(settled(position, kept), kept) ? 'take' : 'draw' };
 }
 
-export function decide(table: TableView, seat: number): Play {
+export function decide(table: TableView, seat: number, watching: readonly number[]): Play {
   if (table.hand === null) throw new Error('a bot cannot play without its hand');
   const own = sideOf(seat);
-  const { melds, pot } = entry(table.sides, own, 'side');
-  const position: Position = { melds, pot, hand: table.hand, barred: table.barred };
+  const { pot } = entry(table.sides, own, 'side');
+  const position: Position = { melds: meldsOf(table, own), pot, hand: table.hand, barred: table.barred };
   const kept = threatened(table, own) ? 0 : WILD_KEPT;
   if (table.phase === 'draw') return drawing(table, position, kept);
   const option = rushing(position) ?? (emptied(position) ? null : improving(position, kept));
-  if (option === null) return discarding(position, table.sides.flatMap((side, index) => (index === own ? [] : side.melds)));
-  return option.meld === null ? { type: 'lay', cards: option.cards } : { type: 'attach', meld: option.meld, cards: option.cards };
+  if (option === null) return discarding(position, meldsOf(table, 1 - own));
+  const { meld, cards } = option;
+  if (meld === null) return { type: 'lay', cards, at: entry(spots(table, [{ cards }], { own: seat, watching }), 0, 'place') };
+  return { type: 'attach', meld: entry(table.owners.flatMap((owner, index) => (owner === own ? [index] : [])), meld, 'own meld'), cards };
 }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { decide } from '../src/scala40/bot/decide.ts';
-import type { Meld } from '../src/scala40/meld.ts';
+import type { Meld } from '../src/game/meld.ts';
 import { tableView } from '../src/scala40/table.ts';
 import type { Play } from '../src/scala40/moves.ts';
 import { apply, card, CLUBS, DIAMONDS, filled, HEARTS, JOKER, OTHER_JOKER, playingGame, seated, SPADES, twin } from './support.ts';

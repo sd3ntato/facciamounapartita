@@ -1,5 +1,6 @@
+import type { Draft } from '../game/laid.ts';
 import type { Place } from '../geometry.ts';
-import type { Meld } from './meld.ts';
+import type { Meld } from '../game/meld.ts';
 
 export type Phase = 'draw' | 'play' | 'scored' | 'over';
 
@@ -20,12 +21,6 @@ export interface Taken {
   readonly before: Game;
 }
 
-export interface Draft {
-  readonly key: number;
-  readonly cards: readonly number[];
-  readonly at: Place;
-}
-
 export interface Game {
   players: Player[];
   dealer: number;
@@ -38,4 +33,5 @@ export interface Game {
   draft: Draft[];
   taken: Taken | null;
   outcome: Outcome | null;
+  readonly ready: readonly number[];
 }

@@ -1,3 +1,4 @@
+import { agree, agreed } from '../game/agreeing.ts';
 import type { Rules } from '../game/rules.ts';
 import { tallyWinners } from '../game/tally.ts';
 import { newGame, nextHand, rematch } from './deal.ts';
@@ -15,8 +16,8 @@ export const BURRACO_RULES: Rules<Game, Play, TableView> = {
   begin: newGame,
   play: perform,
   next: nextHand,
-  agree: (game, seat) => ({ ...game, ready: [...game.ready.filter(other => other !== seat), seat] }),
-  agreed: (game, seat) => game.ready.includes(seat),
+  agree,
+  agreed,
   again: rematch,
   over: game => game.phase === 'over',
   active: () => true,
@@ -24,7 +25,7 @@ export const BURRACO_RULES: Rules<Game, Play, TableView> = {
   rest: () => null,
   proceed: same,
   unattended: game => (game.phase === 'scored' ? { ...game, phase: 'over' } : game),
-  relinquish: same,
+  relinquish: game => ({ ...game, draft: [] }),
   decide,
   table: tableView,
   tally: tallyWinners,
