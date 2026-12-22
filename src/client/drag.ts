@@ -23,7 +23,7 @@ let lift: Lift | null = null;
 
 function follow(event: PointerEvent): void {
   if (lift === null || !holding(event)) return;
-  if (lift.ghost === null && Math.hypot(event.clientX - lift.x, event.clientY - lift.y) >= THRESHOLD) lift.ghost = raise(lift.id);
+  if (lift.ghost === null && Math.hypot(event.clientX - lift.x, event.clientY - lift.y) >= THRESHOLD) lift.ghost = raise(page().carried(lift.id));
   if (lift.ghost === null) return;
   carry(lift.ghost, event.clientX - lift.dx, event.clientY - lift.dy);
   const carried = lift.ghost.getBoundingClientRect();

@@ -2,9 +2,10 @@ import type { Thrown } from '../../briscola/state.ts';
 import type { TableView } from '../../briscola/table.ts';
 import { entry } from '../../game/errors.ts';
 import type { AnyView } from '../../views.ts';
-import { pointerBox } from '../cursors.ts';
+import { closing } from '../closing.ts';
 import { deal } from '../dealing.ts';
 import { fanOf, measured } from '../landing.ts';
+import { handOf } from '../source.ts';
 import { FLIGHT, launch } from '../motion.ts';
 import { hold, waiting } from '../pacing.ts';
 import { sound } from '../sounds.ts';
@@ -12,14 +13,15 @@ import { store } from '../store.ts';
 import { SWEEP, sweep } from '../sweep.ts';
 import { viewOf } from '../tables.ts';
 import { pileOf } from '../won.ts';
-import { changes, closing, dealt } from './changes.ts';
+import { changes, dealt } from './changes.ts';
+import { look } from './look.ts';
 import { keepThrown, thrown as sent } from './throwing.ts';
 
 const DEAL = 900;
 const STAGGER = 120;
 
 function sourceOf({ seat, card }: Thrown, you: number | null): DOMRect {
-  return seat === you ? measured(`#hand [data-card="${String(card)}"]`) : pointerBox(seat) ?? measured(fanOf(seat));
+  return seat === you ? measured(`#hand [data-card="${String(card)}"]`) : handOf(seat);
 }
 
 function throwing(cards: readonly Thrown[], you: number | null): () => void {
@@ -65,6 +67,6 @@ export function arrive(shown: AnyView, last: AnyView | null, continuous: AnyView
     if (fresh && now !== null) deal(now, you, ['#stock .turned'], DEAL, 0);
     collect?.();
     fly();
-    if (continuous !== null) sound(closing(old, now, you), waiting());
+    if (continuous !== null) sound(closing(look, old, now, you), waiting());
   };
 }

@@ -5,12 +5,15 @@ import { decide } from '../src/briscola/decide.ts';
 import { collect, perform } from '../src/briscola/play.ts';
 import type { Game } from '../src/briscola/state.ts';
 import { type TableView, tableView } from '../src/briscola/table.ts';
-import { changes, closing, dealt } from '../src/client/briscola/changes.ts';
+import { changes, dealt } from '../src/client/briscola/changes.ts';
+import { closing } from '../src/client/closing.ts';
 
 function step(game: Game): Game {
   const next = structuredClone(game);
   return next.phase === 'taken' ? collect(next) : perform(next, next.turn, decide(tableView(next, next.turn), next.turn));
 }
+
+const look = ({ phase, turn }: TableView): { readonly turn: number | null } => ({ turn: phase === 'play' ? turn : null });
 
 function seen(game: Game): TableView {
   return tableView(game, 0);
@@ -31,11 +34,11 @@ test('a thrown card, then who takes and who draws, are told one step at a time',
 test('the turn sounds when it becomes mine again and the end once', () => {
   const start = newGame(2);
   const led = step(start);
-  assert.deepEqual([closing(null, seen(start), 0), closing(seen(start), seen(led), 0), closing(seen(start), seen(led), 1)], [['turn'], [], ['turn']]);
+  assert.deepEqual([closing(look, null, seen(start), 0), closing(look, seen(start), seen(led), 0), closing(look, seen(start), seen(led), 1)], [['turn'], [], ['turn']]);
   let game = start;
   let before = start;
   while (game.phase !== 'over') [before, game] = [game, step(game)];
-  assert.deepEqual([closing(seen(before), seen(game), 0), closing(seen(game), seen(game), 0)], [['end'], []]);
+  assert.deepEqual([closing(look, seen(before), seen(game), 0), closing(look, seen(game), seen(game), 0)], [['end'], []]);
   assert.deepEqual(changes(seen(before), seen(game)).drawn, []);
 });
 

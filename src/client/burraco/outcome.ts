@@ -1,0 +1,44 @@
+import { sideOf, type Count } from '../../burraco/state.ts';
+import { TARGET } from '../../burraco/score.ts';
+import type { TableView } from '../../burraco/table.ts';
+import { entry } from '../../game/errors.ts';
+import type { AnyView } from '../../views.ts';
+import { show } from '../dom.ts';
+import { renderCounts, renderEnding, row } from '../ending.ts';
+import { seatName } from '../seat.ts';
+import { victory } from '../sides.ts';
+
+function signed(value: number): string {
+  return value > 0 ? `+${String(value)}` : String(value);
+}
+
+function lines(counts: readonly Count[]): HTMLTableRowElement[] {
+  const listed: [string, (count: Count) => number][] = [
+    ['carte calate', ({ cards }) => cards],
+    ['burraco puliti', ({ clean }) => clean],
+    ['burraco sporchi', ({ dirty }) => dirty],
+    ['chiusura', ({ closing }) => closing],
+    ['senza pozzetto', ({ potless }) => -potless],
+    ['carte in mano', ({ held }) => -held],
+    ['mano', ({ points }) => points],
+  ];
+  return listed.map(([label, read]) => row(label, counts.map(count => (read(count) === 0 ? '0' : signed(read(count))))));
+}
+
+function headline(view: AnyView, { outcome, phase, quick }: TableView): string {
+  if (outcome === null) throw new Error('an ended hand has no outcome');
+  const closed = outcome.closer === null ? 'nessuno ha chiuso' : `${seatName(view, outcome.closer)} ha chiuso`;
+  if (phase === 'over') return victory(view, outcome.winners);
+  return quick ? closed : `${closed} · si arriva a ${String(TARGET)}`;
+}
+
+export function renderOutcome(view: AnyView, table: TableView): void {
+  const { outcome, phase, quick, ready, sides } = table;
+  show('outcome', outcome !== null);
+  if (outcome === null) return;
+  renderCounts(view, firsts => [
+    ...lines(firsts.map(seat => entry(outcome.counts, sideOf(seat), 'count'))),
+    ...quick ? [] : [row('totale', firsts.map(seat => String(entry(sides, sideOf(seat), 'side').score)))],
+  ]);
+  renderEnding(view, headline(view, table), phase === 'over', ready);
+}

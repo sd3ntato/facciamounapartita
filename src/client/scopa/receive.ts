@@ -2,9 +2,10 @@ import type { Take } from '../../scopa/state.ts';
 import type { TableView } from '../../scopa/table.ts';
 import { entry } from '../../game/errors.ts';
 import type { AnyView } from '../../views.ts';
-import { pointerBox } from '../cursors.ts';
+import { closing } from '../closing.ts';
 import { deal } from '../dealing.ts';
-import { fanOf, measured } from '../landing.ts';
+import { measured } from '../landing.ts';
+import { handOf } from '../source.ts';
 import { FLIGHT, launch } from '../motion.ts';
 import { hold, waiting } from '../pacing.ts';
 import { sound } from '../sounds.ts';
@@ -12,7 +13,8 @@ import { store } from '../store.ts';
 import { SWEEP, sweep } from '../sweep.ts';
 import { viewOf } from '../tables.ts';
 import { pileOf } from '../won.ts';
-import { changes, closing, dealt } from './changes.ts';
+import { changes, dealt } from './changes.ts';
+import { look } from './look.ts';
 import { keepLaid, laying } from './laying.ts';
 
 const DEAL = 900;
@@ -24,7 +26,7 @@ function lyingCard(id: number): string {
 
 function throwing(seat: number, card: number, you: number | null): () => void {
   if (laying.laid?.card === card) return () => undefined;
-  const from = seat === you ? measured(`#hand [data-card="${String(card)}"]`) : pointerBox(seat) ?? measured(fanOf(seat));
+  const from = seat === you ? measured(`#hand [data-card="${String(card)}"]`) : handOf(seat);
   return () => {
     const wait = waiting();
     launch(lyingCard(card), from, wait);
@@ -58,6 +60,6 @@ export function arrive(shown: AnyView, last: AnyView | null, continuous: AnyView
     collect?.();
     fly?.();
     if (redealt && now !== null) deal(now, you, [], REDEAL, waiting());
-    if (continuous !== null) sound(closing(old, now, you), waiting());
+    if (continuous !== null) sound(closing(look, old, now, you), waiting());
   };
 }

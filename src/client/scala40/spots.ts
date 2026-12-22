@@ -1,14 +1,9 @@
-import type { Box } from '../../geometry.ts';
 import { landing } from '../area.ts';
-import { touching, welcome } from './magnet.ts';
+import { welcome } from './magnet.ts';
+import { pulled } from '../pulling.ts';
 import { mine, store } from '../store.ts';
 import type { Spot, Target } from '../target.ts';
 import { current, laying } from './laying.ts';
-
-interface Pull {
-  readonly spot: Spot;
-  readonly strength: number;
-}
 
 function read(element: HTMLElement, carried: DOMRect): Target {
   const kind = element.dataset.drop;
@@ -29,19 +24,6 @@ function wanted(target: Target, id: number): Target | null {
   return kind === null ? null : { kind, index: target.index };
 }
 
-function boxOf({ x, y, width: w, height: h }: DOMRect): Box {
-  return { x, y, w, h };
-}
-
-function pulled(id: number, carried: DOMRect): Spot | null {
-  const pulls = [...document.querySelectorAll<HTMLElement>('[data-drop="group"],[data-drop="meld"]')].flatMap((element): Pull[] => {
-    const strength = touching(boxOf(carried), boxOf(element.getBoundingClientRect()));
-    const target = strength === 0 ? null : wanted(read(element, carried), id);
-    return target === null ? [] : [{ spot: { element, target }, strength }];
-  });
-  return pulls.sort((a, b) => b.strength - a.strength)[0]?.spot ?? null;
-}
-
 export function spotAt(x: number, y: number, id: number, carried: DOMRect): Spot | null {
   const element = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-drop]') ?? null;
   if (element === null) return null;
@@ -49,7 +31,7 @@ export function spotAt(x: number, y: number, id: number, carried: DOMRect): Spot
   const { kind } = direct.target;
   if (kind === 'hand' || kind === 'pile' || kind === 'group' || kind === 'joker') return direct;
   const target = wanted(direct.target, id);
-  return target === null ? pulled(id, carried) ?? direct : { element, target };
+  return target === null ? pulled(carried, '[data-drop="group"],[data-drop="meld"]', found => wanted(read(found, carried), id)) ?? direct : { element, target };
 }
 
 export function marked(element: HTMLElement, kind: string, index: number): HTMLElement {

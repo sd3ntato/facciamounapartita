@@ -1,6 +1,5 @@
 import type { Thrown } from '../../briscola/state.ts';
 import type { TableView } from '../../briscola/table.ts';
-import type { Cue } from '../cue.ts';
 
 export interface Changes {
   readonly thrown: readonly Thrown[];
@@ -25,15 +24,4 @@ export function changes(old: TableView | null, now: TableView | null): Changes {
 export function dealt(old: TableView | null, now: TableView | null): boolean {
   if (now === null || old?.outcome === null) return false;
   return now.phase === 'play' && now.trick.length === 0 && now.players.every(({ tricks }) => tricks === 0);
-}
-
-function ours(table: TableView | null, you: number | null): boolean {
-  return table?.phase === 'play' && table.turn === you;
-}
-
-export function closing(old: TableView | null, now: TableView | null, you: number | null): Cue[] {
-  const found: Cue[] = [];
-  if (ours(now, you) && !ours(old, you)) found.push('turn');
-  if (old?.outcome === null && now !== null && now.outcome !== null) found.push('end');
-  return found;
 }

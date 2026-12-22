@@ -1,12 +1,13 @@
+import { make } from './dom.ts';
 import { face } from './face.ts';
 import type { Spot } from './target.ts';
 import { changed, store } from './store.ts';
 
-export function raise(id: number): HTMLElement {
-  const ghost = face(id);
-  ghost.classList.add('ghost');
+export function raise(ids: readonly number[]): HTMLElement {
+  const ghost = make('div', 'ghost', '');
+  ghost.append(...ids.map(face));
   document.body.append(ghost);
-  store.lifted = id;
+  store.lifted = ids;
   changed();
   return ghost;
 }
@@ -21,7 +22,7 @@ export function highlight(before: Spot | null, now: Spot | null): void {
 }
 
 export function lower(ghost: HTMLElement | null, over: Spot | null): void {
-  store.lifted = null;
+  store.lifted = [];
   over?.element.classList.remove('over');
   ghost?.remove();
 }

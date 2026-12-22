@@ -1,6 +1,8 @@
 import { landing } from '../area.ts';
+import { alone } from '../carrying.ts';
 import { element } from '../dom.ts';
 import { renderHand } from '../hand.ts';
+import { reachedByHands } from '../milestones.ts';
 import { picture } from '../neapolitan.ts';
 import { openPage } from '../opening.ts';
 import { changed } from '../store.ts';
@@ -9,7 +11,6 @@ import type { Spot } from '../target.ts';
 import { renderBoard } from './board.ts';
 import { choose, giveUp, laying, play, playable, settling, takeBack } from './laying.ts';
 import { look } from './look.ts';
-import { reached } from './milestones.ts';
 import { note } from './note.ts';
 import { renderOutcome } from './outcome.ts';
 import { arrive } from './receive.ts';
@@ -34,9 +35,11 @@ element('undo', HTMLButtonElement).addEventListener('click', giveUp);
 openPage({
   game: GAME,
   paired: true,
+  lengths: null,
   picture,
   weight,
   spotAt,
+  carried: alone,
   drop: (id, target, from) => {
     if (target.kind === 'hand') changed();
     else play(id, from);
@@ -52,5 +55,5 @@ openPage({
     renderHand(table.hand ?? [], laying.laid === null ? [] : [laying.laid.card], laying.choice?.card ?? null);
   },
   note: (view, table) => note(view, tableOf(GAME, table)),
-  reached: (before, after, view) => reached(tableOf(GAME, before), tableOf(GAME, after), view),
+  reached: (before, after, view) => reachedByHands(tableOf(GAME, before), tableOf(GAME, after), view),
 });

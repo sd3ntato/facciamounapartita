@@ -3,7 +3,7 @@ import { entry } from '../../game/errors.ts';
 import { sidesOf } from '../../game/pairing.ts';
 import type { AnyView } from '../../views.ts';
 import { element, make, show } from '../dom.ts';
-import { renderReplay } from '../replay.ts';
+import { renderEnding } from '../ending.ts';
 import { namesOf, victory } from '../sides.ts';
 
 export function renderOutcome(view: AnyView, { outcome, ready }: TableView): void {
@@ -14,8 +14,5 @@ export function renderOutcome(view: AnyView, { outcome, ready }: TableView): voi
     item.append(make('span', '', `${String(entry(outcome.points, entry(seats, 0, 'side'), 'points'))} punti`));
     return item;
   }));
-  element('winner', HTMLParagraphElement).textContent = victory(view, outcome.winners);
-  renderReplay(view, ready);
-  show('next', view.you !== null);
-  show('support', true);
+  renderEnding(view, victory(view, outcome.winners), true, ready);
 }
