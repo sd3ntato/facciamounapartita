@@ -15,8 +15,8 @@ function signed(value: number): string {
 function lines(counts: readonly Count[]): HTMLTableRowElement[] {
   const listed: [string, (count: Count) => number][] = [
     ['carte calate', ({ cards }) => cards],
-    ['burraco puliti', ({ clean }) => clean],
-    ['burraco sporchi', ({ dirty }) => dirty],
+    ['burrachi puliti', ({ clean }) => clean],
+    ['burrachi sporchi', ({ dirty }) => dirty],
     ['chiusura', ({ closing }) => closing],
     ['senza pozzetto', ({ potless }) => -potless],
     ['carte in mano', ({ held }) => -held],
