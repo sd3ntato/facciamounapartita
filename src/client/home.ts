@@ -6,6 +6,7 @@ import { savedName } from './memory.ts';
 import { chosenName, wireNames } from './naming.ts';
 import { savePlan } from './plan.ts';
 import { search, stopSearching } from './searching.ts';
+import { tell } from './visits.ts';
 
 type Mode = 'friends' | 'ai' | 'search';
 
@@ -26,6 +27,7 @@ function sizeOf(value: string): Size {
 function choose(size: Size): void {
   const name = chosenName('player');
   if (name === null) return;
+  tell('opened', `${mode} ${String(size)}`);
   if (mode === 'search') {
     step('searching');
     search(name, size);

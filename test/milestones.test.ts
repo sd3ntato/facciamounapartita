@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { milestones } from '../src/client/milestones.ts';
+import { tableView } from '../src/game/view.ts';
+import type { TableView, View } from '../src/views.ts';
+import { card, playingGame, seated, SPADES } from './support.ts';
+
+const TABLE = tableView(playingGame([seated([card(2, SPADES)], false), seated([card(3, SPADES)], false)], [], []), 0);
+
+function view(table: TableView | null, you: number | null = 0): View {
+  return { you, size: 2, seats: [{ name: 'Anna', online: true, bot: false }, { name: 'Bot', online: true, bot: true }], table };
+}
+
+function closed(closer: number | null): TableView {
+  return { ...TABLE, phase: 'scored', outcome: { closer, penalties: [0, 20] } };
+}
+
+test('a game is counted when it starts, not when the page finds it going', () => {
+  assert.deepEqual(milestones(view(null), view(TABLE)), [{ kind: 'started', detail: '1 persone, 1 bot' }]);
+  assert.deepEqual(milestones(null, view(TABLE)), []);
+  assert.deepEqual(milestones(view(TABLE), view(TABLE)), []);
+});
+
+test('a hand tells who closed it, without names', () => {
+  for (const [closer, detail] of [[0, 'io'], [1, 'bot'], [null, 'nessuno']] as const) assert.deepEqual(milestones(view(TABLE), view(closed(closer))), [{ kind: 'hand', detail }]);
+  assert.deepEqual(milestones(view(closed(0)), view(closed(0))), []);
+});
+
+test('the last hand also ends the game', () => {
+  assert.deepEqual(milestones(view(TABLE), view({ ...closed(0), phase: 'over', winner: 0 })), [{ kind: 'hand', detail: 'io' }, { kind: 'over', detail: 'vinta' }]);
+});
+
+test('who only watches is not counted', () => {
+  assert.deepEqual(milestones(view(null, null), view(TABLE, null)), []);
+});

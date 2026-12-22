@@ -26,7 +26,11 @@ A hand nobody can close any more, because every meld is complete and nobody has 
 
 ## Pages
 
-`site/index.html` lists the games, and each game lives under its own path. Table links sent before the games had their own paths (`/#code`) are forwarded to `/scala40` by `src/client/hub.ts`.
+`site/index.html` lists the games, and each game lives under its own path. Table links sent before the games had their own paths (`/#code`) are forwarded to `/scala40` by `src/client/pages.ts`.
+
+## Visits
+
+The pages report visits to `/api/visita`, which stores them in the `events` table of D1: where a visit comes from, how long it lasts, what is pressed, and which games are opened, started and finished. Nothing in it says who the visitor is: no cookie, no address, no name, no table code. A visit keeps its random id only while the page is open, and hands it over once when opening a table reloads the page. Opening `/non-contarmi` on a device stops counting it.
 
 ## Development
 
