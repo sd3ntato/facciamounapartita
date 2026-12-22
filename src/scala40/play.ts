@@ -1,4 +1,4 @@
-import { isJoker } from './cards.ts';
+import { isJoker } from '../game/french.ts';
 import { extendMeld, makeMeld, swapJoker } from './combine.ts';
 import { present, refuse } from '../game/errors.ts';
 import { keepOne, remove } from './hand.ts';

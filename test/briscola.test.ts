@@ -26,7 +26,7 @@ function game(hands: number[][], stock: number[], trump: number): Game {
 }
 
 function room(names: string[]): Room<Game> {
-  const made: Room<Game> = { size: 4, seats: [], game: null };
+  const made: Room<Game> = { size: 4, quick: false, seats: [], game: null };
   for (const name of names) sit(made, null, { type: 'join', name, session: null }, null);
   return made;
 }

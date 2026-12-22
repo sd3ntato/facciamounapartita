@@ -1,4 +1,4 @@
-import { isJoker } from '../../scala40/cards.ts';
+import { isJoker } from '../../game/french.ts';
 import { makeMeld } from '../../scala40/combine.ts';
 import { type Meld, meldPoints, represented, SHORTEST_MELD } from '../../scala40/meld.ts';
 import type { Draft } from '../../scala40/state.ts';

@@ -1,4 +1,4 @@
-import { ACE, card, HIGH_ACE } from './cards.ts';
+import { ACE, card, HIGH_ACE } from '../game/french.ts';
 
 const JACK = 11;
 const FACE = 10;

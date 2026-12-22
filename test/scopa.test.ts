@@ -187,7 +187,7 @@ test('a move is read only when it is whole', () => {
 });
 
 test('a room plays hand after hand, a bot covers who left and the wins are counted once', () => {
-  const room: Room<Game> = { size: 4, seats: [], game: null };
+  const room: Room<Game> = { size: 4, quick: false, seats: [], game: null };
   for (const name of ['Anna', 'Bea']) sit(room, null, { type: 'join', name, session: null }, null);
   room.seats = room.seats.map((seat, index) => ({ ...seat, account: `google-${String(index)}` }));
   apply(SCOPA, room, 0, { type: 'start' }, () => true);

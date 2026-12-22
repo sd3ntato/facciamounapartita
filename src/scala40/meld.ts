@@ -1,4 +1,4 @@
-import { isJoker, type Suit } from './cards.ts';
+import { isJoker, type Suit } from '../game/french.ts';
 import { rankPoints, runPoints } from './points.ts';
 
 export interface RunMeld {

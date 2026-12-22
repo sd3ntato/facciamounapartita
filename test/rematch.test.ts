@@ -4,7 +4,7 @@ import { asked, awaited, rematch } from '../src/client/rematch.ts';
 import type { AnyView } from '../src/views.ts';
 
 function table(you: number | null, offline: readonly string[] = []): AnyView {
-  return { you, size: 4, seats: ['Anna', 'Bea', 'Ciro', 'Dina'].map(name => ({ name, online: !offline.includes(name), bot: false, covered: false })), table: null };
+  return { you, size: 4, quick: false, seats: ['Anna', 'Bea', 'Ciro', 'Dina'].map(name => ({ name, online: !offline.includes(name), bot: false, covered: false })), table: null };
 }
 
 test('the result tells who asked for a rematch and who is missing', () => {

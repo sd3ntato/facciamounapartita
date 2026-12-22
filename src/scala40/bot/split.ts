@@ -1,4 +1,4 @@
-import { card } from '../cards.ts';
+import { card } from '../../game/french.ts';
 import type { Meld } from '../meld.ts';
 import { groupsWith } from './groups.ts';
 

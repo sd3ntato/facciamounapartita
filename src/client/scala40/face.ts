@@ -1,4 +1,4 @@
-import { card, isJoker } from '../../scala40/cards.ts';
+import { card, isJoker } from '../../game/french.ts';
 import { make } from '../dom.ts';
 import { face } from '../face.ts';
 import type { Picture } from '../page.ts';

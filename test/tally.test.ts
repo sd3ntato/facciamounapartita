@@ -6,7 +6,7 @@ import { card, HEARTS, playingGame, type Room, seated, tally } from './support.t
 function room(scores: number[]): Room {
   const players = scores.map(score => ({ ...seated([card(13, HEARTS)], true), score }));
   return {
-    size: 4,
+    size: 4, quick: false,
     seats: [{ name: 'Anna', token: 'a', account: 'google-anna', bot: false, covered: false }, { name: 'Bea', token: 'b', account: null, bot: false, covered: false }, { name: 'Ciro', token: 'c', account: 'google-ciro', bot: false, covered: false }],
     game: playingGame(players, [], []),
   };

@@ -1,11 +1,7 @@
-import { ACE, card, HIGH_ACE, isPlain, type Suit } from './cards.ts';
+import { ACE, card, HIGH_ACE, isPlain, positions, type Suit } from '../game/french.ts';
 import { jokerCount, MAX_JOKERS, type RunMeld, SHORTEST_MELD } from './meld.ts';
 
 export const LONGEST = 13;
-
-export function positions(rank: number): readonly number[] {
-  return rank === ACE ? [ACE, HIGH_ACE] : [rank];
-}
 
 function suit(ids: readonly number[]): Suit | null {
   const plains = ids.map(card).filter(isPlain);

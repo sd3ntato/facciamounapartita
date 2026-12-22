@@ -14,7 +14,7 @@ function milestones(before: View | null, after: View): Milestone[] {
 }
 
 function view(table: TableView | null, you: number | null = 0): View {
-  return { you, size: 2, seats: [{ name: 'Anna', online: true, bot: false, covered: false }, { name: 'Bot', online: true, bot: true, covered: false }], table };
+  return { you, size: 2, quick: false, seats: [{ name: 'Anna', online: true, bot: false, covered: false }, { name: 'Bot', online: true, bot: true, covered: false }], table };
 }
 
 function closed(closer: number | null): TableView {

@@ -1,7 +1,6 @@
-import { ACE, card, HIGH_ACE, isJoker, isPlain, type Plain } from '../cards.ts';
+import { ACE, card, HIGH_ACE, isJoker, isPlain, type Plain, positions } from '../../game/french.ts';
 import { makeMeld } from '../combine.ts';
 import type { Meld } from '../meld.ts';
-import { positions } from '../runs.ts';
 
 function subsets(items: readonly number[]): number[][] {
   return items.reduce<number[][]>((all, item) => [...all, ...all.map(chosen => [...chosen, item])], [[]]);

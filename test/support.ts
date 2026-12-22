@@ -1,4 +1,4 @@
-import type { Suit } from '../src/scala40/cards.ts';
+import type { Suit } from '../src/game/french.ts';
 import { botTurn as anyBotTurn } from '../src/game/bots.ts';
 import { apply as applyAny, sit } from '../src/game/command.ts';
 import { cover as coverAny } from '../src/game/covering.ts';
@@ -42,7 +42,7 @@ export function playingGame(players: Player[], stock: number[], discard: number[
 }
 
 export function filled(names: string[]): Room {
-  const room: Room = { size: 4, seats: [], game: null };
+  const room: Room = { size: 4, quick: false, seats: [], game: null };
   for (const name of names) sit(room, null, { type: 'join', name, session: null }, null);
   return room;
 }

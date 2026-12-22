@@ -1,4 +1,4 @@
-import { DECK } from '../scala40/cards.ts';
+import { DECK } from '../game/french.ts';
 import { HAND } from '../scala40/deal.ts';
 import { invalid } from '../game/errors.ts';
 import type { Room } from '../game/room.ts';

@@ -1,4 +1,4 @@
-import { card } from '../../scala40/cards.ts';
+import { card } from '../../game/french.ts';
 import type { Order } from '../ordering.ts';
 
 const JOKERS_LAST = 1000;

@@ -1,4 +1,4 @@
-import { isJoker } from '../cards.ts';
+import { isJoker } from '../../game/french.ts';
 import { type Meld, meldPoints } from '../meld.ts';
 import { OPENING } from '../play.ts';
 import { penalty } from '../points.ts';

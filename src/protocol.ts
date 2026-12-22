@@ -1,4 +1,5 @@
 import type { Play as BriscolaPlay } from './briscola/moves.ts';
+import type { Play as BurracoPlay } from './burraco/moves.ts';
 import type { Size } from './game/room.ts';
 import type { Play as ScalaPlay } from './scala40/moves.ts';
 import type { Play as ScopaPlay } from './scopa/moves.ts';
@@ -9,6 +10,7 @@ export type Lobby =
   | { readonly type: 'bot' }
   | { readonly type: 'dismiss'; readonly name: string }
   | { readonly type: 'size'; readonly size: Size }
+  | { readonly type: 'quick'; readonly quick: boolean }
   | { readonly type: 'partner'; readonly name: string };
 
 export type Progress = { readonly type: 'start' } | { readonly type: 'next' };
@@ -28,7 +30,7 @@ export interface Cursor {
   readonly pointer: Pointer;
 }
 
-export type Command = Lobby | Progress | Seating | Cover | ScalaPlay | BriscolaPlay | ScopaPlay;
+export type Command = Lobby | Progress | Seating | Cover | ScalaPlay | BriscolaPlay | ScopaPlay | BurracoPlay;
 
 export type Inbound<Play> = Move<Play> | Seating | Cover | Cursor;
 
