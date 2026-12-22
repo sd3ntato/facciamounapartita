@@ -30,7 +30,7 @@
 .won .card:nth-child(2){translate:0 5px}
 .won .card:nth-child(3){translate:0 10px}
 .won .card:nth-child(n+4){translate:0 15px}
-@media (max-width:1200px){:root{--shift:42px}}
+@media (min-width:641px){#hand{padding-right:16px}}
 @media (max-width:640px){
 :root{--card:clamp(60px,min(22vw,17vh),124px);--shift:10px}
 #hand{padding-left:44px}
