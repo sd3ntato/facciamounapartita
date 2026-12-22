@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { discard } from '../src/game/discard.ts';
-import { draw, take, undo } from '../src/game/draw.ts';
+import { discard } from '../src/scala40/discard.ts';
+import { draw, take, undo } from '../src/scala40/draw.ts';
 import { GameError } from '../src/game/errors.ts';
-import { attach, meld } from '../src/game/play.ts';
-import { stage } from '../src/game/staging.ts';
+import { attach, meld } from '../src/scala40/play.ts';
+import { stage } from '../src/scala40/staging.ts';
 import { card, CLUBS, DIAMONDS, HEARTS, playingGame, seated, SPADES } from './support.ts';
 
 const OPENING_HAND = [card(12, HEARTS), card(13, HEARTS), card(1, HEARTS), card(9, SPADES), card(9, HEARTS), card(9, DIAMONDS), card(2, CLUBS)];

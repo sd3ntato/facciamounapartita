@@ -1,5 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { refuse } from '../game/errors.ts';
+import type { Guest } from '../game/gathering.ts';
+import type { Size } from '../game/room.ts';
 import { PING, PONG } from '../queueing.ts';
 import { answering } from './answering.ts';
 import { Budget } from './budget.ts';
@@ -10,8 +12,10 @@ import { callerOf } from './requests.ts';
 import { identify } from './sessions.ts';
 import { accept, addressOf, crowded } from './wire.ts';
 
-export class Queue extends DurableObject<Env> {
+export abstract class WaitingRoom extends DurableObject<Env> {
   private readonly budget = new Budget();
+
+  protected abstract gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]>;
 
   override fetch(request: Request): Response {
     const address = callerOf(request);
@@ -27,8 +31,12 @@ export class Queue extends DurableObject<Env> {
       refuse(ticketOf(socket) !== null, 'stai già cercando');
       const now = Date.now();
       hold(socket, { name: order.name, account, size: order.size, since: now, seen: now, device: order.device });
-      await settle(this.ctx, this.env, order.size);
+      await this.settle(order.size);
     });
+  }
+
+  private settle(size: Size): Promise<void> {
+    return settle(this.ctx, (code, guests) => this.gather(code, guests, size), size);
   }
 
   private async beat(socket: WebSocket): Promise<void> {
@@ -36,7 +44,7 @@ export class Queue extends DurableObject<Env> {
     const ticket = ticketOf(socket);
     if (ticket === null) return;
     hold(socket, { ...ticket, seen: Date.now() });
-    await settle(this.ctx, this.env, ticket.size);
+    await this.settle(ticket.size);
   }
 
   override webSocketClose(socket: WebSocket): void {

@@ -1,11 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { botTurn } from '../src/game/bots.ts';
-import { apply } from '../src/game/command.ts';
-import type { Room } from '../src/game/room.ts';
 import { vacate } from '../src/game/seats.ts';
-import { view } from '../src/game/view.ts';
-import { filled } from './support.ts';
+import { apply, botTurn, filled, type Room, view } from './support.ts';
 
 function names(room: Room): string[] {
   return room.seats.map(seat => seat.name);

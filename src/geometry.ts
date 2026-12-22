@@ -1,4 +1,9 @@
-import type { Place } from './game/state.ts';
+export const REACH = (Math.SQRT2 - 1) / 2;
+
+export interface Place {
+  readonly x: number;
+  readonly y: number;
+}
 
 export interface Box {
   readonly x: number;

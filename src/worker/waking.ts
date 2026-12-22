@@ -3,10 +3,12 @@ import { gathered, type Guest } from '../game/gathering.ts';
 import type { Size } from '../game/room.ts';
 import { type Board, keep } from './board.ts';
 import { emptyRoom } from './keeping.ts';
-import { playBot } from './robot.ts';
+import { playBot, proceed } from './robot.ts';
 
-export async function woken(board: Board): Promise<void> {
-  const seat = botTurn(board.room);
+export async function woken<G, P, T>(board: Board<G, P, T>): Promise<void> {
+  const { rules } = board.kind;
+  if (board.room.game !== null && rules.resting(board.room.game)) return proceed(board);
+  const seat = botTurn(rules, board.room);
   if (seat !== null) return playBot(board, seat);
   if (await board.storage.getAlarm() !== null) return;
   await board.storage.deleteAll();
@@ -14,9 +16,9 @@ export async function woken(board: Board): Promise<void> {
   board.sockets.closeAll();
 }
 
-export async function gather(board: Board, guests: readonly Guest[], size: Size): Promise<string[]> {
+export async function gather<G, P, T>(board: Board<G, P, T>, guests: readonly Guest[], size: Size): Promise<string[]> {
   if (board.room.seats.length > 0) throw new Error('a gathered table is already taken');
-  const room = gathered(guests, size);
+  const room = gathered(board.kind.rules, guests, size);
   await keep(board, room);
   return room.seats.map(seat => seat.token);
 }

@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { dealt } from '../src/client/dealt.ts';
-import { newGame } from '../src/game/deal.ts';
-import { discard } from '../src/game/discard.ts';
-import { draw, take } from '../src/game/draw.ts';
-import { tableView } from '../src/game/view.ts';
+import { dealt } from '../src/client/scala40/dealt.ts';
+import { newGame } from '../src/scala40/deal.ts';
+import { discard } from '../src/scala40/discard.ts';
+import { draw, take } from '../src/scala40/draw.ts';
+import { tableView } from '../src/scala40/table.ts';
 
 test('the cards are dealt when a game starts and when a new hand follows the scores', () => {
   const start = tableView(newGame(4), 0);

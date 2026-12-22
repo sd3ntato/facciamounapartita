@@ -1,22 +1,18 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, parse } from 'node:path';
 
-const [source] = process.argv.slice(2);
-if (source === undefined) throw new Error('usage: node scripts/cards.ts <vector-playing-cards/cards-svg>');
-const TARGET = 'site/cards';
-const WIDTH = '180';
+const [source, target, width] = process.argv.slice(2);
+if (source === undefined || target === undefined || width === undefined) throw new Error('usage: node scripts/cards.ts <folder of svg cards> <site folder> <width>');
 const QUALITY = '82';
-const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
-const SUITS = ['S', 'H', 'D', 'C'];
-const names = [...RANKS.flatMap(rank => SUITS.map(suit => `${rank}${suit}`)), 'Joker1', 'Joker2'];
+const names = readdirSync(source).filter(file => file.endsWith('.svg')).map(file => parse(file).name);
 const scratch = mkdtempSync(join(tmpdir(), 'cards-'));
-rmSync(TARGET, { recursive: true, force: true });
-mkdirSync(TARGET);
+rmSync(target, { recursive: true, force: true });
+mkdirSync(target);
 for (const name of names) {
   const png = join(scratch, `${name}.png`);
-  execFileSync('rsvg-convert', ['-w', WIDTH, join(source, `${name}.svg`), '-o', png]);
-  execFileSync('cwebp', ['-quiet', '-q', QUALITY, png, '-o', join(TARGET, `${name}.webp`)]);
+  execFileSync('rsvg-convert', ['-w', width, join(source, `${name}.svg`), '-o', png]);
+  execFileSync('cwebp', ['-quiet', '-q', QUALITY, png, '-o', join(target, `${name}.webp`)]);
 }
 rmSync(scratch, { recursive: true });

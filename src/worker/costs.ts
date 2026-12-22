@@ -2,7 +2,7 @@ import { refuse } from '../game/errors.ts';
 import type { Room } from '../game/room.ts';
 import type { Env } from './env.ts';
 
-export function altered(before: Room, after: Room): boolean {
+export function altered(before: Room<unknown>, after: Room<unknown>): boolean {
   return JSON.stringify(before) !== JSON.stringify(after);
 }
 

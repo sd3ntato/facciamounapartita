@@ -37,6 +37,11 @@ function warp(cursor: HTMLElement): void {
   cursor.firstElementChild?.animate([{ scale: '0.2', opacity: 0 }, { scale: '1.25', opacity: 1, offset: 0.7 }, { scale: '1', opacity: 1 }], { duration: WARP, easing: 'ease-out' });
 }
 
+export function pointerBox(seat: number): DOMRect | null {
+  const cursor = element('cursors', HTMLElement).querySelector<HTMLElement>(`[data-seat="${String(seat)}"][data-zone="table"]:not(.idle)`);
+  return cursor?.querySelector('.arrow')?.getBoundingClientRect() ?? null;
+}
+
 export function usePointer(seat: number | null): void {
   element('game', HTMLElement).style.cursor = seat === null ? '' : `url(${pointerFile(seat)}) ${HOTSPOT}, default`;
 }

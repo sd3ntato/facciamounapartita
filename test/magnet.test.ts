@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { touching, welcome } from '../src/client/magnet.ts';
-import { makeMeld } from '../src/game/combine.ts';
+import { touching, welcome } from '../src/client/scala40/magnet.ts';
+import { makeMeld } from '../src/scala40/combine.ts';
 import { card, HEARTS, JOKER, SPADES } from './support.ts';
 
 const CARD = { x: 100, y: 100, w: 100, h: 140 };

@@ -1,0 +1,27 @@
+import type { Room } from './room.ts';
+
+export type GameName = 'scala40' | 'briscola';
+
+export interface Tally {
+  readonly account: string;
+  readonly played: number;
+  readonly won: number;
+  readonly closed: number;
+}
+
+export interface Rules<Game, Play, Table> {
+  readonly begin: (seats: number) => Game;
+  readonly play: (game: Game, seat: number, move: Play) => Game;
+  readonly next: (game: Game) => Game;
+  readonly again: (game: Game) => Game | null;
+  readonly over: (game: Game) => boolean;
+  readonly active: (game: Game, seat: number) => boolean;
+  readonly turn: (game: Game) => number | null;
+  readonly resting: (game: Game) => boolean;
+  readonly proceed: (game: Game) => Game;
+  readonly unattended: (game: Game) => Game;
+  readonly relinquish: (game: Game) => Game;
+  readonly decide: (table: Table, seat: number, people: readonly number[]) => Play;
+  readonly table: (game: Game, seat: number | null) => Table;
+  readonly tally: (before: Room<Game>, after: Room<Game>) => Tally[];
+}

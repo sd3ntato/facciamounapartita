@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { cues } from '../src/client/cues.ts';
-import { draw } from '../src/game/draw.ts';
-import { discard } from '../src/game/discard.ts';
-import type { Game } from '../src/game/state.ts';
-import type { Suit } from '../src/game/cards.ts';
-import { tableView } from '../src/game/view.ts';
-import type { TableView, View } from '../src/views.ts';
-import { card, CLUBS, HEARTS, playingGame, seated, SPADES } from './support.ts';
+import { cues } from '../src/client/scala40/cues.ts';
+import { draw } from '../src/scala40/draw.ts';
+import { discard } from '../src/scala40/discard.ts';
+import type { Game } from '../src/scala40/state.ts';
+import type { Suit } from '../src/scala40/cards.ts';
+import { tableView } from '../src/scala40/table.ts';
+import type { TableView } from '../src/scala40/table.ts';
+import { card, CLUBS, HEARTS, playingGame, seated, SPADES, type View } from './support.ts';
 
 function seen(game: Game, you: number): View {
   return { you, size: 2, seats: [], table: tableView(game, you) };

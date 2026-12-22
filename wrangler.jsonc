@@ -33,12 +33,15 @@
   "durable_objects": {
     "bindings": [
       { "name": "TABLES", "class_name": "Table" },
-      { "name": "QUEUE", "class_name": "Queue" }
+      { "name": "QUEUE", "class_name": "Queue" },
+      { "name": "BRISCOLA_TABLES", "class_name": "BriscolaTable" },
+      { "name": "BRISCOLA_QUEUE", "class_name": "BriscolaQueue" }
     ]
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["Table"] },
-    { "tag": "v2", "new_sqlite_classes": ["Queue"] }
+    { "tag": "v2", "new_sqlite_classes": ["Queue"] },
+    { "tag": "v3", "new_sqlite_classes": ["BriscolaTable", "BriscolaQueue"] }
   ],
   "d1_databases": [
     {

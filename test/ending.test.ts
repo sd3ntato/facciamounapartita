@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { apply } from '../src/game/command.ts';
-import type { Room } from '../src/game/room.ts';
-import { winner } from '../src/game/score.ts';
-import { card, CLUBS, filled, HEARTS, playingGame, seated, SPADES } from './support.ts';
+import { winner } from '../src/scala40/score.ts';
+import { apply, card, CLUBS, filled, HEARTS, playingGame, type Room, seated, SPADES } from './support.ts';
 
 function closing(names: string[], score: number): Room {
   const room = filled(names);

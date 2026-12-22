@@ -1,9 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { Room } from '../src/game/room.ts';
-import { settle } from '../src/game/score.ts';
-import { tally } from '../src/game/tally.ts';
-import { card, HEARTS, playingGame, seated } from './support.ts';
+import { settle } from '../src/scala40/score.ts';
+import { card, HEARTS, playingGame, type Room, seated, tally } from './support.ts';
 
 function room(scores: number[]): Room {
   const players = scores.map(score => ({ ...seated([card(13, HEARTS)], true), score }));

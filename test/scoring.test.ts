@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { discard } from '../src/game/discard.ts';
+import { discard } from '../src/scala40/discard.ts';
 import { card, CLUBS, HEARTS, JOKER, playingGame, seated, SPADES } from './support.ts';
 
 test('discarding the last card closes the hand and scores the others', () => {

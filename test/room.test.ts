@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { apply, secretOf, sit } from '../src/game/command.ts';
-import { view } from '../src/game/view.ts';
-import { filled } from './support.ts';
+import { secretOf, sit } from '../src/game/command.ts';
+import { apply, filled, view } from './support.ts';
 
 test('players take seats once, by a name nobody else has', () => {
   const room = filled(['Anna', 'Bea']);

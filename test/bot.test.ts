@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { decide } from '../src/bot/decide.ts';
-import { apply } from '../src/game/command.ts';
-import type { Meld } from '../src/game/meld.ts';
-import { tableView } from '../src/game/view.ts';
-import type { Play } from '../src/protocol.ts';
-import { card, CLUBS, DIAMONDS, filled, HEARTS, JOKER, OTHER_JOKER, playingGame, seated, SPADES, twin } from './support.ts';
+import { decide } from '../src/scala40/bot/decide.ts';
+import type { Meld } from '../src/scala40/meld.ts';
+import { tableView } from '../src/scala40/table.ts';
+import type { Play } from '../src/scala40/moves.ts';
+import { apply, card, CLUBS, DIAMONDS, filled, HEARTS, JOKER, OTHER_JOKER, playingGame, seated, SPADES, twin } from './support.ts';
 
 const FIVES: Meld = { kind: 'run', suit: HEARTS, start: 5, cards: [card(5, HEARTS), JOKER, card(7, HEARTS)] };
 

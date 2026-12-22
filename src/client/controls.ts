@@ -25,8 +25,6 @@ export function wire(): void {
   click('copy', () => { void copyLink(); });
   click('bot', () => { send({ type: 'bot' }); });
   click('start', () => { send({ type: 'start' }); });
-  click('stock', () => { send({ type: 'draw' }); });
-  click('pile', () => { send({ type: 'take' }); });
   click('leave', () => { location.assign(location.pathname); });
   click('order', () => {
     store.order = store.order === 'suit' ? 'rank' : 'suit';

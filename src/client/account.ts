@@ -1,6 +1,7 @@
 import type { Grant, Stats } from '../protocol.ts';
 import { send } from './channel.ts';
 import { forgetGrant, saveGrant, stillSaved } from './memory.ts';
+import { apiPath } from './link.ts';
 import { grantOf, statsOf } from './shapes.ts';
 import { store } from './store.ts';
 import { tell } from './visits.ts';
@@ -19,7 +20,7 @@ export async function signIn(credential: string): Promise<void> {
 }
 
 export async function statsWith(grant: Grant): Promise<Stats | null> {
-  const response = await fetch('/api/me', { headers: { Authorization: `Bearer ${grant.session}` } });
+  const response = await fetch(apiPath('me'), { headers: { Authorization: `Bearer ${grant.session}` } });
   if (response.status !== 401) return statsOf(await body(response));
   if (stillSaved(grant)) forgetGrant();
   return null;

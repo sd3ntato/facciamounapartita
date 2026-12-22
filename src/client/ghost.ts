@@ -1,9 +1,9 @@
 import { face } from './face.ts';
-import type { Spot } from './spots.ts';
+import type { Spot } from './target.ts';
 import { changed, store } from './store.ts';
 
 export function raise(id: number): HTMLElement {
-  const ghost = face(id, null);
+  const ghost = face(id);
   ghost.classList.add('ghost');
   document.body.append(ghost);
   store.lifted = id;

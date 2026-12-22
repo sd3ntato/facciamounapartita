@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { sameHand } from '../src/client/hands.ts';
-import { tableView } from '../src/game/view.ts';
+import { sameHand } from '../src/client/scala40/hands.ts';
+import { tableView } from '../src/scala40/table.ts';
 import { card, playingGame, seated, SPADES } from './support.ts';
 
 const START = tableView(playingGame([seated([card(2, SPADES)], false), seated([card(3, SPADES)], false)], [], []), 0);

@@ -1,5 +1,5 @@
-import type { Cue } from './cues.ts';
 import { element } from './dom.ts';
+import type { Cue } from './cue.ts';
 import { VOICES } from './voices.ts';
 
 const QUIET_KEY = 'scala40-quiet';
