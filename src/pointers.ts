@@ -1,4 +1,6 @@
-export type Zone = 'table' | 'hand';
+export const PILES = ['stock', 'pile', 'pots'] as const;
+
+export type Zone = 'table' | 'hand' | (typeof PILES)[number];
 
 export interface Pointer {
   readonly zone: Zone;

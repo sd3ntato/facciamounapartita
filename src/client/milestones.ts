@@ -28,10 +28,17 @@ export function closer(view: AnyView, seat: number | null): string {
   return view.seats[seat]?.bot === true ? 'bot' : 'altro';
 }
 
-export function reachedByHands(before: Stage, { outcome, phase }: Stage, view: AnyView, detail: string): Milestone[] {
-  const found: Milestone[] = [];
-  if (before.phase === 'over' && phase !== 'over') found.push({ kind: 'started', detail: company(view) });
-  if (before.outcome === null && outcome !== null) found.push({ kind: 'hand', detail });
-  if (before.phase !== 'over' && phase === 'over') found.push({ kind: 'over', detail: view.you !== null && outcome?.winners.includes(view.you) === true ? 'vinta' : 'persa' });
-  return found;
+function result(winners: readonly number[], you: number | null): string {
+  if (winners.length === 0) return 'pari';
+  return you !== null && winners.includes(you) ? 'vinta' : 'persa';
+}
+
+export function reachedGame(before: Stage, { outcome, phase }: Stage, view: AnyView): Milestone[] {
+  if (before.phase === 'over' && phase !== 'over') return [{ kind: 'started', detail: company(view) }];
+  return before.phase !== 'over' && phase === 'over' ? [{ kind: 'over', detail: result(outcome?.winners ?? [], view.you) }] : [];
+}
+
+export function reachedByHands(before: Stage, after: Stage, view: AnyView, detail: string): Milestone[] {
+  const ended: Milestone[] = before.outcome === null && after.outcome !== null ? [{ kind: 'hand', detail }] : [];
+  return [...ended, ...reachedGame(before, after, view)];
 }

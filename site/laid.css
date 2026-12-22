@@ -1,0 +1,3 @@
+#piles{display:flex;align-items:center;justify-content:center;gap:16px;color:#888;font-size:12px}
+#piles span{white-space:nowrap}
+@media (max-height:500px) and (min-width:480px){:root{--pile:36px}}

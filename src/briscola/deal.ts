@@ -1,3 +1,4 @@
+import { nextDealer } from '../game/common.ts';
 import { refuse } from '../game/errors.ts';
 import { shuffled } from '../game/random.ts';
 import { DECK } from '../game/neapolitan.ts';
@@ -24,7 +25,7 @@ export function newGame(seats: number): Game {
 }
 
 export function rematch(game: Game): Game {
-  return dealt(game.players.length, (game.dealer + 1) % game.players.length);
+  return dealt(game.players.length, nextDealer(game));
 }
 
 function untouched(game: Game): boolean {

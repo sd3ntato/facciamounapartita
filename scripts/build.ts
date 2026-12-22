@@ -1,13 +1,15 @@
 import { build } from 'esbuild';
 import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { POINTER_COLORS, pointerFile, pointerSvg } from '../src/pointers.ts';
+import { gamePages } from './pages.ts';
 
 await rm('dist', { recursive: true, force: true });
 await cp('site', 'dist', { recursive: true });
 await mkdir('dist/pointers');
+await Promise.all((await gamePages()).map(({ file, html }) => writeFile(`dist/${file}`, html)));
 await Promise.all(POINTER_COLORS.map(async (color, seat) => { await writeFile(`dist/${pointerFile(seat)}`, pointerSvg(color)); }));
 await build({
-  entryPoints: { app: 'src/client/scala40/main.ts', briscola: 'src/client/briscola/main.ts', scopa: 'src/client/scopa/main.ts', burraco: 'src/client/burraco/main.ts', hub: 'src/client/hub.ts', pages: 'src/client/pages.ts' },
+  entryPoints: { scala40: 'src/client/scala40/main.ts', briscola: 'src/client/briscola/main.ts', scopa: 'src/client/scopa/main.ts', burraco: 'src/client/burraco/main.ts', hub: 'src/client/hub.ts', pages: 'src/client/pages.ts' },
   outdir: 'dist',
   bundle: true,
   minify: true,

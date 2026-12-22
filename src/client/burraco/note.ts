@@ -8,5 +8,7 @@ export function note(view: AnyView, table: TableView): string {
   if (table.phase === 'scored') return 'mano finita';
   if (table.turn !== view.you) return `tocca a ${seatStatus(view, table.turn)}`;
   if (table.phase === 'draw') return 'tocca a te: pesca dal mazzo o prendi gli scarti';
-  return laying.staged.length === 0 ? 'trascina le carte sul tavolo, poi scartane una sugli scarti trascinandola' : 'si calano quando scarti';
+  if (laying.staged.length > 0) return 'si calano quando scarti';
+  const other = table.barred !== null && table.hand?.includes(table.barred) === true ? 'un’altra' : 'una';
+  return `trascina le carte sul tavolo, poi scartane ${other} sugli scarti trascinandola`;
 }

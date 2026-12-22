@@ -2,9 +2,9 @@ import { invalid } from '../game/errors.ts';
 import { DECK } from '../game/french.ts';
 import { type Size, SIZES } from '../game/room.ts';
 import { type Place, REACH } from '../geometry.ts';
-import type { Pointer, Zone } from '../pointers.ts';
+import { PILES, type Pointer, type Zone } from '../pointers.ts';
 
-const ZONES: readonly Zone[] = ['table', 'hand'];
+const ZONES: readonly Zone[] = ['table', 'hand', ...PILES];
 
 export function record(value: unknown): Record<string, unknown> {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) throw invalid();

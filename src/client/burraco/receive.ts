@@ -10,7 +10,7 @@ import { FLIGHT, launch } from '../motion.ts';
 import { waiting } from '../pacing.ts';
 import { store } from '../store.ts';
 import { dealt } from './dealt.ts';
-import { spreadOpen } from './spread.ts';
+import { foldSpread, spreadOpen } from './spread.ts';
 import { ownView } from './tables.ts';
 
 const DEAL = 1500;
@@ -45,10 +45,12 @@ export function arrive(shown: AnyView, last: AnyView | null, continuous: AnyView
   const receive = old === null || table === null || old.outcome !== null ? null : receiving(old, table, you);
   if (fresh || (old !== null && table !== null && table.pots < old.pots && old.turn === you)) store.arranged = null;
   const drew = old?.phase === 'draw' && table?.phase === 'play' && old.turn === you;
-  if (drew && table.stock < old.stock) store.drawn = { card: table.hand?.find(id => old.hand?.includes(id) === false) ?? null, moved: false };
+  const gained = table?.hand?.filter(id => old?.hand?.includes(id) === false) ?? [];
+  if (drew && gained.length === 1) store.drawn = { card: gained[0] ?? null, moved: false };
   else if (table?.turn !== you) store.drawn = null;
   const after = landings(departures(before, view), cues(before, view));
   adoptLaid(view);
+  if (fresh || drew || table?.outcome !== null) foldSpread();
   return () => {
     if (fresh && table !== null) deal(table, you, table.pile.map(id => `#pile [data-card="${String(id)}"]`), DEAL, 0);
     receive?.();

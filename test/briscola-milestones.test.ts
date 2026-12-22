@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { newGame } from '../src/briscola/deal.ts';
 import { type TableView, tableView } from '../src/briscola/table.ts';
-import { reached } from '../src/client/briscola/milestones.ts';
+import { reachedGame as reached } from '../src/client/milestones.ts';
 import type { AnyView } from '../src/views.ts';
 
 const TABLE = tableView(newGame(2), 0);

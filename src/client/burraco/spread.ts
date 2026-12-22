@@ -30,6 +30,10 @@ function close(): void {
   for (const [card, box] of from) if (document.querySelector(`#pile ${card}`) !== null) launch(`#pile ${card}`, box, 0);
 }
 
+export function foldSpread(): void {
+  open = false;
+}
+
 export function turnSpread(): void {
   if (open) close();
   else unfold();
@@ -37,6 +41,7 @@ export function turnSpread(): void {
 
 export function wireSpread(): void {
   addEventListener('click', event => { if (open && event.detail < 2 && !event.composedPath().some(item => item instanceof Element && item.matches('#take,#pile'))) close(); });
+  addEventListener('keydown', event => { if (open && event.key === 'Escape') close(); });
   element('take', HTMLButtonElement).addEventListener('click', event => { if (event.detail < 2) send({ type: 'take' }); });
 }
 

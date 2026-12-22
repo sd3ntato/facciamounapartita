@@ -1,3 +1,4 @@
+import { HAND, LYING } from '../../scopa/deal.ts';
 import type { Take } from '../../scopa/state.ts';
 import type { TableView } from '../../scopa/table.ts';
 
@@ -8,8 +9,6 @@ export interface Changes {
 }
 
 const NOTHING: Changes = { laid: null, taken: null, redealt: false };
-const HAND = 3;
-const LYING = 4;
 
 function same(one: Take, other: Take | null): boolean {
   return one.cards.length === other?.cards.length && one.cards.every(id => other.cards.includes(id));

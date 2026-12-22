@@ -15,7 +15,7 @@ export interface Rules<Game, Play, Table> {
   readonly next: (game: Game) => Game;
   readonly agree: (game: Game, seat: number) => Game;
   readonly agreed: (game: Game, seat: number) => boolean;
-  readonly again: (game: Game) => Game | null;
+  readonly again: (game: Game) => Game;
   readonly over: (game: Game) => boolean;
   readonly active: (game: Game, seat: number) => boolean;
   readonly turn: (game: Game) => number | null;
