@@ -8,12 +8,6 @@ import { store } from './store.ts';
 
 const ORDER_LABELS = { suit: 'ordina per valore', rank: 'ordina per seme' } as const;
 
-const ROW = 7;
-
-export function columnsOf(cards: number): number {
-  return cards <= ROW ? Math.max(cards, 1) : Math.ceil(cards / 2);
-}
-
 export function own(shown: HTMLSpanElement, id: number): HTMLSpanElement {
   shown.classList.add('own');
   shown.classList.toggle('lifted', store.lifted === id);
@@ -25,7 +19,6 @@ export function renderHand(cards: readonly number[], gone: readonly number[], mu
   const held = inOrder(cards).filter(id => !gone.includes(id));
   const hand = element('hand', HTMLElement);
   hand.style.setProperty('--count', String(held.length));
-  hand.style.setProperty('--columns', String(columnsOf(held.length)));
   keepDrawn(held);
   rearrange(hand, held.map(id => {
     const shown = raised(own(face(id), id), id);
