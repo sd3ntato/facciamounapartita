@@ -4,8 +4,8 @@ import type { Play } from './moves.ts';
 import { settle } from './score.ts';
 import { type Game, type Player, playerAt, type Side, sideAt } from './state.ts';
 
-const LEFT_IN_STOCK = 2;
-const IDLE_TURNS = 4;
+export const LEFT_IN_STOCK = 2;
+export const IDLE_TURNS = 20;
 
 interface Melded {
   readonly melds: readonly Meld[];

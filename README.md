@@ -40,7 +40,7 @@ A 40 card deck, three cards in hand and four on the table, dealt again when ther
 
 ## Rules of Burraco
 
-Two decks with four jokers, 11 cards each and two more packs of 11, the pots. A turn takes one card from the stock or the whole discard pile, lays melds or adds to those of the player's own side, and ends with a discard. Jokers and twos are wild, one per meld at most. The first of a side to run out of cards takes a pot. Closing needs the pot, a burraco (a meld of at least seven cards) and a last discard that is not wild; a hand also ends when two cards are left in the stock. A burraco without a wild card is worth 200 and one with it 100, closing 100, and a side without its pot loses 100. The first side past 2005 wins, or the best one after a single hand.
+Two decks with four jokers, 11 cards each and two more packs of 11, the pots. A turn takes one card from the stock or the whole discard pile, lays melds or adds to those of the player's own side, and ends with a discard. Jokers and twos are wild, one per meld at most. The first of a side to run out of cards takes a pot. Closing needs the pot, a burraco (a meld of at least seven cards) and a last discard that is not wild; a hand also ends when two cards are left in the stock, or after twenty turns in a row of only swapping a lone discard. A burraco without a wild card is worth 200 and one with it 100, closing 100, and a side without its pot loses 100. The first side past 2005 wins, or the best one after a single hand.
 
 ## Design notes
 

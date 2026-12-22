@@ -14,7 +14,8 @@ test('an arranged hand keeps its order, forgets the cards gone and puts the new 
 });
 
 test('a card moves before another one or to the end', () => {
-  assert.deepEqual(moved([1, 2, 3, 4], 4, 2), [1, 4, 2, 3]);
-  assert.deepEqual(moved([1, 2, 3, 4], 1, null), [2, 3, 4, 1]);
-  assert.throws(() => moved([1, 2], 1, 8));
+  assert.deepEqual(moved([1, 2, 3, 4], [4], 2), [1, 4, 2, 3]);
+  assert.deepEqual(moved([1, 2, 3, 4], [1], null), [2, 3, 4, 1]);
+  assert.deepEqual(moved([1, 2, 3, 4, 5], [2, 4], null), [1, 3, 5, 2, 4]);
+  assert.throws(() => moved([1, 2], [1], 8));
 });

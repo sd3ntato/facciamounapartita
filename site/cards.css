@@ -38,6 +38,11 @@
 .cursor.carrying .back{display:block}
 .cursor.idle{opacity:0}
 #outcome{position:fixed;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;left:50%;top:45%;transform:translate(-50%,-50%);z-index:4;max-height:calc(100dvh - 16px);overflow:auto;display:flex;flex-direction:column;gap:8px;align-items:flex-start;padding:16px 20px;border-radius:16px;background:#fff;box-shadow:0 2px 14px rgb(0 0 0/.08)}
+#rematch{white-space:pre-line}
+#rematch:empty{display:none}
+#rematch.asked{color:#111;font-size:16px}
+#next:disabled{color:#888}
+#next.asked{background:#111;border-color:#111;color:#fff}
 #counts{border-collapse:collapse;max-width:100%}
 #counts tr:first-child td{overflow-wrap:anywhere}
 #counts th{padding:1px 18px 1px 0;color:#888;font-weight:300;text-align:left}

@@ -97,8 +97,9 @@ function discarding({ hand, barred }: Position, rivals: readonly Meld[]): Play {
 function drawing({ pile }: TableView, position: Position, kept: number): Play {
   const [only, ...others] = pile;
   const taken = { ...position, hand: [...position.hand, ...pile], barred: only !== undefined && others.length === 0 ? only : null };
-  const gain = valueOf(settled(taken, kept), kept) - valueOf(settled(position, kept), kept);
-  return { type: gain > 0 ? 'take' : 'draw' };
+  const after = settled(taken, kept);
+  const swapping = taken.barred !== null && after.hand.includes(taken.barred) && after.hand.every(isWild);
+  return { type: !swapping && valueOf(after, kept) > valueOf(settled(position, kept), kept) ? 'take' : 'draw' };
 }
 
 export function decide(table: TableView, seat: number): Play {

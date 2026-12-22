@@ -1,4 +1,5 @@
 import { sideOf, type Count } from '../../burraco/state.ts';
+import { IDLE_TURNS, LEFT_IN_STOCK } from '../../burraco/play.ts';
 import { TARGET } from '../../burraco/score.ts';
 import type { TableView } from '../../burraco/table.ts';
 import { entry } from '../../game/errors.ts';
@@ -25,10 +26,11 @@ function lines(counts: readonly Count[]): HTMLTableRowElement[] {
   return listed.map(([label, read]) => row(label, counts.map(count => (read(count) === 0 ? '0' : signed(read(count))))));
 }
 
-function headline(view: AnyView, { outcome, phase, quick }: TableView): string {
+function headline(view: AnyView, { outcome, phase, quick, stock }: TableView): string {
   if (outcome === null) throw new Error('an ended hand has no outcome');
-  const closed = outcome.closer === null ? 'nessuno ha chiuso' : `${seatName(view, outcome.closer)} ha chiuso`;
-  if (phase === 'over') return victory(view, outcome.winners);
+  const unclosed = stock > LEFT_IN_STOCK ? `${String(IDLE_TURNS)} turni senza pescare: la mano finisce` : 'mazzo finito, nessuno ha chiuso';
+  const closed = outcome.closer === null ? unclosed : `${seatName(view, outcome.closer)} ha chiuso`;
+  if (phase === 'over') return outcome.closer === null ? `${closed} · ${victory(view, outcome.winners)}` : victory(view, outcome.winners);
   return quick ? closed : `${closed} · si arriva a ${String(TARGET)}`;
 }
 

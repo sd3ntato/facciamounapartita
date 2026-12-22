@@ -4,7 +4,7 @@ import { HAND, newGame, nextHand, rematch } from '../src/burraco/deal.ts';
 import { decide } from '../src/burraco/decide.ts';
 import { burracoOf, extendMeld, makeMeld, type Meld, wildOf } from '../src/burraco/meld.ts';
 import type { Play } from '../src/burraco/moves.ts';
-import { perform } from '../src/burraco/play.ts';
+import { IDLE_TURNS, perform } from '../src/burraco/play.ts';
 import { BURRACO_RULES } from '../src/burraco/rules.ts';
 import type { Game } from '../src/burraco/state.ts';
 import { tableView } from '../src/burraco/table.ts';
@@ -134,7 +134,7 @@ test('the hand ends when two cards are left in the stock, or when one card goes 
   const last = after({ ...game([card(4, SPADES), card(9, SPADES)], false, []), stock: [1, 3] }, { type: 'discard', card: card(4, SPADES) });
   assert.deepEqual([last.phase, last.outcome?.closer], ['scored', null]);
   let now: Game = { ...game([card(4, SPADES), card(9, SPADES)], false, []), phase: 'draw' };
-  for (let turn = 0; turn < 4; turn += 1) {
+  for (let turn = 0; turn < IDLE_TURNS; turn += 1) {
     assert.equal(now.outcome, null);
     const [first] = now.players[now.turn]?.hand ?? [];
     assert.ok(first !== undefined);
@@ -181,6 +181,12 @@ test('games between bots are made of legal moves and reach an end', () => {
       assert.ok(moves < 20_000);
     }
   }
+});
+
+test('a bot left with wild cards only draws, instead of swapping them with the pile', () => {
+  const now: Game = { ...game([JOKER, card(2, SPADES)], true, []), phase: 'draw', pile: [OTHER_JOKER] };
+  assert.deepEqual(decide(tableView(now, 0), 0), { type: 'draw' });
+  assert.deepEqual(decide(tableView({ ...now, players: [{ hand: [JOKER, card(9, SPADES)] }, ...now.players.slice(1)] }, 0), 0), { type: 'take' });
 });
 
 test('moves from the page are checked', () => {

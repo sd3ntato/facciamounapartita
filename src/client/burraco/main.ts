@@ -1,5 +1,4 @@
 import { TARGET } from '../../burraco/score.ts';
-import { send } from '../channel.ts';
 import { element } from '../dom.ts';
 import { picture } from '../french.ts';
 import { renderHand } from '../hand.ts';
@@ -8,7 +7,7 @@ import { openPage } from '../opening.ts';
 import type { Target } from '../target.ts';
 import { landing } from '../area.ts';
 import { renderBoard } from './board.ts';
-import { aim, answered, carried, choose, laying, ownTable, playable } from './laying.ts';
+import { aim, answered, ask, carried, choose, laying, ownTable, playable } from './laying.ts';
 import { look } from './look.ts';
 import { note } from './note.ts';
 import { renderOutcome } from './outcome.ts';
@@ -23,11 +22,11 @@ function targetOf(event: MouseEvent): Target {
 
 element('stock', HTMLButtonElement).addEventListener('click', event => {
   event.stopPropagation();
-  send({ type: 'draw' });
+  ask({ type: 'draw' });
 });
 element('pile', HTMLButtonElement).addEventListener('click', event => {
   event.stopPropagation();
-  if (playable('draw')) send({ type: 'take' });
+  if (playable('draw')) ask({ type: 'take' });
   else aim(laying.chosen, { kind: 'pile' }, null);
 });
 element('melds', HTMLElement).addEventListener('click', event => { if (laying.chosen.length > 0) aim(laying.chosen, targetOf(event), null); });

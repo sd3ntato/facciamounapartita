@@ -2,7 +2,7 @@ import { entry } from '../game/errors.ts';
 import { sidesOf } from '../game/pairing.ts';
 import type { AnyView } from '../views.ts';
 import { element, make, show } from './dom.ts';
-import { rematch } from './rematch.ts';
+import { renderNext, renderReplay } from './replay.ts';
 import { namesOf } from './sides.ts';
 
 export function row(label: string, cells: readonly string[]): HTMLTableRowElement {
@@ -20,8 +20,8 @@ export function renderCounts(view: AnyView, lines: (firsts: readonly number[]) =
 
 export function renderEnding(view: AnyView, headline: string, over: boolean, ready: readonly number[]): void {
   element('winner', HTMLParagraphElement).textContent = headline;
-  element('next', HTMLButtonElement).textContent = over ? 'rivincita' : 'prossima mano';
-  element('rematch', HTMLParagraphElement).textContent = over ? rematch(view, ready) : '';
+  if (over) renderReplay(view, ready);
+  else renderNext('prossima mano');
   show('next', view.you !== null);
   show('support', over);
 }

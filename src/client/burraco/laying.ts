@@ -13,11 +13,12 @@ import type { Target } from '../target.ts';
 interface Laying {
   chosen: readonly number[];
   sent: ReadonlyMap<number, DOMRect>;
+  asked: boolean;
 }
 
 const NOTHING: ReadonlyMap<number, DOMRect> = new Map();
 
-export const laying: Laying = { chosen: [], sent: NOTHING };
+export const laying: Laying = { chosen: [], sent: NOTHING, asked: false };
 
 export function ownTable(table: AnyTable): TableView {
   return tableOf('burraco', table);
@@ -38,7 +39,7 @@ export function held(): readonly number[] {
 
 export function playable(phase: 'draw' | 'play'): boolean {
   const table = shownTable();
-  return table !== null && mine() && table.phase === phase && laying.sent.size === 0;
+  return table !== null && mine() && table.phase === phase && !laying.asked;
 }
 
 export function welcoming(meld: Meld, ids: readonly number[]): boolean {
@@ -52,6 +53,7 @@ export function choose(id: number): void {
 
 export function answered(): void {
   laying.sent = NOTHING;
+  laying.asked = false;
 }
 
 export function keepChosen(table: TableView | null): void {
@@ -59,10 +61,20 @@ export function keepChosen(table: TableView | null): void {
   laying.chosen = laying.chosen.filter(id => table?.hand?.includes(id) === true);
 }
 
-function play(move: Play, ids: readonly number[], from: DOMRect | null): void {
-  if (playable('play')) laying.sent = new Map(ids.map(id => [id, from ?? measured(`#hand [data-card="${String(id)}"]`)]));
+export function ask(move: Play): void {
+  if (laying.asked) return;
+  laying.asked = mine();
   send(move);
   changed();
+}
+
+function play(move: Play, ids: readonly number[], from: DOMRect | null): void {
+  if (laying.asked) {
+    changed();
+    return;
+  }
+  if (playable('play')) laying.sent = new Map(ids.map(id => [id, from ?? measured(`#hand [data-card="${String(id)}"]`)]));
+  ask(move);
 }
 
 export function aim(ids: readonly number[], target: Target, from: DOMRect | null): void {

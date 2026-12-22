@@ -6,6 +6,7 @@
 #middle{display:flex;align-items:start;justify-content:center;gap:14px;color:#888;font-size:12px}
 #middle button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:0;border-radius:0;color:#888;font-size:12px}
 #middle .back,#middle .card{width:var(--pile)}
+#middle span{white-space:nowrap}
 #pile{flex:1;min-width:0;max-width:560px}
 #discarded{display:flex;justify-content:center;width:100%;min-height:calc(var(--pile)*var(--tall));container-type:inline-size}
 #discarded .card+.card{margin-left:min(calc(var(--pile)*-.45),calc((100cqi - var(--pile))/(var(--count) - 1) - var(--pile)))}
@@ -31,11 +32,13 @@
 #lengths :focus-visible+span{outline:2px solid #111;outline-offset:2px}
 @media (max-height:500px) and (min-width:480px){
 :root{--pile:34px}
-#melds{grid-template:minmax(0,1fr)/minmax(0,1fr) 36% minmax(0,1fr)}
+#melds{grid-template:minmax(0,1fr)/minmax(0,1fr) 28% minmax(0,1fr)}
 #theirs,#ours{align-content:center}
 #theirs,#ours{gap:2px 4px}
 #middle{align-items:center;gap:8px}
 #melds .meld{padding:1px}
+#melds .meld .card+.card{margin-left:calc(var(--laid)*-.7)}
+#melds .burraco .card+.card{margin-left:calc(var(--laid)*-.8)}
 }
 @media (min-width:641px){#hand{padding-right:130px}}
 @media (min-width:1201px){#hand{padding-left:130px}}
