@@ -5,9 +5,10 @@ import type { AnyView } from '../../views.ts';
 import { element, make, show } from '../dom.ts';
 import { back, face } from '../face.ts';
 import { rearrange } from '../rearranging.ts';
+import { renew } from '../renewing.ts';
 import { store } from '../store.ts';
 import { wonPile } from '../won.ts';
-import { choose, laying, playable } from './laying.ts';
+import { laying, playable } from './laying.ts';
 import { look } from './look.ts';
 
 const MANY = 6;
@@ -15,7 +16,7 @@ const MANY = 6;
 function renderStock({ stock }: TableView): void {
   const left = back();
   left.classList.toggle('spent', stock === 0);
-  element('stock', HTMLElement).replaceChildren(left);
+  renew(element('stock', HTMLElement), [left]);
   element('left-over', HTMLElement).textContent = stock === 0 ? 'mazzo finito' : `mazzo ${String(stock)}`;
 }
 
@@ -46,18 +47,17 @@ function renderChoice(): void {
   const { choice } = laying;
   show('choice', choice !== null);
   if (choice === null) return;
-  element('options', HTMLElement).replaceChildren(...choice.options.map((option, index) => {
+  renew(element('options', HTMLElement), choice.options.map(option => {
     const button = make('button', 'option', '');
     button.type = 'button';
     button.append(...option.map(face));
-    button.addEventListener('click', () => { choose(index); });
     return button;
   }));
 }
 
 export function renderBoard({ you }: AnyView, table: TableView): void {
   const own = you === null ? null : entry(look(table).places, you, 'player');
-  element('own-won', HTMLElement).replaceChildren(...(you === null || own === null ? [] : wonPile(you, own.won, own.swept)));
+  renew(element('own-won', HTMLElement), you === null || own === null ? [] : wonPile(you, own.won, own.swept));
   renderStock(table);
   renderLying(table);
   renderChoice();

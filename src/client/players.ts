@@ -4,6 +4,7 @@ import type { AnyTable, AnyView } from '../views.ts';
 import { send } from './channel.ts';
 import { element, make } from './dom.ts';
 import { page } from './page.ts';
+import { renew } from './renewing.ts';
 import { seatBox, seatStatus } from './seat.ts';
 
 export type Side = 'below' | 'left' | 'across' | 'right';
@@ -17,7 +18,7 @@ export function sideOf(view: AnyView, seat: number): Side {
 }
 
 function fill(id: string, view: AnyView, table: AnyTable, seats: readonly number[]): void {
-  element(id, HTMLOListElement).replaceChildren(...seats.map(index => seatBox(view, table, index)));
+  renew(element(id, HTMLOListElement), seats.map(index => seatBox(view, table, index)));
 }
 
 export function renderPlayers(view: AnyView, table: AnyTable): void {
