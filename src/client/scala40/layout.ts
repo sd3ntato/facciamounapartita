@@ -8,12 +8,21 @@ import { LIVE_EVERY } from '../channel.ts';
 import { shift } from '../motion.ts';
 import { toView } from '../perspective.ts';
 import { remember } from '../remember.ts';
+import { apart, swollen } from './packing.ts';
 import { laying } from './laying.ts';
 
 export interface Item {
   readonly key: string;
   readonly element: HTMLElement;
   readonly at: Place;
+}
+
+const PADDING = 5;
+const SCALES = [1, 0.9, 0.8, 0.7, 0.6] as const;
+
+interface Packed {
+  readonly boxes: ReadonlyMap<string, Box>;
+  readonly clear: boolean;
 }
 
 export function meldKey(index: number): string {
@@ -39,19 +48,52 @@ function glide(item: HTMLElement, seen: DOMRect | undefined, to: Box): void {
   shift(item, `translate(${String(from.x - to.x)}px, ${String(from.y - to.y)}px)`, LIVE_EVERY, 'linear', 'glide');
 }
 
+function slidingAt(key: string): Place | null {
+  return laying.sliding?.key === key ? laying.sliding.at : null;
+}
+
+function packed(items: readonly Item[], table: HTMLElement, longestFirst: boolean): Packed {
+  const { clientWidth: width, clientHeight: height } = table;
+  const taken = [island()];
+  const boxes = new Map<string, Box>();
+  let clear = true;
+  const wanted = items.map(({ key, element: item, at }) => {
+    const { offsetWidth: w, offsetHeight: h } = item;
+    const seen = toView(slidingAt(key) ?? at);
+    return { key, box: { x: seen.x * width - w / 2, y: seen.y * height - h / 2, w, h } };
+  });
+  if (longestFirst) wanted.sort((a, b) => b.box.w - a.box.w);
+  for (const { key, box } of wanted) {
+    const shown = settle(swollen(box, -PADDING), taken);
+    boxes.set(key, swollen(shown, PADDING));
+    if (slidingAt(key) !== null) continue;
+    clear &&= taken.every(other => apart(shown, other));
+    taken.push(shown);
+  }
+  return { boxes, clear };
+}
+
+function fitted(items: readonly Item[], table: HTMLElement): ReadonlyMap<string, Box> {
+  for (const scale of SCALES) {
+    table.style.setProperty('--scale', String(scale));
+    for (const longestFirst of [false, true]) {
+      const { boxes, clear } = packed(items, table, longestFirst);
+      if (clear) return boxes;
+    }
+  }
+  return packed(items, table, false).boxes;
+}
+
 export function arrange(items: readonly Item[]): void {
   const table = area();
   const before = remember(table, ':scope > [data-key]', 'key');
+  for (const { key, element: item } of items) item.dataset.key = key;
   table.replaceChildren(...items.map(item => item.element));
-  const { clientWidth: width, clientHeight: height } = table;
-  const rock = island();
-  for (const { key, element: item, at } of items) {
-    item.dataset.key = key;
-    const { offsetWidth: w, offsetHeight: h } = item;
-    const sliding = laying.sliding?.key === key ? laying.sliding.at : null;
-    const seen = toView(sliding ?? at);
-    const box = settle({ x: seen.x * width - w / 2, y: seen.y * height - h / 2, w, h }, rock);
+  const boxes = fitted(items, table);
+  for (const { key, element: item } of items) {
+    const box = boxes.get(key);
+    if (box === undefined) throw new Error(`${key} has no place on the table`);
     put(item, box);
-    if (sliding === null) glide(item, before.get(key), box);
+    if (slidingAt(key) === null) glide(item, before.get(key), box);
   }
 }
