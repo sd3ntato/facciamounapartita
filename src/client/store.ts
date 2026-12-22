@@ -29,10 +29,11 @@ export interface Store {
   lifted: number | null;
   drawn: Drawn | null;
   order: Order;
+  arranged: number[] | null;
   notice: Notice | null;
 }
 
-export const store: Store = { view: null, staged: [], keys: 0, sliding: null, lifted: null, drawn: null, order: 'suit', notice: null };
+export const store: Store = { view: null, staged: [], keys: 0, sliding: null, lifted: null, drawn: null, order: 'suit', arranged: null, notice: null };
 
 const painters: (() => void)[] = [];
 

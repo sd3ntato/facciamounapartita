@@ -30,6 +30,7 @@ export function wire(): void {
   click('leave', () => { location.assign(location.pathname); });
   click('order', () => {
     store.order = store.order === 'suit' ? 'rank' : 'suit';
+    store.arranged = null;
     changed();
   });
   click('next', () => { send({ type: 'next' }); });

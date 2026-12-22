@@ -43,6 +43,7 @@ export function receive(view: View): void {
   if (arrived?.seat === view.you) store.drawn = { card: arrived.card, moved: false };
   else if (view.table?.turn !== view.you) store.drawn = null;
   const after = landings(departures(before, view), cues(before, view));
+  if (store.view?.table?.outcome !== null && view.table?.outcome === null) store.arranged = null;
   store.view = view;
   landed(view);
   adopt();
