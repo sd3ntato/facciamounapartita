@@ -1,5 +1,4 @@
-import type { Game, Outcome, Phase, Side } from './state.ts';
-import { playerAt } from './state.ts';
+import { type Game, type Outcome, type Phase, playerAt, type Side } from './state.ts';
 
 export interface PlayerView {
   readonly cards: number;

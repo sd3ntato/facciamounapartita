@@ -37,14 +37,17 @@
       { "name": "BRISCOLA_TABLES", "class_name": "BriscolaTable" },
       { "name": "BRISCOLA_QUEUE", "class_name": "BriscolaQueue" },
       { "name": "SCOPA_TABLES", "class_name": "ScopaTable" },
-      { "name": "SCOPA_QUEUE", "class_name": "ScopaQueue" }
+      { "name": "SCOPA_QUEUE", "class_name": "ScopaQueue" },
+      { "name": "BURRACO_TABLES", "class_name": "BurracoTable" },
+      { "name": "BURRACO_QUEUE", "class_name": "BurracoQueue" }
     ]
   },
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["Table"] },
     { "tag": "v2", "new_sqlite_classes": ["Queue"] },
     { "tag": "v3", "new_sqlite_classes": ["BriscolaTable", "BriscolaQueue"] },
-    { "tag": "v4", "new_sqlite_classes": ["ScopaTable", "ScopaQueue"] }
+    { "tag": "v4", "new_sqlite_classes": ["ScopaTable", "ScopaQueue"] },
+    { "tag": "v5", "new_sqlite_classes": ["BurracoTable", "BurracoQueue"] }
   ],
   "d1_databases": [
     {

@@ -49,7 +49,7 @@ export function filled(names: string[]): Room {
 
 function wrapped(move: Lobby | Progress | Play): Move<Play> {
   switch (move.type) {
-    case 'bot': case 'dismiss': case 'size': case 'partner': case 'start': case 'next': return move;
+    case 'bot': case 'dismiss': case 'size': case 'quick': case 'partner': case 'start': case 'next': return move;
     default: return { type: 'play', play: move };
   }
 }

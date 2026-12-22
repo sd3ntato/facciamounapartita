@@ -1,11 +1,15 @@
-import { entry, present, refuse } from '../game/errors.ts';
-import { burracoOf, extendMeld, isWild, makeMeld } from './meld.ts';
+import { GameError, present, refuse } from '../game/errors.ts';
+import { burracoOf, extendMeld, isWild, makeMeld, type Meld } from './meld.ts';
 import type { Play } from './moves.ts';
 import { settle } from './score.ts';
 import { type Game, type Player, playerAt, type Side, sideAt } from './state.ts';
 
 const LEFT_IN_STOCK = 2;
 const IDLE_TURNS = 4;
+
+interface Melded {
+  readonly melds: readonly Meld[];
+}
 
 function acting(game: Game, seat: number, phase: 'draw' | 'play'): Player {
   refuse(game.phase === 'over', 'la partita è finita');
@@ -42,11 +46,11 @@ function remove(player: Player, ids: readonly number[]): void {
   player.hand = player.hand.filter(id => !ids.includes(id));
 }
 
-export function closable({ melds }: Pick<Side, 'melds'>): boolean {
+export function closable({ melds }: Melded): boolean {
   return melds.some(meld => burracoOf(meld) !== null);
 }
 
-export function stuck(hand: readonly number[], side: Side, barred: number | null): string | null {
+export function stuck(hand: readonly number[], side: Pick<Side, 'pot'> & Melded, barred: number | null): string | null {
   const [last, ...others] = hand;
   if (last === undefined) return side.pot ? 'per chiudere devi tenere una carta da scartare' : null;
   if (others.length > 0) return null;
@@ -66,7 +70,7 @@ function settled(game: Game, seat: number): void {
   const player = playerAt(game, seat);
   const side = sideAt(game, seat);
   const reason = stuck(player.hand, side, game.barred);
-  refuse(reason !== null, reason ?? '');
+  if (reason !== null) throw new GameError(reason);
   game.idle = 0;
   reach(game, player, side);
 }
@@ -112,7 +116,6 @@ function discard(game: Game, seat: number, id: number): void {
 }
 
 export function perform(game: Game, seat: number, move: Play): Game {
-  entry(game.players, seat, 'player');
   switch (move.type) {
     case 'draw': draw(game, seat); return game;
     case 'take': take(game, seat); return game;

@@ -6,7 +6,7 @@ import { countVisit, uncounted } from './counter.ts';
 import type { Env } from './env.ts';
 import { callerOf } from './requests.ts';
 
-export { BriscolaQueue, BriscolaTable, Queue, ScopaQueue, ScopaTable, Table } from './tables.ts';
+export { BriscolaQueue, BriscolaTable, BurracoQueue, BurracoTable, Queue, ScopaQueue, ScopaTable, Table } from './tables.ts';
 
 const API = '/api/';
 const TABLES = 'tables/';
@@ -43,6 +43,7 @@ function roomsOf(env: Env): Rooms[] {
   return [
     { game: 'briscola', path: `${API}briscola/`, table: code => env.BRISCOLA_TABLES.getByName(code), queue: () => env.BRISCOLA_QUEUE.getByName('queue') },
     { game: 'scopa', path: `${API}scopa/`, table: code => env.SCOPA_TABLES.getByName(code), queue: () => env.SCOPA_QUEUE.getByName('queue') },
+    { game: 'burraco', path: `${API}burraco/`, table: code => env.BURRACO_TABLES.getByName(code), queue: () => env.BURRACO_QUEUE.getByName('queue') },
     { game: 'scala40', path: API, table: code => env.TABLES.getByName(code), queue: () => env.QUEUE.getByName('queue') },
   ];
 }

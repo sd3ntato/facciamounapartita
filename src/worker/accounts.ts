@@ -7,6 +7,7 @@ const READ: Readonly<Record<GameName, string>> = {
   scala40: 'SELECT played, won, closed FROM accounts WHERE id = ?',
   briscola: 'SELECT briscola_played AS played, briscola_won AS won, NULL AS closed FROM accounts WHERE id = ?',
   scopa: 'SELECT scopa_played AS played, scopa_won AS won, NULL AS closed FROM accounts WHERE id = ?',
+  burraco: 'SELECT burraco_played AS played, burraco_won AS won, NULL AS closed FROM accounts WHERE id = ?',
 };
 
 function written(db: D1Database, game: GameName, { account, played, won, closed }: Tally): D1PreparedStatement {
@@ -14,6 +15,7 @@ function written(db: D1Database, game: GameName, { account, played, won, closed 
     case 'scala40': return db.prepare('UPDATE accounts SET played = played + ?, won = won + ?, closed = closed + ? WHERE id = ?').bind(played, won, closed, account);
     case 'briscola': return db.prepare('UPDATE accounts SET briscola_played = briscola_played + ?, briscola_won = briscola_won + ? WHERE id = ?').bind(played, won, account);
     case 'scopa': return db.prepare('UPDATE accounts SET scopa_played = scopa_played + ?, scopa_won = scopa_won + ? WHERE id = ?').bind(played, won, account);
+    case 'burraco': return db.prepare('UPDATE accounts SET burraco_played = burraco_played + ?, burraco_won = burraco_won + ? WHERE id = ?').bind(played, won, account);
   }
 }
 
