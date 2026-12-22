@@ -36,9 +36,8 @@ export function turnSpread(): void {
 }
 
 export function wireSpread(): void {
-  element('fan', HTMLElement).addEventListener('click', event => { if (event.detail < 2) close(); });
+  addEventListener('click', event => { if (open && event.detail < 2 && !event.composedPath().some(item => item instanceof Element && item.matches('#take,#pile'))) close(); });
   element('take', HTMLButtonElement).addEventListener('click', event => { if (event.detail < 2) send({ type: 'take' }); });
-  element('putback', HTMLButtonElement).addEventListener('click', close);
 }
 
 export function renderSpread(pile: readonly number[], drawing: boolean): void {
