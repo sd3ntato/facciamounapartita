@@ -25,6 +25,7 @@ button:disabled{color:#ccc;cursor:default}
 .steps{display:flex;flex-direction:column;align-items:center;gap:10px}
 #code{position:fixed;right:14px;bottom:14px;display:flex;align-items:center;gap:6px;padding:4px 12px 4px 8px;border:1px solid #ddd;border-radius:999px;background:#fff;color:#555;text-decoration:none}
 #code svg{width:16px;height:16px;fill:currentColor}
+@media (max-height:420px){#code{position:static}}
 #glyph{position:fixed;inset:0;z-index:-1;margin:auto;width:min(660px,100vw);height:auto;opacity:0;transform:scale(.9);filter:blur(4px);transition:opacity 10s ease-in,transform 10s ease-in,filter 10s ease-in;pointer-events:none}
 #glyph.shown{opacity:1;transform:none;filter:none}
 #waiting li{display:inline-block;margin-right:18px}
