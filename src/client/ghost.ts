@@ -11,8 +11,11 @@ export function raise(id: number): HTMLElement {
   return ghost;
 }
 
-export function hover(ghost: HTMLElement, x: number, y: number, before: Spot | null, now: Spot | null): void {
+export function carry(ghost: HTMLElement, x: number, y: number): void {
   ghost.style.transform = `translate(${String(x)}px, ${String(y)}px)`;
+}
+
+export function highlight(before: Spot | null, now: Spot | null): void {
   before?.element.classList.remove('over');
   now?.element.classList.add('over');
 }
