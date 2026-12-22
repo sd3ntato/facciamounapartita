@@ -1,5 +1,5 @@
 import { element } from './dom.ts';
-import { moved, ordered } from './ordering.ts';
+import { ordered, type Slot, towards } from './ordering.ts';
 import { page } from './page.ts';
 import { changed, shownTable, store } from './store.ts';
 
@@ -7,16 +7,15 @@ export function inOrder(hand: readonly number[]): number[] {
   return ordered(hand, id => page().weight(id, store.order), store.arranged);
 }
 
-function centre(shown: HTMLElement): number {
+function placed(shown: HTMLElement): Slot {
   const parent = shown.offsetParent;
   if (parent === null) throw new Error('a card of the hand is not on the screen');
-  return parent.getBoundingClientRect().left + parent.clientLeft + shown.offsetLeft + shown.offsetWidth / 2;
-}
-
-function following(id: number, x: number): number | null {
-  const others = [...element('hand', HTMLElement).querySelectorAll<HTMLElement>('.card')].filter(shown => shown.dataset.card !== String(id));
-  const next = others.find(shown => centre(shown) > x);
-  return next === undefined ? null : Number(next.dataset.card);
+  const { left, top } = parent.getBoundingClientRect();
+  return {
+    id: Number(shown.dataset.card),
+    x: left + parent.clientLeft + shown.offsetLeft + shown.offsetWidth / 2,
+    y: top + parent.clientTop + shown.offsetTop + shown.offsetHeight / 2,
+  };
 }
 
 export function arrangeAs(order: number[] | null): void {
@@ -25,11 +24,12 @@ export function arrangeAs(order: number[] | null): void {
   changed();
 }
 
-export function moveInHand(id: number, x: number): void {
+export function moveInHand(id: number, x: number, y: number): void {
   const hand = shownTable()?.hand ?? [];
   if (!hand.includes(id)) return;
+  const slots = [...element('hand', HTMLElement).querySelectorAll<HTMLElement>('.card')].map(placed);
   const now = inOrder(hand);
-  const next = moved(now, id, following(id, x));
+  const next = towards(now, id, slots, x, y);
   if (next.every((held, at) => held === now[at])) return;
   arrangeAs(next);
 }

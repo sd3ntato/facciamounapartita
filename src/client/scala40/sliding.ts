@@ -32,7 +32,7 @@ export function follow(active: Slide, event: PointerEvent, held: boolean): Place
     laying.sliding = null;
     return null;
   }
-  const box = settle({ x: active.left + event.clientX - active.x, y: active.top + event.clientY - active.y, w: item.offsetWidth, h: item.offsetHeight }, island());
+  const box = settle({ x: active.left + event.clientX - active.x, y: active.top + event.clientY - active.y, w: item.offsetWidth, h: item.offsetHeight }, [island()]);
   put(item, box);
   const at = toTable(fraction(box.x + box.w / 2, box.y + box.h / 2));
   laying.sliding = { key: active.key, at, held };
