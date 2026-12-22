@@ -24,6 +24,7 @@ export const BRISCOLA: Rules<Game, Play, TableView> = {
   over: game => game.phase === 'over',
   active: () => true,
   turn: game => (game.phase === 'play' ? game.turn : null),
+  opening: () => false,
   rest: game => (game.phase === 'taken' ? REST : null),
   proceed: collect,
   unattended: same,
