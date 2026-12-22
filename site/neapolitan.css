@@ -5,6 +5,9 @@
 .card img,.back,.fan>img{border-radius:6%/3.7%}
 #rematch{white-space:pre-line}
 #rematch:empty{display:none}
+#rematch.asked{color:#111;font-size:16px}
+#next:disabled{color:#888}
+#next.asked{background:#111;border-color:#111;color:#fff}
 .seats .won .back,#own-won .back{position:absolute;inset:0;width:auto;margin:0}
 .won .back:nth-child(2){translate:1px -2px}
 .won .back:nth-child(3){translate:2px -4px}

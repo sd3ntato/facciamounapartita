@@ -3,7 +3,7 @@ import { entry } from '../../game/errors.ts';
 import { sidesOf } from '../../game/pairing.ts';
 import type { AnyView } from '../../views.ts';
 import { element, make, show } from '../dom.ts';
-import { rematch } from '../rematch.ts';
+import { renderReplay } from '../replay.ts';
 import { namesOf, victory } from '../sides.ts';
 
 export function renderOutcome(view: AnyView, { outcome, ready }: TableView): void {
@@ -15,8 +15,7 @@ export function renderOutcome(view: AnyView, { outcome, ready }: TableView): voi
     return item;
   }));
   element('winner', HTMLParagraphElement).textContent = victory(view, outcome.winners);
-  element('next', HTMLButtonElement).textContent = 'rivincita';
-  element('rematch', HTMLParagraphElement).textContent = rematch(view, ready);
+  renderReplay(view, ready);
   show('next', view.you !== null);
   show('support', true);
 }

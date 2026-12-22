@@ -1,3 +1,5 @@
+import { callBack } from './title.ts';
+
 const FOUND_KEY = 'scala40-found';
 
 export function markFound(): void {
@@ -7,7 +9,7 @@ export function markFound(): void {
 export function announceFound(): void {
   const title = sessionStorage.getItem(FOUND_KEY);
   sessionStorage.removeItem(FOUND_KEY);
-  if (title === null || !document.hidden) return;
-  document.title = `partita trovata! · ${title}`;
-  document.addEventListener('visibilitychange', () => { document.title = title; }, { once: true });
+  if (title === null) return;
+  document.title = title;
+  callBack('partita trovata!');
 }
