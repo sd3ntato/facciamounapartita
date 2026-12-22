@@ -5,7 +5,7 @@ import type { Count } from '../../scopa/state.ts';
 import type { TableView } from '../../scopa/table.ts';
 import type { AnyView } from '../../views.ts';
 import { element, make, show } from '../dom.ts';
-import { rematch } from '../rematch.ts';
+import { renderNext, renderReplay } from '../replay.ts';
 import { namesOf, victory } from '../sides.ts';
 
 function row(label: string, cells: readonly string[]): HTMLTableRowElement {
@@ -45,8 +45,8 @@ export function renderOutcome(view: AnyView, { outcome, phase, players, ready }:
     ...lines(firsts.map(seat => entry(outcome.counts, seat, 'count')), firsts.map(seat => entry(players, seat, 'player').score)),
   );
   element('winner', HTMLParagraphElement).textContent = over ? victory(view, outcome.winners) : `si arriva a ${String(TARGET)}`;
-  element('next', HTMLButtonElement).textContent = over ? 'rivincita' : 'prossima mano';
-  element('rematch', HTMLParagraphElement).textContent = over ? rematch(view, ready) : '';
+  if (over) renderReplay(view, ready);
+  else renderNext('prossima mano');
   show('next', view.you !== null);
   show('support', over);
 }
