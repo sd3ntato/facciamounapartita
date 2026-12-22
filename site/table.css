@@ -25,6 +25,8 @@
 .tag b{font-weight:400}
 .tag span{color:#888;margin-inline-start:6px}
 .turn .tag b{font-weight:600}
+#left .tag,#right .tag{display:flex;max-height:56vh}
+#left .tag b,#right .tag b{overflow:hidden;text-overflow:ellipsis}
 #left .tag{writing-mode:vertical-rl;transform:rotate(180deg)}
 #right .tag{writing-mode:vertical-rl}
 .fan{display:flex}
