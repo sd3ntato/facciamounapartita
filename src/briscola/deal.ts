@@ -16,7 +16,7 @@ function dealt(seats: number, dealer: number): Game {
   const players = Array.from({ length: seats }, () => ({ hand: stock.splice(-HAND), won: [] }));
   const [trump] = stock;
   if (trump === undefined) throw new Error('the stock has no card to turn up');
-  return { players, dealer, turn: (dealer + 1) % seats, phase: 'play', stock, trump, trick: [] };
+  return { players, dealer, turn: (dealer + 1) % seats, phase: 'play', stock, trump, trick: [], ready: [] };
 }
 
 export function newGame(seats: number): Game {

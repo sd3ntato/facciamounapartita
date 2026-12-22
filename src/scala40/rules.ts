@@ -21,6 +21,8 @@ export const SCALA40: Rules<Game, Play, TableView> = {
   begin: newGame,
   play: perform,
   next: nextHand,
+  agree: same,
+  agreed: () => true,
   again: () => null,
   over: game => game.phase === 'over',
   active: (game, seat) => !entry(game.players, seat, 'player').out,

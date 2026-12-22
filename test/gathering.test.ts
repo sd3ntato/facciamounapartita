@@ -25,6 +25,11 @@ test('a gathered table starts at once, with the same names made different', () =
   assert.equal(room.game?.phase, 'draw');
 });
 
+test('a long name made different still fits', () => {
+  const twins = gathered(SCALA40, [{ name: 'Abcdefghijklmnop', account: null }, { name: 'Abcdefghijklmnop', account: null }], 2);
+  assert.deepEqual(twins.seats.map(seat => [seat.name, validName(seat.name)]), [['Abcdefghijklmnop', true], ['Abcdefghijklmn 2', true]]);
+});
+
 test('a waiting player whose page stopped answering is left out', () => {
   const waiting = ticket('Anna', 2, 0, null);
   assert.equal(present(waiting, 60_000), true);

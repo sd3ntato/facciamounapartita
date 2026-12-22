@@ -19,6 +19,7 @@ export interface TableView {
   readonly trick: readonly Thrown[];
   readonly taker: number | null;
   readonly outcome: Outcome | null;
+  readonly ready: readonly number[];
 }
 
 export function tableView(game: Game, seat: number | null): TableView {
@@ -33,5 +34,6 @@ export function tableView(game: Game, seat: number | null): TableView {
     trick: game.trick,
     taker: game.phase === 'taken' ? holder(game.trick, game.trump)?.seat ?? null : null,
     outcome: outcome(game),
+    ready: game.ready,
   };
 }
