@@ -16,8 +16,7 @@ function cards(): string[] {
   return [...document.querySelectorAll<HTMLElement>('#spread .card')].map(({ dataset }) => `[data-card="${dataset.card ?? ''}"]`);
 }
 
-export function openSpread(): void {
-  if (open) return;
+function unfold(): void {
   open = true;
   const from = measured('#pile > :first-child');
   changed();
@@ -31,7 +30,13 @@ function close(): void {
   for (const [card, box] of from) if (document.querySelector(`#pile ${card}`) !== null) launch(`#pile ${card}`, box, 0);
 }
 
+export function turnSpread(): void {
+  if (open) close();
+  else unfold();
+}
+
 export function wireSpread(): void {
+  element('fan', HTMLElement).addEventListener('click', event => { if (event.detail < 2) close(); });
   element('take', HTMLButtonElement).addEventListener('click', event => { if (event.detail < 2) send({ type: 'take' }); });
   element('putback', HTMLButtonElement).addEventListener('click', close);
 }

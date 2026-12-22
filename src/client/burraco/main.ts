@@ -12,11 +12,11 @@ import { look } from './look.ts';
 import { note } from './note.ts';
 import { renderOutcome } from './outcome.ts';
 import { arrive } from './receive.ts';
-import { openSpread, wireSpread } from './spread.ts';
+import { turnSpread, wireSpread } from './spread.ts';
 import { ownTable } from './tables.ts';
 import { weight } from './weight.ts';
 
-wireLaid(openSpread);
+wireLaid(turnSpread);
 wireSpread();
 openPage({
   game: 'burraco',
