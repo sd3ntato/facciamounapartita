@@ -9,7 +9,7 @@ function headline(view: View<TableView>, table: TableView): string {
   if (table.phase === 'over') return table.winner === null ? 'nessuno è rimasto in gioco' : victory(view, [table.winner]);
   const closer = table.outcome?.closer ?? null;
   if (closer !== null) return `${seatName(view, closer)} ha chiuso`;
-  return table.stock === 0 ? 'il tallone è finito' : 'nessuno può più chiudere';
+  return table.stock === 0 ? 'il mazzo è finito' : 'nessuno può più chiudere';
 }
 
 export function renderOutcome(view: View<TableView>, table: TableView): void {

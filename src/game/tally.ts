@@ -3,8 +3,11 @@ import type { Tally } from './rules.ts';
 
 export type Counts = Omit<Tally, 'account'>;
 
-interface Ending {
+interface Phased {
   readonly phase: string;
+}
+
+interface Ending {
   readonly outcome: { readonly winners: readonly number[] } | null;
 }
 
@@ -16,8 +19,15 @@ export function tallied(seats: readonly Seat[], count: (seat: number) => Counts)
   });
 }
 
-export function tallyWinners(before: Room<Ending>, after: Room<Ending>): Tally[] {
-  if (after.game?.phase !== 'over' || before.game?.phase === 'over') return [];
-  const winners = after.game.outcome?.winners ?? [];
-  return tallied(after.seats, seat => ({ played: 1, won: winners.includes(seat) ? 1 : 0, closed: 0 }));
+export function tallyOver<G extends Phased>(winnersOf: (game: G) => readonly number[]): (before: Room<G>, after: Room<G>) => Tally[] {
+  return (before, after) => {
+    if (after.game?.phase !== 'over' || before.game?.phase === 'over') return [];
+    const winners = winnersOf(after.game);
+    return tallied(after.seats, seat => ({ played: 1, won: winners.includes(seat) ? 1 : 0, closed: 0 }));
+  };
+}
+
+export function winnersOf({ outcome }: Ending): readonly number[] {
+  if (outcome === null) throw new Error('an ended game has no outcome');
+  return outcome.winners;
 }

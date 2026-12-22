@@ -1,0 +1,121 @@
+import { readFile } from 'node:fs/promises';
+import type { GameName } from '../src/game/rules.ts';
+
+interface GamePage {
+  readonly name: string;
+  readonly heading: string;
+  readonly description: string;
+  readonly art: string;
+  readonly tagline: string;
+  readonly deck: 'french' | 'neapolitan';
+  readonly cards: readonly [string, string, string];
+  readonly styles: readonly string[];
+  readonly paired: boolean;
+  readonly full: string | null;
+  readonly counts: 'list' | 'table';
+  readonly table: string;
+}
+
+const TEMPLATE = new URL('game.html', import.meta.url);
+const SHARED_STYLES = ['style.css', 'table.css', 'cards.css', 'phone.css'];
+const DECKS = { french: { folder: 'cards', size: 'width="180" height="262"' }, neapolitan: { folder: 'napoletane', size: 'width="300" height="484"' } } as const;
+const COUNTS = { list: '<ol id="scores"></ol>', table: '<table id="counts"></table>' } as const;
+
+const PAGES: Readonly<Record<GameName, GamePage>> = {
+  scala40: {
+    name: 'Scala 40',
+    heading: 'Scala 40 online gratis con amici, senza registrazione',
+    description: 'Scala 40 online gratis, senza registrazione e senza pubblicità: in 2 o in 4 con gli amici mandando il link, contro il computer o con chi cerca una partita.',
+    art: 'Carte da gioco a ventaglio e la scritta scala 40',
+    tagline: 'il gioco di carte, online, gratis e senza pubblicità: due mazzi, quattro jolly, si apre con 40 punti e a 101 si è fuori',
+    deck: 'french',
+    cards: ['QS', 'KS', 'Joker1'],
+    styles: ['laid.css'],
+    paired: false,
+    full: null,
+    counts: 'list',
+    table: `<section id="table"><section id="area"></section><section id="piles"><button id="stock" type="button"></button><button id="pile" type="button" data-drop="pile"></button></section></section>`,
+  },
+  burraco: {
+    name: 'Burraco',
+    heading: 'Burraco online gratis con amici, senza registrazione',
+    description: 'Burraco online gratis, senza registrazione e senza pubblicità: in 2 o in 4 a coppie con gli amici mandando il link, contro il computer o con chi cerca una partita.',
+    art: 'Carte da gioco a ventaglio e la scritta burraco',
+    tagline: 'il gioco di carte, online, gratis e senza pubblicità: due mazzi, jolly e pinelle, un pozzetto a testa, e per chiudere serve un burraco',
+    deck: 'french',
+    cards: ['KC', 'AC', '2C'],
+    styles: ['laid.css', 'burraco.css'],
+    paired: true,
+    full: '2005 punti',
+    counts: 'table',
+    table: `<section id="table"><section id="area"></section><section id="piles"><button id="stock" type="button"></button><button id="pile" type="button" data-drop="pile"></button><div id="pots"></div></section></section>
+<section id="spread" data-drop="pile" hidden><div id="fan"></div><p><button id="take" type="button">prendi</button> <button id="putback" type="button">rimetti</button></p></section>`,
+  },
+  briscola: {
+    name: 'Briscola',
+    heading: 'Briscola online gratis con amici, in 2 o in 4 a coppie',
+    description: 'Briscola online gratis, senza registrazione e senza pubblicità: in 2 o in 4 a coppie con gli amici mandando il link, contro il computer o con chi cerca una partita.',
+    art: 'Carte napoletane a ventaglio e la scritta briscola',
+    tagline: 'il gioco di carte, online, gratis e senza pubblicità: carte napoletane, tre in mano, vince chi supera 60 punti',
+    deck: 'neapolitan',
+    cards: ['B3', 'D1', 'C10'],
+    styles: ['neapolitan.css', 'briscola.css'],
+    paired: true,
+    full: null,
+    counts: 'list',
+    table: `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="trump"></p><p id="left-over"></p></section><section id="trick"></section></section>`,
+  },
+  scopa: {
+    name: 'Scopa',
+    heading: 'Scopa online gratis con amici, senza registrazione',
+    description: 'Scopa online gratis, senza registrazione e senza pubblicità: in 2 o in 4 a coppie con gli amici mandando il link, contro il computer o con chi cerca una partita.',
+    art: 'Carte napoletane a ventaglio e la scritta scopa',
+    tagline: 'il gioco di carte, online, gratis e senza pubblicità: carte napoletane, settebello, primiera e scope, vince chi arriva a 11',
+    deck: 'neapolitan',
+    cards: ['S7', 'D7', 'C7'],
+    styles: ['neapolitan.css', 'scopa.css'],
+    paired: true,
+    full: null,
+    counts: 'table',
+    table: `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="left-over"></p></section><section id="lying"></section><p id="cheer" hidden>scopa!</p></section>
+<section id="choice" hidden><div id="options"></div><button id="undo" type="button" class="link quiet small">annulla</button></section>`,
+  },
+};
+
+function lengths(full: string): string {
+  return `<p id="lengths"><label><input type="radio" name="length" checked><span>${full}</span></label> <label><input id="quick" type="radio" name="length"><span>una mano</span></label></p><p id="brisk" class="quiet small" hidden>con chi cerca si gioca una mano, poi c’è la rivincita</p>`;
+}
+
+function parts(game: GameName, page: GamePage): Readonly<Record<string, string>> {
+  const { folder, size } = DECKS[page.deck];
+  return {
+    game,
+    name: page.name,
+    title: page.name.toLowerCase(),
+    heading: page.heading,
+    description: page.description,
+    art: page.art,
+    tagline: page.tagline,
+    styles: [...SHARED_STYLES, ...page.styles].map(file => `<link rel="stylesheet" href="${file}">`).join('\n'),
+    fan: `<span class="fan" aria-hidden="true">${page.cards.map(card => `<img src="/${folder}/${card}.webp" alt="" ${size}>`).join('')}</span>`,
+    lengths: page.full === null ? '' : lengths(page.full),
+    pairs: page.paired ? '<p class="quiet small">in 4 si gioca a coppie</p>' : '',
+    team: `${page.paired ? '<p id="pairs" class="quiet"></p>\n' : ''}${page.full === null ? '' : '<p id="length" class="quiet"></p>\n'}`,
+    table: page.table,
+    counts: COUNTS[page.counts],
+    won: page.deck === 'neapolitan' ? '\n<div id="own-won" aria-hidden="true"></div>' : '',
+  };
+}
+
+export async function gamePages(): Promise<{ readonly file: string; readonly html: string }[]> {
+  const template = await readFile(TEMPLATE, 'utf8');
+  return (Object.keys(PAGES) as GameName[]).map(game => {
+    const filled = parts(game, PAGES[game]);
+    const html = template.replace(/\{\{(\w+)\}\}/g, (_, key: string) => {
+      const part = filled[key];
+      if (part === undefined) throw new Error(`the page of ${game} has no ${key}`);
+      return part;
+    });
+    return { file: `${game}.html`, html };
+  });
+}

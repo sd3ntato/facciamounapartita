@@ -1,6 +1,6 @@
-import { agree, agreed } from '../game/agreeing.ts';
+import { COMMON, same } from '../game/common.ts';
 import type { Rules } from '../game/rules.ts';
-import { tallyWinners } from '../game/tally.ts';
+import { tallyOver, winnersOf } from '../game/tally.ts';
 import { newGame, nextHand, rematch } from './deal.ts';
 import { decide } from './decide.ts';
 import type { Play } from './moves.ts';
@@ -11,21 +11,18 @@ import { type TableView, tableView } from './table.ts';
 const REST = 1500;
 
 export const SCOPA: Rules<Game, Play, TableView> = {
+  ...COMMON,
   begin: newGame,
   play: perform,
   next: nextHand,
-  agree,
-  agreed,
   again: rematch,
-  over: game => game.phase === 'over',
   active: () => true,
   turn: game => (game.phase === 'play' ? game.turn : null),
   opening: () => false,
   rest: game => (game.phase === 'taken' ? REST : null),
   proceed: collect,
-  unattended: game => (game.phase === 'scored' ? { ...game, phase: 'over' } : game),
-  relinquish: game => game,
+  relinquish: same,
   decide,
   table: tableView,
-  tally: tallyWinners,
+  tally: tallyOver<Game>(winnersOf),
 };

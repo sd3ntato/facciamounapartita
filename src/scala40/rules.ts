@@ -1,4 +1,4 @@
-import { agree, agreed } from '../game/agreeing.ts';
+import { COMMON, same } from '../game/common.ts';
 import type { Rules } from '../game/rules.ts';
 import { entry } from '../game/errors.ts';
 import { decide } from './bot/decide.ts';
@@ -14,24 +14,17 @@ function turn(game: Game): number | null {
   return game.phase === 'draw' || game.phase === 'play' ? game.turn : null;
 }
 
-function same(game: Game): Game {
-  return game;
-}
-
 export const SCALA40: Rules<Game, Play, TableView> = {
+  ...COMMON,
   begin: newGame,
   play: perform,
   next: nextHand,
-  agree,
-  agreed,
   again: rematch,
-  over: game => game.phase === 'over',
   active: (game, seat) => !entry(game.players, seat, 'player').out,
   turn,
   opening: game => game.phase === 'draw',
   rest: () => null,
   proceed: same,
-  unattended: game => (game.phase === 'scored' ? { ...game, phase: 'over' } : game),
   relinquish: game => (game.phase === 'play' && game.taken !== null ? undo(game, game.turn) : game),
   decide,
   table: tableView,

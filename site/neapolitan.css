@@ -1,6 +1,8 @@
-:root{--tall:1.613;--mine:calc(var(--card)*.8);--shift:0px;--card:clamp(60px,min(23vw,17vh),124px);--pile:clamp(44px,min(12vw,10vh),74px);--thrown:clamp(52px,min(17vw,13.5vh),100px)}
+:root{--tall:1.613;--mine:calc(var(--card)*.8);--card:clamp(60px,min(23vw,17vh),124px);--pile:clamp(44px,min(12vw,10vh),74px);--thrown:clamp(52px,min(17vw,13.5vh),100px)}
 #game{padding-bottom:calc(var(--card)*var(--tall) + 58px)}
-#hand{margin-bottom:0;padding-bottom:12px}
+#hand{margin-bottom:0;padding:14px 16px 12px}
+#piles{inset:auto;left:0;top:50%;transform:translateY(-50%);color:#888;font-size:12px;line-height:1.4}
+@media (max-width:820px){#piles{top:0;transform:none}}
 #hand .card+.card{margin-left:10px}
 .card img,.back,.fan>img{border-radius:6%/3.7%}
 .seats .won .back,#own-won .back{position:absolute;inset:0;width:auto;margin:0}
@@ -16,7 +18,7 @@
 #left .won,#right .won{width:calc(var(--back)*var(--tall));aspect-ratio:var(--tall)/1;bottom:calc(50% + var(--back)*1.15)}
 #left .won{left:calc(var(--half)*-1)}
 #right .won{right:calc(var(--half)*-1)}
-#own-won{position:absolute;bottom:12px;left:max(calc(var(--mine)*-.5),calc(50% - var(--shift) - var(--card)*1.5 - 34px - var(--mine)));pointer-events:none}
+#own-won{position:absolute;bottom:12px;left:max(calc(var(--mine)*-.5),calc(50% - var(--card)*1.5 - 34px - var(--mine)));pointer-events:none}
 #own-won .won{position:relative;width:var(--mine);aspect-ratio:1/var(--tall)}
 @media (prefers-reduced-motion:no-preference){#outcome{animation:shown .2s .5s backwards}}
 @keyframes shown{from{opacity:0}}
@@ -25,8 +27,6 @@
 .won .card:nth-child(2){translate:0 5px}
 .won .card:nth-child(3){translate:0 10px}
 .won .card:nth-child(n+4){translate:0 15px}
-@media (min-width:641px){#hand{padding-right:16px}}
 @media (max-width:640px){
-:root{--card:clamp(60px,min(22vw,17vh),124px);--shift:10px}
-#hand{padding-left:44px}
+:root{--card:clamp(60px,min(22vw,17vh),124px)}
 }

@@ -1,10 +1,10 @@
-import { refuse } from '../game/errors.ts';
+import { dealtOnce, nextDealer } from '../game/common.ts';
 import { card, DECK } from '../game/neapolitan.ts';
 import { shuffled } from '../game/random.ts';
 import type { Game, Player } from './state.ts';
 
 export const HAND = 3;
-const LYING = 4;
+export const LYING = 4;
 const KING = 10;
 const TOO_MANY_KINGS = 3;
 
@@ -26,10 +26,6 @@ function dealt(scores: readonly number[], dealer: number): Game {
   return { players, dealer, turn: (dealer + 1) % scores.length, phase: 'play', stock, lying, take: null, last: null, outcome: null, ready: [] };
 }
 
-function following(game: Game): number {
-  return (game.dealer + 1) % game.players.length;
-}
-
 export function newGame(seats: number): Game {
   return dealt(Array.from({ length: seats }, () => 0), seats - 1);
 }
@@ -39,11 +35,9 @@ function untouched(game: Game): boolean {
 }
 
 export function nextHand(game: Game): Game {
-  if (untouched(game)) return game;
-  refuse(game.phase !== 'scored', 'la mano non è ancora finita');
-  return dealt(game.players.map(({ score }) => score), following(game));
+  return dealtOnce(game, untouched(game), () => dealt(game.players.map(({ score }) => score), nextDealer(game)));
 }
 
 export function rematch(game: Game): Game {
-  return dealt(game.players.map(() => 0), following(game));
+  return dealt(game.players.map(() => 0), nextDealer(game));
 }

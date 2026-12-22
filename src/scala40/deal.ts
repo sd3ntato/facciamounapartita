@@ -1,5 +1,5 @@
+import { dealtOnce, nextDealer } from '../game/common.ts';
 import { DECK, isJoker } from '../game/french.ts';
-import { refuse } from '../game/errors.ts';
 import { shuffled } from '../game/random.ts';
 import type { Game, Player } from './state.ts';
 import { following } from './turns.ts';
@@ -33,12 +33,9 @@ function untouched(game: Game): boolean {
 }
 
 export function nextHand(game: Game): Game {
-  if (untouched(game)) return game;
-  refuse(game.phase !== 'scored', 'la mano non è ancora finita');
-  return dealHand(game.players, following(game.players, game.dealer));
+  return dealtOnce(game, untouched(game), () => dealHand(game.players, following(game.players, game.dealer)));
 }
 
 export function rematch(game: Game): Game {
-  const seats = game.players.length;
-  return dealHand(fresh(seats), (game.dealer + 1) % seats);
+  return dealHand(fresh(game.players.length), nextDealer(game));
 }
