@@ -1,8 +1,12 @@
-# Scala 40
+# Facciamo una partita
+
+Card games in the browser, free and with no ads: https://facciamounapartita.it
+
+## Scala 40
 
 Play Scala 40 online, free and with no ads, two or four at a table: with friends by sending them the link, against bots, or with whoever else is looking for a game.
 
-https://facciamounapartita.it
+https://facciamounapartita.it/scala40
 
 ## Rules
 
@@ -20,6 +24,10 @@ The bot (`src/bot`) plays by rules and sees only what a player in its seat sees:
 
 A hand nobody can close any more, because every meld is complete and nobody has enough cards for a new one, ends there and everyone counts their cards.
 
+## Pages
+
+`site/index.html` lists the games, and each game lives under its own path. Table links sent before the games had their own paths (`/#code`) are forwarded to `/scala40` by `src/client/hub.ts`.
+
 ## Development
 
 ```
@@ -31,6 +39,8 @@ npm run dev
 ## Cards
 
 The card faces come from Byron Knoll's [vector playing cards](https://github.com/notpeter/vector-playing-cards), released into the public domain. `node scripts/cards.ts <cards-svg folder>` renders them to `site/cards` (needs `rsvg-convert` and `cwebp`).
+
+`node scripts/icons.ts` draws the icons from `site/logogram.svg`.
 
 ## License
 

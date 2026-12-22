@@ -1,13 +1,17 @@
-# Scala 40
+# Facciamo una partita
 
-> Scala 40 online, gratis e senza pubblicità: si gioca con gli amici mandando il link, contro il computer o con chi cerca una partita, dal browser e anche dal telefono, senza scaricare nulla. In 2 o in 4. Il codice è pubblico su GitHub.
+> Giochi di carte online, gratuiti e senza pubblicità.
 
-## Regole
+## Scala 40
+
+Si gioca con gli amici mandando il link, contro il computer o con chi cerca una partita, dal browser e anche dal telefono, senza scaricare nulla. In 2 o in 4. Il codice è pubblico su GitHub.
 
 Due mazzi con quattro jolly, tredici carte a testa. Per aprire servono almeno 40 punti, e già in quel turno si possono attaccare carte alle combinazioni in tavola; l'asso vale come 1 o dopo il re; ogni combinazione ha al massimo un jolly. La carta in cima al pozzo si prende solo per usarla nello stesso turno. Si chiude scartando l'ultima carta, e chi arriva a 101 punti è fuori.
 
 ## Link
 
-- [Gioca](https://facciamounapartita.it/)
+- [Tutti i giochi](https://facciamounapartita.it/)
+- [Gioca a Scala 40](https://facciamounapartita.it/scala40)
+- [Regole della Scala 40](https://facciamounapartita.it/scala40/regole)
 - [Privacy](https://facciamounapartita.it/privacy)
 - [Codice](https://github.com/sd3ntato/scala40)
