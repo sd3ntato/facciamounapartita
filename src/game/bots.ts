@@ -30,6 +30,14 @@ export function botTurn<G, P, T>(rules: Rules<G, P, T>, room: Room<G>): number |
   return seat !== null && automatic(entry(room.seats, seat, 'seat')) ? seat : null;
 }
 
+export function followsBot<G, P, T>(rules: Rules<G, P, T>, room: Room<G>, seat: number): boolean {
+  const { game, seats } = room;
+  if (game === null || !rules.opening(game)) return false;
+  const others = seats.slice(1).map((_, step) => (seat - step - 1 + seats.length) % seats.length);
+  const before = others.find(other => rules.active(game, other));
+  return before !== undefined && automatic(entry(seats, before, 'seat'));
+}
+
 export function endWithoutPeople<G, P, T>(rules: Rules<G, P, T>, room: Room<G>): void {
   const game = room.game;
   if (game !== null && room.seats.every((held, seat) => automatic(held) || !rules.active(game, seat))) room.game = rules.unattended(game);

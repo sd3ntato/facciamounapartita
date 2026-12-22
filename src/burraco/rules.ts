@@ -22,6 +22,7 @@ export const BURRACO_RULES: Rules<Game, Play, TableView> = {
   over: game => game.phase === 'over',
   active: () => true,
   turn: game => (game.phase === 'draw' || game.phase === 'play' ? game.turn : null),
+  opening: game => game.phase === 'draw',
   rest: () => null,
   proceed: same,
   unattended: game => (game.phase === 'scored' ? { ...game, phase: 'over' } : game),
