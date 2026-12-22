@@ -18,9 +18,11 @@ export function deal(table: TableView, you: number | null): void {
   const rounds = Math.max(...hands.map(hand => hand.length));
   const step = LENGTH / (rounds * hands.length);
   const from = measured('#stock .back');
+  const first = table.discard;
+  if (first === null) throw new Error('a new hand starts with a card in the pile');
   launchAll([
     ...hands.flatMap((hand, turn) => hand.map((selector, round) => ({ selector, from, delay: (round * hands.length + turn) * step }))),
-    { selector: '#pile [data-card]', from, delay: LENGTH },
+    { selector: `#pile [data-card="${String(first)}"]`, from, delay: LENGTH },
   ]);
   for (let round = 0; round < rounds; round += 1) sound(['draw'], round * hands.length * step);
   sound(['discard'], LENGTH + FLIGHT);

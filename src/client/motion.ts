@@ -37,8 +37,13 @@ function fly(item: HTMLElement, start: string, elapsed: number): void {
   animation.currentTime = elapsed;
 }
 
+function flying(flight: Flight, now: number): boolean {
+  return now - flight.started < FLIGHT;
+}
+
 export function airborne(item: HTMLElement): boolean {
-  return flights.some(flight => item.matches(flight.selector));
+  const now = performance.now();
+  return flights.some(flight => flying(flight, now) && item.matches(flight.selector));
 }
 
 export function settleFrom(item: HTMLElement, from: DOMRect): void {
@@ -48,7 +53,7 @@ export function settleFrom(item: HTMLElement, from: DOMRect): void {
 
 export function replay(): void {
   const now = performance.now();
-  flights = flights.filter(flight => now - flight.started < FLIGHT);
+  flights = flights.filter(flight => flying(flight, now));
   for (const flight of flights) {
     const item = document.querySelector<HTMLElement>(flight.selector);
     if (item === null || item.getAnimations().some(running => running.id === FLIGHT_ID)) continue;
