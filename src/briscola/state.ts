@@ -18,4 +18,5 @@ export interface Game {
   stock: number[];
   readonly trump: number;
   trick: Thrown[];
+  ready: number[];
 }

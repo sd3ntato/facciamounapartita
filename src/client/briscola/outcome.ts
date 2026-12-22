@@ -4,10 +4,12 @@ import type { TableView } from '../../briscola/table.ts';
 import { entry } from '../../game/errors.ts';
 import type { AnyView } from '../../views.ts';
 import { element, make, show } from '../dom.ts';
+import { listed } from '../listing.ts';
+import { rematch } from './rematch.ts';
 import { seatName } from '../seat.ts';
 
 function together(view: AnyView, seats: readonly number[]): string {
-  return seats.map(seat => seatName(view, seat)).join(' e ');
+  return listed(seats.map(seat => seatName(view, seat)));
 }
 
 function sides(view: AnyView): number[][] {
@@ -20,7 +22,7 @@ function headline(view: AnyView, { winners }: Outcome): string {
   return `${winners.length === 1 ? 'ha' : 'hanno'} vinto ${together(view, winners)}`;
 }
 
-export function renderOutcome(view: AnyView, { outcome }: TableView): void {
+export function renderOutcome(view: AnyView, { outcome, ready }: TableView): void {
   show('outcome', outcome !== null);
   if (outcome === null) return;
   element('scores', HTMLOListElement).replaceChildren(...sides(view).map(seats => {
@@ -30,6 +32,7 @@ export function renderOutcome(view: AnyView, { outcome }: TableView): void {
   }));
   element('winner', HTMLParagraphElement).textContent = headline(view, outcome);
   element('next', HTMLButtonElement).textContent = 'rivincita';
+  element('rematch', HTMLParagraphElement).textContent = rematch(view, ready);
   show('next', view.you !== null);
   show('support', true);
 }

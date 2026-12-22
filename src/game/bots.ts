@@ -1,11 +1,17 @@
 import { entry, present, refuse } from './errors.ts';
+import { LONGEST_NAME } from './naming.ts';
 import { automatic, MAX_SEATS, type Room } from './room.ts';
 import type { Rules } from './rules.ts';
 import { admit, welcoming } from './seats.ts';
 
+function numbered(name: string, number: number): string {
+  const suffix = ` ${String(number)}`;
+  return `${name.slice(0, LONGEST_NAME - suffix.length).trimEnd()}${suffix}`;
+}
+
 export function freeName(room: Room<unknown>, wanted: string): string {
   const taken = new Set(room.seats.map(seat => seat.name.toLowerCase()));
-  const names = [wanted, ...Array.from({ length: MAX_SEATS }, (_, index) => `${wanted} ${String(index + 2)}`)];
+  const names = [wanted, ...Array.from({ length: MAX_SEATS }, (_, index) => numbered(wanted, index + 2))];
   return present(names.find(name => !taken.has(name.toLowerCase())), 'il tavolo è pieno');
 }
 

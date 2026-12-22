@@ -21,7 +21,7 @@ function card(rank: number, suit: number): number {
 }
 
 function game(hands: number[][], stock: number[], trump: number): Game {
-  return { players: hands.map(hand => ({ hand, won: [] })), dealer: hands.length - 1, turn: 0, phase: 'play', stock, trump, trick: [] };
+  return { players: hands.map(hand => ({ hand, won: [] })), dealer: hands.length - 1, turn: 0, phase: 'play', stock, trump, trick: [], ready: [] };
 }
 
 function room(names: string[]): Room<Game> {
@@ -124,7 +124,7 @@ test('the view hides the other hands and what is in the stock', () => {
   const hidden = [...entry(start.players, 1, 'player').hand, ...start.stock.slice(1)];
   const shown = [...seen.hand ?? [], seen.trump];
   assert.equal(hidden.some(id => shown.includes(id)), false);
-  assert.deepEqual(Object.keys(seen).sort(), ['game', 'hand', 'outcome', 'phase', 'players', 'stock', 'taker', 'trick', 'trump', 'turn']);
+  assert.deepEqual(Object.keys(seen).sort(), ['game', 'hand', 'outcome', 'phase', 'players', 'ready', 'stock', 'taker', 'trick', 'trump', 'turn']);
 });
 
 test('the bot beats who plays at random, alone and in pairs', () => {
@@ -151,6 +151,8 @@ test('a rematch starts at once from the next player, or from the lobby when some
   assert.equal(table.game?.turn, 0);
   apply(BRISCOLA, table, 0, { type: 'next' }, () => true);
   table.game = finished([[1], [2]]);
+  apply(BRISCOLA, table, 0, { type: 'next' }, () => true);
+  assert.deepEqual([table.game.phase, table.game.ready], ['over', [0]]);
   apply(BRISCOLA, table, 1, { type: 'next' }, () => true);
   assert.deepEqual([table.game.phase, table.game.dealer, table.game.turn], ['play', 0, 1]);
   apply(BRISCOLA, table, 0, { type: 'next' }, () => true);
@@ -160,6 +162,16 @@ test('a rematch starts at once from the next player, or from the lobby when some
   apply(BRISCOLA, table, 0, { type: 'next' }, seat => seat === 0);
   assert.deepEqual([table.game, table.seats.map(({ name }) => name)], [null, ['Anna']]);
   assert.equal(rematch({ ...finished([[1], [2], [3]]), dealer: 1 }).turn, 0);
+});
+
+test('a rematch waits for the people at the table, not for bots or who left', () => {
+  const table = room(['Anna', 'Bea', 'Ciro']);
+  apply(BRISCOLA, table, 0, { type: 'bot' }, () => true);
+  table.game = finished([[1], [2], [3], [4]]);
+  apply(BRISCOLA, table, 0, { type: 'next' }, seat => seat < 2);
+  assert.equal(table.game.phase, 'over');
+  apply(BRISCOLA, table, 1, { type: 'next' }, seat => seat < 2);
+  assert.deepEqual([table.game, table.seats.length], [null, 3]);
 });
 
 test('partners are chosen in the lobby by moving a seat, once there are four', () => {

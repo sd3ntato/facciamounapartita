@@ -15,6 +15,8 @@ export const BRISCOLA: Rules<Game, Play, TableView> = {
   begin: newGame,
   play: perform,
   next,
+  agree: (game, seat) => ({ ...game, ready: [...game.ready.filter(other => other !== seat), seat] }),
+  agreed: (game, seat) => game.ready.includes(seat),
   again: rematch,
   over: game => game.phase === 'over',
   active: () => true,

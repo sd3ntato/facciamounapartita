@@ -2,7 +2,7 @@ import type { Move, Seating } from '../protocol.ts';
 import { addBot, dismissBot, endWithoutPeople } from './bots.ts';
 import { uncover } from './covering.ts';
 import { entry, present, refuse } from './errors.ts';
-import { type Held, MIN_PLAYERS, type Room } from './room.ts';
+import { automatic, type Held, MIN_PLAYERS, type Room } from './room.ts';
 import type { Rules } from './rules.ts';
 import { claim, join, partner, resize, resume, vacate } from './seats.ts';
 
@@ -27,10 +27,15 @@ export function start<G, P, T>(rules: Rules<G, P, T>, room: Room<G>): void {
   room.game = rules.begin(room.seats.length);
 }
 
-function next<G, P, T>(rules: Rules<G, P, T>, room: Room<G>, held: Held): void {
+function next<G, P, T>(rules: Rules<G, P, T>, room: Room<G>, seat: number, held: Held): void {
   const game = present(room.game, 'la partita non è ancora iniziata');
   if (!rules.over(game)) {
     room.game = rules.next(game);
+    return;
+  }
+  const agreed = rules.agree(game, seat);
+  if (room.seats.some((other, index) => !automatic(other) && held(index) && !rules.agreed(agreed, index))) {
+    room.game = agreed;
     return;
   }
   const seats = room.seats.length;
@@ -47,7 +52,7 @@ export function apply<G, P, T>(rules: Rules<G, P, T>, draft: Room<G>, seat: numb
     case 'size': resize(draft, move.size); return;
     case 'partner': partner(draft, mover, move.name); return;
     case 'start': start(rules, draft); break;
-    case 'next': next(rules, draft, held); break;
+    case 'next': next(rules, draft, mover, held); break;
     case 'play': draft.game = rules.play(present(draft.game, 'la partita non è ancora iniziata'), mover, move.play);
   }
   endWithoutPeople(rules, draft);

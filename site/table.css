@@ -13,6 +13,8 @@
 #across{top:0}
 #below{bottom:0}
 #left,#right{top:50%;transform:translateY(-50%);flex-direction:column}
+@media (max-height:600px){#left,#right{top:36%}}
+@media (max-height:400px){#left,#right{top:30%}}
 #left{left:0}
 #right{right:0}
 .seat{display:flex;align-items:center;gap:8px}
@@ -23,6 +25,8 @@
 .tag b{font-weight:400}
 .tag span{color:#888;margin-inline-start:6px}
 .turn .tag b{font-weight:600}
+#left .tag,#right .tag{display:flex;max-height:56vh}
+#left .tag b,#right .tag b{overflow:hidden;text-overflow:ellipsis}
 #left .tag{writing-mode:vertical-rl;transform:rotate(180deg)}
 #right .tag{writing-mode:vertical-rl}
 .fan{display:flex}

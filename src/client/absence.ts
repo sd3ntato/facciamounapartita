@@ -2,6 +2,7 @@ import { entry } from '../game/errors.ts';
 import type { AnyView } from '../views.ts';
 import { send } from './channel.ts';
 import { element } from './dom.ts';
+import { listed } from './listing.ts';
 import { page } from './page.ts';
 import { store } from './store.ts';
 
@@ -18,10 +19,9 @@ function absent(view: AnyView | null): number[] {
 
 function message(view: AnyView, gone: readonly number[]): string {
   const names = view.seats.filter((_, index) => gone.includes(index)).map(seat => seat.name);
-  const listed = names.length === 1 ? names.join('') : `${names.slice(0, -1).join(', ')} e ${names.slice(-1).join('')}`;
   return names.length === 1
-    ? `${listed} ha lasciato il tavolo: la partita aspetta che torni.`
-    : `${listed} hanno lasciato il tavolo: la partita aspetta che tornino.`;
+    ? `${listed(names)} ha lasciato il tavolo: la partita aspetta che torni.`
+    : `${listed(names)} hanno lasciato il tavolo: la partita aspetta che tornino.`;
 }
 
 function reveal(fresh: readonly number[]): void {
