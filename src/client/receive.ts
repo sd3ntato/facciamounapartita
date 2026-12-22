@@ -6,6 +6,7 @@ import { previous } from './continuity.ts';
 import { cues } from './cues.ts';
 import { departures } from './departure.ts';
 import { landings } from './departing.ts';
+import { sameHand } from './hands.ts';
 import { land } from './landing.ts';
 import { groupKey, meldKey, placeOf } from './layout.ts';
 import { refreshAccount } from './signin.ts';
@@ -43,7 +44,8 @@ export function receive(view: View): void {
   if (arrived?.seat === view.you) store.drawn = { card: arrived.card, moved: false };
   else if (view.table?.turn !== view.you) store.drawn = null;
   const after = landings(departures(before, view), cues(before, view));
-  if (store.view?.table?.outcome !== null && view.table?.outcome === null) store.arranged = null;
+  const held = store.view?.table ?? null;
+  if (held === null || view.table === null || !sameHand(held, view.table)) store.arranged = null;
   store.view = view;
   landed(view);
   adopt();
