@@ -184,7 +184,7 @@ test('games between bots are made of legal moves and reach an end', () => {
 });
 
 test('a bot left with wild cards only draws, instead of swapping them with the pile', () => {
-  const now: Game = { ...game([JOKER, card(2, SPADES)], true, []), phase: 'draw', pile: [OTHER_JOKER] };
+  const now: Game = { ...game([JOKER, card(2, SPADES)], true, []), phase: 'draw', pile: [OTHER_JOKER], stock: DECK.slice(0, 40).map(({ id }) => id) };
   assert.deepEqual(decide(tableView(now, 0), 0), { type: 'draw' });
   assert.deepEqual(decide(tableView({ ...now, players: [{ hand: [JOKER, card(9, SPADES)] }, ...now.players.slice(1)] }, 0), 0), { type: 'take' });
 });
