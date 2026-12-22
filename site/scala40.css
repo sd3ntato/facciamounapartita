@@ -1,8 +1,8 @@
 @media (max-width:640px) and (min-height:560px){
-:root{--card:clamp(62px,min(19.5vw,11.5vh),96px);--small:clamp(40px,11vw,60px)}
-#game{padding-top:calc(var(--half) + 48px);padding-bottom:calc(var(--card)*var(--tall) + 60px)}
+:root{--small:clamp(40px,11vw,60px)}
+#game{padding-top:calc(var(--half) + 48px)}
 #game:has(#left:empty):has(#right:empty){padding-left:6px;padding-right:6px}
-#hand{margin-bottom:0;padding:14px 12px 12px}
+#hand{padding-left:12px;padding-right:12px}
 #bar{padding-right:16px}
 #game:not([hidden])~#corner{flex-direction:row;top:10px;right:10px;bottom:auto}
 #across{left:36%}
