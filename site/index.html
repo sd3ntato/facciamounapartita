@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; connect-src 'self' https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>Scala 40 – gioca online con gli amici</title>
-<meta name="description" content="Scala 40 gratis online: gioca con gli amici mandando il link, contro il computer o con chi cerca una partita.">
+<meta name="description" content="Scala 40 online gratis e senza pubblicità: gioca con gli amici mandando il link, contro il computer o con chi cerca una partita. Il codice è pubblico su GitHub.">
+<link rel="canonical" href="https://facciamounapartita.it/">
 <meta name="google-site-verification" content="eNxUn5bImkXpbhLeAKM2wArkxlOI5FvhY0BYW-qdft4">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Scala 40","url":"https://scala40.sd3ntato.workers.dev/","description":"Scala 40 online gratis: giochi con gli amici mandando il link, contro il computer o con chi cerca una partita.","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"it","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Scala 40","url":"https://facciamounapartita.it/","description":"Scala 40 online gratis e senza pubblicità: giochi con gli amici mandando il link, contro il computer o con chi cerca una partita. Il codice è pubblico su GitHub.","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"it","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="table.css">
 <link rel="stylesheet" href="cards.css">
@@ -16,11 +17,12 @@
 <p id="account" class="quiet small"><button id="signin" type="button">accedi con Google</button><span id="gsi" hidden></span><span id="who"></span> <button id="signout" type="button" class="link" hidden>esci</button></p>
 <main id="home">
 <h1 id="title">scala 40</h1>
-<p>il gioco di carte, online e gratis: due mazzi, quattro jolly, si apre con 40 punti e a 101 si è fuori</p>
+<p>il gioco di carte, online, gratis e senza pubblicità: due mazzi, quattro jolly, si apre con 40 punti e a 101 si è fuori</p>
 <section id="modes" class="steps"><p class="quiet">gioca con</p><p><button id="friends" type="button">amici</button> <button id="ai" type="button">ai</button> <button id="search" type="button">cerca un avversario</button></p><p><button id="return" type="button" hidden>torna al tavolo</button></p></section>
 <form id="sizes" class="steps" hidden><button id="back" type="button" class="link quiet">← indietro</button><input id="player" type="text" maxlength="16" placeholder="il tuo nome" autocomplete="nickname" required><p class="quiet">in quanti</p><p><button type="button" class="size" value="2">2</button> <button type="button" class="size" value="4">4</button></p></form>
 <section id="searching" class="steps" hidden><button id="stop" type="button" class="link quiet">← indietro</button><p id="searched" role="status"></p></section>
 <p class="quiet small">niente cookie, accesso con Google facoltativo · <a href="/privacy">privacy</a></p>
+<a id="code" class="small" href="https://github.com/sd3ntato/scala40"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>il codice è su GitHub</a>
 <img id="glyph" src="logogram.svg" alt="" width="320" height="320">
 </main>
 <main id="lobby" hidden>
