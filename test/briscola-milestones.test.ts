@@ -1,0 +1,19 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { newGame } from '../src/briscola/deal.ts';
+import { type TableView, tableView } from '../src/briscola/table.ts';
+import { reached } from '../src/client/briscola/milestones.ts';
+import type { AnyView } from '../src/views.ts';
+
+const TABLE = tableView(newGame(2), 0);
+
+function finished(winners: number[]): TableView {
+  return { ...TABLE, phase: 'over', outcome: { points: [60, 60], winners } };
+}
+
+test('the end of a game tells its result, and a rematch counts as a game started', () => {
+  const view: AnyView = { you: 0, size: 2, seats: [{ name: 'Anna', online: true, bot: false }, { name: 'Bot', online: true, bot: true }], table: TABLE };
+  for (const [winners, detail] of [[[0], 'vinta'], [[1], 'persa'], [[], 'pari']] as const) assert.deepEqual(reached(TABLE, finished([...winners]), view), [{ kind: 'over', detail }]);
+  assert.deepEqual(reached(finished([0]), TABLE, view), [{ kind: 'started', detail: '1 persone, 1 bot' }]);
+  assert.deepEqual([reached(TABLE, TABLE, view), reached(finished([0]), finished([0]), view)], [[], []]);
+});

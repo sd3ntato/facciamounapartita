@@ -16,7 +16,7 @@
 #trick .left{left:calc(var(--thrown)*-1.1)}
 #trick .right{left:calc(var(--thrown)*1.1)}
 #trick .beaten{opacity:.5}
-@media (max-width:640px){
+@media (max-width:820px){
 #piles{top:0;transform:none}
 #across{left:58%}
 }
@@ -27,3 +27,4 @@
 #trick .left{left:calc(var(--thrown)*-1.68)}
 #trick .right{left:calc(var(--thrown)*1.68)}
 }
+@media (max-height:480px) and (min-width:480px) and (max-width:600px){#trick{left:60%}}

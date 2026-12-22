@@ -6,7 +6,7 @@ export interface Milestone {
   readonly detail: string;
 }
 
-function company(view: AnyView): string {
+export function company(view: AnyView): string {
   const bots = view.seats.filter(seat => seat.bot).length;
   return `${String(view.seats.length - bots)} persone, ${String(bots)} bot`;
 }

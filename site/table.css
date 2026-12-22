@@ -28,6 +28,8 @@
 .fan{display:flex}
 .fan .back{width:var(--back)}
 .fan .back+.back{margin-left:calc(var(--back)*-.75)}
+#across .fan,#below .fan{min-height:calc(var(--back)*var(--tall))}
+#left .fan,#right .fan{min-width:calc(var(--back)*var(--tall))}
 #across .fan{margin-top:calc(var(--half)*-1)}
 #below .fan{margin-bottom:calc(var(--half)*-1)}
 #left .fan,#right .fan{flex-direction:column}
