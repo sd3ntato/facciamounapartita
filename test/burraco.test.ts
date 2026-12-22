@@ -75,7 +75,7 @@ test('the ace goes below the two or above the king, never both', () => {
 test('a wild card gives way to the card it stands for, and moves on', () => {
   const run = meld([card(5, HEARTS), JOKER, card(7, HEARTS)]);
   const filled = extendMeld(run, [card(6, HEARTS)]);
-  assert.deepEqual(filled?.cards, [JOKER, card(5, HEARTS), card(6, HEARTS), card(7, HEARTS)]);
+  assert.deepEqual(filled?.cards, [card(5, HEARTS), card(6, HEARTS), card(7, HEARTS), JOKER]);
   const low = meld([card(2, HEARTS), card(5, HEARTS), card(6, HEARTS)]);
   const cleaned = extendMeld(low, [card(4, HEARTS), card(3, HEARTS)]);
   assert.ok(cleaned);

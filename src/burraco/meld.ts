@@ -58,7 +58,7 @@ function makeRun(ids: readonly number[]): RunMeld | null {
   if (first === undefined) return null;
   const starts = Array.from({ length: Math.max(HIGH_ACE - ids.length + 1, 0) }, (_, index) => ACE + index);
   const runs = starts.map(start => runFrom(start, ids, first.suit)).filter(run => run !== null);
-  return runs.find(run => wildOf(run) === null) ?? runs[0] ?? null;
+  return runs.find(run => wildOf(run) === null) ?? runs.at(-1) ?? null;
 }
 
 export function makeMeld(ids: readonly number[]): Meld | null {
