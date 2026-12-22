@@ -7,7 +7,7 @@ await cp('site', 'dist', { recursive: true });
 await mkdir('dist/pointers');
 await Promise.all(POINTER_COLORS.map(async (color, seat) => { await writeFile(`dist/${pointerFile(seat)}`, pointerSvg(color)); }));
 await build({
-  entryPoints: { app: 'src/client/main.ts', hub: 'src/client/hub.ts' },
+  entryPoints: { app: 'src/client/main.ts', pages: 'src/client/pages.ts' },
   outdir: 'dist',
   bundle: true,
   minify: true,

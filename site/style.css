@@ -15,7 +15,7 @@ button:disabled{color:#ccc;cursor:default}
 #gsi.pending{position:absolute;opacity:0;pointer-events:none}
 .link{padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline}
 .quiet a{color:inherit}
-#sit{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#sit{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:center}
 #sit .small{flex-basis:100%}
 .page{max-width:640px;gap:6px}
 .page h2{font-weight:400;font-size:16px;margin:18px 0 0}
@@ -38,7 +38,10 @@ button:disabled{color:#ccc;cursor:default}
 @media (max-height:480px){#code{position:static}}
 #glyph{position:fixed;inset:0;z-index:-1;margin:auto;width:min(660px,100vw);height:auto;opacity:0;transform:scale(.9);filter:blur(4px);transition:opacity 10s ease-in,transform 10s ease-in,filter 10s ease-in;pointer-events:none}
 #glyph.shown{opacity:1;transform:none;filter:none}
-#waiting li{display:inline-block;margin-right:18px}
+#lobby{margin-top:auto;align-items:center;text-align:center}
+#note{margin-bottom:auto}
+#lobby[hidden]~#note{margin-top:auto}
+#waiting{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px}
 #waiting .link{color:#aaa}
 .offline,.out{opacity:.45}
 .icon{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;border-radius:50%;background:#fff}

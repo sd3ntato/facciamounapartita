@@ -1,0 +1,123 @@
+import { COUNTER, type Device, type Happening, type Kind, LONGEST_DETAIL } from '../visiting.ts';
+import { tableCode } from './link.ts';
+
+const IDLE = 30_000;
+const SECOND = 1000;
+const PHONE = 600;
+
+interface Visit {
+  readonly view: string;
+  seconds: number;
+  depth: number;
+}
+
+let visit: Visit | null = null;
+let touched = 0;
+let paused = '';
+const failures = new Set<string>();
+
+function deviceKind(): Device {
+  if (matchMedia('(pointer: fine)').matches) return 'computer';
+  return Math.min(screen.width, screen.height) < PHONE ? 'telefono' : 'tablet';
+}
+
+function page(): string {
+  return `${location.pathname}${tableCode() === null ? '' : '#'}`;
+}
+
+function send(kind: Kind, detail: string, value: number): void {
+  if (visit === null) return;
+  const happening: Happening = { view: visit.view, page: page(), device: deviceKind(), kind, detail: detail.replace(/\s+/gu, ' ').trim().slice(0, LONGEST_DETAIL), value };
+  if (!navigator.sendBeacon(COUNTER, JSON.stringify(happening))) console.error('the visit was not sent', kind);
+}
+
+export function tell(kind: Kind, detail: string): void {
+  send(kind, detail, 0);
+}
+
+function reach(): void {
+  touched = performance.now();
+  if (visit !== null) visit.depth = Math.max(visit.depth, Math.min(100, Math.round((scrollY + innerHeight) / document.documentElement.scrollHeight * 100)));
+}
+
+function begin(view: string, seconds: number, kind: Kind, detail: string): void {
+  visit = { view, seconds, depth: 0 };
+  reach();
+  tell(kind, detail);
+}
+
+function carried(): Visit | null {
+  const state: unknown = history.state;
+  if (typeof state !== 'object' || state === null || !('visit' in state)) return null;
+  history.replaceState(null, '');
+  return state.visit as Visit;
+}
+
+export function carryVisit(): void {
+  if (visit !== null) history.replaceState({ visit }, '');
+}
+
+function arrive(): void {
+  const view = crypto.randomUUID();
+  const [navigation] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
+  if (navigation === undefined) throw new Error('the browser does not tell how the page was opened');
+  if (navigation.type !== 'navigate') {
+    begin(view, 0, 'returned', navigation.type);
+    return;
+  }
+  if (document.referrer === '') {
+    begin(view, 0, 'entered', matchMedia('(display-mode: standalone)').matches ? 'app' : '');
+    return;
+  }
+  const from = new URL(document.referrer);
+  if (from.origin === location.origin) begin(view, 0, 'moved', from.pathname);
+  else begin(view, 0, 'entered', from.hostname);
+}
+
+function pause(): void {
+  if (visit === null) return;
+  const state = `${visit.view} ${String(visit.seconds)} ${String(visit.depth)}`;
+  if (paused === state) return;
+  paused = state;
+  send('seconds', '', visit.seconds);
+  send('depth', '', visit.depth);
+}
+
+function clicked({ target }: MouseEvent): void {
+  if (!(target instanceof Element) || target.closest('#table, #hand') !== null) return;
+  const pressed = target.closest('a, button');
+  if (pressed === null) return;
+  const label = pressed.getAttribute('id') ?? pressed.getAttribute('href') ?? pressed.textContent;
+  tell('click', label);
+}
+
+function failed(message: string): void {
+  if (failures.has(message)) return;
+  failures.add(message);
+  tell('error', message);
+}
+
+function touch(): void {
+  touched = performance.now();
+}
+
+function watch(): void {
+  setInterval(() => { if (visit !== null && !document.hidden && performance.now() - touched < IDLE) visit.seconds += 1; }, SECOND);
+  addEventListener('scroll', reach, { passive: true });
+  for (const kind of ['pointerdown', 'pointermove', 'keydown'] as const) addEventListener(kind, touch, { passive: true });
+  addEventListener('click', clicked, { capture: true });
+  addEventListener('pagehide', pause);
+  addEventListener('pageshow', ({ persisted }) => { if (persisted) begin(crypto.randomUUID(), 0, 'returned', 'back_forward'); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+  addEventListener('appinstalled', () => { tell('installed', ''); });
+  addEventListener('error', ({ message }) => { failed(message); });
+  addEventListener('unhandledrejection', ({ reason }) => { failed(String(reason)); });
+}
+
+export function wireVisits(): void {
+  watch();
+  const before = carried();
+  if (before !== null) begin(before.view, before.seconds, 'moved', location.pathname);
+  else if (document.hidden) document.addEventListener('visibilitychange', arrive, { once: true });
+  else arrive();
+}

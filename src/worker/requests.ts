@@ -16,12 +16,15 @@ export class Refused extends Error {
   }
 }
 
-export async function credentialOf(request: Request): Promise<string> {
+export async function bodyOf(request: Request): Promise<unknown> {
   const length = request.headers.get('Content-Length');
   if (length === null) throw new Refused(411, 'length required');
   if (!(Number(length) <= MAX_BODY)) throw new Refused(413, 'request too large');
-  const body = parsed(await request.text(), () => new Refused(400, 'malformed request'));
-  return jwt(record(body).credential);
+  return parsed(await request.text(), () => new Refused(400, 'malformed request'));
+}
+
+export async function credentialOf(request: Request): Promise<string> {
+  return jwt(record(await bodyOf(request)).credential);
 }
 
 export function networkOf(address: string): string {

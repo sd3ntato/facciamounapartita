@@ -5,6 +5,7 @@ import { element } from './dom.ts';
 import { markFound } from './found.ts';
 import { openTable, queueUrl } from './link.ts';
 import { savedGrant, saveSeat } from './memory.ts';
+import { tell } from './visits.ts';
 
 const RETRY = 3000;
 
@@ -14,12 +15,13 @@ function say(text: string): void {
   element('searched', HTMLParagraphElement).textContent = text;
 }
 
-function heard(message: QueueMessage): void {
+function heard(message: QueueMessage, size: Size): void {
   if (message.type === 'waiting') say(`cerco giocatori: ${String(message.here)} di ${String(message.size)}`);
   if (message.type === 'error') say(message.message);
   if (message.type !== 'matched') return;
   socket = null;
   saveSeat(message.code, message.token);
+  tell('found', String(size));
   markFound();
   openTable(message.code);
 }
@@ -35,7 +37,7 @@ export function search(name: string, size: Size): void {
   });
   opened.addEventListener('message', event => {
     const text = String(event.data);
-    if (text !== PONG) heard(JSON.parse(text) as QueueMessage);
+    if (text !== PONG) heard(JSON.parse(text) as QueueMessage, size);
   });
   opened.addEventListener('close', () => {
     if (socket !== opened) return;

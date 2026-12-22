@@ -11,8 +11,10 @@ import { landings } from './departing.ts';
 import { sameHand } from './hands.ts';
 import { land } from './landing.ts';
 import { groupKey, meldKey, placeOf } from './layout.ts';
+import { milestones } from './milestones.ts';
 import { refreshAccount } from './signin.ts';
 import { changed, mine, type Notice, store } from './store.ts';
+import { tell } from './visits.ts';
 
 function adopt(): void {
   const own = mine() ? store.view?.table?.draft ?? [] : [];
@@ -39,6 +41,7 @@ function outdated(notice: Notice, before: View | null, after: View): boolean {
 
 export function receive(view: View): void {
   noticeAbsence(store.view, view);
+  for (const { kind, detail } of milestones(store.view, view)) tell(kind, detail);
   if (store.notice !== null && outdated(store.notice, store.view, view)) store.notice = null;
   if (view.table === null && store.view !== null && store.view.table !== null) refreshAccount();
   const before = previous(store.view);

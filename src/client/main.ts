@@ -15,8 +15,13 @@ import { wireAccount } from './signin.ts';
 import { wireSlide } from './slide.ts';
 import { wireSound } from './sounds.ts';
 import { changed, onChange } from './store.ts';
+import { carryVisit, wireVisits } from './visits.ts';
 
-addEventListener('hashchange', () => { location.reload(); });
+wireVisits();
+addEventListener('hashchange', () => {
+  carryVisit();
+  location.reload();
+});
 addEventListener('resize', changed);
 onChange(paint);
 onChange(replay);

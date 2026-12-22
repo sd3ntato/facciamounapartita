@@ -3,6 +3,7 @@ import { send } from './channel.ts';
 import { forgetGrant, saveGrant, stillSaved } from './memory.ts';
 import { grantOf, statsOf } from './shapes.ts';
 import { store } from './store.ts';
+import { tell } from './visits.ts';
 
 async function body(response: Response): Promise<unknown> {
   if (!response.ok) throw new Error(`${response.url} answered ${String(response.status)}: ${await response.text()}`);
@@ -13,6 +14,7 @@ export async function signIn(credential: string): Promise<void> {
   const response = await fetch('/api/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ credential }) });
   const grant = grantOf(await body(response));
   saveGrant(grant);
+  tell('signed', '');
   if (store.view !== null) send({ type: 'resume', token: null, session: grant.session });
 }
 
