@@ -1,16 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { DECK } from '../src/briscola/cards.ts';
+import { DECK } from '../src/game/neapolitan.ts';
 import { decide } from '../src/briscola/decide.ts';
 import { newGame, rematch } from '../src/briscola/deal.ts';
 import { collect, holder, perform } from '../src/briscola/play.ts';
 import { BRISCOLA } from '../src/briscola/rules.ts';
-import { allied, outcome } from '../src/briscola/score.ts';
+import { outcome } from '../src/briscola/score.ts';
 import type { Game } from '../src/briscola/state.ts';
 import { tableView } from '../src/briscola/table.ts';
 import { botTurn } from '../src/game/bots.ts';
 import { apply, sit } from '../src/game/command.ts';
 import { cover } from '../src/game/covering.ts';
+import { allied } from '../src/game/pairing.ts';
 import type { Room } from '../src/game/room.ts';
 import { entry } from '../src/game/errors.ts';
 

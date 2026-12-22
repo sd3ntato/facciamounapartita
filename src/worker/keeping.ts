@@ -5,7 +5,6 @@ import type { Rules } from '../game/rules.ts';
 const KEY = 'room';
 const IDLE = 7 * 24 * 60 * 60 * 1000;
 const PACE = 900;
-const REST = 2000;
 
 export function emptyRoom<G>(): Room<G> {
   return { size: MAX_SEATS, seats: [], game: null };
@@ -18,8 +17,8 @@ export async function load<G>(storage: DurableObjectStorage): Promise<Room<G>> {
 }
 
 function pause<G, P, T>(rules: Rules<G, P, T>, room: Room<G>): number | null {
-  if (room.game !== null && rules.resting(room.game)) return REST;
-  return botTurn(rules, room) === null ? null : PACE;
+  const rest = room.game === null ? null : rules.rest(room.game);
+  return rest ?? (botTurn(rules, room) === null ? null : PACE);
 }
 
 export async function schedule<G, P, T>(rules: Rules<G, P, T>, storage: DurableObjectStorage, room: Room<G>): Promise<void> {

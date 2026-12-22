@@ -36,7 +36,7 @@ function landed(view: View<TableView>): void {
 
 function handOut(table: TableView, you: number | null): void {
   if (table.discard === null) throw new Error('a new hand starts with a card in the pile');
-  deal(table, you, `#pile [data-card="${String(table.discard)}"]`, DEAL);
+  deal(table, you, [`#pile [data-card="${String(table.discard)}"]`], DEAL, 0);
 }
 
 export function arrive(shown: AnyView, last: AnyView | null, continuous: AnyView | null): () => void {

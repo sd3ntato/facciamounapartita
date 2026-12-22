@@ -3,5 +3,5 @@
   "compilerOptions": {
     "lib": ["es2022", "dom", "dom.iterable"]
   },
-  "include": [".", "../game", "../scala40", "../briscola", "../protocol.ts", "../queueing.ts", "../views.ts", "../visiting.ts", "../pointers.ts", "../geometry.ts", "../google.ts"]
+  "include": [".", "../game", "../scala40", "../briscola", "../scopa", "../protocol.ts", "../queueing.ts", "../views.ts", "../visiting.ts", "../pointers.ts", "../geometry.ts", "../google.ts"]
 }

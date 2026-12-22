@@ -9,10 +9,10 @@ import { FLIGHT, launch } from '../motion.ts';
 import { hold, waiting } from '../pacing.ts';
 import { sound } from '../sounds.ts';
 import { store } from '../store.ts';
+import { SWEEP, sweep } from '../sweep.ts';
 import { viewOf } from '../tables.ts';
 import { pileOf } from '../won.ts';
 import { changes, closing, dealt } from './changes.ts';
-import { SWEEP, sweep } from './sweep.ts';
 import { keepThrown, thrown as sent } from './throwing.ts';
 
 const DEAL = 900;
@@ -35,7 +35,7 @@ function throwing(cards: readonly Thrown[], you: number | null): () => void {
 }
 
 function collecting(old: TableView, now: TableView, taker: number, drawn: readonly number[], you: number | null): () => void {
-  const leave = sweep(old.trick, taker);
+  const leave = sweep(old.trick.map(({ card }) => card), '#trick', taker);
   const stock = drawn.length === 0 ? null : measured('#stock .back');
   const own = now.hand?.find(id => old.hand?.includes(id) === false);
   const first = old.players[taker]?.tricks === 0;
@@ -62,7 +62,7 @@ export function arrive(shown: AnyView, last: AnyView | null, continuous: AnyView
   if (fresh) store.arranged = null;
   keepThrown(now, you);
   return () => {
-    if (fresh && now !== null) deal(now, you, '#stock .turned', DEAL);
+    if (fresh && now !== null) deal(now, you, ['#stock .turned'], DEAL, 0);
     collect?.();
     fly();
     if (continuous !== null) sound(closing(old, now, you), waiting());

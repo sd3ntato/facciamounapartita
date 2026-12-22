@@ -1,0 +1,63 @@
+import { entry, refuse } from '../game/errors.ts';
+import { HAND } from './deal.ts';
+import type { Play } from './moves.ts';
+import { settle } from './score.ts';
+import type { Game } from './state.ts';
+import { matching, takes } from './taking.ts';
+
+function handsEmpty(game: Game): boolean {
+  return game.players.every(({ hand }) => hand.length === 0);
+}
+
+function finishing(game: Game): boolean {
+  return game.stock.length === 0 && handsEmpty(game);
+}
+
+function advance(game: Game): void {
+  if (finishing(game)) {
+    if (game.last === null || game.lying.length === 0) {
+      settle(game);
+      return;
+    }
+    game.take = { seat: game.last, cards: game.lying, sweep: null };
+    game.phase = 'taken';
+    return;
+  }
+  game.turn = (game.turn + 1) % game.players.length;
+  if (handsEmpty(game)) for (const player of game.players) player.hand = game.stock.splice(-HAND);
+}
+
+export function perform(game: Game, seat: number, { card, take }: Play): Game {
+  refuse(game.phase === 'over', 'la partita è finita');
+  refuse(game.phase !== 'play' || game.turn !== seat, 'non è il tuo turno');
+  const player = entry(game.players, seat, 'player');
+  refuse(!player.hand.includes(card), 'quella carta non è nella tua mano');
+  const options = takes(game.lying, card);
+  refuse(options.length > 0 && take.length === 0, 'con quella carta devi prendere');
+  refuse(take.length > 0 && !matching(options, take), 'con quella carta non puoi prendere quelle');
+  player.hand = player.hand.filter(id => id !== card);
+  game.lying.push(card);
+  if (take.length === 0) {
+    advance(game);
+    return game;
+  }
+  const cards = [...take, card];
+  const sweep = cards.length === game.lying.length && !finishing(game) ? card : null;
+  game.take = { seat, cards, sweep };
+  game.last = seat;
+  game.phase = 'taken';
+  return game;
+}
+
+export function collect(game: Game): Game {
+  const { take } = game;
+  if (game.phase !== 'taken' || take === null) throw new Error('there is nothing to collect');
+  const taker = entry(game.players, take.seat, 'player');
+  taker.won.push(...take.cards);
+  if (take.sweep !== null) taker.swept.push(take.sweep);
+  game.lying = game.lying.filter(id => !take.cards.includes(id));
+  game.take = null;
+  game.phase = 'play';
+  advance(game);
+  return game;
+}

@@ -1,6 +1,7 @@
 import type { TableView as BriscolaTable } from './briscola/table.ts';
 import type { Size } from './game/room.ts';
 import type { TableView as ScalaTable } from './scala40/table.ts';
+import type { TableView as ScopaTable } from './scopa/table.ts';
 
 export interface SeatView {
   readonly name: string;
@@ -9,7 +10,7 @@ export interface SeatView {
   readonly covered: boolean;
 }
 
-export type AnyTable = ScalaTable | BriscolaTable;
+export type AnyTable = ScalaTable | BriscolaTable | ScopaTable;
 
 export interface View<Table> {
   readonly you: number | null;

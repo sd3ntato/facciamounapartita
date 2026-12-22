@@ -27,7 +27,7 @@ export const SCALA40: Rules<Game, Play, TableView> = {
   over: game => game.phase === 'over',
   active: (game, seat) => !entry(game.players, seat, 'player').out,
   turn,
-  resting: () => false,
+  rest: () => null,
   proceed: same,
   unattended: game => (game.phase === 'scored' ? { ...game, phase: 'over' } : game),
   relinquish: game => (game.phase === 'play' && game.taken !== null ? undo(game, game.turn) : game),

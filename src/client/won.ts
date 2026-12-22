@@ -1,13 +1,13 @@
 import { make } from './dom.ts';
-import { back } from './face.ts';
+import { back, face } from './face.ts';
 
 const TALLEST = 5;
 
-export function wonPile(seat: number, tricks: number): HTMLElement[] {
+export function wonPile(seat: number, tricks: number, swept: readonly number[]): HTMLElement[] {
   if (tricks === 0) return [];
   const pile = make('div', 'won', '');
   pile.dataset.won = String(seat);
-  pile.append(...Array.from({ length: Math.min(tricks, TALLEST) }, back));
+  pile.append(...swept.map(face), ...Array.from({ length: Math.min(tricks, TALLEST) }, back));
   return [pile];
 }
 

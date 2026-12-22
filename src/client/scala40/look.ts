@@ -9,6 +9,6 @@ export function look(table: TableView): Look {
   return {
     turn: table.phase === 'draw' || table.phase === 'play' ? table.turn : null,
     over: table.phase === 'over',
-    places: table.players.map(held => ({ cards: held.cards, detail: detail(held), out: held.out, won: 0 })),
+    places: table.players.map(held => ({ cards: held.cards, detail: detail(held), out: held.out, won: 0, swept: [] })),
   };
 }

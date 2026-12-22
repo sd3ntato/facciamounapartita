@@ -6,10 +6,9 @@ import { countVisit, uncounted } from './counter.ts';
 import type { Env } from './env.ts';
 import { callerOf } from './requests.ts';
 
-export { BriscolaQueue, BriscolaTable, Queue, Table } from './tables.ts';
+export { BriscolaQueue, BriscolaTable, Queue, ScopaQueue, ScopaTable, Table } from './tables.ts';
 
 const API = '/api/';
-const BRISCOLA = '/api/briscola/';
 const TABLES = 'tables/';
 const UNCOUNTED = '/non-contarmi';
 
@@ -35,20 +34,23 @@ interface Route {
 
 interface Rooms {
   readonly game: GameName;
+  readonly path: string;
   readonly table: (code: string) => Fetcher;
   readonly queue: () => Fetcher;
 }
 
-function roomsOf(env: Env, briscola: boolean): Rooms {
-  return briscola
-    ? { game: 'briscola', table: code => env.BRISCOLA_TABLES.getByName(code), queue: () => env.BRISCOLA_QUEUE.getByName('queue') }
-    : { game: 'scala40', table: code => env.TABLES.getByName(code), queue: () => env.QUEUE.getByName('queue') };
+function roomsOf(env: Env): Rooms[] {
+  return [
+    { game: 'briscola', path: `${API}briscola/`, table: code => env.BRISCOLA_TABLES.getByName(code), queue: () => env.BRISCOLA_QUEUE.getByName('queue') },
+    { game: 'scopa', path: `${API}scopa/`, table: code => env.SCOPA_TABLES.getByName(code), queue: () => env.SCOPA_QUEUE.getByName('queue') },
+    { game: 'scala40', path: API, table: code => env.TABLES.getByName(code), queue: () => env.QUEUE.getByName('queue') },
+  ];
 }
 
 function played(path: string, env: Env): Route | null {
-  const briscola = path.startsWith(BRISCOLA);
-  const rooms = roomsOf(env, briscola);
-  const rest = path.slice((briscola ? BRISCOLA : API).length);
+  const rooms = roomsOf(env).find(known => path.startsWith(known.path));
+  if (rooms === undefined) return null;
+  const rest = path.slice(rooms.path.length);
   if (rest === 'me') return { method: 'GET', guarded: false, limiter: env.LIMITER, handle: request => myStats(request, env, rooms.game) };
   if (rest === 'queue') return { method: 'GET', guarded: true, limiter: env.LIMITER, handle: request => upgraded(request, rooms.queue()) };
   if (!rest.startsWith(TABLES)) return null;
@@ -60,7 +62,7 @@ function route(path: string, env: Env): Route | null {
   if (path === '/api/session') return { method: 'POST', guarded: true, limiter: env.LIMITER, handle: openSession };
   if (path === COUNTER) return { method: 'POST', guarded: true, limiter: env.VISITS, handle: countVisit };
   if (path === UNCOUNTED) return { method: 'GET', guarded: false, limiter: env.LIMITER, handle: uncounted };
-  return path.startsWith(API) ? played(path, env) : null;
+  return played(path, env);
 }
 
 export default {

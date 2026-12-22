@@ -7,7 +7,7 @@ import { playBot, proceed } from './robot.ts';
 
 export async function woken<G, P, T>(board: Board<G, P, T>): Promise<void> {
   const { rules } = board.kind;
-  if (board.room.game !== null && rules.resting(board.room.game)) return proceed(board);
+  if (board.room.game !== null && rules.rest(board.room.game) !== null) return proceed(board);
   const seat = botTurn(rules, board.room);
   if (seat !== null) return playBot(board, seat);
   if (await board.storage.getAlarm() !== null) return;

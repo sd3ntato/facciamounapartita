@@ -1,7 +1,8 @@
-import { beats, card, strength, worth } from './cards.ts';
+import { beats, strength, worth } from './cards.ts';
+import { card } from '../game/neapolitan.ts';
+import { allied } from '../game/pairing.ts';
 import type { Play } from './moves.ts';
 import { holder } from './play.ts';
-import { allied } from './score.ts';
 import type { TableView } from './table.ts';
 
 const TRUMP_KEPT = 3;

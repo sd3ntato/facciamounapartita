@@ -1,5 +1,5 @@
-import type { AnyView, SeatView } from '../../views.ts';
-import { listed } from '../listing.ts';
+import type { AnyView, SeatView } from '../views.ts';
+import { listed } from './listing.ts';
 
 function answers({ seats, you }: AnyView, ready: readonly number[]): string {
   if (ready.length === 0) return '';

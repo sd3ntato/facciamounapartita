@@ -14,6 +14,7 @@ export interface SeatLook {
   readonly detail: string;
   readonly out: boolean;
   readonly won: number;
+  readonly swept: readonly number[];
 }
 
 export interface Look {
