@@ -5,7 +5,15 @@ import { begin, holding } from '../gesture.ts';
 import { follow, restored, type Slide } from './sliding.ts';
 import { changed } from '../store.ts';
 
+const origins = new Map<string, Place>();
+
 let slide: Slide | null = null;
+
+function originOf(key: string): Place {
+  const origin = origins.get(key);
+  if (origin === undefined) throw new Error(`${key} has no place to go back to`);
+  return origin;
+}
 
 function stirred(active: Slide, event: PointerEvent): boolean {
   active.moved ||= Math.hypot(event.clientX - active.x, event.clientY - active.y) >= THRESHOLD;
@@ -33,11 +41,12 @@ function finish(event: PointerEvent, dropped: boolean): void {
 }
 
 export function slidable(item: HTMLElement, key: string, origin: Place, send: (at: Place, live: boolean) => void): HTMLElement {
-  item.dataset.origin = `${String(origin.x)} ${String(origin.y)}`;
+  origins.set(key, origin);
+  item.dataset.slides = '';
   item.addEventListener('pointerdown', event => {
     if (event.target instanceof Element && event.target.closest('.own') !== null) return;
     if (!begin(event, finish)) return;
-    slide = { key, origin, x: event.clientX, y: event.clientY, left: item.offsetLeft, top: item.offsetTop, send, sent: 0, moved: false };
+    slide = { key, origin: originOf(key), x: event.clientX, y: event.clientY, left: item.offsetLeft, top: item.offsetTop, send, sent: 0, moved: false };
   });
   return item;
 }
