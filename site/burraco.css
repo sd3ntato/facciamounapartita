@@ -7,7 +7,7 @@
 #spread{--card:calc(var(--pile)*1.5);position:fixed;left:50%;top:50%;z-index:3;transform:translate(-50%,-50%);width:min(900px,100vw - 24px);display:flex;flex-direction:column;align-items:center;gap:14px}
 #spread p{display:flex;gap:8px;margin:0}
 #spread button{background:#fff}
-#fan{display:flex;justify-content:center;width:100%;container-type:inline-size;filter:drop-shadow(0 8px 16px rgb(0 0 0/.18))}
+#fan{cursor:pointer;display:flex;justify-content:center;width:100%;container-type:inline-size;filter:drop-shadow(0 8px 16px rgb(0 0 0/.18))}
 #fan .card+.card{margin-left:min(calc(var(--card)*-.3),calc((100cqi - var(--card))/(var(--count) - 1) - var(--card)))}
 #pots{display:grid;justify-items:center;gap:4px}
 #pots .back{grid-area:1/1}
