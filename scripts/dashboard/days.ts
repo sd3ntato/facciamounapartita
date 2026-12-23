@@ -6,8 +6,8 @@ export function dayOf(at: number): string {
   return ROME.format(at);
 }
 
-export function dayBefore(day: string): string {
-  return new Date(Date.parse(day) - DAY).toISOString().slice(0, 10);
+export function daysBefore(day: string, days: number): string {
+  return new Date(Date.parse(day) - days * DAY).toISOString().slice(0, 10);
 }
 
 export function clock(at: number): string {
@@ -18,4 +18,8 @@ export function minuteOf(at: number): number {
   const [hours, minutes] = clock(at).split(':').map(Number);
   if (hours === undefined || minutes === undefined) throw new Error('the clock has no minutes');
   return hours * 60 + minutes;
+}
+
+export function wallMinute(at: number): number {
+  return Date.parse(dayOf(at)) / 60_000 + minuteOf(at);
 }

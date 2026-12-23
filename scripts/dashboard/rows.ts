@@ -9,6 +9,7 @@ export interface EventRow {
   readonly device: Device;
   readonly kind: Kind;
   readonly detail: string;
+  readonly value: number;
 }
 
 export interface PlayRow {

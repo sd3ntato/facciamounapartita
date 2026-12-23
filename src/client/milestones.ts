@@ -4,17 +4,22 @@ import type { Kind } from '../visiting.ts';
 export interface Milestone {
   readonly kind: Kind;
   readonly detail: string;
+  readonly people: number;
+}
+
+function peopleIn(view: AnyView): number {
+  return view.seats.filter(seat => !seat.bot).length;
 }
 
 export function company(view: AnyView): string {
-  const bots = view.seats.filter(seat => seat.bot).length;
-  return `${String(view.seats.length - bots)} persone, ${String(bots)} bot`;
+  const people = peopleIn(view);
+  return `${String(people)} persone, ${String(view.seats.length - people)} bot`;
 }
 
 export function milestones(before: AnyView | null, after: AnyView, reached: (before: AnyTable, after: AnyTable, view: AnyView) => Milestone[]): Milestone[] {
   const table = after.table;
   if (before === null || table === null || after.you === null) return [];
-  return before.table === null ? [{ kind: 'started', detail: company(after) }] : reached(before.table, table, after);
+  return before.table === null ? [{ kind: 'started', detail: company(after), people: peopleIn(after) }] : reached(before.table, table, after);
 }
 
 export interface Stage {
@@ -34,11 +39,11 @@ function result(winners: readonly number[], you: number | null): string {
 }
 
 export function reachedGame(before: Stage, { outcome, phase }: Stage, view: AnyView): Milestone[] {
-  if (before.phase === 'over' && phase !== 'over') return [{ kind: 'started', detail: company(view) }];
-  return before.phase !== 'over' && phase === 'over' ? [{ kind: 'over', detail: result(outcome?.winners ?? [], view.you) }] : [];
+  if (before.phase === 'over' && phase !== 'over') return [{ kind: 'started', detail: company(view), people: peopleIn(view) }];
+  return before.phase !== 'over' && phase === 'over' ? [{ kind: 'over', detail: result(outcome?.winners ?? [], view.you), people: peopleIn(view) }] : [];
 }
 
 export function reachedByHands(before: Stage, after: Stage, view: AnyView, detail: string): Milestone[] {
-  const ended: Milestone[] = before.outcome === null && after.outcome !== null ? [{ kind: 'hand', detail }] : [];
+  const ended: Milestone[] = before.outcome === null && after.outcome !== null ? [{ kind: 'hand', detail, people: peopleIn(view) }] : [];
   return [...ended, ...reachedGame(before, after, view)];
 }

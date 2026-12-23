@@ -5,7 +5,7 @@ import { milestones } from './milestones.ts';
 import { page } from './page.ts';
 import { refreshAccount } from './signin.ts';
 import { changed, type Notice, store } from './store.ts';
-import { tell } from './visits.ts';
+import { send } from './visits.ts';
 
 function outdated(notice: Notice, before: AnyView | null, after: AnyView): boolean {
   if (!notice.lasting || before === null) return true;
@@ -15,7 +15,7 @@ function outdated(notice: Notice, before: AnyView | null, after: AnyView): boole
 export function receive(view: AnyView): void {
   const before = store.view;
   noticeAbsence(before, view);
-  for (const { kind, detail } of milestones(before, view, page().reached)) tell(kind, detail);
+  for (const { kind, detail, people } of milestones(before, view, page().reached)) send(kind, detail, people);
   if (store.notice !== null && outdated(store.notice, before, view)) store.notice = null;
   if (view.table === null && before !== null && before.table !== null) refreshAccount();
   const settled = page().arrive(view, before, previous(before));

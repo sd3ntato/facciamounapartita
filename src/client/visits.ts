@@ -20,7 +20,7 @@ interface Visited {
 let visit: Visit | null = null;
 let arrival: Kind | null = null;
 let touched = 0;
-let paused = '';
+let away = false;
 const failures = new Set<string>();
 
 function page(): string {
@@ -35,7 +35,7 @@ export function visited(): Visited | null {
   return visit === null ? null : { view: visit.view, page: page(), device: deviceKind() };
 }
 
-function send(kind: Kind, detail: string, value: number): void {
+export function send(kind: Kind, detail: string, value: number): void {
   const from = visited();
   if (from === null) return;
   const happening: Happening = { ...from, kind, detail: detail.replace(/\s+/gu, ' ').trim().slice(0, LONGEST_DETAIL), value };
@@ -54,6 +54,7 @@ function reach(): void {
 function begin(view: string, seconds: number, kind: Kind, detail: string): void {
   visit = { view, seconds, depth: 0 };
   arrival = kind;
+  away = false;
   reach();
   tell(kind, detail);
 }
@@ -87,10 +88,8 @@ function arrive(): void {
 }
 
 function pause(): void {
-  if (visit === null) return;
-  const state = `${visit.view} ${String(visit.seconds)} ${String(visit.depth)}`;
-  if (paused === state) return;
-  paused = state;
+  if (visit === null || away) return;
+  away = true;
   send('seconds', '', visit.seconds);
   send('depth', '', visit.depth);
 }
@@ -120,7 +119,10 @@ function watch(): void {
   addEventListener('click', clicked, { capture: true });
   addEventListener('pagehide', pause);
   addEventListener('pageshow', ({ persisted }) => { if (persisted) begin(crypto.randomUUID(), 0, 'returned', 'back_forward'); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pause();
+    else away = false;
+  });
   addEventListener('appinstalled', () => { tell('installed', ''); });
   addEventListener('error', ({ message }) => { failed(message); });
   addEventListener('unhandledrejection', ({ reason }) => { failed(String(reason)); });
