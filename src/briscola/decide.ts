@@ -6,6 +6,7 @@ import { holder } from './play.ts';
 import type { TableView } from './table.ts';
 
 const TRUMP_KEPT = 3;
+const POINTS_KEPT = 2;
 const TRUMP_BEATEN = 0.25;
 const PLAIN_BEATEN = 0.6;
 
@@ -14,7 +15,7 @@ function trumps(id: number, table: TableView): boolean {
 }
 
 function kept(id: number, table: TableView): number {
-  return trumps(id, table) && table.stock > 0 ? TRUMP_KEPT + worth(id) : 0;
+  return trumps(id, table) && table.stock > 0 ? TRUMP_KEPT + POINTS_KEPT * worth(id) : 0;
 }
 
 function lasting(id: number, table: TableView, rivals: number): number {

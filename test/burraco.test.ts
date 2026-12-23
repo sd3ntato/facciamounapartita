@@ -228,6 +228,14 @@ test('a bot left with wild cards only draws, instead of swapping them with the p
   assert.deepEqual(decide(tableView({ ...now, players: [{ hand: [JOKER, card(9, SPADES)] }, ...now.players.slice(1)] }, 0), 0, []), { type: 'take' });
 });
 
+test('a bot lays its last card to take the pot, and keeps its wild cards off the pile and off a clean burraco', () => {
+  const chosen = (hand: number[], pot: boolean, melds: Meld[]): Play => decide(tableView(game(hand, pot, melds), 0), 0, []);
+  const queens = meld([card(12, SPADES), card(12, DIAMONDS), twin(12, HEARTS)]);
+  assert.deepEqual(chosen([JOKER], false, [queens]), { type: 'attach', meld: 0, cards: [JOKER] });
+  assert.deepEqual(chosen([JOKER, card(7, DIAMONDS)], true, [meld(HEARTS_RUN), queens]), { type: 'attach', meld: 1, cards: [JOKER] });
+  assert.deepEqual(chosen([JOKER, OTHER_JOKER, card(2, SPADES)], true, [queens]).type, 'attach');
+});
+
 test('moves from the page are checked', () => {
   const staging = { type: 'stage', groups: [{ key: 0, cards: [1, 2, 3], at: AT }], live: false };
   assert.deepEqual(parse(staging), staging);
