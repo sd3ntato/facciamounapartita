@@ -20,7 +20,7 @@ export abstract class WaitingRoom extends DurableObject<Env> {
   override fetch(request: Request): Response {
     const address = callerOf(request);
     if (crowded(this.ctx, address)) return new Response('too many connections', { status: 429 });
-    return new Response(null, { status: 101, webSocket: accept(this.ctx, address) });
+    return new Response(null, { status: 101, webSocket: accept(this.ctx, address).client });
   }
 
   override webSocketMessage(socket: WebSocket, message: string | ArrayBuffer): Promise<void> {

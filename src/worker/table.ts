@@ -30,7 +30,7 @@ export abstract class GameTable<G, P, T> extends DurableObject<Env> {
   override fetch(request: Request): Response {
     const address = callerOf(request);
     if (this.board.sockets.full(address)) return new Response('this table has too many connections', { status: 429 });
-    const client = this.board.sockets.open(address);
+    const client = this.board.sockets.open(address, this.env.VERSION.id);
     show(this.board, null);
     return new Response(null, { status: 101, webSocket: client });
   }

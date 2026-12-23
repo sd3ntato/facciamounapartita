@@ -35,6 +35,7 @@ export type Command = Lobby | Progress | Seating | Cover | ScalaPlay | BriscolaP
 export type Inbound<Play> = Move<Play> | Seating | Cover | Cursor;
 
 export type Message<Table> =
+  | { readonly type: 'version'; readonly id: string }
   | { readonly type: 'seat'; readonly token: string | null }
   | { readonly type: 'view'; readonly view: View<Table> }
   | { readonly type: 'cursor'; readonly seat: number; readonly pointer: Pointer }

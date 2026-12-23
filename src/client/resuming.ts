@@ -9,7 +9,7 @@ export function startResuming(): void {
   early = null;
 }
 
-export function afterResuming(message: Message<AnyTable>): AnyView | null {
+export function afterResuming(message: Exclude<Message<AnyTable>, { readonly type: 'version' }>): AnyView | null {
   if (message.type === 'view') {
     if (!waiting || message.view.you !== null) return message.view;
     early = message.view;

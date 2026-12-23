@@ -27,6 +27,19 @@ test('a card taken from the pile goes back when a bot takes over the turn', () =
   assert.deepEqual([room.game.phase, room.game.taken], ['draw', null]);
 });
 
+test('the cards somebody was laying go back to the hand when a bot takes over', () => {
+  const room = filled(['Anna', 'Bea']);
+  apply(room, 0, { type: 'start' });
+  assert.ok(room.game);
+  room.game.turn = 1;
+  apply(room, 1, { type: 'draw' });
+  const [first] = room.game.players[1]?.hand ?? [];
+  assert.ok(first !== undefined);
+  apply(room, 1, { type: 'stage', groups: [{ key: 0, cards: [first], at: { x: 0.5, y: 0.5 } }], live: false });
+  cover(room, 0, seat => seat === 0);
+  assert.deepEqual([room.game.phase, room.game.draft], ['play', []]);
+});
+
 test('a covered seat wins and closes nothing for its account', () => {
   const room = filled(['Anna', 'Bea']);
   room.seats = room.seats.map((seat, index) => ({ ...seat, account: `google-${String(index)}`, covered: index === 1 }));

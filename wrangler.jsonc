@@ -13,6 +13,7 @@
     "directory": "dist",
     "run_worker_first": ["/api/*", "/non-contarmi"]
   },
+  "version_metadata": { "binding": "VERSION" },
   "ratelimits": [
     {
       "name": "LIMITER",
