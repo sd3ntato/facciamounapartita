@@ -1,5 +1,6 @@
 import { token } from '../game/random.ts';
 import type { Size } from '../game/room.ts';
+import { attentive, wireAttention } from './attention.ts';
 import { element, make, show } from './dom.ts';
 import { enterTable } from './entering.ts';
 import { tableCode } from './link.ts';
@@ -16,9 +17,13 @@ import { tell } from './visits.ts';
 const PATIENCE = 3500;
 const READING = 3600;
 const RISE = 1400;
+const COUNTDOWN = 5;
+const SECOND = 1000;
+const POP = 300;
 const PRACTICE = 'mentre aspetti, se vuoi puoi fare pratica giocando contro l’AI';
 
 let patience: ReturnType<typeof setTimeout> | undefined;
+let counting: ReturnType<typeof setTimeout> | undefined;
 
 function practice(text: string): void {
   element('practice', HTMLParagraphElement).textContent = text;
@@ -28,6 +33,7 @@ function giveUp(): void {
   const code = tableCode();
   if (code !== null) forgetSeeking(code);
   clearTimeout(patience);
+  clearTimeout(counting);
   stopSearching();
 }
 
@@ -36,19 +42,45 @@ function stopSeeking(): void {
   show('seek', false);
 }
 
+function say(...parts: (HTMLElement | string)[]): void {
+  element('sought', HTMLParagraphElement).replaceChildren(...parts);
+}
+
+function ask(names: readonly string[]): void {
+  say(make('span', 'who', listed(names)), make('span', '', wanting(names)));
+  show('accept', true);
+}
+
+function count(names: readonly string[], left: number): void {
+  if (!attentive()) {
+    ask(names);
+    return;
+  }
+  if (left === 0) {
+    acceptOffer();
+    return;
+  }
+  const number = make('span', 'count', String(left));
+  say(make('span', '', names.length === 1 ? 'trovato' : 'trovati'), make('span', 'who', `${listed(names)}!`), make('span', '', 'si comincia tra'), number);
+  if (!still()) number.animate([{ transform: 'scale(1.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: POP, easing: 'ease-out' });
+  counting = setTimeout(() => { count(names, left - 1); }, SECOND);
+}
+
 function render(news: News): void {
+  clearTimeout(counting);
   const offered = news.type === 'offered';
   const failed = news.type === 'error';
   const text = described(news);
   element('seek', HTMLElement).classList.toggle('offered', offered);
   show('spinner', !failed);
-  element('sought', HTMLParagraphElement).replaceChildren(...(news.type === 'offered' ? [make('span', 'who', listed(news.names)), make('span', '', wanting(news.names))] : [text]));
-  element('unseek', HTMLButtonElement).textContent = offered ? 'continua qui' : failed ? 'chiudi' : 'smetti';
-  show('accept', offered);
+  say(text);
+  element('unseek', HTMLButtonElement).textContent = offered ? 'resto qui' : failed ? 'chiudi' : 'smetti';
+  show('accept', false);
   show('seek', true);
   if (news.type === 'dropped') stopSeeking();
   if (failed) giveUp();
   if (!offered) return;
+  count(news.names, COUNTDOWN);
   tell('offered', String(news.names.length));
   sound(['found'], 0);
   callBack(text);
@@ -107,6 +139,7 @@ export function keepSeeking(code: string): void {
 }
 
 export function wireSeeking(): void {
+  wireAttention();
   element('accept', HTMLButtonElement).addEventListener('click', acceptOffer);
   element('unseek', HTMLButtonElement).addEventListener('click', stopSeeking);
 }
