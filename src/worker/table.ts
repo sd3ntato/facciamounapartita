@@ -39,7 +39,10 @@ export abstract class GameTable<G, P, T> extends DurableObject<Env> {
   }
 
   override webSocketClose(socket: WebSocket): Promise<void> {
-    return this.inTurn(() => Promise.resolve(show(this.board, socket)));
+    return this.inTurn(() => {
+      show(this.board, socket);
+      return Promise.resolve();
+    });
   }
 
   override alarm(): Promise<void> {

@@ -7,6 +7,7 @@ import { disconnected } from './studying.ts';
 type Outgoing = Command | Cursor;
 
 const CROWDED = 'troppe persone a questo tavolo, ricarica la pagina più tardi';
+const OPENING = 10_000;
 const DELAYS = [500, 1000, 2000, 4000, 8000];
 
 export class Connection {
@@ -30,7 +31,9 @@ export class Connection {
 
   open(): void {
     const socket = new WebSocket(this.url);
+    const patience = setTimeout(() => { this.lose(socket); }, OPENING);
     socket.addEventListener('open', () => {
+      clearTimeout(patience);
       this.failures = 0;
       keepBeating(socket, () => { this.lose(socket); });
       this.greet();
