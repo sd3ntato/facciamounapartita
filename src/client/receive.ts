@@ -8,7 +8,8 @@ import { changed, type Notice, store } from './store.ts';
 import { tell } from './visits.ts';
 
 function outdated(notice: Notice, before: AnyView | null, after: AnyView): boolean {
-  return !notice.lasting || before?.table?.turn !== after.table?.turn || before?.table?.phase !== after.table?.phase;
+  if (!notice.lasting || before === null) return true;
+  return before.seats.length !== after.seats.length || before.table?.turn !== after.table?.turn || before.table?.phase !== after.table?.phase;
 }
 
 export function receive(view: AnyView): void {

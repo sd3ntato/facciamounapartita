@@ -7,7 +7,6 @@ import type { Env } from './env.ts';
 import { receive } from './inbox.ts';
 import { emptyRoom, load } from './keeping.ts';
 import type { Kind } from './kind.ts';
-import { leave } from './moves.ts';
 import { callerOf } from './requests.ts';
 import { Sockets } from './sockets.ts';
 import { gather, woken } from './waking.ts';
@@ -40,7 +39,10 @@ export abstract class GameTable<G, P, T> extends DurableObject<Env> {
   }
 
   override webSocketClose(socket: WebSocket): Promise<void> {
-    return this.inTurn(() => leave(this.board, socket));
+    return this.inTurn(() => {
+      show(this.board, socket);
+      return Promise.resolve();
+    });
   }
 
   override alarm(): Promise<void> {

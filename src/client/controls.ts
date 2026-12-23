@@ -1,7 +1,7 @@
 import { send } from './channel.ts';
 import { element } from './dom.ts';
-import { openTable, tableLink } from './link.ts';
-import { lastTable, savedGrant } from './memory.ts';
+import { openTable, tableCode, tableLink } from './link.ts';
+import { forgetSeat, forgetSeeking, lastTable, savedGrant } from './memory.ts';
 import { chosenName } from './naming.ts';
 import { changed, store } from './store.ts';
 
@@ -21,6 +21,14 @@ async function copyLink(): Promise<void> {
   changed();
 }
 
+function leave(): void {
+  const code = tableCode();
+  if (code === null) throw new Error('there is no table to leave');
+  forgetSeeking(code);
+  if (store.view?.table === null && store.view.you !== null && send({ type: 'leave' })) forgetSeat(code);
+  location.assign(location.pathname);
+}
+
 export function wire(): void {
   element('title', HTMLHeadingElement).addEventListener('click', () => { element('glyph', HTMLImageElement).classList.toggle('shown'); });
   click('return', () => {
@@ -31,7 +39,7 @@ export function wire(): void {
   click('copy', () => { void copyLink(); });
   click('bot', () => { send({ type: 'bot' }); });
   click('start', () => { send({ type: 'start' }); });
-  click('leave', () => { location.assign(location.pathname); });
+  click('leave', leave);
   click('order', () => {
     store.order = store.order === 'suit' ? 'rank' : 'suit';
     store.arranged = null;

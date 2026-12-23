@@ -5,10 +5,10 @@ import { apply, filled, view } from './support.ts';
 
 test('players take seats once, by a name nobody else has', () => {
   const room = filled(['Anna', 'Bea']);
-  assert.throws(() => sit(room, null, { type: 'join', name: 'anna', session: null }, null), /già al tavolo/);
-  assert.equal(sit(room, null, { type: 'resume', token: secretOf(room, 1), session: null }, null), 1);
-  assert.equal(sit(room, null, { type: 'resume', token: null, session: null }, null), null);
-  assert.throws(() => sit(room, 0, { type: 'join', name: 'Zoe', session: null }, null), /già seduto/);
+  assert.throws(() => sit(room, null, { type: 'join', name: 'anna', session: null }, null, () => true), /già al tavolo/);
+  assert.equal(sit(room, null, { type: 'resume', token: secretOf(room, 1), session: null }, null, () => true), 1);
+  assert.equal(sit(room, null, { type: 'resume', token: null, session: null }, null, () => true), null);
+  assert.throws(() => sit(room, 0, { type: 'join', name: 'Zoe', session: null }, null, () => true), /già seduto/);
   assert.throws(() => filled(['A', 'B', 'C', 'D', 'E']), /pieno/);
 });
 
@@ -17,7 +17,7 @@ test('a game starts with two players and deals every card once', () => {
   assert.throws(() => { apply(lonely, 0, { type: 'start' }); }, /almeno 2/);
   const room = filled(['Anna', 'Bea', 'Ciro']);
   apply(room, 0, { type: 'start' });
-  assert.throws(() => sit(room, null, { type: 'join', name: 'Dario', session: null }, null), /già iniziata/);
+  assert.throws(() => sit(room, null, { type: 'join', name: 'Dario', session: null }, null, () => true), /già iniziata/);
   const game = room.game;
   assert.ok(game);
   const cards = [...game.stock, ...game.discard, ...game.players.flatMap(held => held.hand)];

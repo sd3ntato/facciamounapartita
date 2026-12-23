@@ -43,13 +43,13 @@ export function playingGame(players: Player[], stock: number[], discard: number[
 
 export function filled(names: string[]): Room {
   const room: Room = { size: 4, quick: false, seats: [], game: null };
-  for (const name of names) sit(room, null, { type: 'join', name, session: null }, null);
+  for (const name of names) sit(room, null, { type: 'join', name, session: null }, null, () => true);
   return room;
 }
 
 function wrapped(move: Lobby | Progress | Play): Move<Play> {
   switch (move.type) {
-    case 'bot': case 'dismiss': case 'size': case 'quick': case 'partner': case 'start': case 'next': return move;
+    case 'bot': case 'leave': case 'dismiss': case 'size': case 'quick': case 'partner': case 'start': case 'next': return move;
     default: return { type: 'play', play: move };
   }
 }

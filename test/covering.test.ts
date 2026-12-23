@@ -13,7 +13,7 @@ test('a bot can play for someone who left, until they come back', () => {
   assert.deepEqual(view(room, 0, new Set([0])).seats.map(seat => seat.bot), [false, true]);
   room.game.turn = 1;
   assert.equal(botTurn(room), 1);
-  sit(room, null, { type: 'resume', token: secretOf(room, 1), session: null }, null);
+  sit(room, null, { type: 'resume', token: secretOf(room, 1), session: null }, null, () => true);
   assert.equal(botTurn(room), null);
 });
 
