@@ -1,4 +1,4 @@
-import { COUNTER, type Happening, type Kind, LONGEST_DETAIL } from '../visiting.ts';
+import { COUNTER, type Device, type Happening, type Kind, LONGEST_DETAIL } from '../visiting.ts';
 import { deviceKind } from './device.ts';
 import { tableCode } from './link.ts';
 
@@ -11,7 +11,14 @@ interface Visit {
   depth: number;
 }
 
+interface Visited {
+  readonly view: string;
+  readonly page: string;
+  readonly device: Device;
+}
+
 let visit: Visit | null = null;
+let arrival: Kind | null = null;
 let touched = 0;
 let paused = '';
 const failures = new Set<string>();
@@ -20,9 +27,18 @@ function page(): string {
   return `${location.pathname}${tableCode() === null ? '' : '#'}`;
 }
 
+export function carriedOver(): boolean {
+  return arrival === 'moved';
+}
+
+export function visited(): Visited | null {
+  return visit === null ? null : { view: visit.view, page: page(), device: deviceKind() };
+}
+
 function send(kind: Kind, detail: string, value: number): void {
-  if (visit === null) return;
-  const happening: Happening = { view: visit.view, page: page(), device: deviceKind(), kind, detail: detail.replace(/\s+/gu, ' ').trim().slice(0, LONGEST_DETAIL), value };
+  const from = visited();
+  if (from === null) return;
+  const happening: Happening = { ...from, kind, detail: detail.replace(/\s+/gu, ' ').trim().slice(0, LONGEST_DETAIL), value };
   if (!navigator.sendBeacon(COUNTER, JSON.stringify(happening))) console.error('the visit was not sent', kind);
 }
 
@@ -37,6 +53,7 @@ function reach(): void {
 
 function begin(view: string, seconds: number, kind: Kind, detail: string): void {
   visit = { view, seconds, depth: 0 };
+  arrival = kind;
   reach();
   tell(kind, detail);
 }

@@ -3,7 +3,7 @@ import { PHRASES, type Talk, TEXT_RULE, validText } from '../talk.ts';
 import type { AnyView } from '../views.ts';
 import { hideBubble, showBubble } from './bubbles.ts';
 import { send } from './channel.ts';
-import { agreeing, type Consent, hearing, type Reaction, refusing, SILENT } from './chatting.ts';
+import { agreeing, among, type Consent, hearing, type Reaction, refusing, SILENT } from './chatting.ts';
 import { element, make, show } from './dom.ts';
 import { tableCode } from './link.ts';
 import { fold, foldable } from './panel.ts';
@@ -39,6 +39,10 @@ function say(talk: Talk): boolean {
 
 function people(view: AnyView): number[] {
   return view.seats.flatMap((seat, index) => seat.bot || index === view.you ? [] : [index]);
+}
+
+function namesOf(view: AnyView): string[] {
+  return people(view).map(index => entry(view.seats, index, 'seat').name);
 }
 
 function own(): number {
@@ -98,7 +102,8 @@ function react(seat: number, talk: Talk, reaction: Reaction): boolean {
 export function heard(seat: number, talk: Talk): void {
   const { view } = store;
   if (view === null || view.you === null) return;
-  const { consent: next, reaction, answer } = hearing(consent, entry(view.seats, seat, 'seat').name, talk, people(view).map(index => entry(view.seats, index, 'seat').name));
+  const names = namesOf(view);
+  const { consent: next, reaction, answer } = hearing(among(consent, names), entry(view.seats, seat, 'seat').name, talk, names);
   settle(next);
   if (answer !== null) say(answer);
   if (view.table !== null && !kept('muted') && react(seat, talk, reaction)) sound(['word'], 0);
@@ -121,6 +126,7 @@ export function renderTalk(): void {
   if (!possible) fold('chat', 'talk', false);
   show('chat', possible);
   if (!possible) return;
+  consent = among(consent, namesOf(view));
   const muted = kept('muted');
   const asked = consent.asking.length > 0;
   const writing = consent.mine && consent.theirs.length > 0;

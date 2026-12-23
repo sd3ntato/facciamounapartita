@@ -19,6 +19,7 @@ import { wireCursor } from './sharing.ts';
 import { wireAccount } from './signin.ts';
 import { wireSound } from './sounds.ts';
 import { changed, onChange } from './store.ts';
+import { wireStudy } from './studying.ts';
 import { tallied } from './tallied.ts';
 import { renderTalk, wireTalk } from './talking.ts';
 import { carryVisit, wireVisits } from './visits.ts';
@@ -33,6 +34,7 @@ async function greeting(grant: Grant): Promise<string | null> {
 export function openPage(page: Page): void {
   usePage(page);
   wireVisits();
+  wireStudy();
   addEventListener('hashchange', () => {
     carryVisit();
     location.reload();

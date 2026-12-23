@@ -70,7 +70,7 @@ What every game shares lives in `src/game`, `src/worker` and `src/client`: seats
 
 ## Visits
 
-The pages report visits to `/api/visita`, which stores them in the `events` table of D1: where a visit comes from, how long it lasts, what is pressed, and which games are opened, started and finished. Nothing in it says who the visitor is: no cookie, no address, no name, no table code. A visit keeps its random id only while the page is open, and hands it over once when opening a table reloads the page. Opening `/non-contarmi` on a device stops counting it.
+The pages report visits to `/api/visita`, which stores them in the `events` table of D1: where a visit comes from, how long it lasts, what is pressed, and which games are opened, started and finished. Each game played adds one row to the `plays` table, kept up to date from `/api/visita/partita` every half minute and when the page is left: moves, time on the player's own turn and spent waiting, refused moves, taps with no effect and seconds of mouse on each part of the table (`src/client/studying.ts`). Nothing in either says who the visitor is: no cookie, no address, no name, no table code. A visit keeps its random id only while the page is open, and hands it over once when opening a table reloads the page. Opening `/non-contarmi` on a device stops counting it.
 
 ## Development
 
