@@ -1,14 +1,18 @@
 import { CLOSED_FOR_ROOM, type Command, type Cursor, type Message } from '../protocol.ts';
+import { PONG } from '../queueing.ts';
 import type { AnyTable } from '../views.ts';
+import { keepBeating } from './beating.ts';
 import { disconnected } from './studying.ts';
 
 type Outgoing = Command | Cursor;
 
 const CROWDED = 'troppe persone a questo tavolo, ricarica la pagina più tardi';
+const OPENING = 10_000;
 const DELAYS = [500, 1000, 2000, 4000, 8000];
 
 export class Connection {
   private socket: WebSocket | null = null;
+  private retrying: ReturnType<typeof setTimeout> | null = null;
   private failures = 0;
   private excluded = false;
   private readonly url: string;
@@ -21,30 +25,54 @@ export class Connection {
     this.listen = listen;
     this.greet = greet;
     this.warn = warn;
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) this.hurry(); });
+    addEventListener('online', () => { this.hurry(); });
   }
 
   open(): void {
     const socket = new WebSocket(this.url);
+    const patience = setTimeout(() => { this.lose(socket); }, OPENING);
     socket.addEventListener('open', () => {
+      clearTimeout(patience);
       this.failures = 0;
+      keepBeating(socket, () => { this.lose(socket); });
       this.greet();
     });
     socket.addEventListener('message', event => {
-      this.listen(JSON.parse(String(event.data)) as Message<AnyTable>);
+      const text = String(event.data);
+      if (text !== PONG && this.socket === socket) this.listen(JSON.parse(text) as Message<AnyTable>);
     });
     socket.addEventListener('close', ({ code }) => {
-      if (code === CLOSED_FOR_ROOM) {
-        this.excluded = true;
-        this.warn(CROWDED, true);
+      if (code !== CLOSED_FOR_ROOM) {
+        this.lose(socket);
         return;
       }
-      if (this.failures === 0) disconnected();
-      const delay = DELAYS[Math.min(this.failures, DELAYS.length - 1)];
-      this.failures += 1;
-      this.warn('connessione persa, riprovo…', false);
-      setTimeout(() => { this.open(); }, delay);
+      this.excluded = true;
+      this.warn(CROWDED, true);
     });
     this.socket = socket;
+  }
+
+  private lose(socket: WebSocket): void {
+    if (this.socket !== socket) return;
+    this.socket = null;
+    socket.close();
+    if (this.failures === 0) disconnected();
+    const delay = DELAYS[Math.min(this.failures, DELAYS.length - 1)];
+    this.failures += 1;
+    this.warn('connessione persa, riprovo…', false);
+    this.retrying = setTimeout(() => { this.retry(); }, delay);
+  }
+
+  private retry(): void {
+    this.retrying = null;
+    this.open();
+  }
+
+  private hurry(): void {
+    if (this.retrying === null) return;
+    clearTimeout(this.retrying);
+    this.retry();
   }
 
   send(order: Outgoing): boolean {

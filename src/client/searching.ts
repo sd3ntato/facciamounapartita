@@ -1,5 +1,6 @@
 import type { Size } from '../game/room.ts';
-import { PING, PING_EVERY, PONG, type QueueMessage, type QueueOrder } from '../queueing.ts';
+import { PONG, type QueueMessage, type QueueOrder } from '../queueing.ts';
+import { keepBeating } from './beating.ts';
 import { device } from './device.ts';
 import { markFound } from './found.ts';
 import { openTable, queueUrl, tableCode } from './link.ts';
@@ -54,21 +55,24 @@ function received(message: QueueMessage, size: Size, hear: (news: News) => void)
 
 export function search(quest: Quest, hear: (news: News) => void): void {
   const { name, size, playing } = quest;
+  let ended = false;
   const opened = new WebSocket(queueUrl());
+  const lost = (): void => {
+    if (socket !== opened || ended) return;
+    ended = true;
+    opened.close();
+    hear({ type: 'lost' });
+    setTimeout(() => { if (socket === opened) search(quest, hear); }, RETRY);
+  };
   opened.addEventListener('open', () => {
-    const beat = setInterval(() => { opened.send(PING); }, PING_EVERY);
-    opened.addEventListener('close', () => { clearInterval(beat); });
+    keepBeating(opened, lost);
     send(opened, { type: playing ? 'seek' : 'queue', name, session: savedGrant()?.session ?? null, size, device: device() });
   });
   opened.addEventListener('message', event => {
     const text = String(event.data);
     if (text !== PONG && socket === opened) received(JSON.parse(text) as QueueMessage, size, hear);
   });
-  opened.addEventListener('close', () => {
-    if (socket !== opened) return;
-    hear({ type: 'lost' });
-    setTimeout(() => { if (socket === opened) search(quest, hear); }, RETRY);
-  });
+  opened.addEventListener('close', lost);
   socket = opened;
 }
 

@@ -44,7 +44,7 @@ Two decks with four jokers, 11 cards each and two more packs of 11, the pots. A 
 
 ## Design notes
 
-A player who leaves during a game keeps their seat, and the table waits for them: the others see them as absent and get a notice where they can choose to wait or let a bot play for them. Nobody is skipped, because a hand makes no sense without every player at the table, and a player who comes back takes over from the bot. Leaving before the game starts frees the seat.
+A player who leaves during a game keeps their seat, and the table waits for them: the others see them as absent and get a notice where they can choose to wait or let a bot play for them. Nobody is skipped, because a hand makes no sense without every player at the table, and a player who comes back takes over from the bot. Before the game starts a dropped connection or another app in front keeps the seat too; only the door frees it.
 
 Looking for a game puts the player in a single queue (`src/worker/queue.ts`) for a table of two or four; as soon as two people want the same size, the longest waiting ones get a new table with the game already started, bots taking the seats left at a table of four, and nobody is matched against their own account. After a few seconds alone the player starts a game against the bots and keeps looking from there (`src/client/seeking.ts`): whoever is playing has twenty seconds to accept an opponent, and stops looking if they do not answer.
 

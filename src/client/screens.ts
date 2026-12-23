@@ -1,7 +1,7 @@
 import { element, show } from './dom.ts';
 import { tableCode } from './link.ts';
 import { lastTable } from './memory.ts';
-import { renderNote } from './note.ts';
+import { renderNote, startable } from './note.ts';
 import { renderPlayers, renderWaiting } from './players.ts';
 import { page } from './page.ts';
 import { store } from './store.ts';
@@ -26,7 +26,7 @@ export function paint(): void {
     renderWaiting(view);
     show('sit', view.you === null);
     show('bot', view.you !== null && view.seats.length < view.size);
-    show('start', view.you !== null && view.seats.length >= 2);
+    show('start', view.you !== null && startable(view));
     return;
   }
   usePointer(view.you);

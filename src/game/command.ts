@@ -4,31 +4,32 @@ import { uncover } from './covering.ts';
 import { entry, present, refuse } from './errors.ts';
 import { automatic, type Held, MIN_PLAYERS, type Room } from './room.ts';
 import type { Rules } from './rules.ts';
-import { claim, join, pace, partner, resize, resume, vacate } from './seats.ts';
+import { claim, join, pace, partner, resize, resume, unseat, vacate } from './seats.ts';
 
-function seated(draft: Room<unknown>, seat: number | null, order: Seating, account: string | null): number | null {
+function seated(draft: Room<unknown>, seat: number | null, order: Seating, account: string | null, held: Held): number | null {
   if (seat !== null) {
     refuse(order.type === 'join', 'sei già seduto al tavolo');
     return claim(draft, seat, account);
   }
-  if (order.type === 'join') return join(draft, order.name, account);
+  if (order.type === 'join') return join(draft, order.name, account, held);
   return resume(draft, order.token, account);
 }
 
-export function sit(draft: Room<unknown>, seat: number | null, order: Seating, account: string | null): number | null {
-  const index = seated(draft, seat, order, account);
+export function sit(draft: Room<unknown>, seat: number | null, order: Seating, account: string | null, held: Held): number | null {
+  const index = seated(draft, seat, order, account, held);
   if (index !== null) uncover(draft, index);
   return index;
 }
 
 export function start<G, P, T>(rules: Rules<G, P, T>, room: Room<G>): void {
-  refuse(room.game !== null, 'la partita è già iniziata');
+  if (room.game !== null) return;
   refuse(room.seats.length < MIN_PLAYERS, `servono almeno ${String(MIN_PLAYERS)} giocatori`);
   room.game = rules.begin(room.seats.length, room.quick);
 }
 
 function next<G, P, T>(rules: Rules<G, P, T>, room: Room<G>, seat: number, held: Held): void {
-  const game = present(room.game, 'la partita non è ancora iniziata');
+  const { game } = room;
+  if (game === null) return;
   if (!rules.over(game)) {
     room.game = rules.next(game);
     return;
@@ -48,6 +49,7 @@ export function apply<G, P, T>(rules: Rules<G, P, T>, draft: Room<G>, seat: numb
   const mover = present(seat, 'prima siediti al tavolo');
   switch (move.type) {
     case 'bot': addBot(draft); return;
+    case 'leave': unseat(draft, mover); return;
     case 'dismiss': dismissBot(draft, move.name); return;
     case 'size': resize(draft, move.size); return;
     case 'quick': pace(draft, move.quick); return;

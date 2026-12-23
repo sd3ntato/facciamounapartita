@@ -41,11 +41,17 @@ export function partner(room: Room<unknown>, seat: number, name: string): void {
   room.seats[wanted] = moved;
 }
 
-export function join(room: Room<unknown>, name: string, account: string | null): number {
+export function join(room: Room<unknown>, name: string, account: string | null, held: Held): number {
   const returning = holderOf(room, account);
   if (returning >= 0) return returning;
+  const namesake = room.seats.findIndex(seat => seat.name.toLowerCase() === name.toLowerCase());
+  const seat = room.seats[namesake];
+  if (room.game === null && seat?.bot === false && seat.account === null && !held(namesake)) {
+    room.seats[namesake] = { ...seat, token: token(), account };
+    return namesake;
+  }
   welcoming(room);
-  refuse(room.seats.some(seat => seat.name.toLowerCase() === name.toLowerCase()), 'quel nome è già al tavolo');
+  refuse(namesake >= 0, 'quel nome è già al tavolo');
   admit(room, name, account, false);
   return room.seats.length - 1;
 }
@@ -69,4 +75,8 @@ export function vacate(room: Room<unknown>, held: Held): void {
   if (room.game !== null) return;
   room.seats = room.seats.filter((seat, index) => seat.bot || held(index));
   if (room.seats.every(seat => seat.bot)) room.seats = [];
+}
+
+export function unseat(room: Room<unknown>, seat: number): void {
+  vacate(room, index => index !== seat);
 }

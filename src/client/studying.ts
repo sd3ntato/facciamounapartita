@@ -12,7 +12,7 @@ const ASLEEP = 120;
 const LONGEST_IDLE = 3600;
 const TAP = 6;
 const REACTION = 700;
-const ASIDE: readonly Command['type'][] = ['bot', 'dismiss', 'size', 'quick', 'partner', 'start', 'next', 'join', 'resume', 'cover', 'talk'];
+const ASIDE: readonly Command['type'][] = ['bot', 'leave', 'dismiss', 'size', 'quick', 'partner', 'start', 'next', 'join', 'resume', 'cover', 'talk'];
 
 interface Study {
   readonly id: string;
@@ -30,6 +30,7 @@ interface Press {
   readonly pointer: number;
   readonly x: number;
   readonly y: number;
+  readonly zone: Zone;
 }
 
 let study: Study | null = null;
@@ -168,8 +169,8 @@ function tapped(target: Element): void {
   }, REACTION);
 }
 
-function pressed({ pointerId, clientX, clientY }: PointerEvent): void {
-  press = { pointer: pointerId, x: clientX, y: clientY };
+function pressed({ pointerId, clientX, clientY, target }: PointerEvent): void {
+  press = target instanceof Element ? { pointer: pointerId, x: clientX, y: clientY, zone: zoneOf(target) } : null;
   if (study !== null) study.touched = performance.now();
 }
 
@@ -178,6 +179,7 @@ function released({ pointerId, clientX, clientY, target }: PointerEvent): void {
   press = null;
   if (start?.pointer !== pointerId || !(target instanceof Element)) return;
   if (Math.hypot(clientX - start.x, clientY - start.y) < TAP) tapped(target);
+  else if (start.zone === 'hand' && study !== null) study.counts.dragged += 1;
 }
 
 export function wireStudy(): void {
