@@ -6,9 +6,11 @@ import { store } from './store.ts';
 
 function describe(view: AnyView | null): string {
   if (view === null) return 'connessione al tavolo…';
-  if (view.table !== null) return page().note(view, view.table);
+  if (view.table !== null) return `${view.you === null ? 'stai guardando · ' : ''}${page().note(view, view.table)}`;
   if (view.you === null) return 'scegli un nome e siediti';
-  return view.seats.length < 2 ? 'manda il link agli amici e aspettali qui, o aggiungi un bot' : 'quando ci siete tutti, inizia la partita';
+  const { length } = view.seats;
+  if (length < 2) return 'manda il link agli amici e aspettali qui, o aggiungi un bot';
+  return length < view.size ? `siete ${String(length)} su ${String(view.size)}: aspettate gli altri, o iniziate così` : 'ci siete tutti, inizia la partita';
 }
 
 export function renderNote(): void {

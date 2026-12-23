@@ -36,7 +36,7 @@ button:disabled{color:#ccc;cursor:default}
 .page th{color:#767676;font-weight:300;text-align:left}
 .page th,.page td{padding:6px 12px 6px 0;border-bottom:1px solid #eee;vertical-align:top}
 .here{padding-left:12px;border-left:2px solid #ddd;color:#666}
-#note{min-height:1.5em;padding:0 16px 24px;text-align:center}
+#note{min-height:1.5em;overflow-wrap:anywhere;padding:0 16px 24px;text-align:center}
 #home{flex:1;width:min(340px,100%);justify-content:center;align-items:center;text-align:center}
 .steps{display:flex;flex-direction:column;align-items:center;gap:10px}
 .button{display:inline-block;border:1px solid #ddd;border-radius:999px;padding:6px 16px;background:#fff;color:inherit;text-decoration:none}
@@ -53,7 +53,8 @@ button:disabled{color:#ccc;cursor:default}
 #code svg{width:16px;height:16px;fill:currentColor}
 #lobby .back{width:64px}
 @media (max-width:640px){#games~#code{position:static}}
-@media (max-height:480px){#code{position:static}#home>.fan,#lobby>.fan{display:none}}
+@media (max-height:640px){#code{position:static}}
+@media (max-height:480px){#home>.fan,#lobby>.fan{display:none}}
 #glyph{position:fixed;inset:0;z-index:-1;margin:auto;width:min(660px,100vw);height:auto;opacity:0;transform:scale(.9);filter:blur(4px);transition:opacity 10s ease-in,transform 10s ease-in,filter 10s ease-in;pointer-events:none}
 #glyph.shown{opacity:1;transform:none;filter:none}
 #lobby{margin-top:auto;align-items:center;text-align:center}

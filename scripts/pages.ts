@@ -37,7 +37,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     counts: 'list',
     guide: [
       'pesca dal mazzo, oppure prendi la carta in cima al pozzo: quella va usata subito',
-      'trascina le carte sul tavolo per fare scale dello stesso seme o tris: si calano quando scarti',
+      'trascina le carte sul tavolo per fare scale dello stesso seme o tris: si calano quando scarti, e toccandole tornano in mano',
       'per aprire servono 40 punti, poi puoi attaccare carte dove vuoi',
       'finisci il turno trascinando una carta sul pozzo: chi scarta l’ultima chiude',
       'le carte che restano in mano sono penalità, e a 101 sei fuori',
@@ -58,7 +58,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     counts: 'table',
     guide: [
       'pesca dal mazzo, oppure prendi tutti gli scarti',
-      'trascina le carte sul tavolo per fare scale dello stesso seme o gruppi uguali: si calano quando scarti',
+      'trascina le carte sul tavolo per fare scale dello stesso seme o gruppi uguali: si calano quando scarti, e toccandole tornano in mano',
       'jolly e 2 valgono come qualsiasi carta, al massimo uno per combinazione',
       'sette carte fanno un burraco, e chi finisce le carte prende il pozzetto',
       'per chiudere servono pozzetto, un burraco e un’ultima carta da scartare che non sia un jolly o un 2',

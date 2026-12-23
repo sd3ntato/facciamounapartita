@@ -1,5 +1,5 @@
 import type { Laid } from '../../game/laid.ts';
-import type { Meld } from '../../game/meld.ts';
+import { type Meld, SHORTEST_MELD } from '../../game/meld.ts';
 import type { Place } from '../../geometry.ts';
 import type { AnyTable } from '../../views.ts';
 import { shownTable } from '../store.ts';
@@ -40,6 +40,12 @@ export function laidTable(table: AnyTable): LaidTable {
 export function currentLaid(): LaidTable | null {
   const table = shownTable();
   return table === null ? null : laidTable(table);
+}
+
+export const UNFINISHED = 'servono almeno 3 carte: toccale per riprenderle';
+
+export function unfinished(): boolean {
+  return laying.staged.some(({ cards }) => cards.length < SHORTEST_MELD);
 }
 
 export function stagedCards(): number[] {
