@@ -5,6 +5,7 @@ import { milestones } from './milestones.ts';
 import { page } from './page.ts';
 import { refreshAccount } from './signin.ts';
 import { changed, type Notice, store } from './store.ts';
+import { disconnected, refused } from './studying.ts';
 import { tell } from './visits.ts';
 
 function outdated(notice: Notice, before: AnyView | null, after: AnyView): boolean {
@@ -24,6 +25,8 @@ export function receive(view: AnyView): void {
 }
 
 export function rejected(notice: Notice): void {
+  if (notice.lasting) refused(notice.text);
+  else disconnected();
   store.notice = notice;
   page().rejected();
   changed();

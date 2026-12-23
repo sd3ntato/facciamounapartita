@@ -19,7 +19,11 @@ function listen(code: string, message: Message<AnyTable>): void {
     return;
   }
   if (message.type === 'seat' && message.token === null) forgetSeat(code);
-  if (message.type === 'seat' && message.token !== null) saveSeat(code, message.token);
+  if (message.type === 'seat' && message.token !== null) {
+    const newcomer = savedSeat(code) === null;
+    saveSeat(code, message.token);
+    if (newcomer) greetTable();
+  }
   const view = afterResuming(message);
   if (view !== null) receive(view);
   if (message.type === 'error') rejected({ text: message.message, lasting: true });
@@ -40,7 +44,7 @@ function resume(code: string, connection: Connection): void {
 }
 
 export function joinTable(code: string): void {
-  const connection = new Connection(socketUrl(code), message => { listen(code, message); }, () => { resume(code, connection); }, text => { rejected({ text, lasting: false }); });
+  const connection = new Connection(socketUrl(code), message => { listen(code, message); }, () => { resume(code, connection); }, (text, lasting) => { rejected({ text, lasting }); });
   useConnection(connection);
   connection.open();
 }

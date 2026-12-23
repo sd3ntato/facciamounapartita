@@ -24,23 +24,30 @@ function practice(text: string): void {
   element('practice', HTMLParagraphElement).textContent = text;
 }
 
-function stopSeeking(): void {
+function giveUp(): void {
   const code = tableCode();
   if (code !== null) forgetSeeking(code);
   clearTimeout(patience);
   stopSearching();
+}
+
+function stopSeeking(): void {
+  giveUp();
   show('seek', false);
 }
 
 function render(news: News): void {
   const offered = news.type === 'offered';
+  const failed = news.type === 'error';
   const text = described(news);
   element('seek', HTMLElement).classList.toggle('offered', offered);
+  show('spinner', !failed);
   element('sought', HTMLParagraphElement).replaceChildren(...(news.type === 'offered' ? [make('span', 'who', listed(news.names)), make('span', '', wanting(news.names))] : [text]));
-  element('unseek', HTMLButtonElement).textContent = offered ? 'continua qui' : 'smetti';
+  element('unseek', HTMLButtonElement).textContent = offered ? 'continua qui' : failed ? 'chiudi' : 'smetti';
   show('accept', offered);
   show('seek', true);
   if (news.type === 'dropped') stopSeeking();
+  if (failed) giveUp();
   if (!offered) return;
   tell('offered', String(news.names.length));
   sound(['found'], 0);

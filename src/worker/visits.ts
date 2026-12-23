@@ -2,14 +2,14 @@ import { invalid } from '../game/errors.ts';
 import { DEVICES, type Happening, KINDS, LONGEST_DETAIL } from '../visiting.ts';
 import { below, oneOf, record } from './fields.ts';
 
-const VIEW = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/u;
-const PAGE = /^\/[a-z0-9/]{0,40}#?$/u;
-const DETAIL = new RegExp(`^\\P{Cc}{0,${String(LONGEST_DETAIL)}}$`, 'u');
+export const VIEW = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/u;
+export const PAGE = /^\/[a-z0-9/]{0,40}#?$/u;
+export const DETAIL = new RegExp(`^\\P{Cc}{0,${String(LONGEST_DETAIL)}}$`, 'u');
 const ROBOT = /bot|crawl|spider|headless|lighthouse|preview/iu;
-const LONGEST = 86_401;
+export const LONGEST = 86_401;
 const ROME = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome' });
 
-function text(value: unknown, shape: RegExp): string {
+export function text(value: unknown, shape: RegExp): string {
   if (typeof value !== 'string' || !shape.test(value)) throw invalid();
   return value;
 }

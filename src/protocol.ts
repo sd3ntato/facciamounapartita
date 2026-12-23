@@ -49,6 +49,7 @@ export type Message<Table> =
   | { readonly type: 'error'; readonly message: string };
 
 export const MAX_MESSAGE = 2048;
+export const CLOSED_FOR_ROOM = 4001;
 
 export interface Grant {
   readonly session: string;

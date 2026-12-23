@@ -3,6 +3,7 @@ import { begin, holding } from './gesture.ts';
 import { carry, highlight, lower, raise } from './ghost.ts';
 import { page } from './page.ts';
 import { changed, store } from './store.ts';
+import { returned } from './studying.ts';
 import type { Spot } from './target.ts';
 
 export const THRESHOLD = 6;
@@ -46,7 +47,10 @@ function release(event: PointerEvent, dropped: boolean): void {
   const target = dropped ? page().spotAt(event.clientX, event.clientY, id, from)?.target : undefined;
   lower(ghost, over);
   if (target?.kind !== 'hand') store.arranged = arranged;
-  if (target === undefined) changed();
+  if (target === undefined) {
+    if (dropped) returned();
+    changed();
+  }
   else page().drop(id, target, from);
 }
 
