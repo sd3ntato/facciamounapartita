@@ -171,6 +171,8 @@ test('the bot takes the settebello and does not leave an easy sweep', () => {
   assert.deepEqual(bot(rich), { type: 'lay', card: card(7, COPPE), take: [card(7, DENARI)] });
   const bare = game([player([card(10, COPPE), card(2, COPPE)]), player([11, 12, 13])], [card(3, SPADE)], [20, 21, 22, 23, 24, 25]);
   assert.equal(bot(bare).card, card(10, COPPE));
+  const held = game([player([card(7, DENARI), card(1, SPADE)]), player([11, 12, 13])], [card(8, SPADE)], [20, 21, 22, 23, 24, 25]);
+  assert.equal(bot(held).card, card(1, SPADE));
 });
 
 test('the view hides the other hands, the stock and what was taken', () => {
