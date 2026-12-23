@@ -81,7 +81,7 @@ function commit(game: Game, seat: number, groups: readonly Pick<Draft, 'cards' |
   if (groups.length === 0) return;
   const own = sideOf(seat);
   remove(playerAt(game, seat), groups.flatMap(({ cards }) => cards));
-  const melds = groups.map(({ cards }) => present(makeMeld(cards), 'questa combinazione non è valida: tocca le carte per riprenderle'));
+  const melds = groups.map(({ cards }) => present(makeMeld(cards), 'combinazione non valida: tocca le carte per riprenderle'));
   refuse(doubled(game, own, melds), 'una combinazione di quel valore c’è già: attacca lì le carte');
   game.melds.push(...melds);
   game.places.push(...groups.map(({ at }) => at));

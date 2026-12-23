@@ -12,10 +12,10 @@ export const OPENING = 40;
 export function meld(game: Game, seat: number, groups: readonly (readonly number[])[]): void {
   const player = playing(game, seat);
   remove(player, groups.flat());
-  const melds = groups.map(group => present(makeMeld(group), 'questa combinazione non è valida: tocca le carte per riprenderle'));
+  const melds = groups.map(group => present(makeMeld(group), 'combinazione non valida: tocca le carte per riprenderle'));
   if (!player.opened) {
     const points = melds.reduce((total, laid) => total + meldPoints(laid), 0);
-    refuse(points < OPENING, `per aprire servono ${String(OPENING)} punti, ne hai ${String(points)}: tocca le carte per riprenderle`);
+    refuse(points < OPENING, `si apre con ${String(OPENING)} punti, ne hai ${String(points)}: tocca le carte per riprenderle`);
     player.opened = true;
   }
   keepOne(player);
