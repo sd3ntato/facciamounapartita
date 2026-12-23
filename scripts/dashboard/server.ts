@@ -1,39 +1,63 @@
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { read } from './database.ts';
-import { render } from './render.ts';
-import { summarise } from './summary.ts';
+import { render, renderTrend } from './render.ts';
+import type { Rows } from './rows.ts';
+import { summarise, trendOf } from './summary.ts';
+import { CLOSEST, WIDEST } from './zoom.ts';
 
 const PORT = 4040;
 const HOST = '127.0.0.1';
 const page = await readFile(new URL('page.html', import.meta.url));
 
-let reading: Promise<string> | null = null;
+const HTML = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' };
+const NAMES = [`${HOST}:${String(PORT)}`, `localhost:${String(PORT)}`];
 
-async function fresh(): Promise<string> {
-  const rows = await read();
-  return render(summarise(rows, Date.now()), rows.feedback);
+let reading: Promise<Rows> | null = null;
+let known: Rows | null = null;
+
+async function fresh(): Promise<Rows> {
+  known = await read();
+  return known;
 }
 
-function shared(): Promise<string> {
+function shared(): Promise<Rows> {
   reading ??= fresh().finally(() => { reading = null; });
   return reading;
 }
 
+function zoomIn(url: URL): number {
+  const zoom = Number(url.searchParams.get('zoom') ?? Number.NaN);
+  if (!Number.isInteger(zoom) || zoom < WIDEST || zoom > CLOSEST) throw new Error(`there is no zoom ${url.search}`);
+  return zoom;
+}
+
+async function answer(url: URL): Promise<string | Buffer | null> {
+  switch (url.pathname) {
+    case '/': return page;
+    case '/dati': {
+      const zoom = zoomIn(url);
+      const rows = await shared();
+      return render(summarise(rows, Date.now()), rows.feedback, renderTrend(trendOf(rows.events, Date.now(), zoom), zoom));
+    }
+    case '/grafici': {
+      const zoom = zoomIn(url);
+      const { events } = known ?? await shared();
+      return renderTrend(trendOf(events, Date.now(), zoom), zoom);
+    }
+    default: return null;
+  }
+}
+
 createServer((request, response) => {
-  const names = [`${HOST}:${String(PORT)}`, `localhost:${String(PORT)}`];
-  if (!names.includes(request.headers.host ?? '')) {
+  if (!NAMES.includes(request.headers.host ?? '')) {
     response.writeHead(403).end();
     return;
   }
-  if (request.url !== '/dati') {
-    response.writeHead(request.url === '/' ? 200 : 404, { 'Content-Type': 'text/html; charset=utf-8' }).end(request.url === '/' ? page : '');
-    return;
-  }
-  shared().then(html => {
-    response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }).end(html);
+  answer(new URL(request.url ?? '', `http://${HOST}`)).then(body => {
+    response.writeHead(body === null ? 404 : 200, HTML).end(body);
   }, (error: unknown) => {
     console.error(error);
-    response.writeHead(502, { 'Content-Type': 'text/plain; charset=utf-8' }).end('il database non risponde');
+    response.writeHead(500, { ...HTML, 'Content-Type': 'text/plain; charset=utf-8' }).end('il motivo è nel terminale della dashboard');
   });
 }).listen(PORT, HOST, () => { console.log(`http://localhost:${String(PORT)}`); });

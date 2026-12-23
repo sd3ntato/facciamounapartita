@@ -1,7 +1,7 @@
 export const COUNTER = '/api/visita';
 export const LONGEST_DETAIL = 120;
 
-export const KINDS = ['entered', 'moved', 'returned', 'seconds', 'depth', 'click', 'opened', 'offered', 'found', 'started', 'hand', 'over', 'signed', 'installed', 'error'] as const;
+export const KINDS = ['entered', 'moved', 'returned', 'seconds', 'depth', 'click', 'opened', 'seeking', 'offered', 'found', 'started', 'hand', 'over', 'signed', 'installed', 'error'] as const;
 export type Kind = (typeof KINDS)[number];
 
 export const DEVICES = ['telefono', 'tablet', 'computer'] as const;

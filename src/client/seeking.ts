@@ -35,6 +35,7 @@ function giveUp(): void {
   clearTimeout(patience);
   clearTimeout(counting);
   stopSearching();
+  tell('seeking', 'stop');
 }
 
 function stopSeeking(): void {
@@ -115,6 +116,7 @@ function practise(name: string, size: Size): void {
 }
 
 export function lookFor(name: string, size: Size): void {
+  tell('seeking', 'start');
   render({ type: 'waiting' });
   search({ name, size, playing: false }, news => {
     clearTimeout(patience);
@@ -135,6 +137,7 @@ export function keepSeeking(code: string): void {
   if (name === null) throw new Error('a player without a name is looking for a game');
   element('seek', HTMLElement).classList.add('docked');
   render({ type: 'waiting' });
+  tell('seeking', 'start');
   seekPlaying(name, size);
 }
 

@@ -22,18 +22,18 @@ function closed(closer: number | null): TableView {
 }
 
 test('a game is counted when it starts, not when the page finds it going', () => {
-  assert.deepEqual(milestones(view(null), view(TABLE)), [{ kind: 'started', detail: '1 persone, 1 bot' }]);
+  assert.deepEqual(milestones(view(null), view(TABLE)), [{ kind: 'started', detail: '1 persone, 1 bot', people: 1 }]);
   assert.deepEqual(milestones(null, view(TABLE)), []);
   assert.deepEqual(milestones(view(TABLE), view(TABLE)), []);
 });
 
 test('a hand tells who closed it, without names', () => {
-  for (const [closer, detail] of [[0, 'io'], [1, 'bot'], [null, 'nessuno']] as const) assert.deepEqual(milestones(view(TABLE), view(closed(closer))), [{ kind: 'hand', detail }]);
+  for (const [closer, detail] of [[0, 'io'], [1, 'bot'], [null, 'nessuno']] as const) assert.deepEqual(milestones(view(TABLE), view(closed(closer))), [{ kind: 'hand', detail, people: 1 }]);
   assert.deepEqual(milestones(view(closed(0)), view(closed(0))), []);
 });
 
 test('the last hand also ends the game', () => {
-  assert.deepEqual(milestones(view(TABLE), view({ ...closed(0), phase: 'over', winner: 0 })), [{ kind: 'hand', detail: 'io' }, { kind: 'over', detail: 'vinta' }]);
+  assert.deepEqual(milestones(view(TABLE), view({ ...closed(0), phase: 'over', winner: 0 })), [{ kind: 'hand', detail: 'io', people: 1 }, { kind: 'over', detail: 'vinta', people: 1 }]);
 });
 
 test('who only watches is not counted', () => {

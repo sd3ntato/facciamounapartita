@@ -2,13 +2,15 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { render } from '../scripts/dashboard/render.ts';
 import type { EventRow, PlayRow } from '../scripts/dashboard/rows.ts';
-import { summarise } from '../scripts/dashboard/summary.ts';
+import { wallMinute } from '../scripts/dashboard/days.ts';
+import { summarise, trendOf } from '../scripts/dashboard/summary.ts';
+import { CLOSEST, slotLabel, slotted, spanAt, WIDEST } from '../scripts/dashboard/zoom.ts';
 
 const NOON = Date.parse('2026-12-23T12:00:00+01:00');
 const MINUTE = 60_000;
 
 function events(rows: readonly (readonly [number, string, EventRow['kind'], string])[]): EventRow[] {
-  return rows.map(([minutes, view, kind, detail], id) => ({ id, at: NOON - minutes * MINUTE, day: minutes > 720 ? '2026-12-22' : '2026-12-23', view, page: '/scopa#', device: 'telefono', kind, detail }));
+  return rows.map(([minutes, view, kind, detail], id) => ({ id, at: NOON - minutes * MINUTE, day: minutes > 720 ? '2026-12-22' : '2026-12-23', view, page: '/scopa#', device: 'telefono', kind, detail, value: kind === 'started' || kind === 'over' ? 2 : 0 }));
 }
 
 const PLAY: PlayRow = { id: 'p', at: NOON - 1000, view: 'c', page: '/briscola#', device: 'computer', people: 1, seconds: 125, ended: 0, score: '<b>' };
@@ -23,13 +25,56 @@ test('a game between two people is counted once, and yesterday only up to this t
   const shown = summarise({ events: rows, plays: [PLAY] }, NOON);
   assert.deepEqual(shown.today, { visits: 2, started: 1, over: 1 });
   assert.equal(shown.yesterday.visits, 1);
-  assert.equal(shown.online, 3);
   assert.deepEqual(shown.sources, [{ name: 'Reddit', visits: 2 }]);
-  assert.equal(shown.visits[22], 2);
+  const visited = (zoom: number): number => trendOf(rows, NOON, zoom).visits.reduce((sum, value) => sum + value, 0);
+  assert.deepEqual([WIDEST, -1, 0, 1, CLOSEST].map(visited), [4, 4, 2, 2, 2]);
+  assert.equal(trendOf(rows, NOON, 0).visits[22], 2);
+  assert.equal(trendOf(rows, NOON, CLOSEST).visits[20], 1);
   assert.deepEqual(shown.feed.map(({ text }) => text).slice(0, 2), ['partita persa', 'partita vinta']);
 });
 
 test('what people write is never read as page code', () => {
-  const html = render(summarise({ events: [], plays: [PLAY] }, NOON), [{ id: 1, at: NOON, game: 'scopa', text: '<img src=x onerror=alert(1)>' }]);
+  const html = render(summarise({ events: [], plays: [PLAY] }, NOON), [{ id: 1, at: NOON, game: 'scopa', text: '<img src=x onerror=alert(1)>' }], '');
   assert.ok(!html.includes('<img') && !html.includes('<small><b>'));
+});
+
+test('only who is still looking counts as looking for an opponent', () => {
+  const rows = events([
+    [1.9, 'a', 'opened', 'search 2'], [1.9, 'a', 'seeking', 'start'], [1.8, 'b', 'seeking', 'start'], [1.7, 'b', 'seeking', 'stop'],
+    [1.6, 'c', 'seeking', 'start'], [1.5, 'c', 'found', '4'], [1.4, 'd', 'seeking', 'start'], [1.3, 'd', 'moved', ''], [1.2, 'e', 'seeking', 'start'], [1.2, 'e', 'moved', ''],
+  ]);
+  const shown = summarise({ events: rows, plays: [] }, NOON);
+  assert.deepEqual(shown.active.map(({ seeking }) => seeking), [true, false, false, false, true]);
+  assert.equal(shown.searched, 1);
+});
+
+test('who closed the page is not active, who plays or came back is', () => {
+  const rows = events([[1, 'gone', 'entered', ''], [0.5, 'gone', 'seconds', ''], [1.5, 'back', 'seconds', ''], [0.5, 'back', 'click', 'order'], [1, 'reader', 'entered', ''], [5, 'old', 'entered', '']]);
+  const report = { ...PLAY, view: 'quit', at: NOON - 31_000 };
+  const quit = events([[0.5, 'quit', 'seconds', '']]);
+  const { active } = summarise({ events: [...rows, ...quit], plays: [PLAY, report] }, NOON);
+  assert.deepEqual(active.map(({ page, play }) => [page, play?.view]), [['/scopa#', undefined], ['/scopa#', undefined], ['/briscola#', 'c']]);
+});
+
+test('who changes page is still active, and a game left behind is not still being played', () => {
+  const rows = events([[0.18, 'm', 'seconds', ''], [0.17, 'm', 'moved', '/scopa']]);
+  const { active } = summarise({ events: rows, plays: [{ ...PLAY, view: 'm', at: NOON - 20_000 }] }, NOON);
+  assert.deepEqual(active, [{ page: '/scopa#', play: null, seeking: false }]);
+});
+
+test('a game started by two people across two bars is one game', () => {
+  const rows = events([[31, 'a', 'started', ''], [29, 'b', 'started', '']]);
+  assert.equal(trendOf(rows, NOON, 0).started.reduce((sum, value) => sum + value, 0), 1);
+});
+
+test('every zoom has whole bars, one day at a time, also when the clocks change', () => {
+  const minute = wallMinute(Date.parse('2027-03-30T10:00:00+02:00'));
+  for (let zoom = WIDEST; zoom <= CLOSEST; zoom += 1) {
+    const { minutes, slot, tick } = spanAt(minute, zoom);
+    assert.deepEqual([minutes % slot, tick % slot], [0, 0]);
+    if (zoom <= 0) assert.equal(minutes, (1 - zoom) * 24 * 60);
+  }
+  const month = spanAt(minute, WIDEST);
+  assert.deepEqual([slotLabel(month, 0), slotLabel(month, 59)], ['1 mar, 00:00–12:00', '30 mar, 12:00–00:00']);
+  assert.equal(slotted(month, [{ minute: wallMinute(Date.parse('2027-03-27T23:30:00+01:00')), weight: 1 }])[53], 1);
 });

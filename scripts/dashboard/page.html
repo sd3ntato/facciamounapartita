@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
 <meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
 <title>traffico</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
@@ -13,19 +14,31 @@ h2,dt,figcaption{color:#666;font-size:13px;font-weight:400}
 h2{margin-bottom:8px}
 .quiet,dl p,small,time,td+td{color:#767676}
 small{font-size:12px}
-dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:24px 16px;margin:28px 0 36px}
+#now{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px 32px;margin-top:28px}
+#now strong{display:block;font-size:96px;line-height:1}
+#now p{color:#767676}
+main>h2{margin-top:40px;color:#111;font-weight:600}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:24px 16px;margin:12px 0 36px}
 dd{font-size:34px;font-weight:600;line-height:1.2}
 dl p{font-size:12px}
 .wrong dd{color:#b3261e}
+.zoom{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.zoom h2{flex:1;margin:0;color:#111;font-weight:600}
+button{touch-action:manipulation;user-select:none;width:32px;height:32px;border:1px solid #ddd;border-radius:8px;background:#fff;color:inherit;font-size:18px;line-height:1;cursor:pointer}
+button:hover{border-color:#999}
+button:disabled{opacity:.35;cursor:default}
 figure{margin-bottom:24px}
-svg{display:block;width:100%;height:auto;margin-top:4px}
+svg{display:block;overflow:visible;width:100%;height:auto;margin-top:4px}
 .bar{fill:#4d8069}
 .hit{fill:transparent}
 g:hover .hit{fill:#0000000a}
 g:hover .bar{fill:#2f5a47}
 line{stroke:#ddd}
 text{fill:#767676;font-size:11px}
-.peak{fill:#111}
+.peak,.value{fill:#111}
+.value{visibility:hidden;pointer-events:none}
+g:hover .value{visibility:visible}
+svg:has(g:hover) :is(.hour,.peak){visibility:hidden}
 .columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:32px;margin-top:36px}
 .wide{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
 ul{list-style:none}
@@ -41,22 +54,67 @@ tbody :is(th,td){padding:5px 0;border-bottom:1px solid #eee}
 <p id="wrong" role="alert"></p>
 <main>leggo i dati…</main>
 <script type="module">
+const HOLD = 400;
+const REPEAT = 90;
 const main = document.querySelector('main');
 const wrong = document.querySelector('#wrong');
+let zoom = 0;
+let holding;
+async function ask(path) {
+  const answer = await fetch(`${path}?zoom=${zoom}`);
+  const text = await answer.text();
+  if (!answer.ok) throw new Error(text);
+  return text;
+}
+function failed(error) {
+  console.error(error);
+  wrong.textContent = `non riesco ad aggiornare: ${error.message}`;
+}
+function put(change) {
+  const pressed = document.activeElement.dataset.zoom;
+  change();
+  if (pressed !== undefined) main.querySelector(`[data-zoom="${pressed}"]`).focus();
+}
+async function draw() {
+  const asked = zoom;
+  const text = await ask('/grafici');
+  if (asked === zoom) put(() => { main.querySelector('#trend').outerHTML = text; });
+}
+function step(by) {
+  if (main.querySelector(`[data-zoom="${by}"]`).disabled) return;
+  zoom += by;
+  draw().catch(failed);
+}
+function hold(by, wait) {
+  holding = setTimeout(() => {
+    step(by);
+    hold(by, REPEAT);
+  }, wait);
+}
+main.addEventListener('pointerdown', ({ target, button }) => {
+  if (button !== 0 || target.dataset.zoom === undefined) return;
+  const by = Number(target.dataset.zoom);
+  step(by);
+  hold(by, HOLD);
+});
+for (const kind of ['pointerup', 'pointercancel', 'blur']) addEventListener(kind, () => { clearTimeout(holding); });
+main.addEventListener('click', ({ target, detail }) => {
+  if (detail === 0 && target.dataset.zoom !== undefined) step(Number(target.dataset.zoom));
+});
 async function refresh() {
   if (document.hidden) {
     document.addEventListener('visibilitychange', refresh, { once: true });
     return;
   }
   try {
-    const answer = await fetch('/dati');
-    const text = await answer.text();
-    if (!answer.ok) throw new Error(text);
-    main.innerHTML = text;
+    const asked = zoom;
+    const text = await ask('/dati');
+    put(() => { main.innerHTML = text; });
+    document.title = `${main.querySelector('#now').dataset.active} attivi`;
     wrong.textContent = '';
+    if (asked !== zoom) await draw();
   } catch (error) {
-    console.error(error);
-    wrong.textContent = `non riesco ad aggiornare: ${error.message}`;
+    failed(error);
   }
   setTimeout(refresh, 5000);
 }
