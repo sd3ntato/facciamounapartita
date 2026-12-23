@@ -1,5 +1,5 @@
 :root{--tall:1.613;--mine:calc(var(--card)*.8);--card:clamp(60px,min(23vw,17vh),124px);--pile:clamp(44px,min(12vw,10vh),74px);--thrown:clamp(52px,min(17vw,13.5vh),100px)}
-#game{padding-bottom:calc(var(--card)*var(--tall) + 58px)}
+#game{padding-bottom:calc(var(--card)*var(--tall) + 58px + var(--row))}
 #hand{margin-bottom:0;padding:14px 16px 12px}
 #piles{inset:auto;left:0;top:50%;transform:translateY(-50%);color:#888;font-size:12px;line-height:1.4}
 @media (max-width:820px){#piles{top:0;transform:none}}

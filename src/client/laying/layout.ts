@@ -1,15 +1,14 @@
-import type { Place } from '../../geometry.ts';
+import type { Box, Place } from '../../geometry.ts';
 import { entry } from '../../game/errors.ts';
-import type { Box } from '../../geometry.ts';
 import type { Laid } from '../../game/laid.ts';
 import { area } from '../area.ts';
-import { island, settle, within } from './felt.ts';
+import { island, within } from './felt.ts';
 import { LIVE_EVERY } from '../channel.ts';
 import { shift } from '../motion.ts';
 import { toView } from '../perspective.ts';
 import { remember } from '../remember.ts';
 import { renew } from '../renewing.ts';
-import { apart, swollen } from './packing.ts';
+import { type Order, type Packed, packed, type Wanted } from './packing.ts';
 import { laying } from './laying.ts';
 
 export interface Item {
@@ -18,14 +17,10 @@ export interface Item {
   readonly at: Place;
 }
 
-const PADDING = 5;
 const GLIDE = 'glide';
-const SCALES = [1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.42] as const;
-
-interface Packed {
-  readonly boxes: ReadonlyMap<string, Box>;
-  readonly clear: boolean;
-}
+const LOOSE = 0.55;
+const TIGHT = 0.7;
+const FITS = [[1, LOOSE], [0.9, LOOSE], [0.8, LOOSE], [0.7, LOOSE], [0.7, TIGHT], [0.6, TIGHT], [0.5, TIGHT], [0.42, TIGHT]] as const;
 
 export function meldKey(index: number): string {
   return `m${String(index)}`;
@@ -55,42 +50,26 @@ function slidingAt(key: string): Place | null {
   return laying.sliding?.key === key ? laying.sliding.at : null;
 }
 
-function packed(items: readonly Item[], table: HTMLElement, longestFirst: boolean): Packed {
+function measuredOn(items: readonly Item[], table: HTMLElement, order: Order): Packed {
   const { clientWidth: width, clientHeight: height } = table;
-  const rock = island();
-  const taken = [rock];
-  const boxes = new Map<string, Box>();
-  let clear = true;
-  const wanted = items.map(({ key, element: item, at }) => {
-    const { offsetWidth: w, offsetHeight: h } = item;
-    const seen = toView(slidingAt(key) ?? at);
-    return { key, box: { x: seen.x * width - w / 2, y: seen.y * height - h / 2, w, h } };
+  const wanted = items.map(({ key, element: { offsetWidth: w, offsetHeight: h }, at }): Wanted => {
+    const sliding = slidingAt(key);
+    const seen = toView(sliding ?? at);
+    return { key, box: { x: seen.x * width - w / 2, y: seen.y * height - h / 2, w, h }, held: sliding !== null };
   });
-  if (longestFirst) wanted.sort((a, b) => b.box.w - a.box.w);
-  for (const { key, box } of wanted) {
-    if (slidingAt(key) !== null) {
-      boxes.set(key, settle(box, [rock]));
-      continue;
-    }
-    const spot = settle(swollen(box, -PADDING), taken);
-    const free = taken.every(other => apart(spot, other));
-    const shown = free ? spot : settle(spot, [rock]);
-    boxes.set(key, swollen(shown, PADDING));
-    clear &&= free;
-    taken.push(shown);
-  }
-  return { boxes, clear };
+  return packed(wanted, island(), width, height, order);
 }
 
 function fitted(items: readonly Item[], table: HTMLElement): ReadonlyMap<string, Box> {
-  for (const scale of SCALES) {
+  for (const [scale, lap] of FITS) {
     table.style.setProperty('--scale', String(scale));
-    for (const longestFirst of [false, true]) {
-      const { boxes, clear } = packed(items, table, longestFirst);
+    table.style.setProperty('--lap', String(lap));
+    for (const order of ['placed', 'longest'] as const) {
+      const { boxes, clear } = measuredOn(items, table, order);
       if (clear) return boxes;
     }
   }
-  return packed(items, table, false).boxes;
+  return measuredOn(items, table, 'gathered').boxes;
 }
 
 export function arrange(fresh: readonly Item[]): void {

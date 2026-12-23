@@ -10,10 +10,10 @@
 .group{border:1px dashed #ccc}
 .meld.over,.group.over{border:1px solid #111}
 .row{display:flex}
-#area{--scale:1}
+#area{--scale:1;--lap:.55}
 .meld,.group{--laid:calc(var(--small)*var(--scale))}
 .meld .card,.group .card{width:var(--laid)}
-.meld .card+.card,.row .card+.card{margin-left:calc(var(--laid)*-.55)}
+.meld .card+.card,.row .card+.card{margin-left:calc(var(--laid)*-1*var(--lap))}
 .own{touch-action:none}
 #game *{cursor:inherit}
 #dock{position:fixed;left:0;right:0;bottom:0;z-index:2;display:flex;flex-direction:column;align-items:center;pointer-events:none}
@@ -57,5 +57,9 @@
 #corner{flex-direction:column}
 #hand{padding-right:64px}
 .seats{gap:14px}
+}
+@media (max-width:640px) and (min-height:501px){
+#bar{grid-template-columns:1fr;gap:0}
+#turn{grid-column:1}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}

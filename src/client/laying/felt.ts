@@ -1,7 +1,7 @@
-import { type Box, clamp } from '../../geometry.ts';
+import type { Box } from '../../geometry.ts';
 import { area } from '../area.ts';
 import { element } from '../dom.ts';
-import { outside, swollen } from './packing.ts';
+import { settled, swollen } from './packing.ts';
 
 const SHORE = 10;
 
@@ -19,8 +19,6 @@ export function island(): Box {
 }
 
 export function settle(wanted: Box, taken: readonly Box[]): Box {
-  const { clientWidth: width, clientHeight: height } = area();
-  const x = clamp(wanted.x, 0, Math.max(width - wanted.w, 0));
-  const y = clamp(wanted.y, 0, Math.max(height - wanted.h, 0));
-  return outside({ ...wanted, x, y }, taken, width, height);
+  const { clientWidth, clientHeight } = area();
+  return settled(wanted, taken, clientWidth, clientHeight);
 }
