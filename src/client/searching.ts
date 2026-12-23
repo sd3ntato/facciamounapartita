@@ -19,10 +19,14 @@ export type News = Exclude<QueueMessage, { readonly type: 'matched' }> | { reado
 
 let socket: WebSocket | null = null;
 
+export function wanting(names: readonly string[]): string {
+  return `${names.length === 1 ? 'vuole' : 'vogliono'} giocare`;
+}
+
 export function described(news: News): string {
   switch (news.type) {
     case 'waiting': return 'cerco un avversario…';
-    case 'offered': return `${news.names.length === 1 ? 'vuole' : 'vogliono'} giocare ${listed(news.names)}`;
+    case 'offered': return `${listed(news.names)} ${wanting(news.names)}`;
     case 'awaiting': return `aspetto la risposta di ${listed(news.names)}…`;
     case 'dropped': return '';
     case 'lost': return 'connessione persa, riprovo…';

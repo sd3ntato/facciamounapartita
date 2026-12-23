@@ -26,9 +26,9 @@ function opened(consent: Consent, name: string, asking: boolean): Heard {
   const { mine, theirs, refused } = consent;
   const known: Consent = { ...consent, declined: without(consent.declined, name) };
   const agreed: Consent = { ...known, theirs: [...without(theirs, name), name] };
+  if (refused.includes(name)) return { consent, reaction: null, answer: asking ? { kind: 'close' } : null };
   if (mine) return { consent: agreed, reaction: theirs.includes(name) ? null : 'ready', answer: asking ? { kind: 'open', asking: false } : null };
   if (!asking) return { consent: agreed, reaction: null, answer: null };
-  if (refused.includes(name)) return { consent: known, reaction: null, answer: { kind: 'close' } };
   if (consent.asking.includes(name)) return { consent: known, reaction: null, answer: null };
   return { consent: { ...known, asking: [...consent.asking, name] }, reaction: 'ask', answer: null };
 }
@@ -62,7 +62,7 @@ export function hearing(consent: Consent, name: string, talk: Talk, others: read
 
 export function agreeing(consent: Consent): Consent {
   const answering = consent.asking.length > 0;
-  return { mine: true, theirs: [...consent.theirs, ...consent.asking], asking: [], refused: [], declined: answering ? consent.declined : [] };
+  return { mine: true, theirs: [...consent.theirs, ...consent.asking], asking: [], refused: answering ? consent.refused : [], declined: answering ? consent.declined : [] };
 }
 
 export function refusing(consent: Consent): Consent {

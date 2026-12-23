@@ -1,13 +1,14 @@
 import { token } from '../game/random.ts';
 import type { Size } from '../game/room.ts';
-import { element, show } from './dom.ts';
+import { element, make, show } from './dom.ts';
 import { enterTable } from './entering.ts';
 import { tableCode } from './link.ts';
+import { listed } from './listing.ts';
 import { forgetSeeking, savedName, savedSeeking, saveSeeking } from './memory.ts';
 import { still } from './motion.ts';
 import { offset } from './offset.ts';
 import { savePlan } from './plan.ts';
-import { acceptOffer, described, type News, search, stopSearching } from './searching.ts';
+import { acceptOffer, described, type News, search, stopSearching, wanting } from './searching.ts';
 import { sound } from './sounds.ts';
 import { callBack } from './title.ts';
 import { tell } from './visits.ts';
@@ -35,7 +36,7 @@ function render(news: News): void {
   const offered = news.type === 'offered';
   const text = described(news);
   element('seek', HTMLElement).classList.toggle('offered', offered);
-  element('sought', HTMLParagraphElement).textContent = text;
+  element('sought', HTMLParagraphElement).replaceChildren(...(news.type === 'offered' ? [make('span', 'who', listed(news.names)), make('span', '', wanting(news.names))] : [text]));
   element('unseek', HTMLButtonElement).textContent = offered ? 'continua qui' : 'smetti';
   show('accept', offered);
   show('seek', true);

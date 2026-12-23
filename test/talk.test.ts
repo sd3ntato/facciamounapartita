@@ -63,13 +63,21 @@ test('who comes back without having agreed is asked again', () => {
   assert.deepEqual([back.consent.mine, back.consent.theirs, back.answer], [true, [], ASK]);
 });
 
+test('a no to one player survives a yes to another', () => {
+  const others = ['Bea', 'Ciro'];
+  const refused = refusing(hearingAmong(SILENT, 'Ciro', ASK, others).consent);
+  const chatting = agreeing(hearingAmong(refused, 'Bea', ASK, others).consent);
+  const again = hearingAmong(chatting, 'Ciro', ASK, others);
+  assert.deepEqual([again.answer, hearingAmong(again.consent, 'Ciro', HELLO, others).reaction], [{ kind: 'close' }, null]);
+});
+
 test('a question taken back is withdrawn', () => {
   assert.equal(hearing(hearing(SILENT, 'Bea', ASK).consent, 'Bea', { kind: 'close' }).reaction, 'withdrawn');
 });
 
 test('texts are short, on one line and without links', () => {
   for (const good of ['ciao', 'ciao.come stai?', 'ciao.io sono Marco', 'bella! 👏🏽', 'a'.repeat(80), 'perché no… 😄']) assert.equal(validText(good), true, good);
-  for (const bad of ['', ' ciao', 'a'.repeat(81), 'a\nb', 'http://x', 'vieni su sito.com', 'www.x', 't.me/x', 'a\u202eb']) assert.equal(validText(bad), false, bad);
+  for (const bad of ['', ' ciao', 'a'.repeat(81), 'a\nb', 'http://x', 'vieni su sito.com', 'www.x', 't.me/x', 'sito.shop', 'sito。com', 'bit．ly/abc', 'a\u202eb']) assert.equal(validText(bad), false, bad);
 });
 
 test('the server passes on only what the page can send', () => {
