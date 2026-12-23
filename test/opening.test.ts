@@ -32,7 +32,7 @@ test('a player can attach and close in the turn they open', () => {
 test('attaching before the opening is worth forty points is refused and changes nothing', () => {
   const room = opening([KINGS], SIX);
   const before = structuredClone(room);
-  assert.throws(() => { apply(structuredClone(room), 0, { type: 'attach', meld: 0, cards: [EIGHT] }); }, /servono 40 punti, ne hai 30/);
+  assert.throws(() => { apply(structuredClone(room), 0, { type: 'attach', meld: 0, cards: [EIGHT] }); }, /si apre con 40 punti, ne hai 30/);
   assert.throws(() => { apply(opening([], SIX), 0, { type: 'attach', meld: 0, cards: [EIGHT] }); }, /prima devi aprire/);
   assert.deepEqual(room, before);
 });
