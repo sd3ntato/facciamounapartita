@@ -48,7 +48,9 @@ export function wire(): void {
     if (code === null) throw new Error('there is no table to return to');
     openTable(code);
   });
-  show('share', deviceKind() !== 'computer' && 'share' in navigator);
+  const shares = deviceKind() !== 'computer' && 'share' in navigator;
+  show('share', shares);
+  show('copy', !shares);
   click('share', () => { void shareLink(); });
   click('copy', () => { void copyLink(); });
   click('bot', () => { send({ type: 'bot' }); });
