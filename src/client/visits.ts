@@ -27,8 +27,8 @@ function page(): string {
   return `${location.pathname}${tableCode() === null ? '' : '#'}`;
 }
 
-export function cameBack(): boolean {
-  return arrival === 'returned';
+export function carriedOver(): boolean {
+  return arrival === 'moved';
 }
 
 export function visited(): Visited | null {

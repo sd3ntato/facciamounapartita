@@ -1,13 +1,16 @@
 import { CLOSED_FOR_ROOM, type Command, type Cursor, type Message } from '../protocol.ts';
 import type { AnyTable } from '../views.ts';
+import { disconnected } from './studying.ts';
 
 type Outgoing = Command | Cursor;
 
+const CROWDED = 'troppe persone a questo tavolo, ricarica la pagina più tardi';
 const DELAYS = [500, 1000, 2000, 4000, 8000];
 
 export class Connection {
   private socket: WebSocket | null = null;
   private failures = 0;
+  private excluded = false;
   private readonly url: string;
   private readonly listen: (message: Message<AnyTable>) => void;
   private readonly greet: () => void;
@@ -31,9 +34,11 @@ export class Connection {
     });
     socket.addEventListener('close', ({ code }) => {
       if (code === CLOSED_FOR_ROOM) {
-        this.warn('troppe persone guardano questo tavolo, riprova più tardi', true);
+        this.excluded = true;
+        this.warn(CROWDED, true);
         return;
       }
+      if (this.failures === 0) disconnected();
       const delay = DELAYS[Math.min(this.failures, DELAYS.length - 1)];
       this.failures += 1;
       this.warn('connessione persa, riprovo…', false);
@@ -44,7 +49,7 @@ export class Connection {
 
   send(order: Outgoing): boolean {
     if (this.socket?.readyState !== WebSocket.OPEN) {
-      this.warn('non sei connesso, riprovo…', false);
+      this.warn(this.excluded ? CROWDED : 'non sei connesso, riprovo…', this.excluded);
       return false;
     }
     this.socket.send(JSON.stringify(order));
