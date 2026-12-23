@@ -1,0 +1,37 @@
+import type { Device, Kind } from '../../src/visiting.ts';
+
+export interface EventRow {
+  readonly id: number;
+  readonly at: number;
+  readonly day: string;
+  readonly view: string;
+  readonly page: string;
+  readonly device: Device;
+  readonly kind: Kind;
+  readonly detail: string;
+}
+
+export interface PlayRow {
+  readonly id: string;
+  readonly at: number;
+  readonly view: string;
+  readonly page: string;
+  readonly device: Device;
+  readonly people: number;
+  readonly seconds: number;
+  readonly ended: number;
+  readonly score: string;
+}
+
+export interface FeedbackRow {
+  readonly id: number;
+  readonly at: number;
+  readonly game: string;
+  readonly text: string;
+}
+
+export interface Rows {
+  readonly events: readonly EventRow[];
+  readonly plays: readonly PlayRow[];
+  readonly feedback: readonly FeedbackRow[];
+}
