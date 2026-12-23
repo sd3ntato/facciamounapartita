@@ -1,4 +1,5 @@
 import { COMMON, same } from '../game/common.ts';
+import { laidTurn } from '../game/laid.ts';
 import type { Rules } from '../game/rules.ts';
 import { tallyOver, winnersOf } from '../game/tally.ts';
 import { newGame, nextHand, rematch } from './deal.ts';
@@ -15,7 +16,7 @@ export const BURRACO_RULES: Rules<Game, Play, TableView> = {
   next: nextHand,
   again: rematch,
   active: () => true,
-  turn: game => (game.phase === 'draw' || game.phase === 'play' ? game.turn : null),
+  turn: laidTurn,
   opening: game => game.phase === 'draw',
   rest: () => null,
   proceed: same,

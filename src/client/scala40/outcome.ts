@@ -1,3 +1,4 @@
+import { LIMIT } from '../../scala40/score.ts';
 import type { TableView } from '../../scala40/table.ts';
 import type { View } from '../../views.ts';
 import { element, make, show } from '../dom.ts';
@@ -8,8 +9,8 @@ import { victory } from '../sides.ts';
 function headline(view: View<TableView>, table: TableView): string {
   if (table.phase === 'over') return table.winner === null ? 'nessuno è rimasto in gioco' : victory(view, [table.winner]);
   const closer = table.outcome?.closer ?? null;
-  if (closer !== null) return `${seatName(view, closer)} ha chiuso`;
-  return table.stock === 0 ? 'il mazzo è finito' : 'nessuno può più chiudere';
+  const unclosed = table.stock === 0 ? 'il mazzo è finito' : 'nessuno può più chiudere';
+  return `${closer === null ? unclosed : `${seatName(view, closer)} ha chiuso`} · a ${String(LIMIT)} si è fuori`;
 }
 
 export function renderOutcome(view: View<TableView>, table: TableView): void {

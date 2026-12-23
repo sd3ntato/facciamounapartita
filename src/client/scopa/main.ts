@@ -1,3 +1,4 @@
+import { dismissible } from '../dismissing.ts';
 import { element } from '../dom.ts';
 import { throwInput } from '../dropping.ts';
 import { renderHand } from '../hand.ts';
@@ -21,6 +22,7 @@ element('options', HTMLElement).addEventListener('click', event => {
   if (index >= 0) choose(index);
 });
 element('undo', HTMLButtonElement).addEventListener('click', giveUp);
+dismissible(() => laying.choice !== null && !settling(), '#choice', giveUp);
 
 openPage({
   game: GAME,

@@ -1,4 +1,5 @@
 import { send } from '../channel.ts';
+import { dismissible } from '../dismissing.ts';
 import { element, show } from '../dom.ts';
 import { face } from '../face.ts';
 import { measured } from '../landing.ts';
@@ -40,8 +41,7 @@ export function turnSpread(): void {
 }
 
 export function wireSpread(): void {
-  addEventListener('click', event => { if (open && event.detail < 2 && !event.composedPath().some(item => item instanceof Element && item.matches('#take,#pile'))) close(); });
-  addEventListener('keydown', event => { if (open && event.key === 'Escape') close(); });
+  dismissible(spreadOpen, '#take,#pile', close);
   element('take', HTMLButtonElement).addEventListener('click', event => { if (event.detail < 2) send({ type: 'take' }); });
 }
 

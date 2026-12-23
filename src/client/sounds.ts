@@ -30,7 +30,7 @@ function label(): void {
 }
 
 export function wireSound(): void {
-  addEventListener('pointerdown', () => { if (!quiet()) void context().resume(); });
+  for (const gesture of ['pointerup', 'click']) addEventListener(gesture, () => { if (!quiet()) void context().resume(); });
   element('sound', HTMLButtonElement).addEventListener('click', () => {
     if (quiet()) localStorage.removeItem(QUIET_KEY);
     else localStorage.setItem(QUIET_KEY, 'yes');

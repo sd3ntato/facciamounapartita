@@ -11,8 +11,8 @@ export function note(view: AnyView, table: TableView): string {
   if (table.phase === 'over') return 'partita finita';
   if (table.turn !== view.you) return `tocca a ${seatStatus(view, table.turn)}`;
   if (table.phase === 'draw') return 'tocca a te: pesca dal mazzo o dal pozzo';
-  if (holdingTaken(table) && !stagedCards().some(id => id === table.taken)) return 'usa la carta presa dal pozzo, o rimettila sul pozzo';
-  if (laying.staged.length === 0) return 'trascina le carte sul tavolo, poi scartane una sul pozzo trascinandola';
+  if (holdingTaken(table) && !stagedCards().some(id => id === table.taken)) return 'usa la carta presa, o rimettila sul pozzo';
+  if (laying.staged.length === 0) return 'trascina le carte sul tavolo, poi una sul pozzo';
   const progress = table.players[table.turn]?.opened === true ? '' : `apertura ${String(stagedPoints())} su ${String(OPENING)} · `;
-  return `${progress}si calano quando scarti sul pozzo`;
+  return `${progress}si calano quando scarti`;
 }

@@ -25,8 +25,13 @@ export function parse(body: Record<string, unknown>): Play {
   throw invalid();
 }
 
+function whole(game: Game): Game {
+  const taken = game.taken === null ? null : { ...game.taken, before: whole(game.taken.before) };
+  return Object.assign({ ready: [] }, game, { places: Object.values(game.places), taken });
+}
+
 function mended(room: Room<Game>): Room<Game> {
-  return room.game === null ? room : { ...room, game: Object.assign({ ready: [] }, room.game, { places: Object.values(room.game.places) }) };
+  return room.game === null ? room : { ...room, game: whole(room.game) };
 }
 
 export const SCALA40_KIND: Kind<Game, Play, TableView> = { name: 'scala40', rules: SCALA40, parse, fleeting, mended };
