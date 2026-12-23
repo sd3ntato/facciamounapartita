@@ -32,7 +32,7 @@ export function told({ kind, detail }: Pick<EventRow, 'kind' | 'detail'>): strin
     case 'entered': return detail === '' ? 'arriva' : `arriva da ${detail}`;
     case 'opened': return opened(detail);
     case 'started': return began(detail);
-    case 'hand': return CLOSERS.get(detail) ?? `mano finita: ${detail}`;
+    case 'hand': return CLOSERS.get(detail) ?? 'finisce una mano';
     case 'over': return `partita ${detail}`;
     case 'offered': return 'riceve una proposta';
     case 'found': return 'trova un avversario!';
@@ -42,6 +42,7 @@ export function told({ kind, detail }: Pick<EventRow, 'kind' | 'detail'>): strin
     case 'click': return CLICKS.get(detail) ?? null;
     case 'moved':
     case 'returned':
+    case 'seeking':
     case 'seconds':
     case 'depth': return null;
   }

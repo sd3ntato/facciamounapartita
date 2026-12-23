@@ -6,7 +6,7 @@ import { markFound } from './found.ts';
 import { openTable, queueUrl, tableCode } from './link.ts';
 import { listed } from './listing.ts';
 import { forgetSeeking, savedGrant, saveSeat } from './memory.ts';
-import { tell } from './visits.ts';
+import { send as tellVisit, tell } from './visits.ts';
 
 const RETRY = 3000;
 
@@ -49,6 +49,7 @@ function received(message: QueueMessage, size: Size, hear: (news: News) => void)
   if (left !== null) forgetSeeking(left);
   saveSeat(message.code, message.token);
   tell('found', String(size));
+  tellVisit('started', `${String(size)} persone, 0 bot`, size);
   markFound();
   openTable(message.code);
 }

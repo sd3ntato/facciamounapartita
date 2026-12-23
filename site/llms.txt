@@ -42,4 +42,4 @@ Due mazzi con quattro jolly, undici carte a testa e due pozzetti. Si pesca una c
 - [Regole del Burraco](https://facciamounapartita.it/burraco/regole)
 - [Burraco, i dubbi al tavolo](https://facciamounapartita.it/burraco/dubbi)
 - [Privacy](https://facciamounapartita.it/privacy)
-- [Codice](https://github.com/sd3ntato/scala40)
+- [Codice](https://github.com/sd3ntato/facciamounapartita)
