@@ -1,4 +1,5 @@
 import { send } from './channel.ts';
+import { deviceKind } from './device.ts';
 import { element } from './dom.ts';
 import { openTable, tableCode, tableLink } from './link.ts';
 import { forgetSeat, forgetSeeking, lastTable, savedGrant } from './memory.ts';
@@ -7,6 +8,21 @@ import { changed, store } from './store.ts';
 
 function click(id: string, action: () => void): void {
   element(id, HTMLButtonElement).addEventListener('click', action);
+}
+
+function shares(): boolean {
+  return deviceKind() !== 'computer' && 'share' in navigator;
+}
+
+async function shareLink(): Promise<void> {
+  const game = element('title', HTMLHeadingElement).textContent;
+  try {
+    await navigator.share({ text: `facciamo una partita a ${game}?`, url: tableLink() });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') return;
+    console.error(error);
+    await copyLink();
+  }
 }
 
 async function copyLink(): Promise<void> {
@@ -36,7 +52,8 @@ export function wire(): void {
     if (code === null) throw new Error('there is no table to return to');
     openTable(code);
   });
-  click('copy', () => { void copyLink(); });
+  if (shares()) element('copy', HTMLButtonElement).textContent = 'manda il link';
+  click('copy', () => { void (shares() ? shareLink() : copyLink()); });
   click('bot', () => { send({ type: 'bot' }); });
   click('start', () => { send({ type: 'start' }); });
   click('leave', leave);
