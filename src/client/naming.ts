@@ -2,6 +2,7 @@ import { NAME_RULE, validName } from '../game/naming.ts';
 import { element } from './dom.ts';
 import { saveName } from './memory.ts';
 
+const NAMELESS = 'Ospite';
 const FIELDS = ['name', 'player'];
 
 export function chosenName(id: string): string | null {
@@ -12,6 +13,11 @@ export function chosenName(id: string): string | null {
   for (const other of FIELDS) element(other, HTMLInputElement).value = name;
   saveName(name);
   return name;
+}
+
+export function ownName(): string {
+  const name = element('player', HTMLInputElement).value.trim();
+  return validName(name) ? name : NAMELESS;
 }
 
 export function wireNames(): void {
