@@ -36,6 +36,7 @@ export function openPage(page: Page): void {
     location.reload();
   });
   addEventListener('resize', changed);
+  addEventListener('beforeinstallprompt', event => { event.preventDefault(); });
   onChange(paint);
   onChange(replay);
   wire();
