@@ -3,12 +3,13 @@ import { type Count, COUNTS, type Play, PLAYS, type Zone, ZONES } from '../study
 import type { AnyTable, AnyView } from '../views.ts';
 import { page } from './page.ts';
 import { onChange, store } from './store.ts';
-import { cameBack, visited } from './visits.ts';
+import { carriedOver, visited } from './visits.ts';
 import { zoneOf } from './zones.ts';
 
 const SECOND = 1000;
 const EVERY = 30;
 const ASLEEP = 120;
+const LONGEST_IDLE = 3600;
 const TAP = 6;
 const REACTION = 700;
 const ASIDE: readonly Command['type'][] = ['bot', 'dismiss', 'size', 'quick', 'partner', 'start', 'next', 'join', 'resume', 'cover', 'talk'];
@@ -35,7 +36,8 @@ let study: Study | null = null;
 let over: Zone | null = null;
 let press: Press | null = null;
 let sent = '';
-let fresh = true;
+let running: boolean | null = null;
+let away = false;
 
 function zeros<Name extends string>(names: readonly Name[]): Record<Name, number> {
   return Object.fromEntries(names.map(name => [name, 0])) as Record<Name, number>;
@@ -51,8 +53,8 @@ function begun(): Study {
   const { domContentLoadedEventEnd } = navigation();
   const counts = zeros(COUNTS);
   counts.loaded = Math.round(domContentLoadedEventEnd);
-  counts.resumed = fresh && cameBack() ? 1 : 0;
-  fresh = false;
+  counts.resumed = running === true && !carriedOver() ? 1 : 0;
+  running = false;
   return { id: crypto.randomUUID(), counts, taps: zeros(ZONES), empty: zeros(ZONES), hover: zeros(ZONES), last: '', refusal: '', score: '', touched: performance.now() };
 }
 
@@ -60,7 +62,7 @@ function report(): void {
   const visit = visited();
   if (study === null || visit === null) return;
   const { id, counts, taps, empty, hover, last, refusal, score, touched } = study;
-  if (counts.ended === 0) counts.idle = Math.round((performance.now() - touched) / SECOND);
+  if (counts.ended === 0) counts.idle = Math.min(LONGEST_IDLE, Math.round((performance.now() - touched) / SECOND));
   const play: Play = { id, ...visit, counts, taps, empty, hover, last, refusal, score };
   const text = JSON.stringify(play);
   if (text === sent) return;
@@ -82,7 +84,9 @@ function measure({ counts }: Study, view: AnyView, table: AnyTable, you: number)
 
 function follow(): void {
   const { view } = store;
-  if (view === null || view.table === null || view.you === null) return;
+  if (view === null) return;
+  running ??= view.table !== null;
+  if (view.table === null || view.you === null) return;
   const ended = page().look(view.table).over;
   if (study === null || study.counts.ended === 1) {
     if (ended) return;
@@ -103,6 +107,17 @@ function tick(): void {
   else if (turn !== null) counts.waiting += 1;
   if (over !== null) hover[over] += 1;
   if (counts.seconds % EVERY === 0 && performance.now() - touched < ASLEEP * SECOND) report();
+}
+
+function leave(): void {
+  if (away) return;
+  away = true;
+  report();
+}
+
+function comeBack(): void {
+  away = false;
+  if (study !== null) study.touched = performance.now();
 }
 
 export function acted(command: Command): void {
@@ -133,7 +148,7 @@ export function returned(): void {
 }
 
 function choosing(): boolean {
-  return document.querySelector('#choice:not([hidden])') !== null;
+  return document.querySelector('#choice:not([hidden]), #spread:not([hidden])') !== null;
 }
 
 function tapped(target: Element): void {
@@ -172,6 +187,10 @@ export function wireStudy(): void {
   addEventListener('pointerup', released, { capture: true });
   addEventListener('pointermove', ({ pointerType, target }) => { over = pointerType === 'mouse' && target instanceof Element ? zoneOf(target) : null; }, { passive: true });
   document.documentElement.addEventListener('pointerleave', () => { over = null; });
-  addEventListener('pagehide', report);
-  document.addEventListener('visibilitychange', () => { if (document.hidden) report(); });
+  addEventListener('pagehide', leave);
+  addEventListener('pageshow', comeBack);
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) leave();
+    else comeBack();
+  });
 }

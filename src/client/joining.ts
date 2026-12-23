@@ -10,6 +10,7 @@ import { planned } from './plan.ts';
 import { receive, rejected } from './receive.ts';
 import { afterResuming, startResuming } from './resuming.ts';
 import { Connection } from './socket.ts';
+import { refused } from './studying.ts';
 import { greetTable, heard } from './talking.ts';
 
 function listen(code: string, message: Message<AnyTable>): void {
@@ -26,7 +27,10 @@ function listen(code: string, message: Message<AnyTable>): void {
   }
   const view = afterResuming(message);
   if (view !== null) receive(view);
-  if (message.type === 'error') rejected({ text: message.message, lasting: true });
+  if (message.type === 'error') {
+    refused(message.message);
+    rejected({ text: message.message, lasting: true });
+  }
   if (message.type === 'cursor') showCursor(message.seat, message.pointer);
   if (message.type === 'talk') heard(message.seat, message.talk);
 }
