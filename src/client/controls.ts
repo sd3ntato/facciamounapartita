@@ -1,6 +1,6 @@
 import { send } from './channel.ts';
 import { deviceKind } from './device.ts';
-import { element } from './dom.ts';
+import { element, show } from './dom.ts';
 import { openTable, tableCode, tableLink } from './link.ts';
 import { forgetSeat, forgetSeeking, lastTable, savedGrant } from './memory.ts';
 import { chosenName } from './naming.ts';
@@ -8,10 +8,6 @@ import { changed, store } from './store.ts';
 
 function click(id: string, action: () => void): void {
   element(id, HTMLButtonElement).addEventListener('click', action);
-}
-
-function shares(): boolean {
-  return deviceKind() !== 'computer' && 'share' in navigator;
 }
 
 async function shareLink(): Promise<void> {
@@ -52,8 +48,9 @@ export function wire(): void {
     if (code === null) throw new Error('there is no table to return to');
     openTable(code);
   });
-  if (shares()) element('copy', HTMLButtonElement).textContent = 'manda il link';
-  click('copy', () => { void (shares() ? shareLink() : copyLink()); });
+  show('share', deviceKind() !== 'computer' && 'share' in navigator);
+  click('share', () => { void shareLink(); });
+  click('copy', () => { void copyLink(); });
   click('bot', () => { send({ type: 'bot' }); });
   click('start', () => { send({ type: 'start' }); });
   click('leave', leave);

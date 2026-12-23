@@ -73,7 +73,7 @@ function seekPlaying(name: string, size: Size): void {
 
 function practise(name: string, size: Size): void {
   const code = token();
-  savePlan(code, { size, quick: true, bots: size - 1 });
+  savePlan(code, { name, size, quick: true, bots: size - 1 });
   saveSeeking(code, size);
   stopSearching();
   history.pushState(null, '', `#${code}`);

@@ -1,3 +1,7 @@
 #piles{display:flex;align-items:center;justify-content:center;gap:16px;color:#888;font-size:12px}
 #piles span{white-space:nowrap}
 @media (max-height:500px) and (min-width:480px){:root{--pile:36px}}
+#piles.hinting :is(#stock .back,#pile .card:last-child,#pile .slot){border-radius:6px;outline:2px solid #111;outline-offset:3px}
+#piles.hinting :is(#stock,#pile)>:last-child{color:#111}
+@media (prefers-reduced-motion:no-preference){#piles.hinting :is(#stock .back,#pile .card:last-child,#pile .slot){animation:beckon 1.6s ease-in-out infinite}}
+@keyframes beckon{50%{outline-color:transparent}}
