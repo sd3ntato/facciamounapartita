@@ -1,3 +1,4 @@
+import { makeMeld } from '../../burraco/meld.ts';
 import { TARGET } from '../../burraco/score.ts';
 import { picture } from '../french.ts';
 import { renderHand } from '../hand.ts';
@@ -24,7 +25,7 @@ openPage({
   lengths: { quick: 'si gioca una mano sola', full: `si arriva a ${String(TARGET)} punti` },
   picture,
   weight,
-  ...laidInput(welcomed, act),
+  ...laidInput(welcomed, act, makeMeld),
   look: table => look(ownTable(table)),
   arrive,
   paint: (view, shown) => {

@@ -2,6 +2,7 @@ import { isJoker } from '../game/french.ts';
 import { extendMeld, makeMeld, swapJoker } from './combine.ts';
 import { present, refuse } from '../game/errors.ts';
 import { keepOne, remove } from '../game/hand.ts';
+import { UNFIT } from '../game/laid.ts';
 import type { Meld } from '../game/meld.ts';
 import { meldPoints } from './meld.ts';
 import type { Game, Player } from './state.ts';
@@ -12,7 +13,7 @@ export const OPENING = 40;
 export function meld(game: Game, seat: number, groups: readonly (readonly number[])[]): void {
   const player = playing(game, seat);
   remove(player, groups.flat());
-  const melds = groups.map(group => present(makeMeld(group), 'combinazione non valida: tocca le carte per riprenderle'));
+  const melds = groups.map(group => present(makeMeld(group), UNFIT));
   if (!player.opened) {
     const points = melds.reduce((total, laid) => total + meldPoints(laid), 0);
     refuse(points < OPENING, `si apre con ${String(OPENING)} punti, ne hai ${String(points)}: tocca le carte per riprenderle`);
