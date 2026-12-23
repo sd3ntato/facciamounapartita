@@ -1,12 +1,12 @@
 import { token } from '../game/random.ts';
-import { type Size, SIZES } from '../game/room.ts';
+import { type Size, sizeOf } from '../game/room.ts';
 import { element, show } from './dom.ts';
 import { openTable } from './link.ts';
 import { savedName } from './memory.ts';
 import { chosenName, wireNames } from './naming.ts';
 import { page } from './page.ts';
 import { savePlan } from './plan.ts';
-import { search, stopSearching } from './searching.ts';
+import { lookFor } from './seeking.ts';
 import { tell } from './visits.ts';
 
 type Mode = 'friends' | 'ai' | 'search';
@@ -15,14 +15,8 @@ const MODES: readonly Mode[] = ['friends', 'ai', 'search'];
 
 let mode: Mode = 'friends';
 
-function step(shown: 'modes' | 'sizes' | 'searching'): void {
-  for (const id of ['modes', 'sizes', 'searching']) show(id, id === shown);
-}
-
-function sizeOf(value: string): Size {
-  const found = SIZES.find(size => String(size) === value);
-  if (found === undefined) throw new Error(`${value} is not a table size`);
-  return found;
+function step(shown: 'modes' | 'sizes'): void {
+  for (const id of ['modes', 'sizes']) show(id, id === shown);
 }
 
 function choose(size: Size): void {
@@ -30,8 +24,7 @@ function choose(size: Size): void {
   if (name === null) return;
   tell('opened', `${mode} ${String(size)}`);
   if (mode === 'search') {
-    step('searching');
-    search(name, size);
+    lookFor(name, size);
     return;
   }
   const code = token();
@@ -52,10 +45,6 @@ export function wireHome(): void {
       step('sizes');
     });
   element('back', HTMLButtonElement).addEventListener('click', () => { step('modes'); });
-  element('stop', HTMLButtonElement).addEventListener('click', () => {
-    stopSearching();
-    step('sizes');
-  });
   element('sizes', HTMLFormElement).addEventListener('submit', event => { event.preventDefault(); });
   for (const button of document.querySelectorAll<HTMLButtonElement>('#sizes .size')) button.addEventListener('click', () => { choose(sizeOf(button.value)); });
 }

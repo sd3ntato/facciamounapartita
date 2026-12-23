@@ -1,6 +1,6 @@
 import { invalid } from '../game/errors.ts';
 import type { Inbound } from '../protocol.ts';
-import type { Enqueue } from '../queueing.ts';
+import type { QueueOrder } from '../queueing.ts';
 import { flag, pointer, record, size } from './fields.ts';
 import { key, name, secret, session } from './seating.ts';
 
@@ -28,8 +28,10 @@ export function command<P>(text: string, play: (body: Record<string, unknown>) =
   return { type: 'play', play: play(body) };
 }
 
-export function enqueue(text: string): Enqueue {
+export function queueOrder(text: string): QueueOrder {
   const body = record(parsed(text, invalid));
-  if (body.type !== 'queue') throw invalid();
-  return { type: body.type, name: name(body.name), session: session(body.session), size: size(body.size), device: key(body.device) };
+  const type = body.type;
+  if (type === 'accept') return { type };
+  if (type !== 'queue' && type !== 'seek') throw invalid();
+  return { type, name: name(body.name), session: session(body.session), size: size(body.size), device: key(body.device) };
 }

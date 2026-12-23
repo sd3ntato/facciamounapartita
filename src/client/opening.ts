@@ -7,12 +7,13 @@ import { wireDrag } from './drag.ts';
 import { announceFound } from './found.ts';
 import { wireGestures } from './gesture.ts';
 import { wireHome } from './home.ts';
-import { joinTable } from './joining.ts';
+import { enterTable } from './entering.ts';
 import { tableCode } from './link.ts';
 import { savedName, stillSaved } from './memory.ts';
 import { replay } from './motion.ts';
 import { type Page, usePage } from './page.ts';
 import { paint } from './screens.ts';
+import { keepSeeking, wireSeeking } from './seeking.ts';
 import { wireCursor } from './sharing.ts';
 import { wireAccount } from './signin.ts';
 import { wireSound } from './sounds.ts';
@@ -25,10 +26,6 @@ async function greeting(grant: Grant): Promise<string | null> {
   if (stats === null) return null;
   if (stillSaved(grant)) for (const id of ['name', 'player']) element(id, HTMLInputElement).value ||= grant.name ?? '';
   return tallied(grant, stats);
-}
-
-function keepScale(): void {
-  element('viewport', HTMLMetaElement).content += ', maximum-scale=1';
 }
 
 export function openPage(page: Page): void {
@@ -48,12 +45,13 @@ export function openPage(page: Page): void {
   wireAbsence();
   wireSound();
   wireHome();
+  wireSeeking();
   element('name', HTMLInputElement).value = savedName() ?? '';
   wireAccount(greeting);
   const code = tableCode();
   if (code !== null) {
-    keepScale();
-    joinTable(code);
+    enterTable(code);
+    keepSeeking(code);
   }
   announceFound();
   paint();

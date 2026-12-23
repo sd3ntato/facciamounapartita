@@ -9,6 +9,12 @@ export interface Seat {
 export const SIZES = [2, 4] as const;
 export type Size = (typeof SIZES)[number];
 
+export function sizeOf(value: string): Size {
+  const found = SIZES.find(size => String(size) === value);
+  if (found === undefined) throw new Error(`${value} is not a table size`);
+  return found;
+}
+
 export interface Room<Game> {
   size: Size;
   quick: boolean;

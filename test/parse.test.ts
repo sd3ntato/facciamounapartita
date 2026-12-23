@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { command as anyCommand } from '../src/worker/parse.ts';
+import { command as anyCommand, queueOrder } from '../src/worker/parse.ts';
 import { parse } from '../src/worker/scala40.ts';
 
 function command(text: string): unknown {
@@ -30,4 +30,11 @@ test('malformed commands are refused', () => {
     '{"type":"resume","token":"short","session":null}', '{"type":"join","name":" Anna","session":null}', '{"type":"join","name":"Anna","session":"not a jwt"}',
     '{"type":"join","name":"<script>","session":null}', '{"type":"join","name":"abcdefghijklmnopq","session":null}'])
     assert.throws(() => command(text), /messaggio non valido|il nome/, text);
+});
+
+test('the queue reads who waits, who looks while playing and who accepts', () => {
+  const asked = { name: 'Anna', session: null, size: 2, device: 'a'.repeat(22) };
+  for (const type of ['queue', 'seek']) assert.deepEqual(queueOrder(JSON.stringify({ type, ...asked })), { type, ...asked });
+  assert.deepEqual(queueOrder('{"type":"accept"}'), { type: 'accept' });
+  for (const wrong of [{ type: 'join', ...asked }, { type: 'seek', ...asked, size: 3 }, { ...asked }]) assert.throws(() => queueOrder(JSON.stringify(wrong)));
 });

@@ -1,24 +1,44 @@
 import type { Size } from '../game/room.ts';
-import { type Enqueue, PING, PING_EVERY, PONG, type QueueMessage } from '../queueing.ts';
+import { PING, PING_EVERY, PONG, type QueueMessage, type QueueOrder } from '../queueing.ts';
 import { device } from './device.ts';
-import { element } from './dom.ts';
 import { markFound } from './found.ts';
 import { openTable, queueUrl } from './link.ts';
+import { listed } from './listing.ts';
 import { savedGrant, saveSeat } from './memory.ts';
 import { tell } from './visits.ts';
 
 const RETRY = 3000;
 
-let socket: WebSocket | null = null;
-
-function say(text: string): void {
-  element('searched', HTMLParagraphElement).textContent = text;
+export interface Quest {
+  readonly name: string;
+  readonly size: Size;
+  readonly playing: boolean;
 }
 
-function heard(message: QueueMessage, size: Size): void {
-  if (message.type === 'waiting') say(`cerco giocatori: ${String(message.here)} di ${String(message.size)}`);
-  if (message.type === 'error') say(message.message);
-  if (message.type !== 'matched') return;
+export type News = Exclude<QueueMessage, { readonly type: 'matched' }> | { readonly type: 'lost' };
+
+let socket: WebSocket | null = null;
+
+export function described(news: News): string {
+  switch (news.type) {
+    case 'waiting': return 'cerco un avversario…';
+    case 'offered': return `${listed(news.names)} ${news.names.length === 1 ? 'vuole' : 'vogliono'} giocare con te`;
+    case 'awaiting': return `aspetto la risposta di ${listed(news.names)}…`;
+    case 'dropped': return '';
+    case 'lost': return 'connessione persa, riprovo…';
+    case 'error': return news.message;
+  }
+}
+
+function send(open: WebSocket, order: QueueOrder): void {
+  open.send(JSON.stringify(order));
+}
+
+function received(message: QueueMessage, size: Size, hear: (news: News) => void): void {
+  if (message.type !== 'matched') {
+    hear(message);
+    return;
+  }
   socket = null;
   saveSeat(message.code, message.token);
   tell('found', String(size));
@@ -26,25 +46,28 @@ function heard(message: QueueMessage, size: Size): void {
   openTable(message.code);
 }
 
-export function search(name: string, size: Size): void {
+export function search(quest: Quest, hear: (news: News) => void): void {
+  const { name, size, playing } = quest;
   const opened = new WebSocket(queueUrl());
-  say('cerco giocatori…');
   opened.addEventListener('open', () => {
     const beat = setInterval(() => { opened.send(PING); }, PING_EVERY);
     opened.addEventListener('close', () => { clearInterval(beat); });
-    const order: Enqueue = { type: 'queue', name, session: savedGrant()?.session ?? null, size, device: device() };
-    opened.send(JSON.stringify(order));
+    send(opened, { type: playing ? 'seek' : 'queue', name, session: savedGrant()?.session ?? null, size, device: device() });
   });
   opened.addEventListener('message', event => {
     const text = String(event.data);
-    if (text !== PONG) heard(JSON.parse(text) as QueueMessage, size);
+    if (text !== PONG && socket === opened) received(JSON.parse(text) as QueueMessage, size, hear);
   });
   opened.addEventListener('close', () => {
     if (socket !== opened) return;
-    say('connessione persa, riprovo…');
-    setTimeout(() => { if (socket === opened) search(name, size); }, RETRY);
+    hear({ type: 'lost' });
+    setTimeout(() => { if (socket === opened) search(quest, hear); }, RETRY);
   });
   socket = opened;
+}
+
+export function acceptOffer(): void {
+  if (socket?.readyState === WebSocket.OPEN) send(socket, { type: 'accept' });
 }
 
 export function stopSearching(): void {
