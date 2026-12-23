@@ -1,5 +1,6 @@
 import { COMMON, same } from '../game/common.ts';
 import type { Rules } from '../game/rules.ts';
+import { laidTurn } from '../game/laid.ts';
 import { entry } from '../game/errors.ts';
 import { decide } from './bot/decide.ts';
 import { newGame, nextHand, rematch } from './deal.ts';
@@ -10,10 +11,6 @@ import type { Game } from './state.ts';
 import { type TableView, tableView } from './table.ts';
 import { tally } from './tally.ts';
 
-function turn(game: Game): number | null {
-  return game.phase === 'draw' || game.phase === 'play' ? game.turn : null;
-}
-
 export const SCALA40: Rules<Game, Play, TableView> = {
   ...COMMON,
   begin: newGame,
@@ -21,7 +18,7 @@ export const SCALA40: Rules<Game, Play, TableView> = {
   next: nextHand,
   again: rematch,
   active: (game, seat) => !entry(game.players, seat, 'player').out,
-  turn,
+  turn: laidTurn,
   opening: game => game.phase === 'draw',
   rest: () => null,
   proceed: same,

@@ -22,6 +22,10 @@ export type Laying =
   | { readonly type: 'stage'; readonly groups: readonly Draft[]; readonly live: boolean }
   | { readonly type: 'place'; readonly meld: number; readonly at: Place; readonly live: boolean };
 
+export function laidTurn({ phase, turn }: { readonly phase: string; readonly turn: number }): number | null {
+  return phase === 'draw' || phase === 'play' ? turn : null;
+}
+
 export function fleeting(move: { readonly type: string } | Laying): boolean {
   return 'live' in move && move.live;
 }

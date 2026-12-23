@@ -16,7 +16,7 @@ export type Welcome = (index: number, id: number) => Target | null;
 
 function wanted(target: Target, id: number, welcome: Welcome): Target | null {
   if (target.kind === 'group') return laying.staged[target.index]?.cards.includes(id) === true ? null : target;
-  return target.kind === 'meld' && mine() && currentLaid()?.phase === 'play' ? welcome(target.index, id) : null;
+  return target.kind === 'meld' ? welcome(target.index, id) : null;
 }
 
 export function spotting(welcome: Welcome): (x: number, y: number, id: number, carried: DOMRect) => Spot | null {
@@ -25,7 +25,9 @@ export function spotting(welcome: Welcome): (x: number, y: number, id: number, c
     if (element === null) return null;
     const direct = { element, target: read(element, carried) };
     const { kind } = direct.target;
-    if (kind === 'hand' || kind === 'pile' || kind === 'group' || kind === 'joker') return direct;
+    if (kind === 'hand') return direct;
+    if (!mine() || currentLaid()?.phase !== 'play') return null;
+    if (kind === 'pile' || kind === 'group' || kind === 'joker') return direct;
     const target = wanted(direct.target, id, welcome);
     return target === null ? pulled(carried, '[data-drop="group"],[data-drop="meld"]', found => wanted(read(found, carried), id, welcome)) ?? direct : { element, target };
   };

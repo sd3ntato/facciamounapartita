@@ -41,11 +41,16 @@ export function noticeAbsence(before: AnyView | null, after: AnyView): void {
   if (fresh.length > 0) setTimeout(() => { reveal(fresh); }, GRACE);
 }
 
+function wait(): void {
+  const waited = absent(store.view);
+  setTimeout(() => { reveal(waited); }, AGAIN);
+}
+
 export function wireAbsence(): void {
+  element('absent', HTMLDialogElement).addEventListener('cancel', wait);
   element('absent-ok', HTMLButtonElement).addEventListener('click', () => {
     element('absent', HTMLDialogElement).close();
-    const waited = absent(store.view);
-    setTimeout(() => { reveal(waited); }, AGAIN);
+    wait();
   });
   element('absent-bot', HTMLButtonElement).addEventListener('click', () => {
     element('absent', HTMLDialogElement).close();

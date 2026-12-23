@@ -1,9 +1,10 @@
+import { laidTurn } from '../../game/laid.ts';
 import type { View } from '../../views.ts';
 import type { Cue } from '../cue.ts';
 import { laidCards, type LaidTable } from './laying.ts';
 
 function playing(table: LaidTable): boolean {
-  return table.phase === 'draw' || table.phase === 'play';
+  return laidTurn(table) !== null;
 }
 
 function ours(table: LaidTable, you: number | null): boolean {

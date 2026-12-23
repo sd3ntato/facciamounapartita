@@ -72,9 +72,11 @@ function packed(items: readonly Item[], table: HTMLElement, longestFirst: boolea
       boxes.set(key, settle(box, [rock]));
       continue;
     }
-    const shown = settle(swollen(box, -PADDING), taken);
+    const spot = settle(swollen(box, -PADDING), taken);
+    const free = taken.every(other => apart(spot, other));
+    const shown = free ? spot : settle(spot, [rock]);
     boxes.set(key, swollen(shown, PADDING));
-    clear &&= taken.every(other => apart(shown, other));
+    clear &&= free;
     taken.push(shown);
   }
   return { boxes, clear };
