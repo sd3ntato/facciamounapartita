@@ -1,6 +1,6 @@
-import { freeName } from './bots.ts';
+import { addBot, freeName } from './bots.ts';
 import { start } from './command.ts';
-import type { Room, Size } from './room.ts';
+import { MIN_PLAYERS, type Room, type Size } from './room.ts';
 import type { Rules } from './rules.ts';
 import { admit } from './seats.ts';
 
@@ -9,11 +9,19 @@ export interface Guest {
   readonly account: string | null;
 }
 
+export interface Offer {
+  readonly code: string;
+  readonly until: number;
+  readonly accepted: boolean;
+}
+
 export interface Ticket extends Guest {
   readonly size: Size;
   readonly since: number;
   readonly seen: number;
   readonly device: string;
+  readonly playing: boolean;
+  readonly offer: Offer | null;
 }
 
 const STALE = 150_000;
@@ -33,13 +41,14 @@ export function distinct<T extends Ticket>(tickets: readonly T[]): T[] {
 }
 
 export function companions<T extends Ticket>(tickets: readonly T[], size: Size): T[] | null {
-  const chosen = distinct(tickets.filter(ticket => ticket.size === size));
-  return chosen.length >= size ? chosen.slice(0, size) : null;
+  const chosen = distinct(tickets.filter(ticket => ticket.size === size && ticket.offer === null));
+  return chosen.length >= MIN_PLAYERS ? chosen.slice(0, size) : null;
 }
 
 export function gathered<G, P, T>(rules: Rules<G, P, T>, guests: readonly Guest[], size: Size): Room<G> {
   const room: Room<G> = { size, quick: true, seats: [], game: null };
   for (const guest of guests) admit(room, freeName(room, guest.name), guest.account, false);
+  while (room.seats.length < size) addBot(room);
   start(rules, room);
   return room;
 }

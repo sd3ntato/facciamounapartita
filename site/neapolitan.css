@@ -19,6 +19,10 @@
 #left .won{left:calc(var(--half)*-1)}
 #right .won{right:calc(var(--half)*-1)}
 #own-won{position:absolute;bottom:12px;left:max(calc(var(--mine)*-.5),calc(50% - var(--card)*1.5 - 34px - var(--mine)));pointer-events:none}
+@media (min-width:821px) and (min-height:501px){#own-won{left:16px;bottom:14px}}
+@media (min-width:1201px) and (min-height:501px){
+#me{bottom:calc(var(--mine)*var(--tall) + 24px)}
+}
 #own-won .won{position:relative;width:var(--mine);aspect-ratio:1/var(--tall)}
 @media (prefers-reduced-motion:no-preference){#outcome{animation:shown .2s .5s backwards}}
 @keyframes shown{from{opacity:0}}

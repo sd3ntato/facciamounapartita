@@ -5,7 +5,7 @@ import { SCALA40 } from '../src/scala40/rules.ts';
 import { validName } from '../src/game/naming.ts';
 
 function ticket(name: string, size: 2 | 4, since: number, account: string | null): Ticket {
-  return { name, account, size, since, seen: since, device: `${name} device` };
+  return { name, account, size, since, seen: since, device: `${name} device`, playing: false, offer: null };
 }
 
 test('the players waiting longest for the same size are matched first', () => {
@@ -23,6 +23,18 @@ test('a gathered table starts at once, with the same names made different', () =
   assert.deepEqual(room.seats.map(seat => [seat.name, seat.account]), [['Anna', null], ['anna 2', 'google-anna']]);
   assert.equal(room.size, 2);
   assert.equal(room.game?.phase, 'draw');
+});
+
+test('two people looking for a table of four meet at once, each beside a bot', () => {
+  const pair = [ticket('Anna', 4, 1, null), ticket('Bea', 4, 2, null)];
+  assert.deepEqual(companions(pair, 4)?.map(one => one.name), ['Anna', 'Bea']);
+  const room = gathered(SCALA40, pair, 4);
+  assert.deepEqual(room.seats.map(seat => [seat.name, seat.bot]), [['Anna', false], ['Bea', false], ['Bot', true], ['Bot 2', true]]);
+});
+
+test('whoever already has an offer is not offered to others', () => {
+  const taken = { ...ticket('Anna', 2, 1, null), offer: { code: 'x', until: 5, accepted: false } };
+  assert.equal(companions([taken, ticket('Bea', 2, 2, null)], 2), null);
 });
 
 test('a long name made different still fits', () => {
