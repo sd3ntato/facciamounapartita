@@ -125,7 +125,7 @@ test('groups on the table are laid with the discard, where they were left', () =
   const done = after(staged, { type: 'discard', card: card(4, SPADES) });
   assert.deepEqual([done.melds[0]?.cards, done.places, done.owners, done.draft, done.players[0]?.hand], [run, [at], [0], [], [card(9, SPADES)]]);
   const lone = after(before, { type: 'stage', groups: [{ key: 0, cards: [card(9, SPADES)], at }], live: false });
-  assert.throws(() => after(lone, { type: 'discard', card: card(4, SPADES) }), /non è valida/);
+  assert.throws(() => after(lone, { type: 'discard', card: card(4, SPADES) }), /combinazione non valida/);
 });
 
 test('putting the whole hand on the table takes the pot at once', () => {
