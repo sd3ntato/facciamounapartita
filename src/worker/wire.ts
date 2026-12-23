@@ -8,11 +8,16 @@ export function crowded(ctx: DurableObjectState, address: string): boolean {
   return ctx.getWebSockets(address).length >= PER_ADDRESS;
 }
 
-export function accept(ctx: DurableObjectState, address: string): WebSocket {
+interface Accepted {
+  readonly client: WebSocket;
+  readonly server: WebSocket;
+}
+
+export function accept(ctx: DurableObjectState, address: string): Accepted {
   const { 0: client, 1: server } = new WebSocketPair();
   ctx.acceptWebSocket(server, [address]);
   server.serializeAttachment(null);
-  return client;
+  return { client, server };
 }
 
 export function live(ctx: DurableObjectState, except: WebSocket | null): WebSocket[] {

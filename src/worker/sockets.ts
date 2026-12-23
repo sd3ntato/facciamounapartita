@@ -23,8 +23,10 @@ export class Sockets {
     return socket === undefined ? null : addressOf(this.ctx, socket);
   }
 
-  open(address: string): WebSocket {
-    return accept(this.ctx, address);
+  open(address: string, version: string): WebSocket {
+    const { client, server } = accept(this.ctx, address);
+    send(server, { type: 'version', id: version });
+    return client;
   }
 
   seat(socket: WebSocket, token: string | null): void {

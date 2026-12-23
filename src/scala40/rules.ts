@@ -22,7 +22,7 @@ export const SCALA40: Rules<Game, Play, TableView> = {
   opening: game => game.phase === 'draw',
   rest: () => null,
   proceed: same,
-  relinquish: game => (game.phase === 'play' && game.taken !== null ? undo(game, game.turn) : game),
+  relinquish: game => ({ ...game.phase === 'play' && game.taken !== null ? undo(game, game.turn) : game, draft: [] }),
   decide,
   table: tableView,
   tally,
