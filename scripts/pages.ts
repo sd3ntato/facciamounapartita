@@ -24,7 +24,7 @@ const COUNTS = { list: '<ol id="scores"></ol>', table: '<table id="counts"></tab
 const PAGES: Readonly<Record<GameName, GamePage>> = {
   scala40: {
     name: 'Scala 40',
-    heading: 'Scala 40 online gratis con amici, senza registrazione',
+    heading: 'Scala 40 online gratis senza pubblicità, con amici',
     description: 'Scala 40 online gratis, senza registrazione e senza pubblicità: in 2 o in 4 con gli amici mandando il link, contro il computer o con chi cerca una partita.',
     art: 'Carte da gioco a ventaglio e la scritta scala 40',
     tagline: 'il gioco di carte, online, gratis e senza pubblicità: due mazzi, quattro jolly, si apre con 40 punti e a 101 si è fuori',
@@ -38,7 +38,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
   },
   burraco: {
     name: 'Burraco',
-    heading: 'Burraco online gratis con amici, senza registrazione',
+    heading: 'Burraco online gratis senza pubblicità, con amici',
     description: 'Burraco online gratis, senza registrazione e senza pubblicità: in 2 o in 4 a coppie con gli amici mandando il link, contro il computer o con chi cerca una partita.',
     art: 'Carte da gioco a ventaglio e la scritta burraco',
     tagline: 'il gioco di carte, online, gratis e senza pubblicità: due mazzi, jolly e pinelle, un pozzetto a testa, e per chiudere serve un burraco',
@@ -53,7 +53,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
   },
   briscola: {
     name: 'Briscola',
-    heading: 'Briscola online gratis con amici, in 2 o in 4 a coppie',
+    heading: 'Briscola online gratis senza pubblicità, con amici',
     description: 'Briscola online gratis, senza registrazione e senza pubblicità: in 2 o in 4 a coppie con gli amici mandando il link, contro il computer o con chi cerca una partita.',
     art: 'Carte napoletane a ventaglio e la scritta briscola',
     tagline: 'il gioco di carte, online, gratis e senza pubblicità: carte napoletane, tre in mano, vince chi supera 60 punti',
@@ -67,7 +67,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
   },
   scopa: {
     name: 'Scopa',
-    heading: 'Scopa online gratis con amici, senza registrazione',
+    heading: 'Scopa online gratis senza pubblicità, con amici',
     description: 'Scopa online gratis, senza registrazione e senza pubblicità: in 2 o in 4 a coppie con gli amici mandando il link, contro il computer o con chi cerca una partita.',
     art: 'Carte napoletane a ventaglio e la scritta scopa',
     tagline: 'il gioco di carte, online, gratis e senza pubblicità: carte napoletane, settebello, primiera e scope, vince chi arriva a 11',
