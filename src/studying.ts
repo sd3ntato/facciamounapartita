@@ -5,7 +5,7 @@ export const PLAYS = `${COUNTER}/partita`;
 export const ZONES = ['hand', 'table', 'stock', 'pile', 'pots', 'buttons', 'around'] as const;
 export type Zone = (typeof ZONES)[number];
 
-export const COUNTS = ['people', 'bots', 'width', 'height', 'loaded', 'resumed', 'seconds', 'own', 'waiting', 'idle', 'moves', 'first', 'mine', 'cards', 'stock', 'refused', 'since', 'returned', 'lost', 'helped', 'ruled', 'ended'] as const;
+export const COUNTS = ['people', 'bots', 'width', 'height', 'loaded', 'resumed', 'seconds', 'own', 'waiting', 'idle', 'moves', 'dragged', 'first', 'mine', 'cards', 'stock', 'refused', 'since', 'returned', 'lost', 'helped', 'ruled', 'ended'] as const;
 export type Count = (typeof COUNTS)[number];
 
 export type Totals<Name extends string> = Readonly<Record<Name, number>>;
