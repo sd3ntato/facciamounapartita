@@ -1,9 +1,8 @@
 import { dayBefore, dayOf, minuteOf } from './days.ts';
-import type { EventRow, PlayRow, Rows } from './rows.ts';
+import { type Presence, present } from './presence.ts';
+import type { EventRow, Rows } from './rows.ts';
 import { told } from './telling.ts';
 
-const ONLINE = 120_000;
-const PLAYING = 90_000;
 const FEED = 30;
 export const SLOT = 30;
 const SLOTS = 24 * 60 / SLOT;
@@ -33,11 +32,10 @@ export interface Told {
 
 export interface Summary {
   readonly at: number;
-  readonly online: number;
+  readonly active: readonly Presence[];
   readonly today: Totals;
   readonly yesterday: Totals;
   readonly searched: number;
-  readonly offered: number;
   readonly found: number;
   readonly shared: number;
   readonly errors: number;
@@ -45,7 +43,6 @@ export interface Summary {
   readonly started: readonly number[];
   readonly games: readonly GameTotals[];
   readonly sources: readonly Source[];
-  readonly playing: readonly PlayRow[];
   readonly feed: readonly Told[];
 }
 
@@ -104,14 +101,12 @@ export function summarise({ events, plays }: Pick<Rows, 'events' | 'plays'>, now
   const weights = weighed(events);
   const today = events.filter(row => row.day === day);
   const before = events.filter(row => row.day === dayBefore(day) && minuteOf(row.at) <= minuteOf(now));
-  const seen = [...events, ...plays].filter(({ at }) => now - at < ONLINE).map(({ view }) => view);
   return {
     at: now,
-    online: new Set(seen).size,
+    active: present({ events, plays }, now),
     today: totals(today, weights),
     yesterday: totals(before, weights),
     searched: views(today, ({ kind, detail }) => kind === 'opened' && detail.startsWith('search')),
-    offered: today.filter(({ kind }) => kind === 'offered').length,
     found: views(today, ({ kind }) => kind === 'found'),
     shared: views(today, ({ kind, detail }) => kind === 'click' && (detail === 'share' || detail === 'copy')),
     errors: today.filter(({ kind }) => kind === 'error').length,
@@ -119,7 +114,6 @@ export function summarise({ events, plays }: Pick<Rows, 'events' | 'plays'>, now
     started: slotted(today, ({ id, kind }) => kind === 'started' ? weights.get(id) ?? 0 : 0),
     games: GAMES.map(game => ({ game, ...totals(today.filter(({ page }) => gameOf(page) === game), weights) })),
     sources: sources(today),
-    playing: plays.filter(({ at, ended }) => ended === 0 && now - at < PLAYING).sort((a, b) => b.seconds - a.seconds),
     feed: [...today].reverse().flatMap(row => {
       const text = told(row);
       return text === null ? [] : [{ at: row.at, device: row.device, game: gameOf(row.page), text }];
