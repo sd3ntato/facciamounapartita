@@ -8,6 +8,8 @@ export type Zone = (typeof ZONES)[number];
 export const COUNTS = ['people', 'bots', 'width', 'height', 'loaded', 'resumed', 'seconds', 'own', 'waiting', 'idle', 'moves', 'dragged', 'first', 'mine', 'cards', 'stock', 'refused', 'since', 'returned', 'lost', 'helped', 'ruled', 'ended'] as const;
 export type Count = (typeof COUNTS)[number];
 
+export const MOST_REASONS = 40;
+
 export type Totals<Name extends string> = Readonly<Record<Name, number>>;
 
 export interface Play {
@@ -21,5 +23,6 @@ export interface Play {
   readonly hover: Totals<Zone>;
   readonly last: string;
   readonly refusal: string;
+  readonly refusals: Totals<string>;
   readonly score: string;
 }

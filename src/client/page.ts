@@ -39,7 +39,7 @@ export interface Page {
   readonly tap: (id: number, from: DOMRect) => void;
   readonly look: (table: AnyTable) => Look;
   readonly arrive: (view: AnyView, before: AnyView | null, continuous: AnyView | null) => () => void;
-  readonly rejected: () => void;
+  readonly rejected: (reason: string) => void;
   readonly paint: (view: AnyView, table: AnyTable) => void;
   readonly note: (view: AnyView, table: AnyTable) => string;
   readonly reached: (before: AnyTable, after: AnyTable, view: AnyView) => Milestone[];
