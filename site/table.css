@@ -1,5 +1,7 @@
-#game{width:100%;height:100dvh;overflow:hidden;padding:calc(var(--half) + 44px) calc(var(--half) + 40px) calc(var(--card)*.96 + 64px);gap:0}
-@media (max-height:500px){#game{padding-top:calc(var(--half) + 26px);padding-bottom:calc(var(--card)*.96 + 40px)}}
+:root{--row:0px}
+@media (max-width:640px) and (min-height:501px){:root{--row:20px}}
+#game{width:100%;height:100dvh;overflow:hidden;padding:calc(var(--half) + 44px) calc(var(--half) + 40px) calc(var(--card)*.96 + 64px + var(--row));gap:0}
+@media (max-height:500px){#game{padding-top:calc(var(--half) + 26px);padding-bottom:calc(var(--card)*.96 + 32px)}}
 html:has(#game:not([hidden])){overflow:hidden;overscroll-behavior:none;touch-action:none}
 #outcome{touch-action:pan-y;overscroll-behavior:contain}
 #table{flex:1;position:relative}

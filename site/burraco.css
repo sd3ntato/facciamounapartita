@@ -10,7 +10,7 @@
 #pots .back{grid-area:1/1}
 #pots .back+.back{transform:translate(4px,-3px)}
 #pots span{grid-area:2/1}
-.meld.burraco .card+.card{margin-left:calc(var(--laid)*-.68)}
+.meld.burraco .card+.card{margin-left:calc(var(--laid)*-1*max(.68,var(--lap)))}
 .meld.theirs{background:#ececec}
 .meld>small{position:absolute;right:10px;bottom:10px;padding:2px 6px;border-radius:999px;background:#fff;color:#555;font:500 max(8px,calc(10px*var(--scale)))/1.2 system-ui,sans-serif;box-shadow:0 0 0 1px #ccc}
 .meld>.clean{background:#111;color:#fff;box-shadow:none}

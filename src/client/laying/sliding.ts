@@ -18,7 +18,7 @@ export interface Slide {
 }
 
 function shown(key: string): HTMLElement | null {
-  return document.querySelector<HTMLElement>(`[data-key="${key}"]`);
+  return document.querySelector<HTMLElement>(`[data-key="${key}"][data-slides]`);
 }
 
 export function restored(active: Slide): Place | null {
