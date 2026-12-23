@@ -9,6 +9,7 @@ import type { View } from './views.ts';
 
 export type Lobby =
   | { readonly type: 'bot' }
+  | { readonly type: 'leave' }
   | { readonly type: 'dismiss'; readonly name: string }
   | { readonly type: 'size'; readonly size: Size }
   | { readonly type: 'quick'; readonly quick: boolean }

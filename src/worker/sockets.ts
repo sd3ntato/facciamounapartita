@@ -3,6 +3,7 @@ import type { Rules } from '../game/rules.ts';
 import { view } from '../game/view.ts';
 import type { Pointer } from '../pointers.ts';
 import { CLOSED_FOR_ROOM } from '../protocol.ts';
+import { PING, PONG } from '../queueing.ts';
 import type { Talk } from '../talk.ts';
 import { accept, addressOf, crowded, live, seatOf, send } from './wire.ts';
 
@@ -14,6 +15,7 @@ export class Sockets {
 
   constructor(ctx: DurableObjectState) {
     this.ctx = ctx;
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair(PING, PONG));
   }
 
   full(address: string, room: Room<unknown>): boolean {

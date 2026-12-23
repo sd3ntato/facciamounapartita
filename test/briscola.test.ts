@@ -27,7 +27,7 @@ function game(hands: number[][], stock: number[], trump: number): Game {
 
 function room(names: string[]): Room<Game> {
   const made: Room<Game> = { size: 4, quick: false, seats: [], game: null };
-  for (const name of names) sit(made, null, { type: 'join', name, session: null }, null);
+  for (const name of names) sit(made, null, { type: 'join', name, session: null }, null, () => true);
   return made;
 }
 
@@ -180,7 +180,7 @@ test('a rematch waits for the people at the table, not for bots or who left', ()
 test('partners are chosen in the lobby by moving a seat, once there are four', () => {
   const table = room(['Anna', 'Bea', 'Ciro']);
   assert.throws(() => { apply(BRISCOLA, table, 0, { type: 'partner', name: 'Bea' }, () => true); }, /in quattro/);
-  sit(table, null, { type: 'join', name: 'Dina', session: null }, null);
+  sit(table, null, { type: 'join', name: 'Dina', session: null }, null, () => true);
   apply(BRISCOLA, table, 0, { type: 'partner', name: 'Bea' }, () => true);
   assert.deepEqual(table.seats.map(({ name }) => name), ['Anna', 'Ciro', 'Bea', 'Dina']);
   apply(BRISCOLA, table, 3, { type: 'partner', name: 'Anna' }, () => true);

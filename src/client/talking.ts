@@ -14,7 +14,7 @@ const SHOWN = 5000;
 const PER_LETTER = 60;
 const ANSWERING = 20_000;
 
-type Choice = 'chatting' | 'muted';
+type Choice = 'chatting' | 'muted' | 'refused';
 
 let consent: Consent = SILENT;
 
@@ -58,6 +58,7 @@ function speak(seat: number, text: string): void {
 function settle(next: Consent): void {
   consent = next;
   keep('chatting', consent.mine);
+  sessionStorage.setItem(keyOf('refused'), JSON.stringify(consent.refused));
   renderTalk();
 }
 
@@ -111,7 +112,8 @@ export function heard(seat: number, talk: Talk): void {
 
 export function greetTable(): void {
   const mine = kept('chatting');
-  consent = { ...consent, mine, theirs: [] };
+  const refused = sessionStorage.getItem(keyOf('refused'));
+  consent = { ...consent, mine, theirs: [], refused: refused === null ? consent.refused : JSON.parse(refused) as string[] };
   say(mine ? { kind: 'open', asking: true } : { kind: 'back' });
 }
 
