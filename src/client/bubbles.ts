@@ -11,6 +11,18 @@ function between(value: number, longest: number): number {
   return Math.max(EDGE, Math.min(value, longest - EDGE));
 }
 
+interface Corner {
+  readonly left: number;
+  readonly top: number;
+}
+
+function beside(box: DOMRect): Corner {
+  const panel = document.querySelector('.panel:not([hidden])')?.getBoundingClientRect();
+  if (panel === undefined || box.right <= panel.left || box.left >= panel.right || box.bottom <= panel.top || box.top >= panel.bottom) return box;
+  const left = panel.left - box.width - GAP;
+  return left >= EDGE ? { left, top: box.top } : { left: box.left, top: between(panel.bottom + GAP, innerHeight - box.height) };
+}
+
 function put(bubble: HTMLElement, seat: number): void {
   const { view } = store;
   const tag = document.querySelector(`.seat[data-seat="${String(seat)}"] .tag`)?.getBoundingClientRect();
@@ -24,8 +36,11 @@ function put(bubble: HTMLElement, seat: number): void {
     left: { x: tag.right + GAP, y: middle.y },
     right: { x: tag.x - width - GAP, y: middle.y },
   }[side];
-  bubble.style.left = `${String(between(spot.x, innerWidth - width))}px`;
-  bubble.style.top = `${String(between(spot.y, innerHeight - height))}px`;
+  const x = between(spot.x, innerWidth - width);
+  const y = between(spot.y, innerHeight - height);
+  const { left, top } = beside(new DOMRect(x, y, width, height));
+  bubble.style.left = `${String(left)}px`;
+  bubble.style.top = `${String(top)}px`;
 }
 
 export function hideBubble(seat: number): void {
@@ -41,4 +56,8 @@ export function showBubble(seat: number, content: readonly (string | HTMLElement
   element('bubbles', HTMLElement).append(bubble);
   put(bubble, seat);
   timers.set(seat, setTimeout(() => { hideBubble(seat); }, length));
+}
+
+export function moveBubbles(): void {
+  for (const bubble of element('bubbles', HTMLElement).querySelectorAll<HTMLElement>('.bubble')) put(bubble, Number(bubble.dataset.from));
 }

@@ -36,8 +36,8 @@ function same(one: Ticket, other: Ticket): boolean {
 
 export function distinct<T extends Ticket>(tickets: readonly T[]): T[] {
   const chosen: T[] = [];
-  for (const ticket of [...tickets].sort((a, b) => a.since - b.since)) if (!chosen.some(other => same(ticket, other))) chosen.push(ticket);
-  return chosen;
+  for (const ticket of [...tickets].sort((a, b) => b.since - a.since)) if (!chosen.some(other => same(ticket, other))) chosen.push(ticket);
+  return chosen.reverse();
 }
 
 export function companions<T extends Ticket>(tickets: readonly T[], size: Size): T[] | null {

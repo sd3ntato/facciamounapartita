@@ -49,10 +49,10 @@ test('a waiting player whose page stopped answering is left out', () => {
   assert.equal(present({ ...waiting, seen: 100_000 }, 200_000), true);
 });
 
-test('two tabs of the same browser never meet', () => {
+test('two tabs of the same browser never meet, and the latest one counts', () => {
   const tabs = [ticket('Anna', 2, 1, null), { ...ticket('Bea', 2, 2, null), device: 'Anna device' }];
   assert.equal(companions(tabs, 2), null);
-  assert.deepEqual(companions([...tabs, ticket('Ciro', 2, 3, null)], 2)?.map(one => one.name), ['Anna', 'Ciro']);
+  assert.deepEqual(companions([...tabs, ticket('Ciro', 2, 3, null)], 2)?.map(one => one.name), ['Bea', 'Ciro']);
   assert.equal(distinct(tabs).length, 1);
 });
 
