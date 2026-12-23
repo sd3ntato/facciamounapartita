@@ -22,6 +22,7 @@ interface Study {
   readonly hover: Record<Zone, number>;
   last: string;
   refusal: string;
+  readonly refusals: Record<string, number>;
   score: string;
   touched: number;
 }
@@ -56,15 +57,15 @@ function begun(): Study {
   counts.loaded = Math.round(domContentLoadedEventEnd);
   counts.resumed = running === true && !carriedOver() ? 1 : 0;
   running = false;
-  return { id: crypto.randomUUID(), counts, taps: zeros(ZONES), empty: zeros(ZONES), hover: zeros(ZONES), last: '', refusal: '', score: '', touched: performance.now() };
+  return { id: crypto.randomUUID(), counts, taps: zeros(ZONES), empty: zeros(ZONES), hover: zeros(ZONES), last: '', refusal: '', refusals: {}, score: '', touched: performance.now() };
 }
 
 function report(): void {
   const visit = visited();
   if (study === null || visit === null) return;
-  const { id, counts, taps, empty, hover, last, refusal, score, touched } = study;
+  const { id, counts, taps, empty, hover, last, refusal, refusals, score, touched } = study;
   if (counts.ended === 0) counts.idle = Math.min(LONGEST_IDLE, Math.round((performance.now() - touched) / SECOND));
-  const play: Play = { id, ...visit, counts, taps, empty, hover, last, refusal, score };
+  const play: Play = { id, ...visit, counts, taps, empty, hover, last, refusal, refusals, score };
   const text = JSON.stringify(play);
   if (text === sent) return;
   sent = text;
@@ -135,6 +136,8 @@ export function refused(reason: string): void {
   study.counts.refused += 1;
   study.counts.since = 0;
   study.refusal = reason;
+  const kind = reason.replace(/\d+/gu, 'N');
+  study.refusals[kind] = (study.refusals[kind] ?? 0) + 1;
   study.last = 'refused';
 }
 

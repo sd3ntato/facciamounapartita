@@ -25,7 +25,7 @@ export function receive(view: AnyView): void {
 }
 
 export function rejected(notice: Notice): void {
+  page().rejected(notice.text);
   store.notice = notice;
-  page().rejected();
   changed();
 }

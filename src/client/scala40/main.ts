@@ -1,3 +1,4 @@
+import { makeMeld } from '../../scala40/combine.ts';
 import { send } from '../channel.ts';
 import { picture } from '../french.ts';
 import { renderHand } from '../hand.ts';
@@ -23,7 +24,7 @@ openPage({
   lengths: null,
   picture,
   weight,
-  ...laidInput(welcomed, act),
+  ...laidInput(welcomed, act, makeMeld),
   look: shown => look(ownTable(shown)),
   arrive,
   paint: shown => {

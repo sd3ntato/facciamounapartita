@@ -2,9 +2,17 @@ import type { Place } from '../../geometry.ts';
 import { send } from '../channel.ts';
 import { changed } from '../store.ts';
 import type { Target } from '../target.ts';
+import { fitting, type Maker } from './fitting.ts';
 import { laying } from './laying.ts';
 
 export type Drop = Exclude<Target, { readonly kind: 'table' | 'hand' | 'group' }>;
+
+export function takeBack(make: Maker): void {
+  const kept = fitting(laying.staged, make);
+  if (kept.length === laying.staged.length) return;
+  laying.staged = kept;
+  send({ type: 'stage', groups: kept, live: false });
+}
 
 export function restage(key: number, at: Place, live: boolean): void {
   const group = laying.staged.find(held => held.key === key);

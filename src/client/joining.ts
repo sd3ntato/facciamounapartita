@@ -28,8 +28,8 @@ function listen(code: string, message: Message<AnyTable>): void {
   const view = afterResuming(message);
   if (view !== null) receive(view);
   if (message.type === 'error') {
-    refused(message.message);
     rejected({ text: message.message, lasting: true });
+    refused(message.message);
   }
   if (message.type === 'cursor') showCursor(message.seat, message.pointer);
   if (message.type === 'talk') heard(message.seat, message.talk);
