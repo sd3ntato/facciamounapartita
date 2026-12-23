@@ -4,7 +4,8 @@ import type { Guest } from '../game/gathering.ts';
 import type { Size } from '../game/room.ts';
 import { PING, PONG } from '../queueing.ts';
 import { answering } from './answering.ts';
-import { Budget } from './budget.ts';
+import { Budget, MESSAGES } from './budget.ts';
+import { afford } from './costs.ts';
 import type { Env } from './env.ts';
 import { accept, depart, expire, type Hall, hold, match, ticketOf } from './matching.ts';
 import { queueOrder } from './parse.ts';
@@ -12,8 +13,10 @@ import { callerOf } from './requests.ts';
 import { identify } from './sessions.ts';
 import { accept as open, addressOf, crowded, send } from './wire.ts';
 
+const PER_ADDRESS = 4;
+
 export abstract class WaitingRoom extends DurableObject<Env> {
-  private readonly budget = new Budget();
+  private readonly budget = new Budget(MESSAGES);
 
   protected abstract gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]>;
 
@@ -28,8 +31,11 @@ export abstract class WaitingRoom extends DurableObject<Env> {
       if (text === PING) return this.beat(socket);
       const order = queueOrder(text);
       if (order.type === 'accept') return accept(this.hall(null), socket);
+      const address = addressOf(this.ctx, socket);
+      await afford(this.env, address);
       const account = await identify(this.env.SESSION_SECRET, order);
       refuse(ticketOf(socket) !== null, 'stai già cercando');
+      refuse(this.ctx.getWebSockets(address).filter(other => ticketOf(other) !== null).length >= PER_ADDRESS, 'da questa connessione state già cercando in tanti, riprova tra poco');
       const now = Date.now();
       hold(socket, { name: order.name, account, size: order.size, since: now, seen: now, device: order.device, playing: order.type === 'seek', offer: null });
       send(socket, { type: 'waiting' });

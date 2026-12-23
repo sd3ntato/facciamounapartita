@@ -15,6 +15,8 @@
 .docked #practice{display:none}
 #seek.offered{padding:0 14px;border-radius:999px;background:#111}
 .offered :is(#sought,.link){color:#fff}
+.offered #sought{display:flex;gap:.3em}
+.who{overflow:hidden;text-overflow:ellipsis}
 .offered #spinner{display:none}
 #accept{padding:1px 12px;border:0;background:#fff}
 #seek.docked:not([hidden])~#game{padding-top:calc(var(--half) + 72px)}

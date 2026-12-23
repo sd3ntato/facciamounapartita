@@ -14,10 +14,11 @@ interface GamePage {
   readonly full: string | null;
   readonly counts: 'list' | 'table';
   readonly table: string;
+  readonly guide: readonly string[];
 }
 
 const TEMPLATE = new URL('game.html', import.meta.url);
-const SHARED_STYLES = ['style.css', 'table.css', 'cards.css', 'phone.css', 'seek.css'];
+const SHARED_STYLES = ['style.css', 'table.css', 'cards.css', 'phone.css', 'seek.css', 'aside.css', 'talk.css'];
 const DECKS = { french: { folder: 'cards', size: 'width="180" height="262"' }, neapolitan: { folder: 'napoletane', size: 'width="300" height="484"' } } as const;
 const COUNTS = { list: '<ol id="scores"></ol>', table: '<table id="counts"></table>' } as const;
 
@@ -34,6 +35,13 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     paired: false,
     full: null,
     counts: 'list',
+    guide: [
+      'pesca dal mazzo, oppure prendi la carta in cima al pozzo: quella va usata subito',
+      'trascina le carte sul tavolo per fare scale dello stesso seme o tris: si calano quando scarti',
+      'per aprire servono 40 punti, poi puoi attaccare carte dove vuoi',
+      'finisci il turno trascinando una carta sul pozzo: chi scarta l’ultima chiude',
+      'le carte che restano in mano sono penalità, e a 101 sei fuori',
+    ],
     table: `<section id="table"><section id="area"></section><section id="piles"><button id="stock" type="button"></button><button id="pile" type="button" data-drop="pile"></button></section></section>`,
   },
   burraco: {
@@ -48,6 +56,13 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     paired: true,
     full: '2005 punti',
     counts: 'table',
+    guide: [
+      'pesca dal mazzo, oppure prendi tutti gli scarti',
+      'trascina le carte sul tavolo per fare scale dello stesso seme o gruppi uguali: si calano quando scarti',
+      'jolly e 2 valgono come qualsiasi carta, al massimo uno per combinazione',
+      'sette carte fanno un burraco, e chi finisce le carte prende il pozzetto',
+      'per chiudere servono pozzetto, un burraco e un’ultima carta da scartare che non sia un jolly o un 2',
+    ],
     table: `<section id="table"><section id="area"></section><section id="piles"><button id="stock" type="button"></button><button id="pile" type="button" data-drop="pile"></button><div id="pots"></div></section></section>
 <section id="spread" data-drop="pile" hidden><div id="fan"></div><p><button id="take" type="button">prendi</button> <button id="putback" type="button">rimetti</button></p></section>`,
   },
@@ -63,6 +78,13 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     paired: true,
     full: null,
     counts: 'list',
+    guide: [
+      'tocca una carta per giocarla: puoi giocare quella che vuoi',
+      'la briscola batte tutto, altrimenti vince la più alta del seme giocato per primo',
+      'l’ordine è asso, 3, re, cavallo, fante, poi 7, 6, 5, 4, 2',
+      'asso 11 punti, 3 dieci, re 4, cavallo 3, fante 2, le altre zero',
+      'vince chi supera 60 punti',
+    ],
     table: `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="trump"></p><p id="left-over"></p></section><section id="trick"></section></section>`,
   },
   scopa: {
@@ -77,6 +99,14 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     paired: true,
     full: null,
     counts: 'table',
+    guide: [
+      'tocca una carta per giocarla: prende quella uguale, o più carte che sommate fanno il suo valore',
+      'fante 8, cavallo 9, re 10',
+      'se puoi prendere devi farlo; se ci sono più modi, scegli tu',
+      'svuotare il tavolo è una scopa: un punto',
+      'un punto anche a chi ha più carte, più denari, il 7 di denari e la primiera',
+      'vince chi arriva a 11',
+    ],
     table: `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="left-over"></p></section><section id="lying"></section><p id="cheer" hidden>scopa!</p></section>
 <section id="choice" hidden><div id="options"></div><button id="undo" type="button" class="link quiet small">annulla</button></section>`,
   },
@@ -102,6 +132,7 @@ function parts(game: GameName, page: GamePage): Readonly<Record<string, string>>
     pairs: page.paired ? '<p class="quiet small">in 4 si gioca a coppie</p>' : '',
     team: `${page.paired ? '<p id="pairs" class="quiet"></p>\n' : ''}${page.full === null ? '' : '<p id="length" class="quiet"></p>\n'}`,
     table: page.table,
+    guide: page.guide.map(line => `<li>${line}</li>`).join(''),
     counts: COUNTS[page.counts],
     won: page.deck === 'neapolitan' ? '\n<div id="own-won" aria-hidden="true"></div>' : '',
   };

@@ -15,7 +15,7 @@ export function afterResuming(message: Exclude<Message<AnyTable>, { readonly typ
     early = message.view;
     return null;
   }
-  if (message.type === 'cursor') return null;
+  if (message.type === 'cursor' || message.type === 'talk') return null;
   const kept = message.type === 'seat' && message.token !== null ? null : early;
   waiting = false;
   early = null;

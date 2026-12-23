@@ -52,5 +52,6 @@ export const VOICES: Readonly<Record<Cue, Voice>> = {
   meld: brush(900, 0.12, 0.3),
   turn: notes([660, 880], 0.12, 0.05),
   found: notes([784, 988, 1175], 0.1, 0.06),
+  word: notes([740], 0, 0.05),
   end: notes([523, 659, 784], 0.14, 0.05),
 };

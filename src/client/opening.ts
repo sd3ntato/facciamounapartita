@@ -6,6 +6,7 @@ import { element } from './dom.ts';
 import { wireDrag } from './drag.ts';
 import { announceFound } from './found.ts';
 import { wireGestures } from './gesture.ts';
+import { wireHelp } from './help.ts';
 import { wireHome } from './home.ts';
 import { enterTable } from './entering.ts';
 import { tableCode } from './link.ts';
@@ -19,6 +20,7 @@ import { wireAccount } from './signin.ts';
 import { wireSound } from './sounds.ts';
 import { changed, onChange } from './store.ts';
 import { tallied } from './tallied.ts';
+import { renderTalk, wireTalk } from './talking.ts';
 import { carryVisit, wireVisits } from './visits.ts';
 
 async function greeting(grant: Grant): Promise<string | null> {
@@ -39,6 +41,7 @@ export function openPage(page: Page): void {
   addEventListener('beforeinstallprompt', event => { event.preventDefault(); });
   onChange(paint);
   onChange(replay);
+  onChange(renderTalk);
   wire();
   wireGestures();
   wireDrag();
@@ -47,6 +50,8 @@ export function openPage(page: Page): void {
   wireSound();
   wireHome();
   wireSeeking();
+  wireTalk();
+  wireHelp();
   element('name', HTMLInputElement).value = savedName() ?? '';
   wireAccount(greeting);
   const code = tableCode();

@@ -2,10 +2,12 @@ import type { Room } from '../game/room.ts';
 import type { Rules } from '../game/rules.ts';
 import { view } from '../game/view.ts';
 import type { Pointer } from '../pointers.ts';
+import type { Talk } from '../talk.ts';
 import { accept, addressOf, crowded, live, seatOf, send } from './wire.ts';
 
 const MAX_SOCKETS = 24;
 const CLOSED_FOR_IDLENESS = 4000;
+const CLOSED_FOR_ROOM = 4001;
 
 export class Sockets {
   private readonly ctx: DurableObjectState;
@@ -14,8 +16,8 @@ export class Sockets {
     this.ctx = ctx;
   }
 
-  full(address: string): boolean {
-    return this.ctx.getWebSockets().length >= MAX_SOCKETS || crowded(this.ctx, address);
+  full(address: string, room: Room<unknown>): boolean {
+    return crowded(this.ctx, address) || (this.ctx.getWebSockets().length >= MAX_SOCKETS && !this.madeRoom(room));
   }
 
   someone(): string | null {
@@ -47,6 +49,21 @@ export class Sockets {
   relay(from: WebSocket, pointer: Pointer, room: Room<unknown>): void {
     const seat = seatOf(from, room);
     if (seat !== null) for (const socket of live(this.ctx, from)) send(socket, { type: 'cursor', seat, pointer });
+  }
+
+  pass(seat: number, talk: Talk, room: Room<unknown>): void {
+    for (const socket of live(this.ctx, null)) {
+      const listener = seatOf(socket, room);
+      if (listener !== null && listener !== seat) send(socket, { type: 'talk', seat, talk });
+    }
+  }
+
+  private madeRoom(room: Room<unknown>): boolean {
+    const open = live(this.ctx, null);
+    const seats = open.map(socket => seatOf(socket, room));
+    const spare = open.find((_, index) => seats[index] === null) ?? open.find((_, index) => seats.indexOf(seats[index] ?? null) !== index);
+    spare?.close(CLOSED_FOR_ROOM, 'troppe persone al tavolo');
+    return spare !== undefined;
   }
 
   closeAll(): void {
