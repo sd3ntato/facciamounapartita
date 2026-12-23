@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { agreeing, hearing, refusing, SILENT } from '../src/client/chatting.ts';
-import { validText } from '../src/talk.ts';
+import { agreeing, type Consent, hearing as hearingAmong, type Heard, refusing, SILENT } from '../src/client/chatting.ts';
+import { type Talk, validText } from '../src/talk.ts';
 import { talk } from '../src/worker/fields.ts';
 
 const HELLO = { kind: 'text', text: 'ciao' } as const;
 const ASK = { kind: 'open', asking: true } as const;
+
+function hearing(consent: Consent, name: string, talk: Talk): Heard {
+  return hearingAmong(consent, name, talk, ['Bea']);
+}
 
 test('free text is shown only when both said yes', () => {
   assert.equal(hearing(SILENT, 'Bea', HELLO).reaction, null);
@@ -35,12 +39,37 @@ test('who said no is not asked again by the same player', () => {
 test('who closed the chat is not asked again, and the other goes back to not chatting', () => {
   const both = hearing(agreeing(SILENT), 'Bea', ASK).consent;
   assert.equal(hearing(refusing(both), 'Bea', ASK).reaction, null);
-  assert.deepEqual(hearing(both, 'Bea', { kind: 'close' }).consent, SILENT);
+  assert.deepEqual(hearing(both, 'Bea', { kind: 'close' }).consent, { ...SILENT, declined: ['Bea'] });
+});
+
+test('at a table of three one no leaves the question open for the other', () => {
+  const others = ['Bea', 'Ciro'];
+  const asked = hearingAmong(agreeing(SILENT), 'Ciro', { kind: 'close' }, others);
+  assert.deepEqual([asked.reaction, asked.consent.mine], ['declined', true]);
+  assert.equal(hearingAmong(asked.consent, 'Bea', { kind: 'close' }, others).consent.mine, false);
+  const answered = hearingAmong(asked.consent, 'Bea', { kind: 'open', asking: false }, others);
+  assert.deepEqual([answered.reaction, hearingAmong(answered.consent, 'Bea', HELLO, others).reaction], ['ready', 'text']);
+});
+
+test('a yes meant for somebody else asks nothing, and is remembered', () => {
+  const overheard = hearing(SILENT, 'Bea', { kind: 'open', asking: false });
+  assert.deepEqual([overheard.reaction, overheard.answer], [null, null]);
+  assert.equal(hearing(agreeing(overheard.consent), 'Bea', HELLO).reaction, 'text');
+});
+
+test('who comes back without having agreed is asked again', () => {
+  const both = hearing(agreeing(SILENT), 'Bea', ASK).consent;
+  const back = hearing(both, 'Bea', { kind: 'back' });
+  assert.deepEqual([back.consent.mine, back.consent.theirs, back.answer], [true, [], ASK]);
+});
+
+test('a question taken back is withdrawn', () => {
+  assert.equal(hearing(hearing(SILENT, 'Bea', ASK).consent, 'Bea', { kind: 'close' }).reaction, 'withdrawn');
 });
 
 test('texts are short, on one line and without links', () => {
-  for (const good of ['ciao', 'ciao.come stai?', 'bella! 👏🏽', 'a'.repeat(80), 'perché no… 😄']) assert.equal(validText(good), true, good);
-  for (const bad of ['', ' ciao', 'a'.repeat(81), 'a\nb', 'http://x', 'vieni su sito.com', 'www.x', 'a\u202eb']) assert.equal(validText(bad), false, bad);
+  for (const good of ['ciao', 'ciao.come stai?', 'ciao.io sono Marco', 'bella! 👏🏽', 'a'.repeat(80), 'perché no… 😄']) assert.equal(validText(good), true, good);
+  for (const bad of ['', ' ciao', 'a'.repeat(81), 'a\nb', 'http://x', 'vieni su sito.com', 'www.x', 't.me/x', 'a\u202eb']) assert.equal(validText(bad), false, bad);
 });
 
 test('the server passes on only what the page can send', () => {

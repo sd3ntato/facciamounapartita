@@ -1,12 +1,13 @@
 import type { Talk } from '../talk.ts';
 
-export type Reaction = 'ask' | 'ready' | 'declined' | 'closed' | 'text' | null;
+export type Reaction = 'ask' | 'ready' | 'declined' | 'closed' | 'withdrawn' | 'text' | null;
 
 export interface Consent {
   readonly mine: boolean;
   readonly theirs: readonly string[];
   readonly asking: readonly string[];
   readonly refused: readonly string[];
+  readonly declined: readonly string[];
 }
 
 export interface Heard {
@@ -15,33 +16,55 @@ export interface Heard {
   readonly answer: Talk | null;
 }
 
-export const SILENT: Consent = { mine: false, theirs: [], asking: [], refused: [] };
+export const SILENT: Consent = { mine: false, theirs: [], asking: [], refused: [], declined: [] };
 
 function without(names: readonly string[], name: string): string[] {
   return names.filter(other => other !== name);
 }
 
-export function hearing(consent: Consent, name: string, talk: Talk): Heard {
-  const { mine, theirs, asking, refused } = consent;
-  if (talk.kind === 'open') {
-    if (!mine) {
-      const fresh = !refused.includes(name) && !asking.includes(name);
-      return { consent: fresh ? { ...consent, asking: [...asking, name] } : consent, reaction: fresh ? 'ask' : null, answer: refused.includes(name) ? { kind: 'close' } : null };
-    }
-    return { consent: { ...consent, theirs: [...without(theirs, name), name] }, reaction: theirs.includes(name) ? null : 'ready', answer: talk.asking ? { kind: 'open', asking: false } : null };
+function opened(consent: Consent, name: string, asking: boolean): Heard {
+  const { mine, theirs, refused } = consent;
+  const known: Consent = { ...consent, declined: without(consent.declined, name) };
+  const agreed: Consent = { ...known, theirs: [...without(theirs, name), name] };
+  if (mine) return { consent: agreed, reaction: theirs.includes(name) ? null : 'ready', answer: asking ? { kind: 'open', asking: false } : null };
+  if (!asking) return { consent: agreed, reaction: null, answer: null };
+  if (refused.includes(name)) return { consent: known, reaction: null, answer: { kind: 'close' } };
+  if (consent.asking.includes(name)) return { consent: known, reaction: null, answer: null };
+  return { consent: { ...known, asking: [...consent.asking, name] }, reaction: 'ask', answer: null };
+}
+
+function closing({ mine, theirs, asking, declined }: Consent, name: string): Reaction {
+  if (!mine) return asking.includes(name) ? 'withdrawn' : null;
+  if (theirs.includes(name)) return 'closed';
+  return declined.includes(name) ? null : 'declined';
+}
+
+function closed(consent: Consent, name: string, others: readonly string[]): Heard {
+  const declined = [...without(consent.declined, name), name];
+  const mine = consent.mine && others.some(other => !declined.includes(other));
+  return { consent: { ...consent, mine, theirs: without(consent.theirs, name), asking: without(consent.asking, name), declined }, reaction: closing(consent, name), answer: null };
+}
+
+function returned(consent: Consent, name: string): Heard {
+  const left: Consent = { ...consent, theirs: without(consent.theirs, name), asking: without(consent.asking, name) };
+  return { consent: left, reaction: consent.asking.includes(name) ? 'withdrawn' : null, answer: consent.mine ? { kind: 'open', asking: true } : null };
+}
+
+export function hearing(consent: Consent, name: string, talk: Talk, others: readonly string[]): Heard {
+  switch (talk.kind) {
+    case 'open': return opened(consent, name, talk.asking);
+    case 'close': return closed(consent, name, others);
+    case 'back': return returned(consent, name);
+    case 'text': return { consent, reaction: consent.mine && consent.theirs.includes(name) ? 'text' : null, answer: null };
+    case 'phrase': return { consent, reaction: null, answer: null };
   }
-  if (talk.kind === 'close') {
-    const reaction = mine ? theirs.includes(name) ? 'closed' : 'declined' : null;
-    const left = without(theirs, name);
-    return { consent: { ...consent, mine: mine && left.length > 0, theirs: left, asking: without(asking, name) }, reaction, answer: null };
-  }
-  return { consent, reaction: talk.kind === 'text' && mine && theirs.includes(name) ? 'text' : null, answer: null };
 }
 
 export function agreeing(consent: Consent): Consent {
-  return { mine: true, theirs: [...consent.theirs, ...consent.asking], asking: [], refused: [] };
+  const answering = consent.asking.length > 0;
+  return { mine: true, theirs: [...consent.theirs, ...consent.asking], asking: [], refused: [], declined: answering ? consent.declined : [] };
 }
 
 export function refusing(consent: Consent): Consent {
-  return { ...SILENT, refused: [...consent.refused, ...consent.asking, ...consent.theirs] };
+  return { ...SILENT, refused: [...consent.refused, ...consent.asking, ...consent.theirs], declined: consent.declined };
 }

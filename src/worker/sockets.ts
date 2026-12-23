@@ -53,7 +53,10 @@ export class Sockets {
   pass(from: WebSocket, talk: Talk, room: Room<unknown>): void {
     const seat = seatOf(from, room);
     if (seat === null) return;
-    for (const socket of live(this.ctx, from)) if (seatOf(socket, room) !== null) send(socket, { type: 'talk', seat, talk });
+    for (const socket of live(this.ctx, from)) {
+      const listener = seatOf(socket, room);
+      if (listener !== null && listener !== seat) send(socket, { type: 'talk', seat, talk });
+    }
   }
 
   closeAll(): void {

@@ -58,8 +58,9 @@ function settle(next: Consent): void {
 }
 
 function agree(): void {
+  const asking = consent.asking.length === 0;
   settle(agreeing(consent));
-  say({ kind: 'open', asking: true });
+  say({ kind: 'open', asking });
   if (consent.theirs.length > 0) fold('chat', 'talk', true);
 }
 
@@ -88,24 +89,25 @@ function react(seat: number, talk: Talk, reaction: Reaction): boolean {
   if (reaction === 'ask') propose(seat);
   else if (reaction === 'ready') speak(seat, 'ora potete scrivere');
   else if (reaction === 'declined') speak(seat, 'preferisce solo giocare');
+  else if (reaction === 'withdrawn') hideBubble(seat);
   else if (reaction === 'closed') speak(seat, 'ha chiuso la chat');
   else if (reaction === 'text' && talk.kind === 'text') speak(seat, talk.text);
-  return reaction !== null || talk.kind === 'phrase';
+  return (reaction !== null && reaction !== 'withdrawn') || talk.kind === 'phrase';
 }
 
 export function heard(seat: number, talk: Talk): void {
   const { view } = store;
   if (view === null || view.you === null) return;
-  const { consent: next, reaction, answer } = hearing(consent, entry(view.seats, seat, 'seat').name, talk);
+  const { consent: next, reaction, answer } = hearing(consent, entry(view.seats, seat, 'seat').name, talk, people(view).map(index => entry(view.seats, index, 'seat').name));
   settle(next);
   if (answer !== null) say(answer);
   if (view.table !== null && !kept('muted') && react(seat, talk, reaction)) sound(['word'], 0);
 }
 
 export function greetTable(): void {
-  if (!kept('chatting')) return;
-  consent = { ...consent, mine: true, theirs: [] };
-  say({ kind: 'open', asking: true });
+  const mine = kept('chatting');
+  consent = { ...consent, mine, theirs: [] };
+  say(mine ? { kind: 'open', asking: true } : { kind: 'back' });
 }
 
 function status(): string {

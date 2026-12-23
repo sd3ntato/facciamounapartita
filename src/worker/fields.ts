@@ -64,7 +64,7 @@ export function talk(value: unknown): Talk {
   const { kind, phrase, text, asking } = record(value);
   if (kind === 'phrase') return { kind, phrase: below(phrase, PHRASES.length) };
   if (kind === 'open') return { kind, asking: flag(asking) };
-  if (kind === 'close') return { kind };
+  if (kind === 'close' || kind === 'back') return { kind };
   if (kind !== 'text' || typeof text !== 'string' || !validText(text)) throw invalid();
   return { kind, text };
 }

@@ -22,7 +22,7 @@ let socket: WebSocket | null = null;
 export function described(news: News): string {
   switch (news.type) {
     case 'waiting': return 'cerco un avversario…';
-    case 'offered': return `${listed(news.names)} ${news.names.length === 1 ? 'vuole' : 'vogliono'} giocare`;
+    case 'offered': return `${news.names.length === 1 ? 'vuole' : 'vogliono'} giocare ${listed(news.names)}`;
     case 'awaiting': return `aspetto la risposta di ${listed(news.names)}…`;
     case 'dropped': return '';
     case 'lost': return 'connessione persa, riprovo…';

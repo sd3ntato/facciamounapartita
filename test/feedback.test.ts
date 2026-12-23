@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { opinion } from '../src/worker/opinion.ts';
 
-const GIVEN = { game: 'scopa', device: 'telefono', text: 'bello!\nma manca il tressette' };
+const GIVEN = { game: 'scopa', device: 'telefono', text: 'bello!\n\tma manca il tressette' };
 
 test('feedback is kept as written, with the game and the device', () => {
   assert.deepEqual(opinion(GIVEN), GIVEN);
