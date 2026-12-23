@@ -1,0 +1,7 @@
+CREATE TABLE feedback (
+  id INTEGER PRIMARY KEY,
+  at INTEGER NOT NULL,
+  game TEXT NOT NULL,
+  device TEXT NOT NULL,
+  text TEXT NOT NULL
+) STRICT;

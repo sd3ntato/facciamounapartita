@@ -1,3 +1,4 @@
+import { type Size, sizeOf } from '../game/room.ts';
 import type { Grant } from '../protocol.ts';
 import { page } from './page.ts';
 import { grantOf } from './shapes.ts';
@@ -30,6 +31,23 @@ export function forgetSeat(code: string): void {
 export function lastTable(): string | null {
   const code = localStorage.getItem(tableKey());
   return code !== null && savedSeat(code) !== null ? code : null;
+}
+
+function seekingKey(code: string): string {
+  return `scala40-seeking-${code}`;
+}
+
+export function savedSeeking(code: string): Size | null {
+  const size = sessionStorage.getItem(seekingKey(code));
+  return size === null ? null : sizeOf(size);
+}
+
+export function saveSeeking(code: string, size: Size): void {
+  sessionStorage.setItem(seekingKey(code), String(size));
+}
+
+export function forgetSeeking(code: string): void {
+  sessionStorage.removeItem(seekingKey(code));
 }
 
 export function savedName(): string | null {

@@ -1,0 +1,13 @@
+#chat{position:relative}
+#chat.asked::after{content:'';position:absolute;top:0;right:0;width:9px;height:9px;border-radius:50%;background:#c33}
+#phrases{display:flex;flex-wrap:wrap;gap:6px}
+#phrases button{padding:3px 10px}
+#write{display:flex;gap:6px}
+#text{flex:1;min-width:0}
+#talk-note:empty{display:none}
+#bubbles{position:fixed;inset:0;z-index:7;pointer-events:none}
+.bubble{position:absolute;display:flex;flex-wrap:wrap;align-items:center;gap:8px;box-sizing:border-box;width:max-content;max-width:min(240px,calc(100vw - 16px));padding:6px 12px;border-radius:14px;background:#111;color:#fff;font-size:13px;line-height:1.35;overflow-wrap:anywhere}
+.bubble:has(button){pointer-events:auto}
+.bubble button{padding:1px 12px;border:0;background:#fff}
+@media (prefers-reduced-motion:no-preference){.bubble{animation:shown .2s}}
+@keyframes shown{from{opacity:0}}

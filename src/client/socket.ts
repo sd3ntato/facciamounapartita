@@ -38,12 +38,13 @@ export class Connection {
     this.socket = socket;
   }
 
-  send(order: Outgoing): void {
+  send(order: Outgoing): boolean {
     if (this.socket?.readyState !== WebSocket.OPEN) {
       this.warn('non sei connesso, riprovo…');
-      return;
+      return false;
     }
     this.socket.send(JSON.stringify(order));
+    return true;
   }
 
   offer(order: Outgoing): void {

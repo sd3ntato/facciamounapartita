@@ -2,7 +2,7 @@ import { DurableObject } from 'cloudflare:workers';
 import type { Guest } from '../game/gathering.ts';
 import type { Size } from '../game/room.ts';
 import { type Board, show } from './board.ts';
-import { Budget } from './budget.ts';
+import { Budget, MESSAGES, TALKS } from './budget.ts';
 import type { Env } from './env.ts';
 import { receive } from './inbox.ts';
 import { emptyRoom, load } from './keeping.ts';
@@ -19,7 +19,7 @@ export abstract class GameTable<G, P, T> extends DurableObject<Env> {
 
   constructor(ctx: DurableObjectState, env: Env, kind: Kind<G, P, T>) {
     super(ctx, env);
-    this.board = { room: emptyRoom(), unsaved: false, kind, storage: ctx.storage, sockets: new Sockets(ctx), budget: new Budget(), env };
+    this.board = { room: emptyRoom(), unsaved: false, kind, storage: ctx.storage, sockets: new Sockets(ctx), budget: new Budget(MESSAGES), talks: new Budget(TALKS), env };
     void ctx.blockConcurrencyWhile(async () => { this.board.room = kind.mended(await load(ctx.storage)); });
   }
 
@@ -29,7 +29,7 @@ export abstract class GameTable<G, P, T> extends DurableObject<Env> {
 
   override fetch(request: Request): Response {
     const address = callerOf(request);
-    if (this.board.sockets.full(address)) return new Response('this table has too many connections', { status: 429 });
+    if (this.board.sockets.full(address, this.board.room)) return new Response('this table has too many connections', { status: 429 });
     const client = this.board.sockets.open(address, this.env.VERSION.id);
     show(this.board, null);
     return new Response(null, { status: 101, webSocket: client });

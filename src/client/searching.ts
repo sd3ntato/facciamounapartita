@@ -2,9 +2,9 @@ import type { Size } from '../game/room.ts';
 import { PING, PING_EVERY, PONG, type QueueMessage, type QueueOrder } from '../queueing.ts';
 import { device } from './device.ts';
 import { markFound } from './found.ts';
-import { openTable, queueUrl } from './link.ts';
+import { openTable, queueUrl, tableCode } from './link.ts';
 import { listed } from './listing.ts';
-import { savedGrant, saveSeat } from './memory.ts';
+import { forgetSeeking, savedGrant, saveSeat } from './memory.ts';
 import { tell } from './visits.ts';
 
 const RETRY = 3000;
@@ -19,10 +19,14 @@ export type News = Exclude<QueueMessage, { readonly type: 'matched' }> | { reado
 
 let socket: WebSocket | null = null;
 
+export function wanting(names: readonly string[]): string {
+  return `${names.length === 1 ? 'vuole' : 'vogliono'} giocare`;
+}
+
 export function described(news: News): string {
   switch (news.type) {
     case 'waiting': return 'cerco un avversario…';
-    case 'offered': return `${listed(news.names)} ${news.names.length === 1 ? 'vuole' : 'vogliono'} giocare con te`;
+    case 'offered': return `${listed(news.names)} ${wanting(news.names)}`;
     case 'awaiting': return `aspetto la risposta di ${listed(news.names)}…`;
     case 'dropped': return '';
     case 'lost': return 'connessione persa, riprovo…';
@@ -40,6 +44,8 @@ function received(message: QueueMessage, size: Size, hear: (news: News) => void)
     return;
   }
   socket = null;
+  const left = tableCode();
+  if (left !== null) forgetSeeking(left);
   saveSeat(message.code, message.token);
   tell('found', String(size));
   markFound();

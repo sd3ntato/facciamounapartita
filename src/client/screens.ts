@@ -15,6 +15,7 @@ export function paint(): void {
   show('return', tableCode() === null && lastTable() !== null);
   show('lobby', view !== null && table === null);
   show('game', table !== null);
+  show('aside', table !== null);
   show('account', table === null);
   show('note', tableCode() !== null && table === null);
   renderNote();

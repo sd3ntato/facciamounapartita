@@ -13,6 +13,7 @@ export interface Board<G, P, T> {
   readonly storage: DurableObjectStorage;
   readonly sockets: Sockets;
   readonly budget: Budget;
+  readonly talks: Budget;
   readonly env: Env;
 }
 

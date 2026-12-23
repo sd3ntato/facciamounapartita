@@ -1,6 +1,6 @@
 import { invalid } from '../game/errors.ts';
 import { DEVICES, type Happening, KINDS, LONGEST_DETAIL } from '../visiting.ts';
-import { below, record } from './fields.ts';
+import { below, oneOf, record } from './fields.ts';
 
 const VIEW = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/u;
 const PAGE = /^\/[a-z0-9/]{0,40}#?$/u;
@@ -12,12 +12,6 @@ const ROME = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome' });
 function text(value: unknown, shape: RegExp): string {
   if (typeof value !== 'string' || !shape.test(value)) throw invalid();
   return value;
-}
-
-function oneOf<T extends string>(value: unknown, allowed: readonly T[]): T {
-  const found = allowed.find(option => option === value);
-  if (found === undefined) throw invalid();
-  return found;
 }
 
 export function happening(value: unknown): Happening {

@@ -1,7 +1,7 @@
 import { invalid } from '../game/errors.ts';
 import type { Inbound } from '../protocol.ts';
 import type { QueueOrder } from '../queueing.ts';
-import { flag, pointer, record, size } from './fields.ts';
+import { flag, pointer, record, size, talk } from './fields.ts';
 import { key, name, secret, session } from './seating.ts';
 
 const BARE = ['bot', 'cover', 'start', 'next'] as const;
@@ -20,6 +20,7 @@ export function command<P>(text: string, play: (body: Record<string, unknown>) =
   const bare = BARE.find(known => known === type);
   if (bare !== undefined) return { type: bare };
   if (type === 'cursor') return { type, pointer: pointer(body.pointer) };
+  if (type === 'talk') return { type, talk: talk(body.talk) };
   if (type === 'join') return { type, name: name(body.name), session: session(body.session) };
   if (type === 'resume') return { type, token: secret(body.token), session: session(body.session) };
   if (type === 'dismiss' || type === 'partner') return { type, name: name(body.name) };

@@ -12,6 +12,7 @@ export interface Env {
   readonly LIMITER: RateLimit;
   readonly MOVES: RateLimit;
   readonly VISITS: RateLimit;
+  readonly OPINIONS: RateLimit;
   readonly VERSION: WorkerVersionMetadata;
   readonly DB: D1Database;
   readonly SESSION_SECRET: string | undefined;

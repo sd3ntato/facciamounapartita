@@ -1,9 +1,9 @@
-import { COUNTER, type Device, type Happening, type Kind, LONGEST_DETAIL } from '../visiting.ts';
+import { COUNTER, type Happening, type Kind, LONGEST_DETAIL } from '../visiting.ts';
+import { deviceKind } from './device.ts';
 import { tableCode } from './link.ts';
 
 const IDLE = 30_000;
 const SECOND = 1000;
-const PHONE = 600;
 
 interface Visit {
   readonly view: string;
@@ -15,11 +15,6 @@ let visit: Visit | null = null;
 let touched = 0;
 let paused = '';
 const failures = new Set<string>();
-
-function deviceKind(): Device {
-  if (matchMedia('(pointer: fine)').matches) return 'computer';
-  return Math.min(screen.width, screen.height) < PHONE ? 'telefono' : 'tablet';
-}
 
 function page(): string {
   return `${location.pathname}${tableCode() === null ? '' : '#'}`;
@@ -84,7 +79,7 @@ function pause(): void {
 }
 
 function clicked({ target }: MouseEvent): void {
-  if (!(target instanceof Element) || target.closest('#table, #hand') !== null) return;
+  if (!(target instanceof Element) || target.closest('#table, #hand, #phrases, #bubbles') !== null) return;
   const pressed = target.closest('a, button');
   if (pressed === null) return;
   const label = pressed.getAttribute('id') ?? pressed.getAttribute('href') ?? pressed.textContent;

@@ -1,13 +1,14 @@
 import { token } from '../game/random.ts';
-import { type Size, sizeOf } from '../game/room.ts';
-import { element, show } from './dom.ts';
+import type { Size } from '../game/room.ts';
+import { element, make, show } from './dom.ts';
 import { enterTable } from './entering.ts';
 import { tableCode } from './link.ts';
-import { savedName } from './memory.ts';
+import { listed } from './listing.ts';
+import { forgetSeeking, savedName, savedSeeking, saveSeeking } from './memory.ts';
 import { still } from './motion.ts';
 import { offset } from './offset.ts';
 import { savePlan } from './plan.ts';
-import { acceptOffer, described, type News, search, stopSearching } from './searching.ts';
+import { acceptOffer, described, type News, search, stopSearching, wanting } from './searching.ts';
 import { sound } from './sounds.ts';
 import { callBack } from './title.ts';
 import { tell } from './visits.ts';
@@ -19,17 +20,13 @@ const PRACTICE = 'mentre aspetti, se vuoi puoi fare pratica giocando contro l’
 
 let patience: ReturnType<typeof setTimeout> | undefined;
 
-function seekingKey(code: string): string {
-  return `scala40-seeking-${code}`;
-}
-
 function practice(text: string): void {
   element('practice', HTMLParagraphElement).textContent = text;
 }
 
 function stopSeeking(): void {
   const code = tableCode();
-  if (code !== null) sessionStorage.removeItem(seekingKey(code));
+  if (code !== null) forgetSeeking(code);
   clearTimeout(patience);
   stopSearching();
   show('seek', false);
@@ -39,7 +36,7 @@ function render(news: News): void {
   const offered = news.type === 'offered';
   const text = described(news);
   element('seek', HTMLElement).classList.toggle('offered', offered);
-  element('sought', HTMLParagraphElement).textContent = text;
+  element('sought', HTMLParagraphElement).replaceChildren(...(news.type === 'offered' ? [make('span', 'who', listed(news.names)), make('span', '', wanting(news.names))] : [text]));
   element('unseek', HTMLButtonElement).textContent = offered ? 'continua qui' : 'smetti';
   show('accept', offered);
   show('seek', true);
@@ -70,7 +67,7 @@ function seekPlaying(name: string, size: Size): void {
 function practise(name: string, size: Size): void {
   const code = token();
   savePlan(code, { size, quick: true, bots: size - 1 });
-  sessionStorage.setItem(seekingKey(code), String(size));
+  saveSeeking(code, size);
   stopSearching();
   history.pushState(null, '', `#${code}`);
   rise();
@@ -93,13 +90,13 @@ export function lookFor(name: string, size: Size): void {
 }
 
 export function keepSeeking(code: string): void {
-  const size = sessionStorage.getItem(seekingKey(code));
+  const size = savedSeeking(code);
   if (size === null) return;
   const name = savedName();
   if (name === null) throw new Error('a player without a name is looking for a game');
   element('seek', HTMLElement).classList.add('docked');
   render({ type: 'waiting' });
-  seekPlaying(name, sizeOf(size));
+  seekPlaying(name, size);
 }
 
 export function wireSeeking(): void {
