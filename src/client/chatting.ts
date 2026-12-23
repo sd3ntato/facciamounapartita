@@ -32,7 +32,8 @@ export function hearing(consent: Consent, name: string, talk: Talk): Heard {
   }
   if (talk.kind === 'close') {
     const reaction = mine ? theirs.includes(name) ? 'closed' : 'declined' : null;
-    return { consent: { ...consent, theirs: without(theirs, name), asking: without(asking, name) }, reaction, answer: null };
+    const left = without(theirs, name);
+    return { consent: { ...consent, mine: mine && left.length > 0, theirs: left, asking: without(asking, name) }, reaction, answer: null };
   }
   return { consent, reaction: talk.kind === 'text' && mine && theirs.includes(name) ? 'text' : null, answer: null };
 }
@@ -42,5 +43,5 @@ export function agreeing(consent: Consent): Consent {
 }
 
 export function refusing(consent: Consent): Consent {
-  return { ...SILENT, refused: [...consent.refused, ...consent.asking] };
+  return { ...SILENT, refused: [...consent.refused, ...consent.asking, ...consent.theirs] };
 }

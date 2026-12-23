@@ -79,7 +79,7 @@ function pause(): void {
 }
 
 function clicked({ target }: MouseEvent): void {
-  if (!(target instanceof Element) || target.closest('#table, #hand') !== null) return;
+  if (!(target instanceof Element) || target.closest('#table, #hand, #phrases, #bubbles') !== null) return;
   const pressed = target.closest('a, button');
   if (pressed === null) return;
   const label = pressed.getAttribute('id') ?? pressed.getAttribute('href') ?? pressed.textContent;

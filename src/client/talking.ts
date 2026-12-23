@@ -3,7 +3,7 @@ import { PHRASES, type Talk, TEXT_RULE, validText } from '../talk.ts';
 import type { AnyView } from '../views.ts';
 import { hideBubble, showBubble } from './bubbles.ts';
 import { send } from './channel.ts';
-import { agreeing, type Consent, hearing, refusing, SILENT } from './chatting.ts';
+import { agreeing, type Consent, hearing, type Reaction, refusing, SILENT } from './chatting.ts';
 import { element, make, show } from './dom.ts';
 import { tableCode } from './link.ts';
 import { fold, foldable } from './panel.ts';
@@ -14,17 +14,27 @@ const SHOWN = 5000;
 const PER_LETTER = 60;
 const ANSWERING = 20_000;
 
-let consent: Consent = SILENT;
-let muted = false;
+type Choice = 'chatting' | 'muted';
 
-function chattingKey(): string {
+let consent: Consent = SILENT;
+
+function keyOf(choice: Choice): string {
   const code = tableCode();
   if (code === null) throw new Error('there is no table to chat at');
-  return `scala40-chatting-${code}`;
+  return `scala40-${choice}-${code}`;
 }
 
-function say(talk: Talk): void {
-  send({ type: 'talk', talk });
+function kept(choice: Choice): boolean {
+  return sessionStorage.getItem(keyOf(choice)) !== null;
+}
+
+function keep(choice: Choice, chosen: boolean): void {
+  if (chosen) sessionStorage.setItem(keyOf(choice), 'yes');
+  else sessionStorage.removeItem(keyOf(choice));
+}
+
+function say(talk: Talk): boolean {
+  return send({ type: 'talk', talk });
 }
 
 function people(view: AnyView): number[] {
@@ -43,8 +53,7 @@ function speak(seat: number, text: string): void {
 
 function settle(next: Consent): void {
   consent = next;
-  if (consent.mine) sessionStorage.setItem(chattingKey(), 'yes');
-  else sessionStorage.removeItem(chattingKey());
+  keep('chatting', consent.mine);
   renderTalk();
 }
 
@@ -74,30 +83,28 @@ function propose(seat: number): void {
   showBubble(seat, ['chiacchieriamo?', choice('sì', seat, agree), choice('no', seat, refuse)], ANSWERING);
 }
 
-function react(seat: number, talk: Talk, name: string): boolean {
-  const { consent: next, reaction, answer } = hearing(consent, name, talk);
-  settle(next);
-  if (answer !== null) say(answer);
+function react(seat: number, talk: Talk, reaction: Reaction): boolean {
+  if (talk.kind === 'phrase') speak(seat, entry(PHRASES, talk.phrase, 'phrase'));
   if (reaction === 'ask') propose(seat);
   else if (reaction === 'ready') speak(seat, 'ora potete scrivere');
   else if (reaction === 'declined') speak(seat, 'preferisce solo giocare');
   else if (reaction === 'closed') speak(seat, 'ha chiuso la chat');
   else if (reaction === 'text' && talk.kind === 'text') speak(seat, talk.text);
-  return reaction !== null;
+  return reaction !== null || talk.kind === 'phrase';
 }
 
 export function heard(seat: number, talk: Talk): void {
   const { view } = store;
-  if (view === null || view.you === null || view.table === null || muted) return;
-  const { name } = entry(view.seats, seat, 'seat');
-  if (talk.kind === 'phrase') speak(seat, entry(PHRASES, talk.phrase, 'phrase'));
-  else if (!react(seat, talk, name)) return;
-  sound(['word'], 0);
+  if (view === null || view.you === null) return;
+  const { consent: next, reaction, answer } = hearing(consent, entry(view.seats, seat, 'seat').name, talk);
+  settle(next);
+  if (answer !== null) say(answer);
+  if (view.table !== null && !kept('muted') && react(seat, talk, reaction)) sound(['word'], 0);
 }
 
 export function greetTable(): void {
-  if (sessionStorage.getItem(chattingKey()) === null) return;
-  consent = { ...consent, mine: true };
+  if (!kept('chatting')) return;
+  consent = { ...consent, mine: true, theirs: [] };
   say({ kind: 'open', asking: true });
 }
 
@@ -110,13 +117,17 @@ export function renderTalk(): void {
   const { view } = store;
   const possible = view !== null && view.you !== null && view.table !== null && people(view).length > 0;
   if (!possible) fold('chat', 'talk', false);
-  const writing = consent.mine && consent.theirs.length > 0;
   show('chat', possible);
+  if (!possible) return;
+  const muted = kept('muted');
+  const asked = consent.asking.length > 0;
+  const writing = consent.mine && consent.theirs.length > 0;
   show('phrases', !muted);
   show('write', writing && !muted);
   show('agree', !consent.mine && !muted);
-  show('hush', consent.mine && !muted);
-  element('chat', HTMLButtonElement).classList.toggle('asked', consent.asking.length > 0 && !muted);
+  show('hush', (consent.mine || asked) && !muted);
+  element('hush', HTMLButtonElement).textContent = consent.mine ? 'chiudi la chat' : 'no, grazie';
+  element('chat', HTMLButtonElement).classList.toggle('asked', asked && !muted);
   element('talk-note', HTMLParagraphElement).textContent = muted ? 'non vedi i messaggi degli altri' : status();
   element('mute', HTMLButtonElement).textContent = muted ? 'riattiva' : 'silenzia';
 }
@@ -127,7 +138,7 @@ function write(): void {
   if (text === '') return;
   input.setCustomValidity(validText(text) ? '' : TEXT_RULE);
   if (!input.reportValidity()) return;
-  say({ kind: 'text', text });
+  if (!say({ kind: 'text', text })) return;
   speak(own(), text);
   input.value = '';
 }
@@ -136,8 +147,7 @@ function phrase(text: string, index: number): HTMLButtonElement {
   const button = make('button', '', text);
   button.type = 'button';
   button.addEventListener('click', () => {
-    say({ kind: 'phrase', phrase: index });
-    speak(own(), text);
+    if (say({ kind: 'phrase', phrase: index })) speak(own(), text);
     fold('chat', 'talk', false);
   });
   return button;
@@ -149,8 +159,8 @@ export function wireTalk(): void {
   element('agree', HTMLButtonElement).addEventListener('click', agree);
   element('hush', HTMLButtonElement).addEventListener('click', refuse);
   element('mute', HTMLButtonElement).addEventListener('click', () => {
-    muted = !muted;
-    if (muted) element('bubbles', HTMLElement).replaceChildren();
+    keep('muted', !kept('muted'));
+    if (kept('muted')) element('bubbles', HTMLElement).replaceChildren();
     renderTalk();
   });
   element('text', HTMLInputElement).addEventListener('input', ({ target }) => { if (target instanceof HTMLInputElement) target.setCustomValidity(''); });

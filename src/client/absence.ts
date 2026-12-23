@@ -9,6 +9,8 @@ import { store } from './store.ts';
 const GRACE = 30_000;
 const AGAIN = 60_000;
 
+const timers = new Map<number, ReturnType<typeof setTimeout>>();
+
 function absent(view: AnyView | null): number[] {
   const table = view?.table ?? null;
   if (view === null || view.you === null || table === null) return [];
@@ -24,26 +26,33 @@ function message(view: AnyView, gone: readonly number[]): string {
     : `${listed(names)} hanno lasciato il tavolo: la partita aspetta che tornino.`;
 }
 
-function reveal(fresh: readonly number[]): void {
+function reveal(seat: number): void {
   const dialog = element('absent', HTMLDialogElement);
-  if (!dialog.open && absent(store.view).some(index => fresh.includes(index))) dialog.showModal();
+  if (!dialog.open && absent(store.view).includes(seat)) dialog.showModal();
+}
+
+function remind(seat: number, delay: number): void {
+  clearTimeout(timers.get(seat));
+  timers.set(seat, setTimeout(() => { reveal(seat); }, delay));
 }
 
 export function noticeAbsence(before: AnyView | null, after: AnyView): void {
   const gone = absent(after);
+  for (const [seat, timer] of timers) if (!gone.includes(seat)) {
+    clearTimeout(timer);
+    timers.delete(seat);
+  }
   if (gone.length === 0) {
     element('absent', HTMLDialogElement).close();
     return;
   }
   element('absent-text', HTMLParagraphElement).textContent = message(after, gone);
   const earlier = absent(before);
-  const fresh = gone.filter(index => !earlier.includes(index));
-  if (fresh.length > 0) setTimeout(() => { reveal(fresh); }, GRACE);
+  for (const seat of gone) if (!earlier.includes(seat)) remind(seat, GRACE);
 }
 
 function wait(): void {
-  const waited = absent(store.view);
-  setTimeout(() => { reveal(waited); }, AGAIN);
+  for (const seat of absent(store.view)) remind(seat, AGAIN);
 }
 
 export function wireAbsence(): void {

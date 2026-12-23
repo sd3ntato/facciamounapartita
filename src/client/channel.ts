@@ -16,9 +16,9 @@ function open(): Connection {
   return connection;
 }
 
-export function send(command: Command): void {
+export function send(command: Command): boolean {
   store.notice = null;
-  open().send(command);
+  return open().send(command);
 }
 
 export function offer(pointer: Pointer): void {

@@ -32,6 +32,12 @@ test('who said no is not asked again by the same player', () => {
   assert.equal(hearing(refused, 'Ciro', ASK).reaction, 'ask');
 });
 
+test('who closed the chat is not asked again, and the other goes back to not chatting', () => {
+  const both = hearing(agreeing(SILENT), 'Bea', ASK).consent;
+  assert.equal(hearing(refusing(both), 'Bea', ASK).reaction, null);
+  assert.deepEqual(hearing(both, 'Bea', { kind: 'close' }).consent, SILENT);
+});
+
 test('texts are short, on one line and without links', () => {
   for (const good of ['ciao', 'ciao.come stai?', 'bella! 👏🏽', 'a'.repeat(80), 'perché no… 😄']) assert.equal(validText(good), true, good);
   for (const bad of ['', ' ciao', 'a'.repeat(81), 'a\nb', 'http://x', 'vieni su sito.com', 'www.x', 'a\u202eb']) assert.equal(validText(bad), false, bad);

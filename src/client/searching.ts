@@ -2,9 +2,9 @@ import type { Size } from '../game/room.ts';
 import { PING, PING_EVERY, PONG, type QueueMessage, type QueueOrder } from '../queueing.ts';
 import { device } from './device.ts';
 import { markFound } from './found.ts';
-import { openTable, queueUrl } from './link.ts';
+import { openTable, queueUrl, tableCode } from './link.ts';
 import { listed } from './listing.ts';
-import { savedGrant, saveSeat } from './memory.ts';
+import { forgetSeeking, savedGrant, saveSeat } from './memory.ts';
 import { tell } from './visits.ts';
 
 const RETRY = 3000;
@@ -40,6 +40,8 @@ function received(message: QueueMessage, size: Size, hear: (news: News) => void)
     return;
   }
   socket = null;
+  const left = tableCode();
+  if (left !== null) forgetSeeking(left);
   saveSeat(message.code, message.token);
   tell('found', String(size));
   markFound();
