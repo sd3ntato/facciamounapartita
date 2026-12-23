@@ -2,6 +2,7 @@ import type { Room } from '../game/room.ts';
 import type { Rules } from '../game/rules.ts';
 import { view } from '../game/view.ts';
 import type { Pointer } from '../pointers.ts';
+import type { Talk } from '../talk.ts';
 import { accept, addressOf, crowded, live, seatOf, send } from './wire.ts';
 
 const MAX_SOCKETS = 24;
@@ -47,6 +48,12 @@ export class Sockets {
   relay(from: WebSocket, pointer: Pointer, room: Room<unknown>): void {
     const seat = seatOf(from, room);
     if (seat !== null) for (const socket of live(this.ctx, from)) send(socket, { type: 'cursor', seat, pointer });
+  }
+
+  pass(from: WebSocket, talk: Talk, room: Room<unknown>): void {
+    const seat = seatOf(from, room);
+    if (seat === null) return;
+    for (const socket of live(this.ctx, from)) if (seatOf(socket, room) !== null) send(socket, { type: 'talk', seat, talk });
   }
 
   closeAll(): void {

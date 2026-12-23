@@ -6,7 +6,7 @@ import { listed } from './listing.ts';
 import { page } from './page.ts';
 import { store } from './store.ts';
 
-const GRACE = 5000;
+const GRACE = 30_000;
 const AGAIN = 60_000;
 
 function absent(view: AnyView | null): number[] {

@@ -29,6 +29,9 @@
 <body>
 <p id="account" class="quiet small"><button id="signin" type="button">accedi con Google</button><span id="gsi" hidden></span><span id="who"></span> <button id="signout" type="button" class="link" hidden>esci</button></p>
 <section id="seek" hidden><span id="spinner" aria-hidden="true"></span><p id="sought" role="status"></p><p id="practice" class="quiet" role="status"></p><button id="accept" type="button" hidden>gioca</button><button id="unseek" type="button" class="link"></button></section>
+<button id="chat" class="icon" type="button" title="parla" aria-label="parla" aria-controls="talk" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 4v-4H6a2 2 0 0 1-2-2Z"/></svg></button>
+<section id="talk" hidden><div id="phrases"></div><form id="write" hidden><input id="text" type="text" maxlength="80" placeholder="scrivi…" autocomplete="off" enterkeyhint="send"><button>invia</button></form><p id="talk-note" class="quiet small" role="status"></p><p class="foot"><button id="agree" type="button">chiacchieriamo?</button><button id="hush" type="button" class="link quiet small" hidden>chiudi la chat</button><button id="mute" type="button" class="link quiet small"></button></p></section>
+<div id="bubbles" role="log"></div>
 <main id="home">
 <a id="others" class="small" href="/">← altri giochi</a>
 {{fan}}

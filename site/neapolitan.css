@@ -25,7 +25,6 @@
 }
 #own-won .won{position:relative;width:var(--mine);aspect-ratio:1/var(--tall)}
 @media (prefers-reduced-motion:no-preference){#outcome{animation:shown .2s .5s backwards}}
-@keyframes shown{from{opacity:0}}
 .won .card{position:absolute;inset:0;width:auto;transform:rotate(90deg)}
 :is(#left,#right) .won .card{inset:auto;left:50%;top:50%;width:var(--back);margin:calc(var(--back)*var(--tall)*-.5) 0 0 calc(var(--back)*-.5);transform:none}
 .won .card:nth-child(2){translate:0 5px}

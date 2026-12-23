@@ -10,6 +10,7 @@ import { planned } from './plan.ts';
 import { receive, rejected } from './receive.ts';
 import { afterResuming, startResuming } from './resuming.ts';
 import { Connection } from './socket.ts';
+import { greetTable, heard } from './talking.ts';
 
 function listen(code: string, message: Message<AnyTable>): void {
   if (outrun()) return;
@@ -23,6 +24,7 @@ function listen(code: string, message: Message<AnyTable>): void {
   if (view !== null) receive(view);
   if (message.type === 'error') rejected({ text: message.message, lasting: true });
   if (message.type === 'cursor') showCursor(message.seat, message.pointer);
+  if (message.type === 'talk') heard(message.seat, message.talk);
 }
 
 function resume(code: string, connection: Connection): void {
@@ -34,6 +36,7 @@ function resume(code: string, connection: Connection): void {
     connection.send({ type: 'resume', token, session });
   }
   for (const order of planned(code)) connection.send(order);
+  if (token !== null) greetTable();
 }
 
 export function joinTable(code: string): void {

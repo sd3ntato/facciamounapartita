@@ -17,7 +17,7 @@ interface GamePage {
 }
 
 const TEMPLATE = new URL('game.html', import.meta.url);
-const SHARED_STYLES = ['style.css', 'table.css', 'cards.css', 'phone.css', 'seek.css'];
+const SHARED_STYLES = ['style.css', 'table.css', 'cards.css', 'phone.css', 'seek.css', 'talk.css'];
 const DECKS = { french: { folder: 'cards', size: 'width="180" height="262"' }, neapolitan: { folder: 'napoletane', size: 'width="300" height="484"' } } as const;
 const COUNTS = { list: '<ol id="scores"></ol>', table: '<table id="counts"></table>' } as const;
 

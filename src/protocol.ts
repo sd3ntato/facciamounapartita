@@ -4,6 +4,7 @@ import type { Size } from './game/room.ts';
 import type { Play as ScalaPlay } from './scala40/moves.ts';
 import type { Play as ScopaPlay } from './scopa/moves.ts';
 import type { Pointer } from './pointers.ts';
+import type { Talk } from './talk.ts';
 import type { View } from './views.ts';
 
 export type Lobby =
@@ -30,15 +31,21 @@ export interface Cursor {
   readonly pointer: Pointer;
 }
 
-export type Command = Lobby | Progress | Seating | Cover | ScalaPlay | BriscolaPlay | ScopaPlay | BurracoPlay;
+export interface Speech {
+  readonly type: 'talk';
+  readonly talk: Talk;
+}
 
-export type Inbound<Play> = Move<Play> | Seating | Cover | Cursor;
+export type Command = Lobby | Progress | Seating | Cover | Speech | ScalaPlay | BriscolaPlay | ScopaPlay | BurracoPlay;
+
+export type Inbound<Play> = Move<Play> | Seating | Cover | Cursor | Speech;
 
 export type Message<Table> =
   | { readonly type: 'version'; readonly id: string }
   | { readonly type: 'seat'; readonly token: string | null }
   | { readonly type: 'view'; readonly view: View<Table> }
   | { readonly type: 'cursor'; readonly seat: number; readonly pointer: Pointer }
+  | { readonly type: 'talk'; readonly seat: number; readonly talk: Talk }
   | { readonly type: 'error'; readonly message: string };
 
 export const MAX_MESSAGE = 2048;

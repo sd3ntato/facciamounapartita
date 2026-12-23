@@ -3,6 +3,7 @@ import { DECK } from '../game/french.ts';
 import { type Size, SIZES } from '../game/room.ts';
 import { type Place, REACH } from '../geometry.ts';
 import { PILES, type Pointer, type Zone } from '../pointers.ts';
+import { PHRASES, type Talk, validText } from '../talk.ts';
 
 const ZONES: readonly Zone[] = ['table', 'hand', ...PILES];
 
@@ -51,4 +52,13 @@ export function pointer(value: unknown): Pointer {
   const zone = ZONES.find(known => known === body.zone);
   if (zone === undefined) throw invalid();
   return { zone, x: fraction(body.x), y: fraction(body.y), carrying: flag(body.carrying) };
+}
+
+export function talk(value: unknown): Talk {
+  const { kind, phrase, text, asking } = record(value);
+  if (kind === 'phrase') return { kind, phrase: below(phrase, PHRASES.length) };
+  if (kind === 'open') return { kind, asking: flag(asking) };
+  if (kind === 'close') return { kind };
+  if (kind !== 'text' || typeof text !== 'string' || !validText(text)) throw invalid();
+  return { kind, text };
 }
