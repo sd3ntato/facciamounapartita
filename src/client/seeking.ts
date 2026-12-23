@@ -13,7 +13,7 @@ import { sound } from './sounds.ts';
 import { callBack } from './title.ts';
 import { tell } from './visits.ts';
 
-const PATIENCE = 5000;
+const PATIENCE = 3500;
 const READING = 3600;
 const RISE = 1400;
 const PRACTICE = 'mentre aspetti, se vuoi puoi fare pratica giocando contro l’AI';
