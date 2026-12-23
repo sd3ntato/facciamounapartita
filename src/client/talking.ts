@@ -4,9 +4,9 @@ import type { AnyView } from '../views.ts';
 import { hideBubble, showBubble } from './bubbles.ts';
 import { send } from './channel.ts';
 import { agreeing, type Consent, hearing, refusing, SILENT } from './chatting.ts';
-import { dismissible } from './dismissing.ts';
 import { element, make, show } from './dom.ts';
 import { tableCode } from './link.ts';
+import { fold, foldable } from './panel.ts';
 import { sound } from './sounds.ts';
 import { store } from './store.ts';
 
@@ -16,7 +16,6 @@ const ANSWERING = 20_000;
 
 let consent: Consent = SILENT;
 let muted = false;
-let panel = false;
 
 function chattingKey(): string {
   const code = tableCode();
@@ -42,11 +41,6 @@ function speak(seat: number, text: string): void {
   showBubble(seat, [text], SHOWN + text.length * PER_LETTER);
 }
 
-function open(shown: boolean): void {
-  panel = shown;
-  renderTalk();
-}
-
 function settle(next: Consent): void {
   consent = next;
   if (consent.mine) sessionStorage.setItem(chattingKey(), 'yes');
@@ -57,7 +51,7 @@ function settle(next: Consent): void {
 function agree(): void {
   settle(agreeing(consent));
   say({ kind: 'open', asking: true });
-  if (consent.theirs.length > 0) open(true);
+  if (consent.theirs.length > 0) fold('chat', 'talk', true);
 }
 
 function refuse(): void {
@@ -115,15 +109,13 @@ function status(): string {
 export function renderTalk(): void {
   const { view } = store;
   const possible = view !== null && view.you !== null && view.table !== null && people(view).length > 0;
-  if (!possible) panel = false;
+  if (!possible) fold('chat', 'talk', false);
   const writing = consent.mine && consent.theirs.length > 0;
   show('chat', possible);
-  show('talk', panel);
   show('phrases', !muted);
   show('write', writing && !muted);
   show('agree', !consent.mine && !muted);
   show('hush', consent.mine && !muted);
-  element('chat', HTMLButtonElement).setAttribute('aria-expanded', String(panel));
   element('chat', HTMLButtonElement).classList.toggle('asked', consent.asking.length > 0 && !muted);
   element('talk-note', HTMLParagraphElement).textContent = muted ? 'non vedi i messaggi degli altri' : status();
   element('mute', HTMLButtonElement).textContent = muted ? 'riattiva' : 'silenzia';
@@ -146,14 +138,14 @@ function phrase(text: string, index: number): HTMLButtonElement {
   button.addEventListener('click', () => {
     say({ kind: 'phrase', phrase: index });
     speak(own(), text);
-    open(false);
+    fold('chat', 'talk', false);
   });
   return button;
 }
 
 export function wireTalk(): void {
   element('phrases', HTMLElement).append(...PHRASES.map(phrase));
-  element('chat', HTMLButtonElement).addEventListener('click', () => { open(!panel); });
+  foldable('chat', 'talk');
   element('agree', HTMLButtonElement).addEventListener('click', agree);
   element('hush', HTMLButtonElement).addEventListener('click', refuse);
   element('mute', HTMLButtonElement).addEventListener('click', () => {
@@ -166,5 +158,4 @@ export function wireTalk(): void {
     event.preventDefault();
     write();
   });
-  dismissible(() => panel, '#talk, #chat', () => { open(false); });
 }

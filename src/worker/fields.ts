@@ -12,6 +12,12 @@ export function record(value: unknown): Record<string, unknown> {
   return Object.fromEntries(Object.entries(value));
 }
 
+export function oneOf<T extends string>(value: unknown, allowed: readonly T[]): T {
+  const found = allowed.find(option => option === value);
+  if (found === undefined) throw invalid();
+  return found;
+}
+
 export function below(value: unknown, limit: number): number {
   if (typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value >= limit) throw invalid();
   return value;
