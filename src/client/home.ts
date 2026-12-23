@@ -1,7 +1,7 @@
 import { token } from '../game/random.ts';
 import { type Size, sizeOf } from '../game/room.ts';
 import { element, show } from './dom.ts';
-import { openTable } from './link.ts';
+import { startTable } from './entering.ts';
 import { savedName } from './memory.ts';
 import { chosenName, wireNames } from './naming.ts';
 import { page } from './page.ts';
@@ -29,7 +29,7 @@ function choose(size: Size): void {
   }
   const code = token();
   savePlan(code, { size, quick: page().lengths !== null && element('quick', HTMLInputElement).checked, bots: mode === 'ai' ? size - 1 : 0 });
-  openTable(code);
+  startTable(code);
 }
 
 export function wireHome(): void {
