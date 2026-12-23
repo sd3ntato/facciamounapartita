@@ -1,0 +1,30 @@
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { dayBefore, dayOf } from './days.ts';
+import type { EventRow, FeedbackRow, PlayRow, Rows } from './rows.ts';
+
+const run = promisify(execFile);
+const LARGEST = 256 * 1024 * 1024;
+const LATEST_PLAYS = 150;
+const LATEST_FEEDBACK = 5;
+const PLAYED = ['people', 'seconds', 'ended'].map(count => `json_extract(data, '$.counts.${count}') AS ${count}`).join(', ');
+
+async function query(statements: readonly string[]): Promise<unknown[][]> {
+  const { stdout } = await run('node_modules/.bin/wrangler', ['d1', 'execute', 'DB', '--remote', '--json', '--command', statements.join('; ')], { maxBuffer: LARGEST });
+  return (JSON.parse(stdout) as { readonly results: unknown[] }[]).map(({ results }) => results);
+}
+
+let events: EventRow[] = [];
+
+export async function read(): Promise<Rows> {
+  const since = dayBefore(dayOf(Date.now()));
+  const last = events.at(-1);
+  const [fresh, plays, feedback] = await query([
+    `SELECT id, at, day, view, page, device, kind, detail FROM events WHERE ${last === undefined ? `day >= '${since}'` : `id > ${String(last.id)}`} ORDER BY id`,
+    `SELECT id, at, view, page, device, ${PLAYED}, json_extract(data, '$.score') AS score FROM plays WHERE rowid > (SELECT max(rowid) FROM plays) - ${String(LATEST_PLAYS)}`,
+    `SELECT id, at, game, text FROM feedback ORDER BY id DESC LIMIT ${String(LATEST_FEEDBACK)}`,
+  ]);
+  if (fresh === undefined || plays === undefined || feedback === undefined) throw new Error('the database did not answer every question');
+  events = [...events, ...fresh as EventRow[]].filter(({ day }) => day >= since);
+  return { events, plays: plays as PlayRow[], feedback: feedback as FeedbackRow[] };
+}
