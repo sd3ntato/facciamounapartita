@@ -60,6 +60,11 @@ export function hearing(consent: Consent, name: string, talk: Talk, others: read
   }
 }
 
+export function among(consent: Consent, names: readonly string[]): Consent {
+  const here = (list: readonly string[]): string[] => list.filter(name => names.includes(name));
+  return { mine: consent.mine, theirs: here(consent.theirs), asking: here(consent.asking), refused: here(consent.refused), declined: here(consent.declined) };
+}
+
 export function agreeing(consent: Consent): Consent {
   const answering = consent.asking.length > 0;
   return { mine: true, theirs: [...consent.theirs, ...consent.asking], asking: [], refused: answering ? consent.refused : [], declined: answering ? consent.declined : [] };

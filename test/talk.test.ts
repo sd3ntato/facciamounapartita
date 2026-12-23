@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { agreeing, type Consent, hearing as hearingAmong, type Heard, refusing, SILENT } from '../src/client/chatting.ts';
+import { agreeing, among, type Consent, hearing as hearingAmong, type Heard, refusing, SILENT } from '../src/client/chatting.ts';
 import { type Talk, validText } from '../src/talk.ts';
 import { talk } from '../src/worker/fields.ts';
 
@@ -69,6 +69,11 @@ test('a no to one player survives a yes to another', () => {
   const chatting = agreeing(hearingAmong(refused, 'Bea', ASK, others).consent);
   const again = hearingAmong(chatting, 'Ciro', ASK, others);
   assert.deepEqual([again.answer, hearingAmong(again.consent, 'Ciro', HELLO, others).reaction], [{ kind: 'close' }, null]);
+});
+
+test('who left the table takes their yes along', () => {
+  const both = hearing(agreeing(SILENT), 'Bea', ASK).consent;
+  assert.deepEqual([among(both, ['Ciro']).theirs, among(both, ['Bea', 'Ciro']).theirs], [[], ['Bea']]);
 });
 
 test('a question taken back is withdrawn', () => {

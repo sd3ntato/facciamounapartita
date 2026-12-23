@@ -1,0 +1,25 @@
+import { COUNTER, type Device } from './visiting.ts';
+
+export const PLAYS = `${COUNTER}/partita`;
+
+export const ZONES = ['hand', 'table', 'stock', 'pile', 'pots', 'buttons', 'around'] as const;
+export type Zone = (typeof ZONES)[number];
+
+export const COUNTS = ['people', 'bots', 'width', 'height', 'loaded', 'resumed', 'seconds', 'own', 'waiting', 'idle', 'moves', 'first', 'mine', 'cards', 'stock', 'refused', 'since', 'returned', 'lost', 'helped', 'ruled', 'ended'] as const;
+export type Count = (typeof COUNTS)[number];
+
+export type Totals<Name extends string> = Readonly<Record<Name, number>>;
+
+export interface Play {
+  readonly id: string;
+  readonly view: string;
+  readonly page: string;
+  readonly device: Device;
+  readonly counts: Totals<Count>;
+  readonly taps: Totals<Zone>;
+  readonly empty: Totals<Zone>;
+  readonly hover: Totals<Zone>;
+  readonly last: string;
+  readonly refusal: string;
+  readonly score: string;
+}

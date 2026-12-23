@@ -2,12 +2,12 @@ import type { Room } from '../game/room.ts';
 import type { Rules } from '../game/rules.ts';
 import { view } from '../game/view.ts';
 import type { Pointer } from '../pointers.ts';
+import { CLOSED_FOR_ROOM } from '../protocol.ts';
 import type { Talk } from '../talk.ts';
 import { accept, addressOf, crowded, live, seatOf, send } from './wire.ts';
 
 const MAX_SOCKETS = 24;
 const CLOSED_FOR_IDLENESS = 4000;
-const CLOSED_FOR_ROOM = 4001;
 
 export class Sockets {
   private readonly ctx: DurableObjectState;
