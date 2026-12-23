@@ -3,7 +3,7 @@ import { type Size, sizeOf } from '../game/room.ts';
 import { element, show } from './dom.ts';
 import { startTable } from './entering.ts';
 import { savedName } from './memory.ts';
-import { chosenName, wireNames } from './naming.ts';
+import { chosenName, ownName, wireNames } from './naming.ts';
 import { page } from './page.ts';
 import { savePlan } from './plan.ts';
 import { lookFor } from './seeking.ts';
@@ -20,7 +20,7 @@ function step(shown: 'modes' | 'sizes'): void {
 }
 
 function choose(size: Size): void {
-  const name = chosenName('player');
+  const name = mode === 'ai' ? ownName() : chosenName('player');
   if (name === null) return;
   tell('opened', `${mode} ${String(size)}`);
   if (mode === 'search') {
@@ -28,7 +28,7 @@ function choose(size: Size): void {
     return;
   }
   const code = token();
-  savePlan(code, { size, quick: page().lengths !== null && element('quick', HTMLInputElement).checked, bots: mode === 'ai' ? size - 1 : 0 });
+  savePlan(code, { name, size, quick: page().lengths !== null && element('quick', HTMLInputElement).checked, bots: mode === 'ai' ? size - 1 : 0 });
   startTable(code);
 }
 
@@ -38,6 +38,7 @@ export function wireHome(): void {
     element(chosen, HTMLButtonElement).addEventListener('click', () => {
       mode = chosen;
       element('player', HTMLInputElement).value ||= savedName() ?? '';
+      show('player', chosen !== 'ai');
       if (page().lengths !== null) {
         show('lengths', chosen !== 'search');
         show('brisk', chosen === 'search');

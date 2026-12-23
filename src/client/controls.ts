@@ -1,5 +1,6 @@
 import { send } from './channel.ts';
-import { element } from './dom.ts';
+import { deviceKind } from './device.ts';
+import { element, show } from './dom.ts';
 import { openTable, tableCode, tableLink } from './link.ts';
 import { forgetSeat, forgetSeeking, lastTable, savedGrant } from './memory.ts';
 import { chosenName } from './naming.ts';
@@ -7,6 +8,17 @@ import { changed, store } from './store.ts';
 
 function click(id: string, action: () => void): void {
   element(id, HTMLButtonElement).addEventListener('click', action);
+}
+
+async function shareLink(): Promise<void> {
+  const game = element('title', HTMLHeadingElement).textContent;
+  try {
+    await navigator.share({ text: `facciamo una partita a ${game}?`, url: tableLink() });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === 'AbortError') return;
+    console.error(error);
+    await copyLink();
+  }
 }
 
 async function copyLink(): Promise<void> {
@@ -36,6 +48,8 @@ export function wire(): void {
     if (code === null) throw new Error('there is no table to return to');
     openTable(code);
   });
+  show('share', deviceKind() !== 'computer' && 'share' in navigator);
+  click('share', () => { void shareLink(); });
   click('copy', () => { void copyLink(); });
   click('bot', () => { send({ type: 'bot' }); });
   click('start', () => { send({ type: 'start' }); });
