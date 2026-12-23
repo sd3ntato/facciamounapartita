@@ -18,6 +18,7 @@
 .offered #sought{display:flex;gap:.3em}
 .who{overflow:hidden;text-overflow:ellipsis}
 .offered #spinner{display:none}
+.count{display:inline-block;min-width:.7em;font-weight:600}
 #accept{padding:1px 12px;border:0;background:#fff}
 #seek.docked:not([hidden])~#game{padding-top:calc(var(--half) + 72px)}
 @media (max-height:500px){
