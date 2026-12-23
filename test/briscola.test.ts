@@ -144,6 +144,8 @@ test('the bot takes a good card cheaply and gives points to its partner', () => 
   assert.equal(bot(poor, 1), card(5, COPPE));
   const last = { ...game([[], [], [], [card(3, COPPE), card(5, COPPE)]], [], trump), turn: 3, trick: [{ seat: 0, card: card(4, DENARI) }, { seat: 1, card: card(1, DENARI) }, { seat: 2, card: card(5, DENARI) }] };
   assert.equal(bot(last, 3), card(3, COPPE));
+  const leading = game([[card(1, SPADE), card(10, SPADE), card(9, SPADE)], [0, 1, 2]], [trump, 3, 4], trump);
+  assert.equal(bot(leading, 0), card(9, SPADE));
 });
 
 test('a rematch starts at once from the next player, or from the lobby when someone left', () => {

@@ -54,12 +54,23 @@ function emptied({ hand, melds, pot }: Position): boolean {
   return last !== undefined && others.length === 0 && !isWild(last) && closable(melds);
 }
 
+function quickest(position: Position): Option | null {
+  const options = optionsOf(position);
+  const speed = ({ cards }: Option): number => cards.length - cards.filter(isWild).length / 2;
+  const top = Math.max(...options.map(speed));
+  return best(options.filter(option => speed(option) === top), ({ after }) => valueOf(after, 0));
+}
+
+function finished(position: Position): boolean {
+  return position.hand.length === 0 || (position.pot && emptied(position));
+}
+
 function rushing(position: Position): Option | null {
   let first: Option | null = null;
   let now = position;
-  while (!emptied(now)) {
-    const option = best(optionsOf(now), ({ cards }) => cards.length - cards.filter(isWild).length / 2);
-    if (option === null) return null;
+  while (!finished(now)) {
+    const option = quickest(now);
+    if (option === null) return emptied(now) ? first : null;
     first ??= option;
     now = option.after;
   }
@@ -90,10 +101,10 @@ function given(id: number, rivals: readonly Meld[]): number {
   }));
 }
 
-function discarding({ hand, barred }: Position, rivals: readonly Meld[]): Play {
+function thrown({ hand, barred }: Position, rivals: readonly Meld[]): number {
   const card = best(hand.filter(id => id !== barred), id => LIGHTER * pointsOf(id) - useful(id, hand) - given(id, rivals));
   if (card === null) throw new Error('the bot has nothing to discard');
-  return { type: 'discard', card };
+  return card;
 }
 
 function drawing({ pile }: TableView, position: Position, kept: number): Play {
@@ -111,8 +122,9 @@ export function decide(table: TableView, seat: number, watching: readonly number
   const position: Position = { melds: meldsOf(table, own), pot, hand: table.hand, barred: table.barred };
   const kept = threatened(table, own) ? 0 : WILD_KEPT;
   if (table.phase === 'draw') return drawing(table, position, kept);
-  const option = rushing(position) ?? (emptied(position) ? null : improving(position, kept));
-  if (option === null) return discarding(position, meldsOf(table, 1 - own));
+  const card = thrown(position, meldsOf(table, 1 - own));
+  const option = rushing(position) ?? (emptied(position) ? null : improving(position, kept) ?? (isWild(card) ? improving(position, 0) : null));
+  if (option === null) return { type: 'discard', card };
   const { meld, cards } = option;
   if (meld === null) return { type: 'lay', cards, at: entry(spots(table, [{ cards }], { own: seat, watching }), 0, 'place') };
   return { type: 'attach', meld: entry(table.owners.flatMap((owner, index) => (owner === own ? [index] : [])), meld, 'own meld'), cards };
