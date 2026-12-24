@@ -1,6 +1,6 @@
 import type { Message } from '../protocol.ts';
 import type { AnyTable } from '../views.ts';
-import { challengeOver, ranked } from './challenging.ts';
+import { begun, challengeOver, ranked } from './challenging.ts';
 import { useConnection } from './channel.ts';
 import { breakContinuity } from './continuity.ts';
 import { showCursor } from './cursors.ts';
@@ -29,7 +29,10 @@ function listen(code: string, message: Message<AnyTable>): void {
     if (newcomer) greetTable();
   }
   const view = afterResuming(message);
-  if (view !== null) receive(view);
+  if (view !== null) {
+    begun(code, view);
+    receive(view);
+  }
   if (message.type === 'error') {
     if (challengeOver()) unsigned(message.message);
     else rejected({ text: message.message, lasting: true });

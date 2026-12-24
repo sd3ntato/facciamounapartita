@@ -1,5 +1,6 @@
 import { token } from '../game/random.ts';
 import type { Ranking, Today } from '../ranking.ts';
+import type { AnyView } from '../views.ts';
 import { body } from './account.ts';
 import { element, show } from './dom.ts';
 import { startTable } from './entering.ts';
@@ -68,7 +69,6 @@ async function challenge(): Promise<void> {
   }
   const code = token();
   tell('opened', 'daily 2');
-  saveChallenge(page().game, { day: today.day, code, finish: null });
   savePlan(code, { name: ownName(), daily: true });
   startTable(code);
 }
@@ -78,9 +78,18 @@ export function atChallenge(code: string): boolean {
   return kept?.code === code && (kept.finish !== null || kept.day === new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' }));
 }
 
+function remember(challenge: Challenge): void {
+  const kept = savedChallenge(page().game);
+  if (savedSeat(challenge.code) !== null && (kept === null || kept.day <= challenge.day)) saveChallenge(page().game, challenge);
+}
+
+export function begun(code: string, { daily, you }: AnyView): void {
+  if (daily !== null && you !== null && savedChallenge(page().game)?.code !== code) remember({ day: daily, code, finish: null });
+}
+
 export function ranked(code: string, ranking: Ranking): void {
   const { day, own, other, margin } = ranking;
-  if (savedSeat(code) !== null) saveChallenge(page().game, { day, code, finish: { own, other, margin } });
+  remember({ day, code, finish: { own, other, margin } });
   store.ranking = ranking;
   changed();
 }
@@ -97,11 +106,13 @@ export function playAgain(): void {
 
 export function wireChallenge(): void {
   wireSignature();
-  element('challenge', HTMLButtonElement).addEventListener('click', () => {
+  const button = element('challenge', HTMLButtonElement);
+  button.addEventListener('click', () => {
+    button.disabled = true;
     challenge().catch((error: unknown) => {
       console.error(error);
       element('daily-note', HTMLParagraphElement).textContent = 'non riesce, riprova';
-    });
+    }).finally(() => { button.disabled = false; });
   });
   const look = (): void => { if (tableCode() === null) refresh().catch((error: unknown) => { console.error(error); }); };
   look();
