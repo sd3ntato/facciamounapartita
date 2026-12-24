@@ -2,7 +2,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { refuse } from '../game/errors.ts';
 import type { Guest } from '../game/gathering.ts';
 import type { Size } from '../game/room.ts';
-import { type Enqueue, PING, PONG } from '../queueing.ts';
+import { type Enqueue, PING, PONG, type Watch } from '../queueing.ts';
 import { answering } from './answering.ts';
 import { Budget, MESSAGES } from './budget.ts';
 import { afford } from './costs.ts';
@@ -49,12 +49,17 @@ export abstract class WaitingRoom extends DurableObject<Env> {
     if (text === PING) return this.beat(socket);
     const order = queueOrder(text);
     if (order.type === 'accept') return accept(this.hall(null), socket);
+    return order.type === 'watch' ? this.lookOut(socket, order) : this.enqueue(socket, order);
+  }
+
+  private async lookOut(socket: WebSocket, order: Watch): Promise<void> {
+    const account = await identify(this.env.SESSION_SECRET, order);
     refuse(ticketOf(socket) !== null, 'stai già cercando');
-    if (order.type === 'watch') watch(socket, order, false);
-    else await this.enqueue(socket, order);
+    watch(socket, { size: order.size, device: order.device, account, told: false });
   }
 
   private async enqueue(socket: WebSocket, order: Enqueue): Promise<void> {
+    refuse(ticketOf(socket) !== null, 'stai già cercando');
     const address = addressOf(this.ctx, socket);
     await afford(this.env, address);
     const account = await identify(this.env.SESSION_SECRET, order);

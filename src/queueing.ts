@@ -14,6 +14,7 @@ export interface Enqueue {
 
 export interface Watch {
   readonly type: 'watch';
+  readonly session: string | null;
   readonly size: Size;
   readonly device: string;
 }
@@ -26,5 +27,5 @@ export type QueueMessage =
   | { readonly type: 'awaiting'; readonly names: readonly string[] }
   | { readonly type: 'dropped' }
   | { readonly type: 'around'; readonly here: boolean }
-  | { readonly type: 'matched'; readonly code: string; readonly token: string }
+  | { readonly type: 'matched'; readonly code: string; readonly token: string; readonly people: number }
   | { readonly type: 'error'; readonly message: string };

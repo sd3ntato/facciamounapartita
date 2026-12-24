@@ -36,7 +36,7 @@ test('the queue reads who waits, who looks while playing and who accepts', () =>
   const asked = { name: 'Anna', session: null, size: 2, device: 'a'.repeat(22) };
   for (const type of ['queue', 'seek']) assert.deepEqual(queueOrder(JSON.stringify({ type, ...asked })), { type, ...asked });
   assert.deepEqual(queueOrder('{"type":"accept"}'), { type: 'accept' });
-  const watch = { type: 'watch', size: 2, device: asked.device };
+  const watch = { type: 'watch', session: null, size: 2, device: asked.device };
   assert.deepEqual(queueOrder(JSON.stringify(watch)), watch);
   assert.throws(() => queueOrder(JSON.stringify({ ...watch, device: 'short' })));
   for (const wrong of [{ type: 'join', ...asked }, { type: 'seek', ...asked, size: 3 }, { ...asked }]) assert.throws(() => queueOrder(JSON.stringify(wrong)));

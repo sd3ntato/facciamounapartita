@@ -12,7 +12,7 @@ import { still } from './motion.ts';
 import { offset } from './offset.ts';
 import { page } from './page.ts';
 import { savePlan } from './plan.ts';
-import { acceptOffer, described, type News, type Quest, search, stopSearching, wanting } from './searching.ts';
+import { acceptOffer, described, type News, type Quest, search, searching, stopSearching, wanting } from './searching.ts';
 import { sound } from './sounds.ts';
 import { proposing, showSwap, stopWatching, watchKin, wireSwapping } from './swapping.ts';
 import { callBack } from './title.ts';
@@ -84,7 +84,7 @@ function render(news: News, game: GameName): void {
   const choosing = news.type === 'waiting' && proposing();
   show('spinner', !failed);
   say(choosing ? `c’è qualcuno a ${TITLES[KIN[game]]}` : text);
-  showSwap(choosing);
+  showSwap(game, choosing);
   show('unseek', !choosing);
   element('unseek', HTMLButtonElement).textContent = offered ? 'resto qui' : failed ? 'chiudi' : 'smetti';
   show('accept', false);
@@ -120,16 +120,21 @@ function refresh(): void {
   if (quest !== null && latest.type === 'waiting') render(latest, quest.game);
 }
 
-function seekAround(name: string, size: Size): void {
-  seekPlaying({ game: page().game, name, size, playing: true });
-  watchKin(size, refresh);
+function seekAround(asked: Quest): void {
+  seekPlaying(asked);
+  watchKin(asked, refresh);
 }
 
-function swapTo(game: GameName): void {
+function swap(): void {
   if (quest === null) throw new Error('nobody is looking for a game to swap');
+  const game = KIN[quest.game];
   stopSearching();
   render({ type: 'waiting' }, game);
-  seekPlaying({ ...quest, game });
+  seekAround({ ...quest, game });
+}
+
+function leaveNothingBehind({ persisted }: PageTransitionEvent): void {
+  if (persisted && !searching()) show('seek', false);
 }
 
 function practise(name: string, size: Size): void {
@@ -140,7 +145,7 @@ function practise(name: string, size: Size): void {
   history.pushState(null, '', `#${code}`);
   rise();
   enterTable(code);
-  seekAround(name, size);
+  seekAround({ game: page().game, name, size, playing: true });
 }
 
 export function lookFor(name: string, size: Size): void {
@@ -166,12 +171,13 @@ export function keepSeeking(code: string): void {
   element('seek', HTMLElement).classList.add('docked');
   render({ type: 'waiting' }, page().game);
   tell('seeking', 'start');
-  seekAround(name, size);
+  seekAround({ game: page().game, name, size, playing: true });
 }
 
 export function wireSeeking(): void {
   wireAttention();
-  wireSwapping(swapTo, refresh);
+  wireSwapping(swap, refresh);
+  addEventListener('pageshow', leaveNothingBehind);
   element('accept', HTMLButtonElement).addEventListener('click', acceptOffer);
   element('unseek', HTMLButtonElement).addEventListener('click', stopSeeking);
 }

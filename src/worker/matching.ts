@@ -1,8 +1,7 @@
 import { entry } from '../game/errors.ts';
-import { companions, type Guest, present, type Ticket } from '../game/gathering.ts';
+import { companions, type Guest, present, same, type Ticket } from '../game/gathering.ts';
 import { token } from '../game/random.ts';
 import type { Size } from '../game/room.ts';
-import type { Watch } from '../queueing.ts';
 import { live, send } from './wire.ts';
 
 const ANSWER_WITHIN = 20_000;
@@ -17,7 +16,7 @@ interface Waiting extends Ticket {
   readonly socket: WebSocket;
 }
 
-interface Watcher extends Pick<Watch, 'size' | 'device'> {
+interface Watcher extends Pick<Ticket, 'size' | 'device' | 'account'> {
   readonly told: boolean;
 }
 
@@ -30,8 +29,8 @@ export function ticketOf(socket: WebSocket): Ticket | null {
   return held === null || 'told' in held ? null : held;
 }
 
-export function watch(socket: WebSocket, { size, device }: Watch, told: boolean): void {
-  socket.serializeAttachment({ size, device, told } satisfies Watcher);
+export function watch(socket: WebSocket, { size, device, account, told }: Watcher): void {
+  socket.serializeAttachment({ size, device, account, told } satisfies Watcher);
 }
 
 export function hold(socket: WebSocket, { name, account, size, since, seen, device, playing, offer }: Ticket): void {
@@ -71,7 +70,7 @@ async function seat({ gather }: Hall, people: readonly Waiting[], code: string, 
     throw error;
   });
   people.forEach(({ socket }, index) => {
-    if (socket.readyState === WebSocket.READY_STATE_OPEN) send(socket, { type: 'matched', code, token: entry(seats, index, 'seat token') });
+    if (socket.readyState === WebSocket.READY_STATE_OPEN) send(socket, { type: 'matched', code, token: entry(seats, index, 'seat token'), people: people.length });
   });
 }
 
@@ -126,9 +125,9 @@ export function tellWatchers(hall: Hall): void {
   for (const socket of live(hall.ctx, hall.leaving)) {
     const held = heldBy(socket);
     if (held === null || !('told' in held)) continue;
-    const here = waiting.some(({ size, device }) => size === held.size && device !== held.device);
+    const here = waiting.some(one => one.size === held.size && !same(one, held));
     if (here === held.told) continue;
-    socket.serializeAttachment({ ...held, told: here } satisfies Watcher);
+    watch(socket, { ...held, told: here });
     send(socket, { type: 'around', here });
   }
 }

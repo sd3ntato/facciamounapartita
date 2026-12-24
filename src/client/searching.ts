@@ -8,6 +8,7 @@ import { callQueue, type Heard, type Line } from './line.ts';
 import { openTable, tableCode } from './link.ts';
 import { listed } from './listing.ts';
 import { forgetSeeking, savedGrant, saveSeat } from './memory.ts';
+import { companyOf } from './milestones.ts';
 import { page } from './page.ts';
 import { sendAt, tell } from './visits.ts';
 
@@ -38,13 +39,13 @@ export function described(news: News, game: GameName): string {
   }
 }
 
-function matched({ code, token }: Matched, { game, size }: Quest): void {
+function matched({ code, token, people }: Matched, { game, size }: Quest): void {
   stopSearching();
   const left = tableCode();
   if (left !== null) forgetSeeking(left);
   saveSeat(game, code, token);
   tell('found', String(size));
-  sendAt(`/${game}#`, 'started', `${String(size)} persone, 0 bot`, size);
+  sendAt(`/${game}#`, 'started', companyOf(people, size), people);
   markFound();
   openTable(game, code);
 }
@@ -55,6 +56,10 @@ export function search(quest: Quest, hear: (news: News) => void): void {
     if (heard.type === 'matched') matched(heard, quest);
     else if (heard.type !== 'around') hear(heard);
   });
+}
+
+export function searching(): boolean {
+  return line !== null;
 }
 
 export function acceptOffer(): void {

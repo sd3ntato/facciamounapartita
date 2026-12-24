@@ -30,7 +30,7 @@ export function present(ticket: Ticket, now: number): boolean {
   return ticket.seen > now - STALE;
 }
 
-function same(one: Ticket, other: Ticket): boolean {
+export function same(one: Pick<Ticket, 'device' | 'account'>, other: Pick<Ticket, 'device' | 'account'>): boolean {
   return one.device === other.device || (one.account !== null && one.account === other.account);
 }
 
