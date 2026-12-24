@@ -23,6 +23,7 @@ let visit: Visit | null = null;
 let arrival: Kind | null = null;
 let touched = 0;
 let away = false;
+let place = '';
 const failures = new Set<string>();
 
 function page(): string {
@@ -61,6 +62,7 @@ function begin(view: string, seconds: number, kind: Kind, detail: string): void 
   visit = { view, seconds, depth: 0 };
   arrival = kind;
   away = false;
+  place = page();
   reach();
   tell(kind, detail);
   const last = lastDay();
@@ -100,8 +102,8 @@ function arrive(): void {
 function pause(): void {
   if (visit === null || away) return;
   away = true;
-  send('seconds', '', visit.seconds);
-  send('depth', '', visit.depth);
+  sendAt(place, 'seconds', '', visit.seconds);
+  sendAt(place, 'depth', '', visit.depth);
 }
 
 function clicked({ target }: MouseEvent): void {
@@ -123,7 +125,10 @@ function touch(): void {
 }
 
 function watch(): void {
-  setInterval(() => { if (visit !== null && !document.hidden && performance.now() - touched < IDLE) visit.seconds += 1; }, SECOND);
+  setInterval(() => {
+    place = page();
+    if (visit !== null && !document.hidden && performance.now() - touched < IDLE) visit.seconds += 1;
+  }, SECOND);
   addEventListener('scroll', reach, { passive: true });
   for (const kind of ['pointerdown', 'pointermove', 'keydown'] as const) addEventListener(kind, touch, { passive: true });
   addEventListener('click', clicked, { capture: true });

@@ -31,9 +31,9 @@ function listen(code: string, message: Message<AnyTable>): void {
   const view = afterResuming(message);
   if (view !== null) receive(view);
   if (message.type === 'error') {
-    rejected({ text: message.message, lasting: true });
-    refused(message.message);
     if (challengeOver()) unsigned(message.message);
+    else rejected({ text: message.message, lasting: true });
+    refused(message.message);
   }
   if (message.type === 'ranking') ranked(code, message.ranking);
   if (message.type === 'cursor') showCursor(message.seat, message.pointer);

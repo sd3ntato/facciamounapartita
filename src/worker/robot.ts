@@ -9,9 +9,9 @@ import { schedule } from './keeping.ts';
 async function finish<G, P, T>(board: Board<G, P, T>, draft: Room<G>): Promise<void> {
   const before = board.room;
   await keep(board, draft);
+  await conclude(board, before);
   show(board, null);
   await count(board, before);
-  await conclude(board, before);
 }
 
 export async function playBot<G, P, T>(board: Board<G, P, T>, seat: number): Promise<void> {

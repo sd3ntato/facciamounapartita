@@ -13,7 +13,10 @@ import { type Challenge, todayOf } from './shapes.ts';
 import { changed, shownTable, store } from './store.ts';
 import { tell } from './visits.ts';
 
+const FRESH = 60_000;
+
 let today: Today | null = null;
+let shown = 0;
 
 function current(): Challenge | null {
   const kept = savedChallenge(page().game);
@@ -45,14 +48,19 @@ async function ask(query: string): Promise<Today> {
 }
 
 async function refresh(): Promise<void> {
+  shown = Date.now();
   const kept = savedChallenge(page().game);
   const finish = kept?.finish ?? null;
   today = await ask(finish === null ? '' : `?margin=${String(finish.margin)}`);
   render(today);
 }
 
-function challenge(): void {
+async function challenge(): Promise<void> {
+  const button = element('challenge', HTMLButtonElement);
+  const offered = button.textContent;
+  await refresh();
   if (today === null) throw new Error('the challenge of today is not known yet');
+  if (button.textContent !== offered) return;
   const kept = current();
   if (kept !== null) {
     openTable(page().game, kept.code);
@@ -89,6 +97,13 @@ export function playAgain(): void {
 
 export function wireChallenge(): void {
   wireSignature();
-  element('challenge', HTMLButtonElement).addEventListener('click', challenge);
-  if (tableCode() === null) refresh().catch((error: unknown) => { console.error(error); });
+  element('challenge', HTMLButtonElement).addEventListener('click', () => {
+    challenge().catch((error: unknown) => {
+      console.error(error);
+      element('daily-note', HTMLParagraphElement).textContent = 'non riesce, riprova';
+    });
+  });
+  const look = (): void => { if (tableCode() === null) refresh().catch((error: unknown) => { console.error(error); }); };
+  look();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - shown > FRESH) look(); });
 }

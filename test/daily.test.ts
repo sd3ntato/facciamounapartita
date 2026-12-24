@@ -72,7 +72,7 @@ test('who is ahead by more is better, and at scala 40 the points are penalties',
 
 test('rude names stay out of the ranking, ordinary ones do not', () => {
   for (const name of ['Cazzone', 'c4zz0', 'm e r d a', 'str0nzo', 'figa', 'Porco Dio', 'Dio cane', 'P u t t a n a', 'xx hitler']) assert.equal(decent(name), false, name);
-  for (const name of ['Anna', 'Federica', 'Ignazio', 'Figaro', 'Cazzaniga', 'Paolo Negri', 'Claudio', 'Nicolò', 'Smeralda', 'Luca70', 'Radio', 'Culosi']) assert.equal(decent(name), true, name);
+  for (const name of ['Anna', 'Federica', 'Ignazio', 'Figaro', 'Cazzaniga', 'Paolo Negri', 'Claudio', 'Nicolò', 'Smeralda', 'Luca70', 'Radio', 'Culosi', 'Mario Cazzola', 'Cazorla', 'Troiani', 'Bocchino', 'Minchillo', 'Claudio Canali', 'Claudio Porcu', 'Claudio Boiardi']) assert.equal(decent(name), true, name);
 });
 
 test('the shared challenge tells the day, the score and the place', () => {

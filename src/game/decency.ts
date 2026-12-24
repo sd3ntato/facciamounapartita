@@ -1,7 +1,7 @@
 import { refuse } from './errors.ts';
 
-const ANYWHERE = ['cazzo', 'cazzi', 'cazzat', 'merd', 'stronz', 'puttan', 'coglion', 'minchi', 'fanculo', 'vaffa', 'troia', 'zoccola', 'frocio', 'froci', 'ricchion', 'culaton', 'bocchin', 'pompin', 'sborr', 'porcodio', 'diocan', 'dioporc', 'dioboia', 'diomerd', 'porcamadon', 'hitler', 'mussolini', 'fuck', 'niger', 'bitch', 'pedofil', 'stupr'];
-const ALONE = ['figa', 'fica', 'culo', 'negro', 'negra', 'nazi', 'duce', 'troie', 'porco', 'porn', 'porno', 'cunt', 'tette', 'dio', 'gesu', 'madonna', 'allah', 'mongolo', 'handicappato'];
+const ANYWHERE = ['merd', 'stronz', 'puttan', 'coglion', 'fanculo', 'vaffa', 'frocio', 'froci', 'ricchion', 'culaton', 'pompin', 'sborr', 'porcodio', 'porcamadon', 'hitler', 'mussolini', 'fuck', 'niger', 'bitch', 'pedofil', 'stupr'];
+const ALONE = ['cazzo', 'cazzi', 'cazzone', 'cazzoni', 'cazzata', 'minchia', 'minchione', 'troia', 'zoccola', 'diocane', 'dioporco', 'dioboia', 'figa', 'fica', 'culo', 'negro', 'negra', 'nazi', 'duce', 'troie', 'porco', 'porn', 'porno', 'cunt', 'tette', 'dio', 'gesu', 'madonna', 'allah', 'mongolo', 'handicappato'];
 const DIGITS = new Map([['0', 'o'], ['1', 'i'], ['3', 'e'], ['4', 'a'], ['5', 's'], ['7', 't'], ['8', 'b']]);
 
 function plain(name: string): string {

@@ -67,8 +67,8 @@ export function renderEnding(view: AnyView, { title, detail }: Headline, final: 
   if (final === null) renderNext('prossima mano');
   else if (challenge) renderNext('altra partita');
   else renderReplay(view, ready);
-  renderRanking(challenge ? store.ranking : null);
-  show('counts', !challenge);
+  renderRanking(challenge ? store.ranking : null, view.you !== null);
+  show('counts', !challenge || store.ranking === null);
   show('acts', view.you !== null);
   show('support', final !== null);
   show('boast', final !== null && (!challenge || store.ranking !== null));
