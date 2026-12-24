@@ -1,7 +1,7 @@
 const MINUTE = 60_000;
 const HOUR = 60;
 const DAY = 24 * HOUR;
-export const MOST_DAYS = 30;
+const MOST_DAYS = 30;
 const DATED = 3;
 const MOST_TICKS = 7;
 const DATE = new Intl.DateTimeFormat('it-IT', { timeZone: 'UTC', day: 'numeric', month: 'short' });

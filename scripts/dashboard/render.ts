@@ -25,9 +25,9 @@ type Pair = readonly [string, keyof Figures];
 const PEOPLE: readonly Pair[] = [['visite', 'visits'], ['nuovi', 'fresh'], ['tornati da un altro giorno', 'back'], ['accessi con Google', 'signed'], ['link condivisi o copiati', 'shared']];
 const PLAYED: readonly Pair[] = [['partite iniziate', 'started'], ['partite finite', 'over'], ['cercano un avversario', 'searched'], ['lo trovano', 'found'], ['errori', 'errors']];
 
-function compared(title: string, pairs: readonly Pair[], { today, yesterday }: Pick<Summary, 'today' | 'yesterday'>): string {
-  const rows = pairs.map(([label, key]) => `<tr${key === 'errors' && today.errors > 0 ? ' class="wrong"' : ''}><th>${label}</th><td>${String(today[key] ?? '–')}</td><td>${String(yesterday[key] ?? '–')}</td></tr>`);
-  return `<table><thead><tr><th>${title}</th><th>oggi</th><th>ieri a quest’ora</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+function compared(title: string, pairs: readonly Pair[], { today, yesterday, ever }: Pick<Summary, 'today' | 'yesterday' | 'ever'>): string {
+  const rows = pairs.map(([label, key]) => `<tr${key === 'errors' && today.errors > 0 ? ' class="wrong"' : ''}><th>${label}</th><td>${String(today[key] ?? '–')}</td><td>${String(yesterday[key] ?? '–')}</td><td>${String(ever[key] ?? '–')}</td></tr>`);
+  return `<table><thead><tr><th>${title}</th><th>oggi</th><th>ieri a quest’ora</th><th>totale</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 
 function bars(title: string, span: Span, values: readonly number[]): string {
@@ -76,7 +76,7 @@ export function render(shown: Summary, { feedback, accounts }: Pick<Rows, 'feedb
   return `<header><h1>facciamo una partita</h1><p class="quiet">aggiornato alle ${clock(shown.at)}</p></header>
 ${now(shown.active)}
 <div class="columns kpi">${compared('persone', PEOPLE, shown)}${compared('partite', PLAYED, shown)}</div>
-<p class="quiet">account Google in tutto: ${String(accounts)}</p>
+<p class="quiet">${shown.since === null ? '' : `totale dal ${shown.since}, `}account Google in tutto: ${String(accounts)}</p>
 ${trend}
 <div class="columns">
 <section><h2>giochi</h2><table><thead><tr><th></th><th>iniziate</th><th>finite</th></tr></thead><tbody>${shown.games.map(({ game, started, over }) => `<tr><th>${named(game)}</th><td>${String(started)}</td><td>${String(over)}</td></tr>`).join('')}</tbody></table></section>

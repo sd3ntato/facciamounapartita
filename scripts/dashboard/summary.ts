@@ -6,6 +6,7 @@ import { told } from './telling.ts';
 import { slotted, type Span, spanAt } from './zoom.ts';
 
 const FEED = 30;
+export const SHARED: readonly string[] = ['share', 'copy'];
 export const GAMES = ['scala40', 'briscola', 'scopa', 'burraco', 'tressette'] as const;
 
 export interface Totals {
@@ -51,6 +52,8 @@ export interface Summary {
   readonly active: readonly Presence[];
   readonly today: Figures;
   readonly yesterday: Figures;
+  readonly ever: Figures;
+  readonly since: string | null;
   readonly games: readonly GameTotals[];
   readonly sources: readonly Source[];
   readonly feed: readonly Told[];
@@ -97,7 +100,7 @@ function figures(events: readonly EventRow[]): Figures {
     fresh: familiar(events, ['new']),
     back: familiar(events, ['yesterday', 'week', 'longer']),
     signed: views(events, ({ kind }) => kind === 'signed'),
-    shared: views(events, ({ kind, detail }) => kind === 'click' && (detail === 'share' || detail === 'copy')),
+    shared: views(events, ({ kind, detail }) => kind === 'click' && SHARED.includes(detail)),
     searched: views(events, ({ kind, detail }) => kind === 'opened' && detail.startsWith('search')),
     found: views(events, ({ kind }) => kind === 'found'),
     errors: events.filter(({ kind }) => kind === 'error').length,
@@ -113,6 +116,8 @@ export function summarise({ events, plays }: Pick<Rows, 'events' | 'plays'>, now
     active: present({ events, plays }, now),
     today: figures(today),
     yesterday: figures(before),
+    ever: figures(events),
+    since: events[0]?.day ?? null,
     games: GAMES.map(game => ({ game, ...totals(today.filter(({ page }) => gameOf(page) === game)) })),
     sources: sources(today),
     feed: [...today].reverse().flatMap(row => {
