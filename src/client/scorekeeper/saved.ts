@@ -47,7 +47,9 @@ export function scala40Sheet(value: unknown): LossSheet {
     if (typeof item !== 'object' || item === null || !('points' in item) || !('back' in item)) throw new Error('a saved hand is malformed');
     const points = list(item.points, whole);
     if (points.length !== names.length) throw new Error('a saved hand misses a player');
-    return { points, back: flag(item.back) };
+    const back = item.back === null ? null : count(item.back);
+    if (back !== null && back >= names.length) throw new Error('a saved return misses its player');
+    return { points, back };
   };
   return { names, limit, rounds: list(value.rounds, loss), later: list(value.later, loss), draft: loss(value.draft) };
 }

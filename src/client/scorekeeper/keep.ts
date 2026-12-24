@@ -1,12 +1,18 @@
-import { isDropped, isStarted, type Ledger, record } from '../../game/ledger.ts';
+import { isDropped, isStarted, type Ledger } from '../../game/ledger.ts';
 import { element, make, show } from '../dom.ts';
 import { wireVisits } from '../visits.ts';
 
 const ASKING = 4000;
 
-export interface Line {
+interface Undo<S> {
+  readonly id: string;
   readonly label: string;
-  readonly undo: string;
+  readonly act: (sheet: S) => void;
+}
+
+export interface Line<S> {
+  readonly label: string;
+  readonly undo: Undo<S> | null;
   readonly points: readonly number[];
 }
 
@@ -16,10 +22,9 @@ interface Keeping<T, S extends Ledger<T>> {
   readonly first: () => S;
   readonly renewed: (sheet: S) => S;
   readonly isBlank: (round: T) => boolean;
-  readonly blank: (sheet: S) => T;
-  readonly reopen: (sheet: S) => void;
+  readonly record: (sheet: S) => void;
   readonly winner: (sheet: S) => string | null;
-  readonly lines: (sheet: S) => Line[];
+  readonly lines: (sheet: S) => Line<S>[];
   readonly render: (sheet: S) => void;
 }
 
@@ -77,13 +82,13 @@ export function keep<T, S extends Ledger<T>>(keeping: Keeping<T, S>): Kept<S> {
     }
   }
 
-  function row({ label, undo, points }: Line, last: boolean): HTMLElement[] {
+  function row({ label, undo, points }: Line<S>): HTMLElement[] {
     const name = make('span', 'label', label);
-    if (last) {
-      const correct = make('button', 'link', undo);
+    if (undo !== null) {
+      const correct = make('button', 'link', undo.label);
       correct.type = 'button';
-      correct.id = 'correct';
-      correct.addEventListener('click', () => { change(keeping.reopen); });
+      correct.id = undo.id;
+      correct.addEventListener('click', () => { change(undo.act); });
       name.append(correct);
     }
     return [name, ...points.map(own => make('span', '', signed(own)))];
@@ -91,9 +96,8 @@ export function keep<T, S extends Ledger<T>>(keeping: Keeping<T, S>): Kept<S> {
 
   function render(): void {
     const winner = keeping.winner(sheet);
-    const lines = keeping.lines(sheet);
     const dropped = isDropped(sheet, keeping.isBlank);
-    element('rounds', HTMLElement).replaceChildren(...lines.flatMap((line, index) => row(line, index === lines.length - 1)));
+    element('rounds', HTMLElement).replaceChildren(...keeping.lines(sheet).flatMap(row));
     button('add').disabled = keeping.isBlank(sheet.draft) && !dropped;
     button('add').textContent = dropped ? 'togli la mano' : 'segna la mano';
     element('won', HTMLElement).textContent = winner;
@@ -117,7 +121,7 @@ export function keep<T, S extends Ledger<T>>(keeping: Keeping<T, S>): Kept<S> {
   }
 
   button('add').addEventListener('click', () => {
-    change(() => { record(sheet, keeping.isBlank, () => keeping.blank(sheet)); });
+    change(keeping.record);
     scrollTo({ top: 0 });
   });
   button('restart').addEventListener('click', () => {

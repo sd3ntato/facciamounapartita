@@ -1,4 +1,4 @@
-import { type Ledger, reopen as reopenLast } from '../game/ledger.ts';
+import { type Ledger, record as recordHand } from '../game/ledger.ts';
 
 export const LIMITS = [101, 201] as const;
 export const FEWEST = 2;
@@ -6,7 +6,7 @@ export const MOST = 6;
 
 export interface Loss {
   readonly points: number[];
-  readonly back: boolean;
+  readonly back: number | null;
 }
 
 export interface Sheet extends Ledger<Loss> {
@@ -21,7 +21,7 @@ export interface Standing {
 }
 
 export function blankLoss(players: number): Loss {
-  return { points: Array.from({ length: players }, () => 0), back: false };
+  return { points: Array.from({ length: players }, () => 0), back: null };
 }
 
 export function blankSheet(players: number, limit: number): Sheet {
@@ -32,29 +32,61 @@ export function isBlank({ points }: Loss): boolean {
   return points.every(lost => lost === 0);
 }
 
-export function standingOf({ names, limit, rounds }: Sheet): Standing {
-  const totals = names.map((_, player) => rounds.reduce((sum, { points }) => sum + (points[player] ?? 0), 0));
-  const out = totals.map(total => total >= limit);
+function highestInside(totals: readonly number[], limit: number, player: number): number | null {
+  const inside = totals.filter(total => total < limit);
+  return (totals[player] ?? 0) < limit || inside.length < 2 ? null : Math.max(...inside);
+}
+
+export function progressOf({ names, limit, rounds }: Sheet): number[][] {
+  const steps = [names.map(() => 0)];
+  for (const { points, back } of rounds) {
+    const before = steps.at(-1) ?? [];
+    steps.push(before.map((total, player) => (player === back ? highestInside(before, limit, player) ?? total : total + (points[player] ?? 0))));
+  }
+  return steps;
+}
+
+function totalsOf(sheet: Sheet): number[] {
+  return progressOf(sheet).at(-1) ?? [];
+}
+
+export function standingOf(sheet: Sheet): Standing {
+  const totals = totalsOf(sheet);
+  const out = totals.map(total => total >= sheet.limit);
   const inside = totals.filter((_, player) => out[player] === false);
   const best = Math.min(...(inside.length === 0 ? totals : inside));
   return { totals, out, winners: inside.length > 1 ? [] : totals.flatMap((total, player) => (total === best ? [player] : [])) };
 }
 
 export function canReturn(sheet: Sheet, player: number): boolean {
-  const { out } = standingOf(sheet);
-  return out[player] === true && out.filter(gone => !gone).length > 1;
+  return highestInside(totalsOf(sheet), sheet.limit, player) !== null;
 }
 
 export function giveBack(sheet: Sheet, player: number): void {
   if (!canReturn(sheet, player)) throw new Error(`player ${String(player)} cannot come back`);
-  const { totals, out } = standingOf(sheet);
-  const highest = Math.max(...totals.filter((_, other) => out[other] === false));
-  sheet.rounds.push({ points: totals.map((total, other) => (other === player ? highest - total : 0)), back: true });
+  sheet.rounds.push({ ...blankLoss(sheet.names.length), back: player });
+}
+
+export function withdraw(sheet: Sheet): void {
+  if (typeof sheet.rounds.at(-1)?.back !== 'number') throw new Error('nobody has just come back');
+  sheet.rounds.pop();
+}
+
+export function record(sheet: Sheet): void {
+  const blank = (): Loss => blankLoss(sheet.names.length);
+  recordHand(sheet, isBlank, blank);
+  while (sheet.draft.back !== null) {
+    if (canReturn(sheet, sheet.draft.back)) sheet.rounds.push(sheet.draft);
+    sheet.draft = sheet.later.pop() ?? blank();
+  }
 }
 
 export function reopen(sheet: Sheet): void {
-  if (sheet.rounds.at(-1)?.back === true) sheet.rounds.pop();
-  else reopenLast(sheet);
+  if (sheet.rounds.every(({ back }) => back !== null)) throw new Error('there is no hand to correct');
+  do {
+    sheet.later.push(sheet.draft);
+    sheet.draft = sheet.rounds.pop() ?? sheet.draft;
+  } while (sheet.draft.back !== null);
 }
 
 export function seat(sheet: Sheet, players: number): void {

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { blankRound, blankSheet, isBlank, type Round, type Tally, totalsOf, winnerOf, worth } from '../src/burraco/reckoning.ts';
 import { record, reopen } from '../src/game/ledger.ts';
-import { blankSheet as emptySheet, canReturn, giveBack, isBlank as isEmpty, reopen as correct, standingOf } from '../src/scala40/reckoning.ts';
+import { blankSheet as emptySheet, canReturn, giveBack, record as recordLosses, reopen as correct, standingOf, withdraw } from '../src/scala40/reckoning.ts';
 import { primieraOf } from '../src/scopa/score.ts';
 
 const NOTHING: Tally = { clean: 0, half: 0, dirty: 0, laid: 0, held: 0, closed: false, potless: false };
@@ -63,8 +63,8 @@ test('an older round emptied while correcting is dropped, and the later ones com
 function played(...losses: number[][]): ReturnType<typeof emptySheet> {
   const sheet = emptySheet(losses[0]?.length ?? 0, 101);
   for (const points of losses) {
-    sheet.draft = { points, back: false };
-    record(sheet, isEmpty, () => ({ points: points.map(() => 0), back: false }));
+    sheet.draft = { points, back: null };
+    recordLosses(sheet);
   }
   return sheet;
 }
@@ -76,15 +76,15 @@ test('in Scala 40 who reaches the limit is out, and the last one in wins', () =>
   assert.deepEqual(standingOf(emptySheet(4, 101)).winners, []);
 });
 
-test('who is out comes back at the highest score still in, and correcting undoes it', () => {
+test('who is out comes back at the highest score still in, and can be taken back', () => {
   const sheet = played([0, 40, 87], [101, 0, 0]);
   assert.equal(canReturn(sheet, 0), true);
   assert.equal(canReturn(sheet, 1), false);
   giveBack(sheet, 0);
   assert.deepEqual(standingOf(sheet).totals, [87, 40, 87]);
-  correct(sheet);
+  withdraw(sheet);
   assert.deepEqual(standingOf(sheet).totals, [101, 40, 87]);
-  assert.equal(sheet.later.length, 0);
+  assert.throws(() => { withdraw(sheet); });
   correct(sheet);
   assert.deepEqual(sheet.draft.points, [101, 0, 0]);
   assert.equal(canReturn(played([0, 101]), 1), false);
@@ -94,4 +94,30 @@ test('a primiera needs a card for each suit', () => {
   assert.equal(primieraOf([7, 7, 6, 1]), 76);
   assert.equal(primieraOf([10, 8, 9, 2]), 42);
   assert.equal(primieraOf([7, 7, 7, null]), null);
+});
+
+test('correcting a hand before a return keeps the return, at the new highest score', () => {
+  const sheet = played([0, 40, 87], [101, 0, 5]);
+  giveBack(sheet, 0);
+  sheet.draft = { points: [4, 0, 3], back: null };
+  recordLosses(sheet);
+  assert.deepEqual(standingOf(sheet).totals, [96, 40, 95]);
+  correct(sheet);
+  correct(sheet);
+  assert.deepEqual(sheet.draft.points, [101, 0, 5]);
+  sheet.draft.points[2] = 6;
+  recordLosses(sheet);
+  assert.deepEqual(sheet.draft.points, [4, 0, 3]);
+  recordLosses(sheet);
+  assert.deepEqual(standingOf(sheet).totals, [97, 40, 96]);
+});
+
+test('a return that is no longer needed goes away when an older hand is corrected', () => {
+  const sheet = played([0, 40, 87], [101, 0, 5]);
+  giveBack(sheet, 0);
+  correct(sheet);
+  sheet.draft.points[0] = 10;
+  recordLosses(sheet);
+  assert.deepEqual(standingOf(sheet).totals, [10, 40, 92]);
+  assert.equal(sheet.rounds.length, 2);
 });

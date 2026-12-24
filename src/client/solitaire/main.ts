@@ -30,7 +30,9 @@ let lift: Lift | null = null;
 let dragged = false;
 
 function fresh(): Match {
-  return { deck: dealt(shuffled), moves: [] };
+  const dealing = { deck: dealt(shuffled), moves: [], begun: false };
+  saveMatch(dealing);
+  return dealing;
 }
 
 function opened(): Match {
@@ -117,8 +119,8 @@ function play(move: Move): void {
   const id = outer(before, move.from);
   if (id === null) throw new Error('an empty row has no card to move');
   const from = cardOf(id).getBoundingClientRect();
-  if (match.moves.length === 0) tell('click', 'solitaire-begun');
-  change({ deck: match.deck, moves: [...match.moves, move] });
+  if (!match.begun) tell('click', 'solitaire-begun');
+  change({ ...match, moves: [...match.moves, move], begun: true });
   if (isWon(tableOf(match))) tell('click', 'solitaire-won');
   const landed = move.to === PILES ? table.querySelector<HTMLElement>(`#pile-${String(Math.floor(id / RANKS))} img`) : cardOf(id);
   if (landed !== null) glide(landed, from);
@@ -172,13 +174,13 @@ addEventListener('pointermove', event => {
 });
 addEventListener('pointerup', event => { drop(event, true); });
 addEventListener('pointercancel', event => { drop(event, false); });
-table.addEventListener('click', ({ target }) => {
+table.addEventListener('click', ({ target, detail }) => {
   const card = pressed(target);
-  if (card === null || dragged) return;
+  if (card === null || (dragged && detail !== 0)) return;
   const move = bestMove(tableOf(match), spotOf(card));
   if (move !== null) play(move);
 });
-element('undo', HTMLButtonElement).addEventListener('click', () => { change({ deck: match.deck, moves: match.moves.slice(0, -1) }); });
-element('restart', HTMLButtonElement).addEventListener('click', () => { change({ deck: match.deck, moves: [] }); });
+element('undo', HTMLButtonElement).addEventListener('click', () => { change({ ...match, moves: match.moves.slice(0, -1) }); });
+element('restart', HTMLButtonElement).addEventListener('click', () => { change({ ...match, moves: [] }); });
 element('another', HTMLButtonElement).addEventListener('click', () => { change(fresh()); });
 render();

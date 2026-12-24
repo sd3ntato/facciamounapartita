@@ -1,5 +1,5 @@
 import { isStarted } from '../../game/ledger.ts';
-import { blankLoss, blankSheet, canReturn, FEWEST, giveBack, isBlank, LIMITS, MOST, reopen, seat, type Sheet, standingOf } from '../../scala40/reckoning.ts';
+import { blankSheet, canReturn, FEWEST, giveBack, isBlank, LIMITS, MOST, progressOf, record, reopen, seat, type Sheet, standingOf, withdraw } from '../../scala40/reckoning.ts';
 import { element, make, show } from '../dom.ts';
 import { button, fillName, fillPoints, input, keep, type Line, onPoints, write } from './keep.ts';
 import { scala40Sheet } from './saved.ts';
@@ -13,8 +13,7 @@ const { change } = keep({
   first: () => blankSheet(PLAYERS, LIMITS[0]),
   renewed: ({ names, limit }) => ({ ...blankSheet(names.length, limit), names }),
   isBlank,
-  blank: ({ names }) => blankLoss(names.length),
-  reopen,
+  record,
   winner: current => {
     const { winners } = standingOf(current);
     return winners.length === 0 ? null : `vittoria: ${winners.map(player => called(current, player)).join(' e ')}`;
@@ -27,12 +26,16 @@ function called({ names }: Sheet, player: number): string {
   return (names[player] ?? '').trim() || `giocatore ${String(player + 1)}`;
 }
 
-function lines({ rounds }: Sheet): Line[] {
-  let hand = 0;
-  return rounds.map(({ points, back }): Line => {
-    if (back) return { label: 'rientro', undo: 'togli', points };
-    hand += 1;
-    return { label: `mano ${String(hand)}`, undo: 'correggi', points };
+function lines(current: Sheet): Line<Sheet>[] {
+  const { rounds } = current;
+  const steps = progressOf(current);
+  const lastHand = rounds.map(({ back }) => back).lastIndexOf(null);
+  return rounds.map(({ back }, index): Line<Sheet> => {
+    const before = steps[index] ?? [];
+    const points = (steps[index + 1] ?? []).map((total, player) => total - (before[player] ?? 0));
+    if (back !== null) return { label: 'rientro', undo: index === rounds.length - 1 ? { id: 'withdraw', label: 'togli', act: withdraw } : null, points };
+    const hand = rounds.slice(0, index + 1).filter(round => round.back === null).length;
+    return { label: `mano ${String(hand)}`, undo: index === lastHand ? { id: 'correct', label: 'correggi', act: reopen } : null, points };
   });
 }
 
@@ -55,7 +58,7 @@ function render(current: Sheet): void {
   button('players-less').disabled = names.length === FEWEST;
   button('players-more').disabled = names.length === MOST;
   show('seating', !isStarted(current));
-  element('current', HTMLElement).textContent = winners.length > 0 ? '' : `mano ${String(rounds.filter(({ back }) => !back).length + 1)}`;
+  element('current', HTMLElement).textContent = winners.length > 0 ? '' : `mano ${String(rounds.filter(({ back }) => back === null).length + 1)}`;
   const history = element('rounds', HTMLElement);
   history.style.setProperty('--players', String(names.length));
   if (rounds.length > 0) history.prepend(make('span', '', ''), ...names.map((_, player) => make('span', 'who', called(current, player))));

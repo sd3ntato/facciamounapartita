@@ -1,5 +1,5 @@
 import { blankRound, blankSheet, isBlank, type Tally, totalsOf, winnerOf, worth } from '../../burraco/reckoning.ts';
-import { reopen } from '../../game/ledger.ts';
+import { record, reopen } from '../../game/ledger.ts';
 import { element, show } from '../dom.ts';
 import { button, fillName, fillPoints, input, keep, onPoints, signed, write } from './keep.ts';
 import { burracoSheet } from './saved.ts';
@@ -16,13 +16,12 @@ const { change } = keep({
   first: () => blankSheet(['', '']),
   renewed: ({ names }) => blankSheet(names),
   isBlank,
-  blank: blankRound,
-  reopen,
+  record: current => { record(current, isBlank, blankRound); },
   winner: ({ names, rounds }) => {
     const winner = SIDES.find(side => side === winnerOf(rounds));
     return winner === undefined ? null : `vittoria: ${names[winner].trim() || NAMES[winner]}`;
   },
-  lines: ({ rounds }) => rounds.map((round, index) => ({ label: `mano ${String(index + 1)}`, undo: 'correggi', points: round.map(worth) })),
+  lines: ({ rounds }) => rounds.map((round, index) => ({ label: `mano ${String(index + 1)}`, undo: index === rounds.length - 1 ? { id: 'correct', label: 'correggi', act: reopen } : null, points: round.map(worth) })),
   render: ({ names, rounds, draft }) => {
     for (const side of SIDES) fillName(`name-${String(side)}`, names[side]);
     totalsOf(rounds).forEach((total, side) => { write(`total-${String(side)}`, signed(total)); });

@@ -22,7 +22,11 @@ function suitsOf(side: number): (number | null)[] {
 
 function result(totals: readonly (number | null)[]): string {
   const [own, other] = totals;
-  if (own === undefined || other === undefined || own === null || other === null) return '';
+  if (own === undefined || other === undefined) throw new Error('a side has no total');
+  if (own === null || other === null) {
+    if (own === other || best.some(suits => suits.every(rank => rank === null))) return '';
+    return `se manca un seme, il punto è ${own === null ? 'loro' : 'vostro'}`;
+  }
   if (own === other) return 'pari: il punto non va a nessuno';
   return own > other ? 'il punto è vostro' : 'il punto è loro';
 }
