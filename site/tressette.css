@@ -8,7 +8,8 @@
 #own-won{left:16px}
 @media (max-width:1200px){#hand{padding-inline:76px 140px}}
 @media (max-width:640px){#hand{padding-right:64px}}
-@media (max-height:500px){
+@media (max-width:640px){#drawer{max-width:27vw;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}}
+@media (max-height:500px),(max-width:640px) and (max-height:559px){
 #piles{display:grid;grid-template-columns:auto auto;gap:0 10px;justify-items:start}
 #drawn{grid-area:1/2;margin:0}
 #left-over{grid-area:2/1}
@@ -22,6 +23,7 @@
 #own-won{left:auto;right:14px;bottom:calc(100% - 38px)}
 }
 @media (max-width:640px) and (min-height:501px) and (max-height:559px){
+#game:has(#left:empty):has(#right:empty){padding-left:6px;padding-right:6px}
 #game:not([hidden])~#corner{flex-direction:row;top:10px;right:10px;bottom:auto}
 #aside{top:52px;right:10px}
 #across{left:34%}
