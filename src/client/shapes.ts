@@ -1,7 +1,7 @@
 import type { Grant, Stats } from '../protocol.ts';
 import type { Today } from '../ranking.ts';
 
-function count(value: unknown): number {
+export function count(value: unknown): number {
   if (typeof value !== 'number' || !Number.isInteger(value) || value < 0) throw new Error('a count from the server is malformed');
   return value;
 }
