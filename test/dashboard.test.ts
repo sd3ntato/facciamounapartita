@@ -47,6 +47,13 @@ test('who comes back from another day is counted apart from who is new or was he
   assert.equal(summarise({ events: [], plays: [] }, NOON).today.back, null);
 });
 
+test('the time played is the longest told by each visit at a table', () => {
+  const told = (rows: readonly (readonly [string, string, number])[]): EventRow[] => rows.map(([view, page, value], id) => ({ id, at: NOON, day: '2026-12-23', view, page, device: 'telefono', kind: 'seconds', detail: '', value }));
+  const shown = summarise({ events: told([['a', '/scopa#', 60], ['a', '/scopa#', 3700], ['b', '/briscola#', 200], ['c', '/scopa', 900]]), plays: [] }, NOON);
+  assert.equal(shown.today.played, 3900);
+  assert.ok(render(shown, { feedback: [], accounts: 0 }, '').includes('<th>tempo di gioco</th><td>1 h 5 min</td><td>0 s</td><td>1 h 5 min</td>'));
+});
+
 test('only who is still looking counts as looking for an opponent', () => {
   const rows = events([
     [1.9, 'a', 'opened', 'search 2'], [1.9, 'a', 'seeking', 'start'], [1.8, 'b', 'seeking', 'start'], [1.7, 'b', 'seeking', 'stop'],
