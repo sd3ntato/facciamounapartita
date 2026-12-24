@@ -1,0 +1,16 @@
+#others{position:absolute}
+#primiera{width:min(440px,100%);padding:56px 16px 40px;gap:18px;text-align:center}
+#primiera a{color:inherit}
+.side h2{display:flex;align-items:baseline;gap:10px;margin:0;font-weight:300;font-size:18px}
+.side output{font-size:34px;line-height:1.3;font-variant-numeric:tabular-nums}
+.side small{color:#767676;font-size:12px}
+.suit{display:grid;grid-template-columns:54px repeat(8,minmax(0,1fr));align-items:center;justify-items:center;min-height:42px;border-bottom:1px solid #eee}
+.suit>span:first-child{justify-self:start}
+.values{min-height:24px;color:#767676;font-size:12px}
+.suit button{width:34px;height:34px;padding:0;background:#fff;touch-action:manipulation}
+.suit button:last-child{font-size:12px}
+.suit button[aria-pressed=true]{border-color:#111;background:#111;color:#fff}
+#won{min-height:27px;font-size:18px}
+#clear{color:#767676}
+#play{padding-top:20px;border-top:1px solid #e6e6e6}
+@media (max-width:359px){.suit{grid-template-columns:48px repeat(8,minmax(0,1fr));font-size:13px}.suit button{width:28px;height:28px}}
