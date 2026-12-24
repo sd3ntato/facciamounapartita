@@ -39,7 +39,7 @@ async function answer(asked: string | undefined): Promise<string | Buffer | null
     case '/dati': {
       const zoom = zoomIn(url);
       const rows = await shared();
-      return render(summarise(rows, Date.now()), rows.feedback, renderTrend(trendOf(rows.events, Date.now(), zoom), zoom));
+      return render(summarise(rows, Date.now()), rows, renderTrend(trendOf(rows.events, Date.now(), zoom), zoom));
     }
     case '/grafici': {
       const zoom = zoomIn(url);

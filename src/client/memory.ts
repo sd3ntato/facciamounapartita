@@ -8,6 +8,7 @@ import { grantOf } from './shapes.ts';
 const SESSION_KEY = 'scala40-session';
 const NAME_KEY = 'scala40-name';
 const LOYAL_KEY = 'scala40-loyal';
+const DAY_KEY = 'scala40-day';
 
 function tableKey(game: GameName): string {
   return `${game}-table`;
@@ -74,6 +75,14 @@ export function savedName(): string | null {
 
 export function saveName(name: string): void {
   localStorage.setItem(NAME_KEY, name);
+}
+
+export function lastDay(): string | null {
+  return localStorage.getItem(DAY_KEY);
+}
+
+export function saveDay(day: string): void {
+  localStorage.setItem(DAY_KEY, day);
 }
 
 export function loyal(): boolean {

@@ -34,8 +34,14 @@ test('a game between two people is counted once, and yesterday only up to this t
 });
 
 test('what people write is never read as page code', () => {
-  const html = render(summarise({ events: [], plays: [PLAY] }, NOON), [{ id: 1, at: NOON, game: 'scopa', text: '<img src=x onerror=alert(1)>' }], '');
+  const html = render(summarise({ events: [], plays: [PLAY] }, NOON), { feedback: [{ id: 1, at: NOON, game: 'scopa', text: '<img src=x onerror=alert(1)>' }], accounts: 0 }, '');
   assert.ok(!html.includes('<img') && !html.includes('<small><b>'));
+});
+
+test('who comes back from another day is counted apart from who is new or was here today', () => {
+  const rows = events([[1500, 'y', 'familiar', 'week'], [9, 'a', 'familiar', 'new'], [8, 'b', 'familiar', 'today'], [7, 'c', 'familiar', 'yesterday'], [6, 'd', 'familiar', 'longer'], [5, 'a', 'signed', '']]);
+  const { fresh, back, signed } = summarise({ events: rows, plays: [] }, NOON);
+  assert.deepEqual([fresh, back, signed], [1, 2, 1]);
 });
 
 test('only who is still looking counts as looking for an opponent', () => {
