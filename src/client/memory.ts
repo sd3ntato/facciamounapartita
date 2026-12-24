@@ -1,13 +1,15 @@
 import { type Size, sizeOf } from '../game/room.ts';
+import type { GameName } from '../game/rules.ts';
 import type { Grant } from '../protocol.ts';
 import { page } from './page.ts';
 import { grantOf } from './shapes.ts';
 
 const SESSION_KEY = 'scala40-session';
 const NAME_KEY = 'scala40-name';
+const LOYAL_KEY = 'scala40-loyal';
 
-function tableKey(): string {
-  return `${page().game}-table`;
+function tableKey(game: GameName): string {
+  return `${game}-table`;
 }
 
 function seatKey(code: string): string {
@@ -18,23 +20,36 @@ export function savedSeat(code: string): string | null {
   return localStorage.getItem(seatKey(code));
 }
 
-export function saveSeat(code: string, token: string): void {
+export function saveSeat(game: GameName, code: string, token: string): void {
   localStorage.setItem(seatKey(code), token);
-  localStorage.setItem(tableKey(), code);
+  localStorage.setItem(tableKey(game), code);
 }
 
 export function forgetSeat(code: string): void {
   localStorage.removeItem(seatKey(code));
-  if (localStorage.getItem(tableKey()) === code) localStorage.removeItem(tableKey());
+  if (localStorage.getItem(tableKey(page().game)) === code) localStorage.removeItem(tableKey(page().game));
 }
 
 export function lastTable(): string | null {
-  const code = localStorage.getItem(tableKey());
+  const code = localStorage.getItem(tableKey(page().game));
   return code !== null && savedSeat(code) !== null ? code : null;
 }
 
 function seekingKey(code: string): string {
   return `scala40-seeking-${code}`;
+}
+
+function movedKey(code: string): string {
+  return `scala40-moved-${code}`;
+}
+
+export function moved(code: string): boolean {
+  return sessionStorage.getItem(movedKey(code)) !== null;
+}
+
+export function saveMoved(code: string, away: boolean): void {
+  if (away) sessionStorage.setItem(movedKey(code), 'yes');
+  else sessionStorage.removeItem(movedKey(code));
 }
 
 export function savedSeeking(code: string): Size | null {
@@ -48,6 +63,7 @@ export function saveSeeking(code: string, size: Size): void {
 
 export function forgetSeeking(code: string): void {
   sessionStorage.removeItem(seekingKey(code));
+  saveMoved(code, false);
 }
 
 export function savedName(): string | null {
@@ -56,6 +72,14 @@ export function savedName(): string | null {
 
 export function saveName(name: string): void {
   localStorage.setItem(NAME_KEY, name);
+}
+
+export function loyal(): boolean {
+  return localStorage.getItem(LOYAL_KEY) !== null;
+}
+
+export function saveLoyal(): void {
+  localStorage.setItem(LOYAL_KEY, 'yes');
 }
 
 export function savedGrant(): Grant | null {

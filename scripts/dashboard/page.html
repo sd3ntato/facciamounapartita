@@ -59,6 +59,7 @@ const REPEAT = 90;
 const main = document.querySelector('main');
 const wrong = document.querySelector('#wrong');
 let zoom = 0;
+let drawn = 0;
 let holding;
 async function ask(path) {
   const answer = await fetch(`${path}?zoom=${zoom}`);
@@ -70,18 +71,19 @@ function failed(error) {
   console.error(error);
   wrong.textContent = `non riesco ad aggiornare: ${error.message}`;
 }
-function put(change) {
+function put(asked, change) {
   const pressed = document.activeElement.dataset.zoom;
   change();
+  drawn = asked;
   if (pressed !== undefined) main.querySelector(`[data-zoom="${pressed}"]`).focus();
 }
 async function draw() {
   const asked = zoom;
   const text = await ask('/grafici');
-  if (asked === zoom) put(() => { main.querySelector('#trend').outerHTML = text; });
+  if (asked === zoom) put(asked, () => { main.querySelector('#trend').outerHTML = text; });
 }
 function step(by) {
-  if (main.querySelector(`[data-zoom="${by}"]`).disabled) return;
+  if (drawn !== zoom || main.querySelector(`[data-zoom="${by}"]`).disabled) return;
   zoom += by;
   draw().catch(failed);
 }
@@ -109,7 +111,7 @@ async function refresh() {
   try {
     const asked = zoom;
     const text = await ask('/dati');
-    put(() => { main.innerHTML = text; });
+    put(asked, () => { main.innerHTML = text; });
     document.title = `${main.querySelector('#now').dataset.active} attivi`;
     wrong.textContent = '';
     if (asked !== zoom) await draw();

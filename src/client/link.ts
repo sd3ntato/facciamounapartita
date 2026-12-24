@@ -1,4 +1,5 @@
 import { TOKEN_PATTERN } from '../game/random.ts';
+import type { GameName } from '../game/rules.ts';
 import { page } from './page.ts';
 
 export function tableCode(): string | null {
@@ -6,28 +7,28 @@ export function tableCode(): string | null {
   return TOKEN_PATTERN.test(code) ? code : null;
 }
 
-export function openTable(code: string): void {
-  location.hash = code;
+export function openTable(game: GameName, code: string): void {
+  if (game === page().game) location.hash = code;
+  else location.assign(`/${game}#${code}`);
 }
 
 export function tableLink(): string {
   return location.href;
 }
 
-export function apiPath(path: string): string {
-  const { game } = page();
+export function apiPath(game: GameName, path: string): string {
   return game === 'scala40' ? `/api/${path}` : `/api/${game}/${path}`;
 }
 
-function endpoint(path: string): string {
+function endpoint(game: GameName, path: string): string {
   const scheme = location.protocol === 'https:' ? 'wss:' : 'ws:';
-  return `${scheme}//${location.host}${apiPath(path)}`;
+  return `${scheme}//${location.host}${apiPath(game, path)}`;
 }
 
 export function socketUrl(code: string): string {
-  return endpoint(`tables/${code}`);
+  return endpoint(page().game, `tables/${code}`);
 }
 
-export function queueUrl(): string {
-  return endpoint('queue');
+export function queueUrl(game: GameName): string {
+  return endpoint(game, 'queue');
 }

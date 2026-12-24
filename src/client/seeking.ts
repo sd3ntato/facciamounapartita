@@ -1,16 +1,20 @@
+import { KIN, TITLES } from '../game/kin.ts';
 import { token } from '../game/random.ts';
 import type { Size } from '../game/room.ts';
+import type { GameName } from '../game/rules.ts';
 import { attentive, wireAttention } from './attention.ts';
 import { element, make, show } from './dom.ts';
 import { enterTable } from './entering.ts';
 import { tableCode } from './link.ts';
 import { listed } from './listing.ts';
-import { forgetSeeking, savedName, savedSeeking, saveSeeking } from './memory.ts';
+import { forgetSeeking, moved, savedName, savedSeeking, saveMoved, saveSeeking } from './memory.ts';
 import { still } from './motion.ts';
 import { offset } from './offset.ts';
+import { page } from './page.ts';
 import { savePlan } from './plan.ts';
-import { acceptOffer, described, type News, search, stopSearching, wanting } from './searching.ts';
+import { acceptOffer, described, type News, type Quest, search, searching, stopSearching, wanting } from './searching.ts';
 import { sound } from './sounds.ts';
+import { proposing, showSwap, stopWatching, watchKin, wireSwapping } from './swapping.ts';
 import { callBack } from './title.ts';
 import { tell } from './visits.ts';
 
@@ -24,6 +28,8 @@ const PRACTICE = 'mentre aspetti, se vuoi puoi fare pratica giocando contro l’
 
 let patience: ReturnType<typeof setTimeout> | undefined;
 let counting: ReturnType<typeof setTimeout> | undefined;
+let quest: Quest | null = null;
+let latest: News = { type: 'waiting' };
 
 function practice(text: string): void {
   element('practice', HTMLParagraphElement).textContent = text;
@@ -35,6 +41,7 @@ function giveUp(): void {
   clearTimeout(patience);
   clearTimeout(counting);
   stopSearching();
+  stopWatching();
   tell('seeking', 'stop');
 }
 
@@ -67,14 +74,18 @@ function count(names: readonly string[], left: number): void {
   counting = setTimeout(() => { count(names, left - 1); }, SECOND);
 }
 
-function render(news: News): void {
+function render(news: News, game: GameName): void {
   clearTimeout(counting);
+  latest = news;
   const offered = news.type === 'offered';
   const failed = news.type === 'error';
-  const text = described(news);
+  const text = described(news, game);
   element('seek', HTMLElement).classList.toggle('offered', offered);
+  const choosing = news.type === 'waiting' && proposing();
   show('spinner', !failed);
-  say(text);
+  say(choosing ? `c’è qualcuno a ${TITLES[KIN[game]]}` : text);
+  showSwap(game, choosing);
+  show('unseek', !choosing);
   element('unseek', HTMLButtonElement).textContent = offered ? 'resto qui' : failed ? 'chiudi' : 'smetti';
   show('accept', false);
   show('seek', true);
@@ -100,8 +111,32 @@ function rise(): void {
   for (const id of ['game', 'corner', 'unseek']) element(id, HTMLElement).animate([{ opacity: 0 }, { opacity: 1 }], { ...timing, duration: RISE * 2 });
 }
 
-function seekPlaying(name: string, size: Size): void {
-  search({ name, size, playing: true }, render);
+function seekPlaying(asked: Quest): void {
+  quest = asked;
+  search(asked, news => { render(news, asked.game); });
+}
+
+function refresh(): void {
+  if (quest !== null && latest.type === 'waiting') render(latest, quest.game);
+}
+
+function seekAround(asked: Quest): void {
+  seekPlaying(asked);
+  watchKin(asked, refresh);
+}
+
+function swap(): void {
+  const code = tableCode();
+  if (quest === null || code === null) throw new Error('nobody is looking for a game to swap');
+  const game = KIN[quest.game];
+  saveMoved(code, game !== page().game);
+  stopSearching();
+  render({ type: 'waiting' }, game);
+  seekAround({ ...quest, game });
+}
+
+function leaveNothingBehind({ persisted }: PageTransitionEvent): void {
+  if (persisted && !searching()) show('seek', false);
 }
 
 function practise(name: string, size: Size): void {
@@ -112,16 +147,16 @@ function practise(name: string, size: Size): void {
   history.pushState(null, '', `#${code}`);
   rise();
   enterTable(code);
-  seekPlaying(name, size);
+  seekAround({ game: page().game, name, size, playing: true });
 }
 
 export function lookFor(name: string, size: Size): void {
   tell('seeking', 'start');
-  render({ type: 'waiting' });
-  search({ name, size, playing: false }, news => {
+  render({ type: 'waiting' }, page().game);
+  search({ game: page().game, name, size, playing: false }, news => {
     clearTimeout(patience);
     practice('');
-    render(news);
+    render(news, page().game);
     if (news.type !== 'waiting') return;
     patience = setTimeout(() => {
       practice(PRACTICE);
@@ -135,14 +170,17 @@ export function keepSeeking(code: string): void {
   if (size === null) return;
   const name = savedName();
   if (name === null) throw new Error('a player without a name is looking for a game');
+  const game = moved(code) ? KIN[page().game] : page().game;
   element('seek', HTMLElement).classList.add('docked');
-  render({ type: 'waiting' });
+  render({ type: 'waiting' }, game);
   tell('seeking', 'start');
-  seekPlaying(name, size);
+  seekAround({ game, name, size, playing: true });
 }
 
 export function wireSeeking(): void {
   wireAttention();
+  wireSwapping(swap, refresh);
+  addEventListener('pageshow', leaveNothingBehind);
   element('accept', HTMLButtonElement).addEventListener('click', acceptOffer);
   element('unseek', HTMLButtonElement).addEventListener('click', stopSeeking);
 }

@@ -1,24 +1,48 @@
+import { TITLES } from '../game/kin.ts';
 import { send } from './channel.ts';
 import { deviceKind } from './device.ts';
 import { element, show } from './dom.ts';
 import { openTable, tableCode, tableLink } from './link.ts';
 import { forgetSeat, forgetSeeking, lastTable, savedGrant } from './memory.ts';
 import { chosenName } from './naming.ts';
+import { page } from './page.ts';
 import { changed, store } from './store.ts';
+
+const RECOMMEND = 'condividi il sito';
+const COPIED = 3000;
 
 function click(id: string, action: () => void): void {
   element(id, HTMLButtonElement).addEventListener('click', action);
 }
 
-async function shareLink(): Promise<void> {
-  const game = element('title', HTMLHeadingElement).textContent;
+async function handled(data: ShareData): Promise<boolean> {
   try {
-    await navigator.share({ text: `facciamo una partita a ${game}?`, url: tableLink() });
+    await navigator.share(data);
   } catch (error) {
-    if (error instanceof DOMException && error.name === 'AbortError') return;
+    if (error instanceof DOMException && error.name === 'AbortError') return true;
     console.error(error);
-    await copyLink();
+    return false;
   }
+  return true;
+}
+
+async function shareLink(): Promise<void> {
+  if (!await handled({ text: `facciamo una partita a ${element('title', HTMLHeadingElement).textContent}?`, url: tableLink() })) await copyLink();
+}
+
+async function recommend(shares: boolean): Promise<void> {
+  const url = `${location.origin}${location.pathname}`;
+  if (shares && await handled({ text: `${TITLES[page().game]} online gratis, senza pubblicità e senza registrazione`, url })) return;
+  const button = element('recommend', HTMLButtonElement);
+  try {
+    await navigator.clipboard.writeText(url);
+  } catch (error) {
+    console.error(error);
+    button.textContent = url;
+    return;
+  }
+  button.textContent = 'link copiato';
+  setTimeout(() => { button.textContent = RECOMMEND; }, COPIED);
 }
 
 async function copyLink(): Promise<void> {
@@ -46,13 +70,14 @@ export function wire(): void {
   click('return', () => {
     const code = lastTable();
     if (code === null) throw new Error('there is no table to return to');
-    openTable(code);
+    openTable(page().game, code);
   });
   const shares = deviceKind() !== 'computer' && 'share' in navigator;
   show('share', shares);
   show('copy', !shares);
   click('share', () => { void shareLink(); });
   click('copy', () => { void copyLink(); });
+  click('recommend', () => { void recommend(shares); });
   click('bot', () => { send({ type: 'bot' }); });
   click('start', () => { send({ type: 'start' }); });
   click('leave', leave);

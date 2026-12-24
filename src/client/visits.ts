@@ -35,11 +35,15 @@ export function visited(): Visited | null {
   return visit === null ? null : { view: visit.view, page: page(), device: deviceKind() };
 }
 
-export function send(kind: Kind, detail: string, value: number): void {
+export function sendAt(place: string, kind: Kind, detail: string, value: number): void {
   const from = visited();
   if (from === null) return;
-  const happening: Happening = { ...from, kind, detail: detail.replace(/\s+/gu, ' ').trim().slice(0, LONGEST_DETAIL), value };
+  const happening: Happening = { ...from, page: place, kind, detail: detail.replace(/\s+/gu, ' ').trim().slice(0, LONGEST_DETAIL), value };
   if (!navigator.sendBeacon(COUNTER, JSON.stringify(happening))) console.error('the visit was not sent', kind);
+}
+
+export function send(kind: Kind, detail: string, value: number): void {
+  sendAt(page(), kind, detail, value);
 }
 
 export function tell(kind: Kind, detail: string): void {
