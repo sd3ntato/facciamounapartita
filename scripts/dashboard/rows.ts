@@ -35,4 +35,5 @@ export interface Rows {
   readonly events: readonly EventRow[];
   readonly plays: readonly PlayRow[];
   readonly feedback: readonly FeedbackRow[];
+  readonly accounts: number;
 }

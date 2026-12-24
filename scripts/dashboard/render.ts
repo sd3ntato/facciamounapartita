@@ -1,7 +1,7 @@
 import { TITLES } from '../../src/game/kin.ts';
 import { clock, dayOf } from './days.ts';
 import type { Presence } from './presence.ts';
-import type { FeedbackRow, PlayRow } from './rows.ts';
+import type { PlayRow, Rows } from './rows.ts';
 import { gameOf, type Summary, type Trend } from './summary.ts';
 import { CLOSEST, slotLabel, type Span, tickLabel, WIDEST } from './zoom.ts';
 
@@ -66,7 +66,7 @@ function now(active: readonly Presence[]): string {
   return `<section id="now" data-active="${String(active.length)}"><div><h2>attivi adesso</h2><strong>${String(active.length)}</strong><p>${String(plays.length)} in partita, ${String(active.length - plays.length)} sul sito</p><p>${String(active.filter(({ seeking }) => seeking).length)} in cerca di un avversario</p></div>${listed(plays.map(playing), 'nessuno sta giocando')}</section>`;
 }
 
-export function render(shown: Summary, feedback: readonly FeedbackRow[], trend: string): string {
+export function render(shown: Summary, { feedback, accounts }: Pick<Rows, 'feedback' | 'accounts'>, trend: string): string {
   const { today, yesterday } = shown;
   const before = (value: number): string => `ieri a quest’ora ${String(value)}`;
   return `<header><h1>facciamo una partita</h1><p class="quiet">aggiornato alle ${clock(shown.at)}</p></header>
@@ -74,10 +74,12 @@ ${now(shown.active)}
 <h2>oggi</h2>
 <dl>
 ${figure('visite', today.visits, before(yesterday.visits))}
+${figure('tornati da un altro giorno', shown.back, `e ${String(shown.fresh)} nuovi`)}
 ${figure('partite iniziate', today.started, before(yesterday.started))}
 ${figure('partite finite', today.over, before(yesterday.over))}
 ${figure('hanno cercato un avversario', shown.searched, `e l’hanno trovato in ${String(shown.found)}`)}
 ${figure('link condivisi', shown.shared, 'o copiati')}
+${figure('accessi con Google', shown.signed, `${String(accounts)} account in tutto`)}
 <div class="${shown.errors > 0 ? 'wrong' : ''}"><dt>errori</dt><dd>${String(shown.errors)}</dd></div>
 </dl>
 ${trend}

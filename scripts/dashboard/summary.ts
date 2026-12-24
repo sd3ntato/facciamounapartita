@@ -1,5 +1,6 @@
 import { dayOf, daysBefore, minuteOf, wallMinute } from './days.ts';
 import { type Presence, present } from './presence.ts';
+import type { Return } from '../../src/returning.ts';
 import type { EventRow, Rows } from './rows.ts';
 import { told } from './telling.ts';
 import { slotted, type Span, spanAt } from './zoom.ts';
@@ -40,6 +41,9 @@ export interface Summary {
   readonly active: readonly Presence[];
   readonly today: Totals;
   readonly yesterday: Totals;
+  readonly fresh: number;
+  readonly back: number;
+  readonly signed: number;
   readonly searched: number;
   readonly found: number;
   readonly shared: number;
@@ -79,6 +83,10 @@ function views(events: readonly EventRow[], wanted: (row: EventRow) => boolean):
   return new Set(events.filter(wanted).map(({ view }) => view)).size;
 }
 
+function familiar(events: readonly EventRow[], wanted: readonly Return[]): number {
+  return events.filter(({ kind, detail }) => kind === 'familiar' && wanted.some(known => known === detail)).length;
+}
+
 export function summarise({ events, plays }: Pick<Rows, 'events' | 'plays'>, now: number): Summary {
   const day = dayOf(now);
   const today = events.filter(row => row.day === day);
@@ -88,6 +96,9 @@ export function summarise({ events, plays }: Pick<Rows, 'events' | 'plays'>, now
     active: present({ events, plays }, now),
     today: totals(today),
     yesterday: totals(before),
+    fresh: familiar(today, ['new']),
+    back: familiar(today, ['yesterday', 'week', 'longer']),
+    signed: views(today, ({ kind }) => kind === 'signed'),
     searched: views(today, ({ kind, detail }) => kind === 'opened' && detail.startsWith('search')),
     found: views(today, ({ kind }) => kind === 'found'),
     shared: views(today, ({ kind, detail }) => kind === 'click' && (detail === 'share' || detail === 'copy')),
