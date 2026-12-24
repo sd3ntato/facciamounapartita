@@ -12,6 +12,9 @@ import type { TableView } from '../scala40/table.ts';
 import type { Play as ScopaPlay } from '../scopa/moves.ts';
 import type { Game as ScopaGame } from '../scopa/state.ts';
 import type { TableView as ScopaView } from '../scopa/table.ts';
+import type { Play as TressettePlay } from '../tressette/moves.ts';
+import type { Game as TressetteGame } from '../tressette/state.ts';
+import type { TableView as TressetteView } from '../tressette/table.ts';
 import { BRISCOLA_KIND } from './briscola.ts';
 import { BURRACO_KIND } from './burraco.ts';
 import type { Env } from './env.ts';
@@ -19,6 +22,7 @@ import { WaitingRoom } from './queue.ts';
 import { SCALA40_KIND } from './scala40.ts';
 import { SCOPA_KIND } from './scopa.ts';
 import { GameTable } from './table.ts';
+import { TRESSETTE_KIND } from './tressette.ts';
 
 export class Table extends GameTable<Game, Play, TableView> {
   constructor(ctx: DurableObjectState, env: Env) {
@@ -44,6 +48,12 @@ export class BurracoTable extends GameTable<BurracoGame, BurracoPlay, BurracoVie
   }
 }
 
+export class TressetteTable extends GameTable<TressetteGame, TressettePlay, TressetteView> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env, TRESSETTE_KIND);
+  }
+}
+
 export class Queue extends WaitingRoom {
   protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
     return this.env.TABLES.getByName(code).gather(guests, size);
@@ -65,5 +75,11 @@ export class ScopaQueue extends WaitingRoom {
 export class BurracoQueue extends WaitingRoom {
   protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
     return this.env.BURRACO_TABLES.getByName(code).gather(guests, size);
+  }
+}
+
+export class TressetteQueue extends WaitingRoom {
+  protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
+    return this.env.TRESSETTE_TABLES.getByName(code).gather(guests, size);
   }
 }

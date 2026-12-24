@@ -3,6 +3,7 @@ import type { TableView as BurracoTable } from './burraco/table.ts';
 import type { Size } from './game/room.ts';
 import type { TableView as ScalaTable } from './scala40/table.ts';
 import type { TableView as ScopaTable } from './scopa/table.ts';
+import type { TableView as TressetteTable } from './tressette/table.ts';
 
 export interface SeatView {
   readonly name: string;
@@ -11,7 +12,7 @@ export interface SeatView {
   readonly covered: boolean;
 }
 
-export type AnyTable = ScalaTable | BriscolaTable | ScopaTable | BurracoTable;
+export type AnyTable = ScalaTable | BriscolaTable | ScopaTable | BurracoTable | TressetteTable;
 
 export interface View<Table> {
   readonly you: number | null;

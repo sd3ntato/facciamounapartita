@@ -1,7 +1,8 @@
 import { entry } from '../game/errors.ts';
 import { holder } from './play.ts';
 import { outcome, type Outcome } from './score.ts';
-import type { Game, Phase, Thrown } from './state.ts';
+import type { Thrown } from '../game/trick.ts';
+import type { Game, Phase } from './state.ts';
 
 export interface PlayerView {
   readonly cards: number;

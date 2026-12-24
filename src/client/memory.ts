@@ -1,4 +1,5 @@
 import { type Size, sizeOf } from '../game/room.ts';
+import { isGame } from '../game/kin.ts';
 import type { GameName } from '../game/rules.ts';
 import type { Grant } from '../protocol.ts';
 import { page } from './page.ts';
@@ -39,17 +40,18 @@ function seekingKey(code: string): string {
   return `scala40-seeking-${code}`;
 }
 
-function movedKey(code: string): string {
-  return `scala40-moved-${code}`;
+function soughtKey(code: string): string {
+  return `scala40-sought-${code}`;
 }
 
-export function moved(code: string): boolean {
-  return sessionStorage.getItem(movedKey(code)) !== null;
+export function soughtGame(code: string): GameName {
+  const sought = sessionStorage.getItem(soughtKey(code)) ?? page().game;
+  if (!isGame(sought)) throw new Error(`${sought} is not a game`);
+  return sought;
 }
 
-export function saveMoved(code: string, away: boolean): void {
-  if (away) sessionStorage.setItem(movedKey(code), 'yes');
-  else sessionStorage.removeItem(movedKey(code));
+export function saveSought(code: string, game: GameName): void {
+  sessionStorage.setItem(soughtKey(code), game);
 }
 
 export function savedSeeking(code: string): Size | null {
@@ -63,7 +65,7 @@ export function saveSeeking(code: string, size: Size): void {
 
 export function forgetSeeking(code: string): void {
   sessionStorage.removeItem(seekingKey(code));
-  saveMoved(code, false);
+  sessionStorage.removeItem(soughtKey(code));
 }
 
 export function savedName(): string | null {

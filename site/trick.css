@@ -1,0 +1,22 @@
+#trick{position:absolute;left:50%;top:50%;pointer-events:none}
+#trick .card{position:absolute;width:var(--thrown);margin:calc(var(--thrown)*var(--tall)*-.5) 0 0 calc(var(--thrown)*-.5);transition:opacity .2s}
+#trick .below{top:calc(var(--thrown)*var(--tall)*.54)}
+#trick .across{top:calc(var(--thrown)*var(--tall)*-.54)}
+#trick .left{left:calc(var(--thrown)*-1.1)}
+#trick .right{left:calc(var(--thrown)*1.1)}
+#trick .beaten{opacity:.5}
+@media (max-width:820px) and (max-height:559px),(min-width:641px) and (max-width:820px){#across{left:58%}}
+@media (max-width:820px) and (max-height:600px){
+:root{--thrown:clamp(46px,min(15vw,11vh),100px)}
+#piles{top:-6px;line-height:1.25}
+#trick{top:58%}
+}
+@media (max-height:500px) and (min-width:480px){
+:root{--thrown:clamp(46px,13.5vh,100px)}
+#trick{top:50%}
+#trick .below{top:calc(var(--thrown)*.12);left:calc(var(--thrown)*-.56)}
+#trick .across{top:calc(var(--thrown)*-.12);left:calc(var(--thrown)*.56)}
+#trick .left{left:calc(var(--thrown)*-1.68)}
+#trick .right{left:calc(var(--thrown)*1.68)}
+}
+@media (max-height:500px) and (min-width:480px) and (max-width:600px){#trick{left:64%}}

@@ -1,4 +1,4 @@
-import { KIN, TITLES } from '../game/kin.ts';
+import { kinOf, TITLES } from '../game/kin.ts';
 import type { Size } from '../game/room.ts';
 import type { GameName } from '../game/rules.ts';
 import { device } from './device.ts';
@@ -10,8 +10,8 @@ import { tell } from './visits.ts';
 
 const PAIR: Size = 2;
 
-let line: Line | null = null;
-let around = false;
+const around = new Set<GameName>();
+let lines: Line[] = [];
 let told = false;
 
 function curious(): boolean {
@@ -19,26 +19,32 @@ function curious(): boolean {
 }
 
 export function stopWatching(): void {
-  line?.close();
-  line = null;
-  around = false;
+  for (const line of lines) line.close();
+  lines = [];
+  around.clear();
+}
+
+function watch(game: GameName, size: Size, changed: () => void): Line {
+  return callQueue(game, () => ({ type: 'watch', session: savedGrant()?.session ?? null, size, device: device() }), heard => {
+    if (heard.type !== 'around' && heard.type !== 'lost') return;
+    if (heard.type === 'around' && heard.here) around.add(game);
+    else around.delete(game);
+    changed();
+  });
 }
 
 export function watchKin({ game, size }: Quest, changed: () => void): void {
   if (size !== PAIR || loyal()) return;
   told = false;
-  line = callQueue(KIN[game], () => ({ type: 'watch', session: savedGrant()?.session ?? null, size, device: device() }), heard => {
-    if (heard.type !== 'around' && heard.type !== 'lost') return;
-    around = heard.type === 'around' && heard.here;
-    changed();
-  });
+  lines = kinOf(game).map(kin => watch(kin, size, changed));
 }
 
-export function proposing(): boolean {
-  if (!around) return false;
+export function proposed(): GameName | null {
+  const [game] = around;
+  if (game === undefined) return null;
   if (!told) tell('swap', curious() ? 'shown' : 'hidden');
   told = true;
-  return curious();
+  return curious() ? game : null;
 }
 
 export function showSwap(game: GameName, shown: boolean): void {
@@ -47,11 +53,13 @@ export function showSwap(game: GameName, shown: boolean): void {
   for (const id of ['swap', 'stay']) show(id, shown);
 }
 
-export function wireSwapping(swap: () => void, stay: () => void): void {
+export function wireSwapping(swapTo: (game: GameName) => void, stay: () => void): void {
   element('swap', HTMLButtonElement).addEventListener('click', () => {
+    const game = proposed();
+    if (game === null) throw new Error('there is no other game to swap to');
     tell('swap', 'taken');
     stopWatching();
-    swap();
+    swapTo(game);
   });
   element('stay', HTMLButtonElement).addEventListener('click', () => {
     tell('swap', 'refused');
