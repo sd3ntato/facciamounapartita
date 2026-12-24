@@ -1,3 +1,4 @@
+import { atChallenge } from './challenging.ts';
 import { element, show } from './dom.ts';
 import { tableCode } from './link.ts';
 import { lastTable } from './memory.ts';
@@ -12,7 +13,8 @@ export function paint(): void {
   const table = view?.table ?? null;
   show('home', tableCode() === null);
   show('leave', tableCode() !== null);
-  show('return', tableCode() === null && lastTable() !== null);
+  const last = tableCode() === null ? lastTable() : null;
+  show('return', last !== null && !atChallenge(last));
   show('lobby', view !== null && table === null);
   show('game', table !== null);
   show('aside', table !== null);

@@ -24,7 +24,7 @@ export function seatBox(view: AnyView, table: AnyTable, index: number): HTMLLIEl
   box.classList.toggle('out', out);
   box.classList.toggle('offline', !seat.online);
   const tag = make('p', 'tag', '');
-  tag.append(make('b', '', seatStatus(view, index)), make('span', '', detail));
+  tag.append(make('b', '', seatStatus(view, index)), make('span', '', index === view.you || view.daily === null ? detail : `${detail} · sfida del giorno`));
   if (index === view.you) {
     box.append(tag);
     return box;

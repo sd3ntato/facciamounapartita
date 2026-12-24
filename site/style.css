@@ -37,7 +37,7 @@ button:disabled{color:#ccc;cursor:default}
 .page th,.page td{padding:6px 12px 6px 0;border-bottom:1px solid #eee;vertical-align:top}
 .here{padding-left:12px;border-left:2px solid #ddd;color:#666}
 #note{min-height:1.5em;overflow-wrap:anywhere;padding:0 16px 24px;text-align:center}
-#home{flex:1;width:min(340px,100%);justify-content:center;align-items:center;text-align:center}
+#home{flex:1;padding-top:52px;width:min(340px,100%);justify-content:center;align-items:center;text-align:center}
 .steps{display:flex;flex-direction:column;align-items:center;gap:10px}
 .button{display:inline-block;border:1px solid #ddd;border-radius:999px;padding:6px 16px;background:#fff;color:inherit;text-decoration:none}
 #qr{border:1px solid #ddd;border-radius:16px;padding:6px;background:#fff}
@@ -49,6 +49,11 @@ button:disabled{color:#ccc;cursor:default}
 :is(#home,#lobby) .fan>:first-child{transform:rotate(-10deg) translateY(4px)}
 :is(#home,#lobby) .fan>:last-child{transform:rotate(10deg) translateY(4px)}
 @media (min-width:641px){.hub #home{width:min(640px,100%)}#games{display:grid;grid-template-columns:1fr 1fr}#games a:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;box-sizing:border-box;width:calc(50% - 7px)}}
+#daily{display:flex;flex-direction:column;align-items:center;gap:6px;width:236px;margin-top:4px;padding-top:20px;border-top:1px solid #e6e6e6}
+#daily.loading{visibility:hidden}
+#daily h2{margin:0;font-weight:300;font-size:18px}
+#daily-score{font-size:28px;line-height:1.3}
+#challenge{min-width:112px}
 #code{position:fixed;right:14px;bottom:14px;display:flex;align-items:center;gap:6px;padding:4px 12px 4px 8px;border:1px solid #ddd;border-radius:999px;background:#fff;color:#555;text-decoration:none}
 #code svg{width:16px;height:16px;fill:currentColor}
 #lobby .back{width:64px}

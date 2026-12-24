@@ -1,6 +1,7 @@
 import type { Grant } from '../protocol.ts';
 import { wireAbsence } from './absence.ts';
 import { statsWith } from './account.ts';
+import { wireChallenge } from './challenging.ts';
 import { wire } from './controls.ts';
 import { element } from './dom.ts';
 import { wireDrag } from './drag.ts';
@@ -51,6 +52,7 @@ export function openPage(page: Page): void {
   wireAbsence();
   wireSound();
   wireHome();
+  wireChallenge();
   wireSeeking();
   wireTalk();
   wireHelp();

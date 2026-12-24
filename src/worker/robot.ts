@@ -3,11 +3,13 @@ import { automatic, type Room } from '../game/room.ts';
 import { count } from './accounts.ts';
 import { type Board, keep, show } from './board.ts';
 import { affordable } from './costs.ts';
+import { conclude } from './daily.ts';
 import { schedule } from './keeping.ts';
 
 async function finish<G, P, T>(board: Board<G, P, T>, draft: Room<G>): Promise<void> {
   const before = board.room;
   await keep(board, draft);
+  await conclude(board, before);
   show(board, null);
   await count(board, before);
 }

@@ -36,6 +36,7 @@ const CLOSERS = new Map([
 ]);
 
 function opened(detail: string): string {
+  if (detail === 'daily 2') return 'apre la sfida del giorno';
   const [mode, size] = detail.split(' ');
   return `${WITH.get(mode ?? '') ?? detail}, in ${size ?? '?'}`;
 }

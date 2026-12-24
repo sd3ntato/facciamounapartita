@@ -18,6 +18,7 @@ export interface View<Table> {
   readonly you: number | null;
   readonly size: Size;
   readonly quick: boolean;
+  readonly daily: string | null;
   readonly seats: readonly SeatView[];
   readonly table: Table | null;
 }

@@ -5,6 +5,7 @@ import type { Play as ScalaPlay } from './scala40/moves.ts';
 import type { Play as ScopaPlay } from './scopa/moves.ts';
 import type { Pointer } from './pointers.ts';
 import type { Talk } from './talk.ts';
+import type { Ranking } from './ranking.ts';
 import type { View } from './views.ts';
 
 export type Lobby =
@@ -23,6 +24,17 @@ export type Seating =
 
 export type Move<Play> = Lobby | Progress | { readonly type: 'play'; readonly play: Play };
 
+export interface Challenge {
+  readonly type: 'daily';
+  readonly name: string;
+  readonly session: string | null;
+}
+
+export interface Signature {
+  readonly type: 'sign';
+  readonly name: string;
+}
+
 export interface Cover {
   readonly type: 'cover';
 }
@@ -37,14 +49,15 @@ export interface Speech {
   readonly talk: Talk;
 }
 
-export type Command = Lobby | Progress | Seating | Cover | Speech | ScalaPlay | BriscolaPlay | ScopaPlay | BurracoPlay;
+export type Command = Lobby | Progress | Seating | Challenge | Signature | Cover | Speech | ScalaPlay | BriscolaPlay | ScopaPlay | BurracoPlay;
 
-export type Inbound<Play> = Move<Play> | Seating | Cover | Cursor | Speech;
+export type Inbound<Play> = Move<Play> | Seating | Challenge | Signature | Cover | Cursor | Speech;
 
 export type Message<Table> =
   | { readonly type: 'version'; readonly id: string }
   | { readonly type: 'seat'; readonly token: string | null }
   | { readonly type: 'view'; readonly view: View<Table> }
+  | { readonly type: 'ranking'; readonly ranking: Ranking }
   | { readonly type: 'cursor'; readonly seat: number; readonly pointer: Pointer }
   | { readonly type: 'talk'; readonly seat: number; readonly talk: Talk }
   | { readonly type: 'error'; readonly message: string };

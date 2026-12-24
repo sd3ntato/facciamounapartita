@@ -1,0 +1,31 @@
+import { addBot } from './bots.ts';
+import { start } from './command.ts';
+import { entry } from './errors.ts';
+import type { Guest } from './gathering.ts';
+import type { Daily, Room } from './room.ts';
+import type { Rules } from './rules.ts';
+import { admit } from './seats.ts';
+
+export const CHALLENGER = 0;
+const COMPUTER = 1;
+
+export interface Standing {
+  readonly own: number;
+  readonly other: number;
+  readonly margin: number;
+}
+
+export function challenged<G, P, T>(rules: Rules<G, P, T>, guest: Guest, daily: Daily): Room<G> {
+  const room: Room<G> = { size: 2, quick: false, daily, seats: [], game: null };
+  admit(room, guest.name, guest.account, false);
+  addBot(room);
+  start(rules, room);
+  return room;
+}
+
+export function standing<G, P, T>(rules: Rules<G, P, T>, game: G): Standing {
+  const scores = rules.scores(game);
+  const own = entry(scores, CHALLENGER, 'score');
+  const other = entry(scores, COMPUTER, 'score');
+  return { own, other, margin: rules.fewest ? other - own : own - other };
+}

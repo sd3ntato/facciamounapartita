@@ -23,10 +23,20 @@ function named(game: string): string {
 type Pair = readonly [string, keyof Figures];
 
 const PEOPLE: readonly Pair[] = [['visite', 'visits'], ['nuovi', 'fresh'], ['tornati da un altro giorno', 'back'], ['accessi con Google', 'signed'], ['condivisioni', 'shared']];
-const PLAYED: readonly Pair[] = [['partite iniziate', 'started'], ['partite finite', 'over'], ['cercano un avversario', 'searched'], ['lo trovano', 'found'], ['errori', 'errors']];
+const PLAYED: readonly Pair[] = [['partite iniziate', 'started'], ['partite finite', 'over'], ['tempo di gioco', 'played'], ['cercano un avversario', 'searched'], ['lo trovano', 'found'], ['errori', 'errors']];
+
+function length(seconds: number): string {
+  const minutes = Math.floor(seconds / 60);
+  if (minutes === 0) return `${String(seconds)} s`;
+  return minutes < 60 ? `${String(minutes)} min` : `${String(Math.floor(minutes / 60))} h ${String(minutes % 60).padStart(2, '0')}`;
+}
+
+function shownAs(key: keyof Figures, figures: Figures): string {
+  return key === 'played' ? length(figures.played) : String(figures[key] ?? '–');
+}
 
 function compared(title: string, pairs: readonly Pair[], { today, yesterday, ever }: Pick<Summary, 'today' | 'yesterday' | 'ever'>): string {
-  const rows = pairs.map(([label, key]) => `<tr${key === 'errors' && today.errors > 0 ? ' class="wrong"' : ''}><th>${label}</th><td>${String(today[key] ?? '–')}</td><td>${String(yesterday[key] ?? '–')}</td><td>${String(ever[key] ?? '–')}</td></tr>`);
+  const rows = pairs.map(([label, key]) => `<tr${key === 'errors' && today.errors > 0 ? ' class="wrong"' : ''}><th>${label}</th>${[today, yesterday, ever].map(figures => `<td>${shownAs(key, figures)}</td>`).join('')}</tr>`);
   return `<table><thead><tr><th>${title}</th><th>oggi</th><th>ieri</th><th>totale</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 
@@ -57,10 +67,6 @@ export function renderTrend({ span, visits, started }: Trend, zoom: number): str
 
 function listed(rows: readonly string[], empty: string): string {
   return rows.length === 0 ? `<p class="quiet">${empty}</p>` : `<ul>${rows.map(row => `<li>${row}</li>`).join('')}</ul>`;
-}
-
-function length(seconds: number): string {
-  return seconds < 60 ? `${String(seconds)} s` : `${String(Math.floor(seconds / 60))} min`;
 }
 
 function playing({ page, device, seconds, people, score }: PlayRow): string {

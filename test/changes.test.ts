@@ -7,6 +7,7 @@ import type { Game } from '../src/briscola/state.ts';
 import { type TableView, tableView } from '../src/briscola/table.ts';
 import { changes, dealt } from '../src/client/trick/changes.ts';
 import { closing } from '../src/client/closing.ts';
+import { shuffled } from '../src/game/random.ts';
 
 function step(game: Game): Game {
   const next = structuredClone(game);
@@ -20,7 +21,7 @@ function seen(game: Game): TableView {
 }
 
 test('a thrown card, then who takes and who draws, are told one step at a time', () => {
-  const start = newGame(2);
+  const start = newGame(2, shuffled);
   const led = step(start);
   assert.deepEqual(changes(seen(start), seen(led)), { thrown: led.trick, taker: null, drawn: [] });
   const full = step(led);
@@ -32,7 +33,7 @@ test('a thrown card, then who takes and who draws, are told one step at a time',
 });
 
 test('the turn sounds when it becomes mine again and the end once', () => {
-  const start = newGame(2);
+  const start = newGame(2, shuffled);
   const led = step(start);
   assert.deepEqual([closing(look, null, seen(start), 0), closing(look, seen(start), seen(led), 0), closing(look, seen(start), seen(led), 1)], [['turn'], [], ['turn']]);
   let game = start;
@@ -43,7 +44,7 @@ test('the turn sounds when it becomes mine again and the end once', () => {
 });
 
 test('cards are dealt at the start and at a rematch, not on a repaint or later on', () => {
-  const start = newGame(2);
+  const start = newGame(2, shuffled);
   const finished: TableView = { ...seen(start), phase: 'over', outcome: { points: [70, 50], winners: [0] } };
   assert.deepEqual([dealt(null, seen(start)), dealt(finished, seen(start)), dealt(seen(start), seen(start)), dealt(null, seen(step(start))), dealt(null, null)], [true, true, false, false, false]);
 });

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { shuffled } from '../src/game/random.ts';
 import { HAND, newGame, nextHand, rematch } from '../src/burraco/deal.ts';
 import { decide } from '../src/burraco/decide.ts';
 import type { Meld } from '../src/game/meld.ts';
@@ -44,13 +45,13 @@ function after(before: Game, ...moves: Play[]): Game {
 
 test('eleven cards each, two pots of eleven and one card in the pile', () => {
   for (const seats of [2, 4]) {
-    const dealt = newGame(seats, false);
+    const dealt = newGame(seats, false, shuffled);
     assert.deepEqual(dealt.players.map(({ hand }) => hand.length), Array.from({ length: seats }, () => HAND));
     assert.deepEqual(dealt.pots.map(pot => pot.length), [HAND, HAND]);
     assert.equal(dealt.pile.length, 1);
     assert.equal(new Set([...dealt.players.flatMap(({ hand }) => hand), ...dealt.pots.flat(), ...dealt.pile, ...dealt.stock]).size, DECK.length);
   }
-  assert.throws(() => newGame(3, false), /in due o in quattro/);
+  assert.throws(() => newGame(3, false, shuffled), /in due o in quattro/);
 });
 
 test('sets have one rank and at most one wild card', () => {
@@ -192,13 +193,13 @@ test('a quick game is one hand, a long one goes to 2005', () => {
   assert.deepEqual([ending(true, 0).phase, ending(true, 0).outcome?.winners], ['over', [0]]);
   assert.equal(ending(false, 0).phase, 'scored');
   assert.equal(ending(false, 1800).phase, 'over');
-  assert.deepEqual(rematch(ending(false, 1800)).sides.map(({ score }) => score), [0, 0]);
-  const next = nextHand(ending(false, 0));
-  assert.deepEqual([next.dealer, next.sides[0]?.score, nextHand(next) === next], [0, 345, true]);
+  assert.deepEqual(rematch(ending(false, 1800), shuffled).sides.map(({ score }) => score), [0, 0]);
+  const next = nextHand(ending(false, 0), shuffled);
+  assert.deepEqual([next.dealer, next.sides[0]?.score, nextHand(next, shuffled) === next], [0, 345, true]);
 });
 
 test('nobody sees the pots or the hands of the others', () => {
-  const dealt = newGame(4, true);
+  const dealt = newGame(4, true, shuffled);
   const seen = JSON.stringify(tableView(dealt, 0));
   assert.equal(seen.includes('"hand":['), true);
   assert.equal(tableView(dealt, 0).pots, 2);
@@ -208,10 +209,10 @@ test('nobody sees the pots or the hands of the others', () => {
 
 test('games between bots are made of legal moves and reach an end', () => {
   for (const seats of [2, 4]) {
-    let now = newGame(seats, false);
+    let now = newGame(seats, false, shuffled);
     let moves = 0;
     while (now.phase !== 'over') {
-      if (now.phase === 'scored') now = nextHand(now);
+      if (now.phase === 'scored') now = nextHand(now, shuffled);
       now = BURRACO_RULES.play(now, now.turn, decide(tableView(now, now.turn), now.turn, []));
       moves += 1;
       const cards = [...now.players.flatMap(({ hand }) => hand), ...now.pots.flat(), ...now.pile, ...now.stock, ...now.melds.flatMap(laid => laid.cards)];

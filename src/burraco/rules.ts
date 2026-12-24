@@ -6,6 +6,7 @@ import { newGame, nextHand, rematch } from './deal.ts';
 import { decide } from './decide.ts';
 import type { Play } from './moves.ts';
 import { perform } from './play.ts';
+import { scoresOf } from './score.ts';
 import type { Game } from './state.ts';
 import { type TableView, tableView } from './table.ts';
 
@@ -23,5 +24,7 @@ export const BURRACO_RULES: Rules<Game, Play, TableView> = {
   relinquish: game => ({ ...game, draft: [] }),
   decide,
   table: tableView,
+  scores: scoresOf,
+  fewest: false,
   tally: tallyOver<Game>(winnersOf),
 };

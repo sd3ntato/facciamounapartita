@@ -1,3 +1,4 @@
+import type { Ranking } from '../ranking.ts';
 import type { AnyTable, AnyView } from '../views.ts';
 import type { Drawn } from './drawn.ts';
 import type { Order } from './ordering.ts';
@@ -14,9 +15,10 @@ export interface Store {
   order: Order;
   arranged: number[] | null;
   notice: Notice | null;
+  ranking: Ranking | null;
 }
 
-export const store: Store = { view: null, lifted: null, drawn: null, order: 'suit', arranged: null, notice: null };
+export const store: Store = { view: null, lifted: null, drawn: null, order: 'suit', arranged: null, notice: null, ranking: null };
 
 const painters: (() => void)[] = [];
 

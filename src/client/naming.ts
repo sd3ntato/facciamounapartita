@@ -1,6 +1,6 @@
 import { NAME_RULE, validName } from '../game/naming.ts';
 import { element } from './dom.ts';
-import { saveName } from './memory.ts';
+import { savedName, saveName } from './memory.ts';
 
 const NAMELESS = 'Ospite';
 const FIELDS = ['name', 'player'];
@@ -16,7 +16,8 @@ export function chosenName(id: string): string | null {
 }
 
 export function ownName(): string {
-  const name = element('player', HTMLInputElement).value.trim();
+  const written = element('player', HTMLInputElement).value.trim();
+  const name = written === '' ? savedName() ?? '' : written;
   return validName(name) ? name : NAMELESS;
 }
 

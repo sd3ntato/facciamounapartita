@@ -4,6 +4,7 @@ import { view } from '../game/view.ts';
 import type { Pointer } from '../pointers.ts';
 import { CLOSED_FOR_ROOM } from '../protocol.ts';
 import { PING, PONG } from '../queueing.ts';
+import type { Ranking } from '../ranking.ts';
 import type { Talk } from '../talk.ts';
 import { accept, addressOf, crowded, live, seatOf, send } from './wire.ts';
 
@@ -46,6 +47,10 @@ export class Sockets {
     const open = live(this.ctx, leaving);
     const online = new Set(open.map(socket => seatOf(socket, room)).filter(seat => seat !== null));
     for (const socket of open) send(socket, { type: 'view', view: view(rules, room, seatOf(socket, room), online) });
+  }
+
+  announce(ranking: Ranking): void {
+    for (const socket of live(this.ctx, null)) send(socket, { type: 'ranking', ranking });
   }
 
   relay(from: WebSocket, pointer: Pointer, room: Room<unknown>): void {
