@@ -12,6 +12,8 @@ const CLICKS = new Map([
   ['to-facebook', 'condivide il gioco su Facebook'],
   ['to-copy', 'copia il risultato'],
   ['to-picture', 'salva l’immagine del risultato'],
+  ['solitaire-begun', 'comincia un solitario'],
+  ['solitaire-won', 'vince il solitario'],
   ['unseek', 'smette di cercare'],
 ]);
 const WITH = new Map([

@@ -30,7 +30,7 @@ export interface Challenge {
   readonly finish: Finish | null;
 }
 
-function whole(value: unknown): number {
+export function whole(value: unknown): number {
   if (typeof value !== 'number' || !Number.isInteger(value)) throw new Error('a score is malformed');
   return value;
 }

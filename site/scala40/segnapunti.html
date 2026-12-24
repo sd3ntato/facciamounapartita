@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Segnapunti Scala 40 online, gratis e da stampare</title>
+<meta name="description" content="Segnapunti per la Scala 40, da 2 a 6 giocatori: metti i punti di ogni mano, fa le somme e dice chi è fuori a 101 o 201. Con il rientro e il foglio da stampare.">
+<link rel="canonical" href="https://facciamounapartita.it/scala40/segnapunti">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:site_name" content="Facciamo una partita">
+<meta property="og:title" content="Segnapunti Scala 40">
+<meta property="og:description" content="Somma i punti di ogni mano, con il foglio da stampare.">
+<meta property="og:image" content="https://facciamounapartita.it/previews/scala40.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Carte da gioco a ventaglio e la scritta scala 40">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/favicon.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/icons/touch.png">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/scorekeeper.css">
+</head>
+<body>
+<a id="others" class="small" href="/">← altri giochi</a>
+<main id="scorekeeper">
+<h1>segnapunti scala 40</h1>
+<section id="options">
+<p class="choice"><span>si esce a</span><button id="limit-101" type="button" aria-pressed="true">101</button><button id="limit-201" type="button" aria-pressed="false">201</button></p>
+<p id="seating" class="step"><span>giocatori</span><button id="players-less" type="button" aria-label="un giocatore in meno">−</button><output id="players">4</output><button id="players-more" type="button" aria-label="un giocatore in più">+</button></p>
+</section>
+<p id="won" role="status" hidden></p>
+<section id="draft">
+<div class="player titles"><span></span><span>totale</span><span id="current">mano 1</span></div>
+<div id="player-0" class="player"><input id="name-0" placeholder="giocatore 1" maxlength="12" autocomplete="off" aria-label="nome del giocatore 1"><output id="total-0" aria-label="totale del giocatore 1">0</output><span><input id="points-0" class="points" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="0" aria-label="punti della mano, giocatore 1"><button id="back-0" class="link" type="button" hidden>rientra</button></span></div>
+<div id="player-1" class="player"><input id="name-1" placeholder="giocatore 2" maxlength="12" autocomplete="off" aria-label="nome del giocatore 2"><output id="total-1" aria-label="totale del giocatore 2">0</output><span><input id="points-1" class="points" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="0" aria-label="punti della mano, giocatore 2"><button id="back-1" class="link" type="button" hidden>rientra</button></span></div>
+<div id="player-2" class="player"><input id="name-2" placeholder="giocatore 3" maxlength="12" autocomplete="off" aria-label="nome del giocatore 3"><output id="total-2" aria-label="totale del giocatore 3">0</output><span><input id="points-2" class="points" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="0" aria-label="punti della mano, giocatore 3"><button id="back-2" class="link" type="button" hidden>rientra</button></span></div>
+<div id="player-3" class="player"><input id="name-3" placeholder="giocatore 4" maxlength="12" autocomplete="off" aria-label="nome del giocatore 4"><output id="total-3" aria-label="totale del giocatore 4">0</output><span><input id="points-3" class="points" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="0" aria-label="punti della mano, giocatore 4"><button id="back-3" class="link" type="button" hidden>rientra</button></span></div>
+<div id="player-4" class="player" hidden><input id="name-4" placeholder="giocatore 5" maxlength="12" autocomplete="off" aria-label="nome del giocatore 5"><output id="total-4" aria-label="totale del giocatore 5">0</output><span><input id="points-4" class="points" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="0" aria-label="punti della mano, giocatore 5"><button id="back-4" class="link" type="button" hidden>rientra</button></span></div>
+<div id="player-5" class="player" hidden><input id="name-5" placeholder="giocatore 6" maxlength="12" autocomplete="off" aria-label="nome del giocatore 6"><output id="total-5" aria-label="totale del giocatore 6">0</output><span><input id="points-5" class="points" inputmode="numeric" maxlength="3" autocomplete="off" placeholder="0" aria-label="punti della mano, giocatore 6"><button id="back-5" class="link" type="button" hidden>rientra</button></span></div>
+</section>
+<button id="add" type="button" disabled>segna la mano</button>
+<section id="rounds" class="grid many"></section>
+<p id="tools"><button id="print" class="link" type="button">stampa un foglio vuoto</button><button id="restart" class="link" type="button" hidden>nuova partita</button><span id="sure" hidden>cancellare i punti? <button id="erase" class="link" type="button">sì</button></span></p>
+<p id="play"><a href="/scala40">gioca a scala 40 online</a> · <a href="/scala40/regole">regole</a> · <a href="/burraco/segnapunti">segnapunti burraco</a></p>
+</main>
+<section id="paper">
+<h2>segnapunti scala 40</h2>
+<table>
+<thead><tr><th>nome</th><th></th><th></th><th></th><th></th><th></th><th></th></tr></thead>
+<tbody>
+<tr><td>mano 1</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>mano 2</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>mano 3</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>mano 4</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>mano 5</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>mano 6</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>mano 7</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>mano 8</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>mano 9</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>mano 10</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>mano 11</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>mano 12</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>mano 13</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>mano 14</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>mano 15</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>mano 16</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>mano 17</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>mano 18</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>mano 19</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>mano 20</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>mano 21</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>mano 22</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>mano 23</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><td>mano 24</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr class="last"><td>totale</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+</tbody>
+</table>
+<p>jolly 25 · asso 11 · K, Q, J: 10 · dal 2 al 10: il loro numero · chi chiude: 0</p>
+<p>facciamounapartita.it</p>
+</section>
+<script type="module" src="/scala40-scorekeeper.js"></script>
+</body>
+</html>

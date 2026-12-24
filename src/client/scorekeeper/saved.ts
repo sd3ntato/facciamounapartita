@@ -1,7 +1,7 @@
 import type { Round, Sheet, Tally } from '../../burraco/reckoning.ts';
-import { count } from '../shapes.ts';
-
-const KEY = 'burraco-scorekeeper';
+import type { Loss, Sheet as LossSheet } from '../../scala40/reckoning.ts';
+import { FEWEST, LIMITS, MOST } from '../../scala40/reckoning.ts';
+import { count, whole } from '../shapes.ts';
 
 function flag(value: unknown): boolean {
   if (typeof value !== 'boolean') throw new Error('a saved choice is malformed');
@@ -13,9 +13,15 @@ function name(value: unknown): string {
   return value;
 }
 
+function list<T>(value: unknown, read: (item: unknown) => T): T[] {
+  if (!Array.isArray(value)) throw new Error('a saved list is malformed');
+  return value.map(read);
+}
+
 function pair<T>(value: unknown, read: (item: unknown) => T): [T, T] {
-  if (!Array.isArray(value) || value.length !== 2) throw new Error('a saved pair is malformed');
-  return [read(value[0]), read(value[1])];
+  const [first, second, ...others] = list(value, read);
+  if (first === undefined || second === undefined || others.length > 0) throw new Error('a saved pair is malformed');
+  return [first, second];
 }
 
 function tally(value: unknown): Tally {
@@ -27,23 +33,23 @@ function round(value: unknown): Round {
   return pair(value, tally);
 }
 
-function rounds(value: unknown): Round[] {
-  if (!Array.isArray(value)) throw new Error('the saved rounds are malformed');
-  return value.map(round);
-}
-
-export function savedSheet(): Sheet | null {
-  const text = localStorage.getItem(KEY);
-  if (text === null) return null;
-  const value: unknown = JSON.parse(text);
+export function burracoSheet(value: unknown): Sheet {
   if (typeof value !== 'object' || value === null || !('names' in value) || !('rounds' in value) || !('later' in value) || !('draft' in value)) throw new Error('the saved sheet is malformed');
-  return { names: pair(value.names, name), rounds: rounds(value.rounds), later: rounds(value.later), draft: round(value.draft) };
+  return { names: pair(value.names, name), rounds: list(value.rounds, round), later: list(value.later, round), draft: round(value.draft) };
 }
 
-export function onSheetSaved(changed: () => void): void {
-  addEventListener('storage', ({ key }) => { if (key === KEY || key === null) changed(); });
-}
-
-export function saveSheet(sheet: Sheet): void {
-  localStorage.setItem(KEY, JSON.stringify(sheet));
+export function scala40Sheet(value: unknown): LossSheet {
+  if (typeof value !== 'object' || value === null || !('names' in value) || !('limit' in value) || !('rounds' in value) || !('later' in value) || !('draft' in value)) throw new Error('the saved sheet is malformed');
+  const names = list(value.names, name);
+  const limit = LIMITS.find(known => known === value.limit);
+  if (names.length < FEWEST || names.length > MOST || limit === undefined) throw new Error('the saved players are malformed');
+  const loss = (item: unknown): Loss => {
+    if (typeof item !== 'object' || item === null || !('points' in item) || !('back' in item)) throw new Error('a saved hand is malformed');
+    const points = list(item.points, whole);
+    if (points.length !== names.length) throw new Error('a saved hand misses a player');
+    const back = item.back === null ? null : count(item.back);
+    if (back !== null && back >= names.length) throw new Error('a saved return misses its player');
+    return { points, back };
+  };
+  return { names, limit, rounds: list(value.rounds, loss), later: list(value.later, loss), draft: loss(value.draft) };
 }

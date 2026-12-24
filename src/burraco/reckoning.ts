@@ -1,3 +1,4 @@
+import type { Ledger } from '../game/ledger.ts';
 import { leadersOf } from '../game/pairing.ts';
 import { CLEAN, CLOSING, DIRTY, POTLESS, TARGET } from './score.ts';
 
@@ -15,18 +16,15 @@ export interface Tally {
 
 export type Round = readonly [Tally, Tally];
 
-export interface Sheet {
+export interface Sheet extends Ledger<Round> {
   readonly names: [string, string];
-  readonly rounds: Round[];
-  readonly later: Round[];
-  draft: Round;
 }
 
 function blankTally(): Tally {
   return { clean: 0, half: 0, dirty: 0, laid: 0, held: 0, closed: false, potless: false };
 }
 
-function blankRound(): Round {
+export function blankRound(): Round {
   return [blankTally(), blankTally()];
 }
 
@@ -49,24 +47,4 @@ export function totalsOf(rounds: readonly Round[]): number[] {
 export function winnerOf(rounds: readonly Round[]): number | null {
   const totals = totalsOf(rounds);
   return Math.max(...totals) >= TARGET ? leadersOf(totals)[0] ?? null : null;
-}
-
-export function isStarted({ rounds, later }: Sheet): boolean {
-  return rounds.length > 0 || later.length > 0;
-}
-
-export function isDropped({ later, draft }: Sheet): boolean {
-  return later.length > 0 && isBlank(draft);
-}
-
-export function record(sheet: Sheet): void {
-  if (!isDropped(sheet)) sheet.rounds.push(sheet.draft);
-  sheet.draft = sheet.later.pop() ?? blankRound();
-}
-
-export function reopen(sheet: Sheet): void {
-  const last = sheet.rounds.pop();
-  if (last === undefined) throw new Error('there is no round to correct');
-  sheet.later.push(sheet.draft);
-  sheet.draft = last;
 }
