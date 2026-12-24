@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { blankSheet, isBlank, record, reopen, type Round, type Tally, totalsOf, winnerOf, worth } from '../src/burraco/reckoning.ts';
+import { blankRound, blankSheet, isBlank, type Round, type Tally, totalsOf, winnerOf, worth } from '../src/burraco/reckoning.ts';
+import { record, reopen } from '../src/game/ledger.ts';
+import { blankSheet as emptySheet, canReturn, giveBack, isBlank as isEmpty, reopen as correct, standingOf } from '../src/scala40/reckoning.ts';
+import { primieraOf } from '../src/scopa/score.ts';
 
 const NOTHING: Tally = { clean: 0, half: 0, dirty: 0, laid: 0, held: 0, closed: false, potless: false };
 
@@ -25,7 +28,7 @@ test('correcting older rounds keeps the ones written after them', () => {
   const sheet = blankSheet(['', '']);
   for (const points of [100, 200]) {
     sheet.draft = worthy(points, 0);
-    record(sheet);
+    record(sheet, isBlank, blankRound);
   }
   sheet.draft = worthy(300, 0);
   reopen(sheet);
@@ -33,10 +36,10 @@ test('correcting older rounds keeps the ones written after them', () => {
   assert.equal(worth(sheet.draft[0]), 100);
   sheet.draft[0].laid = 150;
   for (const expected of [200, 300]) {
-    record(sheet);
+    record(sheet, isBlank, blankRound);
     assert.equal(worth(sheet.draft[0]), expected);
   }
-  record(sheet);
+  record(sheet, isBlank, blankRound);
   assert.deepEqual(totalsOf(sheet.rounds), [650, 0]);
   assert.equal(isBlank(sheet.draft), true);
   assert.throws(() => { reopen(blankSheet(['', ''])); });
@@ -46,13 +49,49 @@ test('an older round emptied while correcting is dropped, and the later ones com
   const sheet = blankSheet(['', '']);
   for (const points of [100, 200, 300]) {
     sheet.draft = worthy(points, 0);
-    record(sheet);
+    record(sheet, isBlank, blankRound);
   }
   reopen(sheet);
   reopen(sheet);
   sheet.draft[0].laid = 0;
-  record(sheet);
+  record(sheet, isBlank, blankRound);
   assert.equal(worth(sheet.draft[0]), 300);
-  record(sheet);
+  record(sheet, isBlank, blankRound);
   assert.deepEqual(totalsOf(sheet.rounds), [400, 0]);
+});
+
+function played(...losses: number[][]): ReturnType<typeof emptySheet> {
+  const sheet = emptySheet(losses[0]?.length ?? 0, 101);
+  for (const points of losses) {
+    sheet.draft = { points, back: false };
+    record(sheet, isEmpty, () => ({ points: points.map(() => 0), back: false }));
+  }
+  return sheet;
+}
+
+test('in Scala 40 who reaches the limit is out, and the last one in wins', () => {
+  assert.deepEqual(standingOf(played([0, 60, 30], [20, 0, 71])), { totals: [20, 60, 101], out: [false, false, true], winners: [] });
+  assert.deepEqual(standingOf(played([0, 60, 30], [20, 41, 71])).winners, [0]);
+  assert.deepEqual(standingOf(played([120, 110])).winners, [1]);
+  assert.deepEqual(standingOf(emptySheet(4, 101)).winners, []);
+});
+
+test('who is out comes back at the highest score still in, and correcting undoes it', () => {
+  const sheet = played([0, 40, 87], [101, 0, 0]);
+  assert.equal(canReturn(sheet, 0), true);
+  assert.equal(canReturn(sheet, 1), false);
+  giveBack(sheet, 0);
+  assert.deepEqual(standingOf(sheet).totals, [87, 40, 87]);
+  correct(sheet);
+  assert.deepEqual(standingOf(sheet).totals, [101, 40, 87]);
+  assert.equal(sheet.later.length, 0);
+  correct(sheet);
+  assert.deepEqual(sheet.draft.points, [101, 0, 0]);
+  assert.equal(canReturn(played([0, 101]), 1), false);
+});
+
+test('a primiera needs a card for each suit', () => {
+  assert.equal(primieraOf([7, 7, 6, 1]), 76);
+  assert.equal(primieraOf([10, 8, 9, 2]), 42);
+  assert.equal(primieraOf([7, 7, 7, null]), null);
 });

@@ -9,8 +9,16 @@ const SUITS = 4;
 const PRIME = new Map([[7, 21], [6, 18], [1, 16], [5, 15], [4, 14], [3, 13], [2, 12]]);
 const FIGURE = 10;
 
+function primeOf(rank: number): number {
+  return PRIME.get(rank) ?? FIGURE;
+}
+
 export function prime(id: number): number {
-  return PRIME.get(card(id).rank) ?? FIGURE;
+  return primeOf(card(id).rank);
+}
+
+export function primieraOf(best: readonly (number | null)[]): number | null {
+  return best.reduce<number | null>((total, rank) => (total === null || rank === null ? null : total + primeOf(rank)), 0);
 }
 
 function primiera(won: readonly number[]): number | null {
