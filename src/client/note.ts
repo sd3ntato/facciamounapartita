@@ -1,3 +1,4 @@
+import type { GameName } from '../game/rules.ts';
 import type { AnyView } from '../views.ts';
 import { element } from './dom.ts';
 import { tableCode } from './link.ts';
@@ -5,8 +6,10 @@ import { listed } from './listing.ts';
 import { page } from './page.ts';
 import { store } from './store.ts';
 
+const EVEN: readonly GameName[] = ['burraco', 'tressette'];
+
 export function startable(view: AnyView): boolean {
-  return view.seats.length >= 2 && (page().game !== 'burraco' || view.seats.length % 2 === 0);
+  return view.seats.length >= 2 && (!EVEN.includes(page().game) || view.seats.length % 2 === 0);
 }
 
 function missing(view: AnyView): string {

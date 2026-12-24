@@ -46,7 +46,9 @@
       { "name": "SCOPA_TABLES", "class_name": "ScopaTable" },
       { "name": "SCOPA_QUEUE", "class_name": "ScopaQueue" },
       { "name": "BURRACO_TABLES", "class_name": "BurracoTable" },
-      { "name": "BURRACO_QUEUE", "class_name": "BurracoQueue" }
+      { "name": "BURRACO_QUEUE", "class_name": "BurracoQueue" },
+      { "name": "TRESSETTE_TABLES", "class_name": "TressetteTable" },
+      { "name": "TRESSETTE_QUEUE", "class_name": "TressetteQueue" }
     ]
   },
   "migrations": [
@@ -54,7 +56,8 @@
     { "tag": "v2", "new_sqlite_classes": ["Queue"] },
     { "tag": "v3", "new_sqlite_classes": ["BriscolaTable", "BriscolaQueue"] },
     { "tag": "v4", "new_sqlite_classes": ["ScopaTable", "ScopaQueue"] },
-    { "tag": "v5", "new_sqlite_classes": ["BurracoTable", "BurracoQueue"] }
+    { "tag": "v5", "new_sqlite_classes": ["BurracoTable", "BurracoQueue"] },
+    { "tag": "v6", "new_sqlite_classes": ["TressetteTable", "TressetteQueue"] }
   ],
   "d1_databases": [
     {

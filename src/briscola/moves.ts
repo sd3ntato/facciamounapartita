@@ -1,4 +1,1 @@
-export interface Play {
-  readonly type: 'throw';
-  readonly card: number;
-}
+export type { Throw as Play } from '../game/trick.ts';

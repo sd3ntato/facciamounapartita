@@ -4,7 +4,7 @@ import type { GameName } from '../game/rules.ts';
 import { DEVICES } from '../visiting.ts';
 import { oneOf, record } from './fields.ts';
 
-const GAMES: readonly GameName[] = ['scala40', 'briscola', 'scopa', 'burraco'];
+const GAMES: readonly GameName[] = ['scala40', 'briscola', 'scopa', 'burraco', 'tressette'];
 const WRITTEN = /^[^\p{Cc}]*$/u;
 
 export function opinion(value: unknown): Feedback {

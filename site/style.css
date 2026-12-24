@@ -48,7 +48,7 @@ button:disabled{color:#ccc;cursor:default}
 :is(#home,#lobby) .fan>*{width:64px;height:auto;margin:0 -7px;border-radius:4px;box-shadow:0 1px 5px rgb(0 0 0/.18)}
 :is(#home,#lobby) .fan>:first-child{transform:rotate(-10deg) translateY(4px)}
 :is(#home,#lobby) .fan>:last-child{transform:rotate(10deg) translateY(4px)}
-@media (min-width:641px){.hub #home{width:min(640px,100%)}#games{display:grid;grid-template-columns:1fr 1fr}}
+@media (min-width:641px){.hub #home{width:min(640px,100%)}#games{display:grid;grid-template-columns:1fr 1fr}#games a:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;box-sizing:border-box;width:calc(50% - 7px)}}
 #code{position:fixed;right:14px;bottom:14px;display:flex;align-items:center;gap:6px;padding:4px 12px 4px 8px;border:1px solid #ddd;border-radius:999px;background:#fff;color:#555;text-decoration:none}
 #code svg{width:16px;height:16px;fill:currentColor}
 #lobby .back{width:64px}

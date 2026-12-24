@@ -1,4 +1,4 @@
-import { KIN, TITLES } from '../game/kin.ts';
+import { TITLES } from '../game/kin.ts';
 import { token } from '../game/random.ts';
 import type { Size } from '../game/room.ts';
 import type { GameName } from '../game/rules.ts';
@@ -7,14 +7,14 @@ import { element, make, show } from './dom.ts';
 import { enterTable } from './entering.ts';
 import { tableCode } from './link.ts';
 import { listed } from './listing.ts';
-import { forgetSeeking, moved, savedName, savedSeeking, saveMoved, saveSeeking } from './memory.ts';
+import { forgetSeeking, savedName, savedSeeking, saveSeeking, saveSought, soughtGame } from './memory.ts';
 import { still } from './motion.ts';
 import { offset } from './offset.ts';
 import { page } from './page.ts';
 import { savePlan } from './plan.ts';
 import { acceptOffer, described, type News, type Quest, search, searching, stopSearching, wanting } from './searching.ts';
 import { sound } from './sounds.ts';
-import { proposing, showSwap, stopWatching, watchKin, wireSwapping } from './swapping.ts';
+import { proposed, showSwap, stopWatching, watchKin, wireSwapping } from './swapping.ts';
 import { callBack } from './title.ts';
 import { tell } from './visits.ts';
 
@@ -81,9 +81,10 @@ function render(news: News, game: GameName): void {
   const failed = news.type === 'error';
   const text = described(news, game);
   element('seek', HTMLElement).classList.toggle('offered', offered);
-  const choosing = news.type === 'waiting' && proposing();
+  const kin = news.type === 'waiting' ? proposed() : null;
+  const choosing = kin !== null;
   show('spinner', !failed);
-  say(choosing ? `c’è qualcuno a ${TITLES[KIN[game]]}` : text);
+  say(kin === null ? text : `c’è qualcuno a ${TITLES[kin]}`);
   showSwap(game, choosing);
   show('unseek', !choosing);
   element('unseek', HTMLButtonElement).textContent = offered ? 'resto qui' : failed ? 'chiudi' : 'smetti';
@@ -125,11 +126,10 @@ function seekAround(asked: Quest): void {
   watchKin(asked, refresh);
 }
 
-function swap(): void {
+function swapTo(game: GameName): void {
   const code = tableCode();
   if (quest === null || code === null) throw new Error('nobody is looking for a game to swap');
-  const game = KIN[quest.game];
-  saveMoved(code, game !== page().game);
+  saveSought(code, game);
   stopSearching();
   render({ type: 'waiting' }, game);
   seekAround({ ...quest, game });
@@ -170,7 +170,7 @@ export function keepSeeking(code: string): void {
   if (size === null) return;
   const name = savedName();
   if (name === null) throw new Error('a player without a name is looking for a game');
-  const game = moved(code) ? KIN[page().game] : page().game;
+  const game = soughtGame(code);
   element('seek', HTMLElement).classList.add('docked');
   render({ type: 'waiting' }, game);
   tell('seeking', 'start');
@@ -179,7 +179,7 @@ export function keepSeeking(code: string): void {
 
 export function wireSeeking(): void {
   wireAttention();
-  wireSwapping(swap, refresh);
+  wireSwapping(swapTo, refresh);
   addEventListener('pageshow', leaveNothingBehind);
   element('accept', HTMLButtonElement).addEventListener('click', acceptOffer);
   element('unseek', HTMLButtonElement).addEventListener('click', stopSeeking);

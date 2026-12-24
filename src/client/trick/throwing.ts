@@ -1,9 +1,8 @@
-import type { TableView } from '../../briscola/table.ts';
 import { send } from '../channel.ts';
 import { FLIGHT, launch } from '../motion.ts';
 import { sound } from '../sounds.ts';
 import { changed, mine, shownTable } from '../store.ts';
-import { tableOf } from '../tables.ts';
+import { type TrickTable, trickTable } from './tables.ts';
 
 let pending: number | null = null;
 
@@ -15,14 +14,14 @@ export function takeBack(): void {
   pending = null;
 }
 
-export function keepThrown(table: TableView | null, you: number | null): void {
+export function keepThrown(table: TrickTable | null, you: number | null): void {
   const waiting = pending !== null && table?.phase === 'play' && table.turn === you && table.hand?.includes(pending) === true;
   if (!waiting) takeBack();
 }
 
 export function canThrow(): boolean {
   const table = shownTable();
-  return table !== null && tableOf('briscola', table).phase === 'play' && mine() && pending === null;
+  return table !== null && trickTable(table).phase === 'play' && mine() && pending === null;
 }
 
 export function throwCard(id: number, from: DOMRect): void {
