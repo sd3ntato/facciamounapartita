@@ -51,8 +51,16 @@ export function winnerOf(rounds: readonly Round[]): number | null {
   return Math.max(...totals) >= TARGET ? leadersOf(totals)[0] ?? null : null;
 }
 
+export function isStarted({ rounds, later }: Sheet): boolean {
+  return rounds.length > 0 || later.length > 0;
+}
+
+export function isDropped({ later, draft }: Sheet): boolean {
+  return later.length > 0 && isBlank(draft);
+}
+
 export function record(sheet: Sheet): void {
-  sheet.rounds.push(sheet.draft);
+  if (!isDropped(sheet)) sheet.rounds.push(sheet.draft);
   sheet.draft = sheet.later.pop() ?? blankRound();
 }
 

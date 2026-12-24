@@ -40,6 +40,10 @@ export function savedSheet(): Sheet | null {
   return { names: pair(value.names, name), rounds: rounds(value.rounds), later: rounds(value.later), draft: round(value.draft) };
 }
 
+export function onSheetSaved(changed: () => void): void {
+  addEventListener('storage', ({ key }) => { if (key === KEY || key === null) changed(); });
+}
+
 export function saveSheet(sheet: Sheet): void {
   localStorage.setItem(KEY, JSON.stringify(sheet));
 }

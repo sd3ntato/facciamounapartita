@@ -41,3 +41,18 @@ test('correcting older rounds keeps the ones written after them', () => {
   assert.equal(isBlank(sheet.draft), true);
   assert.throws(() => { reopen(blankSheet(['', ''])); });
 });
+
+test('an older round emptied while correcting is dropped, and the later ones come back', () => {
+  const sheet = blankSheet(['', '']);
+  for (const points of [100, 200, 300]) {
+    sheet.draft = worthy(points, 0);
+    record(sheet);
+  }
+  reopen(sheet);
+  reopen(sheet);
+  sheet.draft[0].laid = 0;
+  record(sheet);
+  assert.equal(worth(sheet.draft[0]), 300);
+  record(sheet);
+  assert.deepEqual(totalsOf(sheet.rounds), [400, 0]);
+});
