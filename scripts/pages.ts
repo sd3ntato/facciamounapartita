@@ -12,7 +12,6 @@ interface GamePage {
   readonly styles: readonly string[];
   readonly paired: boolean;
   readonly full: string | null;
-  readonly counts: 'list' | 'table';
   readonly table: string;
   readonly guide: readonly string[];
 }
@@ -20,7 +19,6 @@ interface GamePage {
 const TEMPLATE = new URL('game.html', import.meta.url);
 const SHARED_STYLES = ['style.css', 'table.css', 'cards.css', 'phone.css', 'seek.css', 'aside.css', 'talk.css'];
 const DECKS = { french: { folder: 'cards', size: 'width="180" height="262"' }, neapolitan: { folder: 'napoletane', size: 'width="300" height="484"' } } as const;
-const COUNTS = { list: '<ol id="scores"></ol>', table: '<table id="counts"></table>' } as const;
 
 const PAGES: Readonly<Record<GameName, GamePage>> = {
   scala40: {
@@ -33,7 +31,6 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     styles: ['laid.css'],
     paired: false,
     full: null,
-    counts: 'list',
     guide: [
       'pesca dal mazzo, oppure prendi la carta in cima al pozzo: quella va usata subito',
       'trascina le carte sul tavolo per fare scale dello stesso seme o tris: si calano quando scarti, e toccandole tornano in mano',
@@ -53,7 +50,6 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     styles: ['laid.css', 'burraco.css'],
     paired: true,
     full: '2005 punti',
-    counts: 'table',
     guide: [
       'pesca dal mazzo, oppure prendi tutti gli scarti',
       'trascina le carte sul tavolo per fare scale dello stesso seme o gruppi uguali: si calano quando scarti, e toccandole tornano in mano',
@@ -74,7 +70,6 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     styles: ['neapolitan.css', 'trick.css', 'briscola.css'],
     paired: true,
     full: null,
-    counts: 'list',
     guide: [
       'tocca una carta per giocarla: puoi giocare quella che vuoi',
       'la briscola batte tutto, altrimenti vince la più alta del seme giocato per primo',
@@ -94,7 +89,6 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     styles: ['neapolitan.css', 'scopa.css'],
     paired: true,
     full: null,
-    counts: 'table',
     guide: [
       'tocca una carta per giocarla: prende quella uguale, o più carte che sommate fanno il suo valore',
       'fante 8, cavallo 9, re 10',
@@ -116,7 +110,6 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     styles: ['neapolitan.css', 'trick.css', 'tressette.css'],
     paired: true,
     full: '21 punti',
-    counts: 'table',
     guide: [
       'tocca una carta per giocarla: se hai il seme giocato per primo devi rispondere, e prende la più alta di quel seme',
       'l’ordine è 3, 2, asso, re, cavallo, fante, poi 7, 6, 5, 4',
@@ -150,7 +143,6 @@ function parts(game: GameName, page: GamePage): Readonly<Record<string, string>>
     team: `${page.paired ? '<p id="pairs" class="quiet"></p>\n' : ''}${page.full === null ? '' : '<p id="length" class="quiet"></p>\n'}`,
     table: page.table,
     guide: page.guide.map(line => `<li>${line}</li>`).join(''),
-    counts: COUNTS[page.counts],
     won: page.deck === 'neapolitan' ? '\n<div id="own-won" aria-hidden="true"></div>' : '',
   };
 }

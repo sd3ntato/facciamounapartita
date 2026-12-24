@@ -14,7 +14,7 @@ export function clock(at: number): string {
   return CLOCK.format(at);
 }
 
-export function minuteOf(at: number): number {
+function minuteOf(at: number): number {
   const [hours, minutes] = clock(at).split(':').map(Number);
   if (hours === undefined || minutes === undefined) throw new Error('the clock has no minutes');
   return hours * 60 + minutes;

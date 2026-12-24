@@ -1,29 +1,35 @@
+import { entry } from '../../game/errors.ts';
 import { LIMIT } from '../../scala40/score.ts';
 import type { TableView } from '../../scala40/table.ts';
 import type { View } from '../../views.ts';
-import { element, make, show } from '../dom.ts';
-import { renderEnding } from '../ending.ts';
+import { type Headline, listRow, ownFirst, renderEnding, renderRows, row, showOutcome } from '../ending.ts';
 import { seatName } from '../seat.ts';
-import { victory } from '../sides.ts';
+import { closedBy, victory } from '../sides.ts';
 
-function headline(view: View<TableView>, table: TableView): string {
-  if (table.phase === 'over') return table.winner === null ? 'nessuno è rimasto in gioco' : victory(view, [table.winner]);
+function headline(view: View<TableView>, table: TableView): Headline {
+  if (table.phase === 'over') return { title: table.winner === null ? 'nessuno è rimasto in gioco' : victory(view, { winners: [table.winner], points: null }), detail: '' };
   const closer = table.outcome?.closer ?? null;
   const unclosed = table.stock === 0 ? 'il mazzo è finito' : 'nessuno può più chiudere';
-  return `${closer === null ? unclosed : `${seatName(view, closer)} ha chiuso`} · a ${String(LIMIT)} si è fuori`;
+  return { title: closer === null ? unclosed : closedBy(view, closer), detail: `a ${String(LIMIT)} si è fuori` };
+}
+
+function rows(view: View<TableView>, { players }: TableView, penalties: readonly number[]): HTMLTableRowElement[] {
+  const seats = ownFirst(players.map((_, seat) => seat), seat => seat === view.you);
+  const names = seats.map(seat => seatName(view, seat));
+  const lost = seats.map(seat => `+${String(entry(penalties, seat, 'penalty'))}`);
+  const totals = seats.map(seat => {
+    const { score, out } = entry(players, seat, 'player');
+    return `${String(score)}${out ? ' · fuori' : ''}`;
+  });
+  if (seats.length === 2) return [row('', names), row('mano', lost), row('totale', totals)];
+  return [listRow('', ['mano', 'totale']), ...names.map((name, index) => listRow(name, [entry(lost, index, 'penalty'), entry(totals, index, 'total')]))];
 }
 
 export function renderOutcome(view: View<TableView>, table: TableView): void {
-  const finished = table.phase === 'scored' || table.phase === 'over';
-  show('outcome', finished && table.outcome !== null);
-  if (!finished || table.outcome === null) return;
-  const { penalties } = table.outcome;
-  element('scores', HTMLOListElement).replaceChildren(...table.players.map((held, index) => {
-    const lost = penalties[index];
-    if (lost === undefined) throw new Error(`seat ${String(index)} has no penalty`);
-    const item = make('li', '', seatName(view, index));
-    item.append(make('span', '', `+${String(lost)} · totale ${String(held.score)}${held.out ? ' · fuori' : ''}`));
-    return item;
-  }));
-  renderEnding(view, headline(view, table), table.phase === 'over', table.ready);
+  const { outcome, phase, winner, ready } = table;
+  const finished = (phase === 'scored' || phase === 'over') && outcome !== null;
+  showOutcome(finished);
+  if (!finished) return;
+  renderRows(rows(view, table, outcome.penalties), view.seats.length === 2 ? 'facing' : 'listed');
+  renderEnding(view, headline(view, table), phase === 'over' ? { winners: winner === null ? [] : [winner], points: null } : null, ready);
 }
