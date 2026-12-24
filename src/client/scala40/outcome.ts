@@ -4,13 +4,13 @@ import type { TableView } from '../../scala40/table.ts';
 import type { View } from '../../views.ts';
 import { type Headline, listRow, ownFirst, renderEnding, renderRows, row, showOutcome } from '../ending.ts';
 import { seatName } from '../seat.ts';
-import { victory } from '../sides.ts';
+import { closedBy, victory } from '../sides.ts';
 
 function headline(view: View<TableView>, table: TableView): Headline {
-  if (table.phase === 'over') return { title: table.winner === null ? 'nessuno è rimasto in gioco' : victory(view, [table.winner]), detail: '' };
+  if (table.phase === 'over') return { title: table.winner === null ? 'nessuno è rimasto in gioco' : victory(view, { winners: [table.winner], points: null }), detail: '' };
   const closer = table.outcome?.closer ?? null;
   const unclosed = table.stock === 0 ? 'il mazzo è finito' : 'nessuno può più chiudere';
-  return { title: closer === null ? unclosed : closer === view.you ? 'hai chiuso!' : `${seatName(view, closer)} ha chiuso`, detail: `a ${String(LIMIT)} si è fuori` };
+  return { title: closer === null ? unclosed : closedBy(view, closer), detail: `a ${String(LIMIT)} si è fuori` };
 }
 
 function rows(view: View<TableView>, { players }: TableView, penalties: readonly number[]): HTMLTableRowElement[] {

@@ -35,12 +35,23 @@ function against(you: number, points: readonly number[]): readonly [number, numb
   return [entry(points, you, 'points'), Math.max(...points.filter((_, seat) => !allied(you, seat, points.length)))];
 }
 
+export function leading(points: readonly number[]): readonly number[] {
+  const most = Math.max(...points);
+  return points.flatMap((own, seat) => own === most ? [seat] : []);
+}
+
+function wordsFor(you: number, { winners, points }: Final): Words {
+  if (winners.length > 0) return winners.includes(you) ? WON : LOST;
+  return points === null || leading(points).includes(you) ? DRAWN : LOST;
+}
+
 function between([own, other]: readonly [number, number]): string {
   return own < 0 || other < 0 ? `${String(own)} a ${String(other)}` : `${String(own)} – ${String(other)}`;
 }
 
-export function boastOf(game: GameName, you: number, paired: boolean, { winners, points }: Final): Boast {
-  const words = winners.length === 0 ? DRAWN : winners.includes(you) ? WON : LOST;
+export function boastOf(game: GameName, you: number, paired: boolean, final: Final): Boast {
+  const { points } = final;
+  const words = wordsFor(you, final);
   const title = TITLES[game].toLowerCase();
   const done = paired ? words.paired : words.alone;
   const dare = paired ? words.dares : words.dare;

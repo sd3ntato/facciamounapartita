@@ -8,6 +8,7 @@ test('the result is told from the side of who shares it', () => {
   assert.equal(boastOf('briscola', 0, false, { winners: [], points: [60, 60] }).text, 'Pari a briscola, 60 a 60. Tu sai fare di meglio?');
   assert.equal(boastOf('scopa', 2, true, { winners: [0, 2], points: [11, 8, 11, 8] }).text, 'Abbiamo vinto 11 a 8 a scopa! Provate a batterci');
   assert.equal(boastOf('briscola', 0, false, { winners: [2], points: [30, 40, 50] }).text, 'Ho perso 30 a 50 a briscola. Vendicami tu');
+  assert.deepEqual([0, 2].map(you => boastOf('briscola', you, false, { winners: [], points: [45, 45, 30] }).line), ['pari a briscola', 'ho perso a briscola']);
 });
 
 test('scala 40 counts penalties, so its result has no score, and a score below zero is still readable', () => {

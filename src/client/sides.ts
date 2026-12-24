@@ -1,4 +1,5 @@
 import type { AnyView } from '../views.ts';
+import { type Final, leading } from './boast.ts';
 import type { Headline } from './ending.ts';
 import { listed } from './listing.ts';
 import { seatName } from './seat.ts';
@@ -7,8 +8,17 @@ export function namesOf(view: AnyView, seats: readonly number[]): string {
   return listed(seats.map(seat => seatName(view, seat)));
 }
 
-export function victory(view: AnyView, winners: readonly number[]): string {
-  if (winners.length === 0) return 'pari';
+function draw(view: AnyView, points: readonly number[]): string {
+  const leaders = leading(points);
+  return leaders.length === points.length ? 'pari' : `pari tra ${namesOf(view, leaders)}`;
+}
+
+export function closedBy(view: AnyView, closer: number): string {
+  return closer === view.you ? 'hai chiuso!' : `${seatName(view, closer)} ha chiuso`;
+}
+
+export function victory(view: AnyView, { winners, points }: Final): string {
+  if (winners.length === 0) return points === null ? 'pari' : draw(view, points);
   if (winners.some(seat => seat === view.you)) return winners.length === 1 ? 'hai vinto!' : 'avete vinto!';
   return `${winners.length === 1 ? 'ha' : 'hanno'} vinto ${namesOf(view, winners)}`;
 }

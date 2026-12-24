@@ -8,6 +8,9 @@ const PROBE = new File([''], 'prova.jpg', { type: 'image/jpeg' });
 const MESSAGING = ['to-message', 'to-story'] as const;
 const LINKING = ['to-whatsapp', 'to-telegram', 'to-facebook', 'to-copy', 'to-picture'] as const;
 
+const answers = new Map<string, ReturnType<typeof setTimeout>>();
+const labels = new Map<string, string>();
+
 let boast: Boast | null = null;
 let card: Promise<File> | null = null;
 
@@ -27,9 +30,11 @@ function current(): Boast {
 function answer(id: string, text: string): void {
   const label = element(id, HTMLButtonElement).lastElementChild;
   if (label === null) throw new Error(`#${id} has no label`);
-  const before = label.textContent;
+  const before = labels.get(id) ?? label.textContent;
+  labels.set(id, before);
+  clearTimeout(answers.get(id));
   label.textContent = text;
-  setTimeout(() => { label.textContent = before; }, DONE);
+  answers.set(id, setTimeout(() => { label.textContent = before; }, DONE));
 }
 
 function fold(): void {

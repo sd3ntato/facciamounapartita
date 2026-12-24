@@ -8,5 +8,5 @@ export function renderOutcome(view: AnyView, { outcome, ready }: TableView): voi
   showOutcome(outcome !== null);
   if (outcome === null) return;
   renderCounts(view, firsts => [row('punti', firsts.map(seat => String(entry(outcome.points, seat, 'points'))))]);
-  renderEnding(view, { title: victory(view, outcome.winners), detail: '' }, outcome, ready);
+  renderEnding(view, { title: victory(view, outcome), detail: '' }, outcome, ready);
 }
