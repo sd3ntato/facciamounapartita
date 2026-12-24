@@ -5,6 +5,13 @@ const CLICKS = new Map([
   ['copy', 'copia il link'],
   ['/donazioni', 'apre le donazioni'],
   ['recommend', 'condivide il sito'],
+  ['to-message', 'condivide il risultato con un messaggio'],
+  ['to-story', 'condivide il risultato in una storia'],
+  ['to-whatsapp', 'condivide il risultato su WhatsApp'],
+  ['to-telegram', 'condivide il risultato su Telegram'],
+  ['to-facebook', 'condivide il gioco su Facebook'],
+  ['to-copy', 'copia il risultato'],
+  ['to-picture', 'salva l’immagine del risultato'],
   ['unseek', 'smette di cercare'],
 ]);
 const WITH = new Map([

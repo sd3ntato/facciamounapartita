@@ -3,9 +3,8 @@ import { TARGET } from '../../scopa/score.ts';
 import type { Count } from '../../scopa/state.ts';
 import type { TableView } from '../../scopa/table.ts';
 import type { AnyView } from '../../views.ts';
-import { show } from '../dom.ts';
-import { renderCounts, renderEnding, row } from '../ending.ts';
-import { victory } from '../sides.ts';
+import { renderCounts, renderEnding, row, showOutcome } from '../ending.ts';
+import { handOver, victory } from '../sides.ts';
 
 function best(values: readonly number[]): string[] {
   const top = Math.max(...values);
@@ -26,9 +25,10 @@ function lines(counts: readonly Count[], totals: readonly number[]): HTMLTableRo
 }
 
 export function renderOutcome(view: AnyView, { outcome, phase, players, ready }: TableView): void {
-  show('outcome', outcome !== null);
+  showOutcome(outcome !== null);
   if (outcome === null) return;
-  const over = phase === 'over';
   renderCounts(view, firsts => lines(firsts.map(seat => entry(outcome.counts, seat, 'count')), firsts.map(seat => entry(players, seat, 'player').score)));
-  renderEnding(view, over ? victory(view, outcome.winners) : `si arriva a ${String(TARGET)}`, over, ready);
+  const final = { winners: outcome.winners, points: players.map(({ score }) => score) };
+  if (phase === 'over') renderEnding(view, { title: victory(view, final), detail: '' }, final, ready);
+  else renderEnding(view, handOver(TARGET), null, ready);
 }
