@@ -2,7 +2,7 @@ import { TITLES } from '../../src/game/kin.ts';
 import { clock, dayOf } from './days.ts';
 import type { Presence } from './presence.ts';
 import type { PlayRow, Rows } from './rows.ts';
-import { gameOf, type Summary, type Trend } from './summary.ts';
+import { type Figures, gameOf, type Summary, type Trend } from './summary.ts';
 import { CLOSEST, slotLabel, type Span, tickLabel, WIDEST } from './zoom.ts';
 
 const NAMES = new Map([...Object.entries(TITLES), ['', 'pagina iniziale']]);
@@ -20,8 +20,14 @@ function named(game: string): string {
   return safe(NAMES.get(game) ?? game);
 }
 
-function figure(label: string, value: number, note: string): string {
-  return `<div><dt>${label}</dt><dd>${String(value)}</dd><p>${note}</p></div>`;
+type Pair = readonly [string, keyof Figures];
+
+const PEOPLE: readonly Pair[] = [['visite', 'visits'], ['nuovi', 'fresh'], ['tornati da un altro giorno', 'back'], ['accessi con Google', 'signed'], ['link condivisi o copiati', 'shared']];
+const PLAYED: readonly Pair[] = [['partite iniziate', 'started'], ['partite finite', 'over'], ['cercano un avversario', 'searched'], ['lo trovano', 'found'], ['errori', 'errors']];
+
+function compared(title: string, pairs: readonly Pair[], { today, yesterday }: Pick<Summary, 'today' | 'yesterday'>): string {
+  const rows = pairs.map(([label, key]) => `<tr${key === 'errors' && today.errors > 0 ? ' class="wrong"' : ''}><th>${label}</th><td>${String(today[key] ?? '–')}</td><td>${String(yesterday[key] ?? '–')}</td></tr>`);
+  return `<table><thead><tr><th>${title}</th><th>oggi</th><th>ieri a quest’ora</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 
 function bars(title: string, span: Span, values: readonly number[]): string {
@@ -67,21 +73,10 @@ function now(active: readonly Presence[]): string {
 }
 
 export function render(shown: Summary, { feedback, accounts }: Pick<Rows, 'feedback' | 'accounts'>, trend: string): string {
-  const { today, yesterday } = shown;
-  const before = (value: number): string => `ieri a quest’ora ${String(value)}`;
   return `<header><h1>facciamo una partita</h1><p class="quiet">aggiornato alle ${clock(shown.at)}</p></header>
 ${now(shown.active)}
-<h2>oggi</h2>
-<dl>
-${figure('visite', today.visits, before(yesterday.visits))}
-${figure('tornati da un altro giorno', shown.back, `e ${String(shown.fresh)} nuovi`)}
-${figure('partite iniziate', today.started, before(yesterday.started))}
-${figure('partite finite', today.over, before(yesterday.over))}
-${figure('hanno cercato un avversario', shown.searched, `e l’hanno trovato in ${String(shown.found)}`)}
-${figure('link condivisi', shown.shared, 'o copiati')}
-${figure('accessi con Google', shown.signed, `${String(accounts)} account in tutto`)}
-<div class="${shown.errors > 0 ? 'wrong' : ''}"><dt>errori</dt><dd>${String(shown.errors)}</dd></div>
-</dl>
+<div class="columns kpi">${compared('persone', PEOPLE, shown)}${compared('partite', PLAYED, shown)}</div>
+<p class="quiet">account Google in tutto: ${String(accounts)}</p>
 ${trend}
 <div class="columns">
 <section><h2>giochi</h2><table><thead><tr><th></th><th>iniziate</th><th>finite</th></tr></thead><tbody>${shown.games.map(({ game, started, over }) => `<tr><th>${named(game)}</th><td>${String(started)}</td><td>${String(over)}</td></tr>`).join('')}</tbody></table></section>

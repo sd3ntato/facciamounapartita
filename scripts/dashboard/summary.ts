@@ -14,6 +14,16 @@ export interface Totals {
   readonly over: number;
 }
 
+export interface Figures extends Totals {
+  readonly fresh: number | null;
+  readonly back: number | null;
+  readonly signed: number;
+  readonly shared: number;
+  readonly searched: number;
+  readonly found: number;
+  readonly errors: number;
+}
+
 export interface GameTotals extends Totals {
   readonly game: string;
 }
@@ -39,15 +49,8 @@ export interface Trend {
 export interface Summary {
   readonly at: number;
   readonly active: readonly Presence[];
-  readonly today: Totals;
-  readonly yesterday: Totals;
-  readonly fresh: number;
-  readonly back: number;
-  readonly signed: number;
-  readonly searched: number;
-  readonly found: number;
-  readonly shared: number;
-  readonly errors: number;
+  readonly today: Figures;
+  readonly yesterday: Figures;
   readonly games: readonly GameTotals[];
   readonly sources: readonly Source[];
   readonly feed: readonly Told[];
@@ -83,8 +86,22 @@ function views(events: readonly EventRow[], wanted: (row: EventRow) => boolean):
   return new Set(events.filter(wanted).map(({ view }) => view)).size;
 }
 
-function familiar(events: readonly EventRow[], wanted: readonly Return[]): number {
-  return events.filter(({ kind, detail }) => kind === 'familiar' && wanted.some(known => known === detail)).length;
+function familiar(events: readonly EventRow[], wanted: readonly Return[]): number | null {
+  const told = events.filter(({ kind }) => kind === 'familiar');
+  return told.length === 0 ? null : told.filter(({ detail }) => wanted.some(known => known === detail)).length;
+}
+
+function figures(events: readonly EventRow[]): Figures {
+  return {
+    ...totals(events),
+    fresh: familiar(events, ['new']),
+    back: familiar(events, ['yesterday', 'week', 'longer']),
+    signed: views(events, ({ kind }) => kind === 'signed'),
+    shared: views(events, ({ kind, detail }) => kind === 'click' && (detail === 'share' || detail === 'copy')),
+    searched: views(events, ({ kind, detail }) => kind === 'opened' && detail.startsWith('search')),
+    found: views(events, ({ kind }) => kind === 'found'),
+    errors: events.filter(({ kind }) => kind === 'error').length,
+  };
 }
 
 export function summarise({ events, plays }: Pick<Rows, 'events' | 'plays'>, now: number): Summary {
@@ -94,15 +111,8 @@ export function summarise({ events, plays }: Pick<Rows, 'events' | 'plays'>, now
   return {
     at: now,
     active: present({ events, plays }, now),
-    today: totals(today),
-    yesterday: totals(before),
-    fresh: familiar(today, ['new']),
-    back: familiar(today, ['yesterday', 'week', 'longer']),
-    signed: views(today, ({ kind }) => kind === 'signed'),
-    searched: views(today, ({ kind, detail }) => kind === 'opened' && detail.startsWith('search')),
-    found: views(today, ({ kind }) => kind === 'found'),
-    shared: views(today, ({ kind, detail }) => kind === 'click' && (detail === 'share' || detail === 'copy')),
-    errors: today.filter(({ kind }) => kind === 'error').length,
+    today: figures(today),
+    yesterday: figures(before),
     games: GAMES.map(game => ({ game, ...totals(today.filter(({ page }) => gameOf(page) === game)) })),
     sources: sources(today),
     feed: [...today].reverse().flatMap(row => {

@@ -10,18 +10,13 @@
 body{max-width:1100px;margin:auto;padding:32px 24px 64px;background:#fafafa;color:#111;font:14px/1.45 -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 header{display:flex;justify-content:space-between;align-items:baseline}
 h1{font-size:20px}
-h2,dt,figcaption{color:#666;font-size:13px;font-weight:400}
+h2,figcaption{color:#666;font-size:13px;font-weight:400}
 h2{margin-bottom:8px}
-.quiet,dl p,small,time,td+td{color:#767676}
+.quiet,small,time,td+td{color:#767676}
 small{font-size:12px}
 #now{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px 32px;margin-top:28px}
 #now strong{display:block;font-size:96px;line-height:1}
 #now p{color:#767676}
-main>h2{margin-top:40px;color:#111;font-weight:600}
-dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:24px 16px;margin:12px 0 36px}
-dd{font-size:34px;font-weight:600;line-height:1.2}
-dl p{font-size:12px}
-.wrong dd{color:#b3261e}
 .zoom{display:flex;align-items:center;gap:8px;margin-bottom:16px}
 .zoom h2{flex:1;margin:0;color:#111;font-weight:600}
 button{touch-action:manipulation;user-select:none;width:32px;height:32px;border:1px solid #ddd;border-radius:8px;background:#fff;color:inherit;font-size:18px;line-height:1;cursor:pointer}
@@ -49,7 +44,11 @@ th{font-weight:400;text-align:left}
 thead th{color:#767676;font-size:12px}
 thead th+th,td{text-align:right}
 tbody :is(th,td){padding:5px 0;border-bottom:1px solid #eee}
-#wrong{color:#b3261e}
+#wrong,.kpi .wrong td:nth-child(2){color:#b3261e}
+.kpi{align-items:start}
+.kpi+p{margin:8px 0 36px;font-size:12px}
+.kpi td:nth-child(2){font-size:20px;font-weight:600}
+.kpi :is(th,td):nth-child(n+2){width:7.5em}
 </style>
 <p id="wrong" role="alert"></p>
 <main>leggo i dati…</main>

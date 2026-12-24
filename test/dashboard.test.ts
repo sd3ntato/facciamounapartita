@@ -23,7 +23,7 @@ test('a game between two people is counted once, and yesterday only up to this t
     [1, 'a', 'over', 'vinta'], [1, 'b', 'over', 'persa'],
   ]);
   const shown = summarise({ events: rows, plays: [PLAY] }, NOON);
-  assert.deepEqual(shown.today, { visits: 2, started: 1, over: 1 });
+  assert.deepEqual([shown.today.visits, shown.today.started, shown.today.over], [2, 1, 1]);
   assert.equal(shown.yesterday.visits, 1);
   assert.deepEqual(shown.sources, [{ name: 'Reddit', visits: 2 }]);
   const visited = (zoom: number): number => trendOf(rows, NOON, zoom).visits.reduce((sum, value) => sum + value, 0);
@@ -40,8 +40,9 @@ test('what people write is never read as page code', () => {
 
 test('who comes back from another day is counted apart from who is new or was here today', () => {
   const rows = events([[1500, 'y', 'familiar', 'week'], [9, 'a', 'familiar', 'new'], [8, 'b', 'familiar', 'today'], [7, 'c', 'familiar', 'yesterday'], [6, 'd', 'familiar', 'longer'], [5, 'a', 'signed', '']]);
-  const { fresh, back, signed } = summarise({ events: rows, plays: [] }, NOON);
-  assert.deepEqual([fresh, back, signed], [1, 2, 1]);
+  const { today, yesterday } = summarise({ events: rows, plays: [] }, NOON);
+  assert.deepEqual([today.fresh, today.back, today.signed, yesterday.fresh, yesterday.back], [1, 2, 1, 0, 1]);
+  assert.equal(summarise({ events: [], plays: [] }, NOON).today.back, null);
 });
 
 test('only who is still looking counts as looking for an opponent', () => {
@@ -51,7 +52,7 @@ test('only who is still looking counts as looking for an opponent', () => {
   ]);
   const shown = summarise({ events: rows, plays: [] }, NOON);
   assert.deepEqual(shown.active.map(({ seeking }) => seeking), [true, false, false, false, true]);
-  assert.equal(shown.searched, 1);
+  assert.equal(shown.today.searched, 1);
 });
 
 test('who closed the page is not active, who plays or came back is', () => {
