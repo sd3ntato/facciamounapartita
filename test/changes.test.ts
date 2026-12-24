@@ -5,7 +5,7 @@ import { decide } from '../src/briscola/decide.ts';
 import { collect, perform } from '../src/briscola/play.ts';
 import type { Game } from '../src/briscola/state.ts';
 import { type TableView, tableView } from '../src/briscola/table.ts';
-import { changes, dealt } from '../src/client/briscola/changes.ts';
+import { changes, dealt } from '../src/client/trick/changes.ts';
 import { closing } from '../src/client/closing.ts';
 
 function step(game: Game): Game {

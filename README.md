@@ -26,6 +26,12 @@ Play Burraco online, two at a table or four in pairs, up to 2005 points or a sin
 
 https://facciamounapartita.it/burraco
 
+## Tressette
+
+Play Tressette (or Tresette) online with Neapolitan cards, two at a table or four in pairs, up to 21 points or a single hand, in the same ways: friends, bots, or whoever is looking for a game.
+
+https://facciamounapartita.it/tressette
+
 ## Rules of Scala 40
 
 Two decks with four jokers, 13 cards each. The opening must total at least 40 points, and from that same turn a player can add cards to any meld; the ace counts low or high; a meld holds at most one joker. The top of the discard pile can be taken only to play it in the same turn. A hand closes by discarding the last card, and a player reaching 101 points is out.
@@ -42,6 +48,10 @@ A 40 card deck, three cards in hand and four on the table, dealt again when ther
 
 Two decks with four jokers, 11 cards each and two more packs of 11, the pots. A turn takes one card from the stock or the whole discard pile, lays melds or adds to those of the player's own side, and ends with a discard. Jokers and twos are wild, one per meld at most. The first of a side to run out of cards takes a pot. Closing needs the pot, a burraco (a meld of at least seven cards) and a last discard that is not wild; a hand also ends when two cards are left in the stock, or after twenty turns in a row of only swapping a lone discard. A burraco without a wild card is worth 200 and one with it 100, closing 100, and a side without its pot loses 100. The first side past 2005 wins, or the best one after a single hand.
 
+## Rules of Tressette
+
+A 40 card deck, ten cards in hand and no trumps. The suit led must be followed when possible, and its highest card takes: 3, 2, ace, king, knight, jack, 7, 6, 5, 4. An ace is worth a point, a three, a two or a figure a third of one, the last trick a point; what is left under a whole point is dropped, so a hand always gives 11. With two players everybody draws after each trick and shows the card. Calls are made on their own: ace, two and three of a suit or three alike are worth 3 points, four alike 4, counted before the first card is played and, with two players, when a drawn card completes them. The first side to reach 21 alone ahead at the end of a hand wins, or the best one after a single hand.
+
 ## Design notes
 
 A player who leaves during a game keeps their seat, and the table waits for them: the others see them as absent and get a notice where they can choose to wait or let a bot play for them. Nobody is skipped, because a hand makes no sense without every player at the table, and a player who comes back takes over from the bot. Before the game starts a dropped connection or another app in front keeps the seat too; only the door frees it.
@@ -56,17 +66,19 @@ The Briscola bot (`src/briscola/decide.ts`) weighs every card by the points at s
 
 The Scopa bot (`src/scopa/decide.ts`) weighs what each card would take against what it would leave to the next player, a sweep above all.
 
+The Tressette bot (`src/tressette/decide.ts`) weighs every card it may play by the points at stake and how likely the rivals are to hold a higher one, remembering the cards already taken.
+
 The Burraco bot (`src/burraco/decide.ts`) values a table by the cards laid and how close each meld is to a burraco. It takes the discard pile when that gives a better table, saves its wild cards until somebody threatens to close, and avoids discards the rivals can use.
 
-In Briscola a full trick stays on the table for a moment before the server collects it, so that everybody sees who takes it.
+In Briscola and Tressette a full trick stays on the table for a moment before the server collects it, so that everybody sees who takes it.
 
 A hand nobody can close any more, because every meld is complete and nobody has enough cards for a new one, ends there and everyone counts their cards.
 
 ## Pages
 
-What every game shares lives in `src/game`, `src/worker` and `src/client`: seats, lobby, bots, spectators, reconnections, the queue, pointers, animations and sounds. A game adds its rules as one `Rules` object (`rules.ts` in `src/scala40`, `src/briscola`, `src/scopa` and `src/burraco`), how the server reads its moves (`src/worker/scala40.ts` and its siblings) and what its page shows as one `Page` object (`src/client/scala40/main.ts` and its siblings). Scala 40 and Burraco are played on the same free table, where cards are dropped anywhere and groups are laid with the discard: `src/game/laid.ts`, `src/worker/laying.ts` and `src/client/laying`. Each game has its own Durable Objects for tables and queue.
+What every game shares lives in `src/game`, `src/worker` and `src/client`: seats, lobby, bots, spectators, reconnections, the queue, pointers, animations and sounds. A game adds its rules as one `Rules` object (`rules.ts` in `src/scala40`, `src/briscola`, `src/scopa`, `src/burraco` and `src/tressette`), how the server reads its moves (`src/worker/scala40.ts` and its siblings) and what its page shows as one `Page` object (`src/client/scala40/main.ts` and its siblings). Scala 40 and Burraco are played on the same free table, where cards are dropped anywhere and groups are laid with the discard: `src/game/laid.ts`, `src/worker/laying.ts` and `src/client/laying`. Briscola and Tressette share tricks: `src/game/trick.ts` and `src/client/trick`. Each game has its own Durable Objects for tables and queue.
 
-`site/index.html` lists the games, and each game lives under its own path. The four game pages come from one template, `scripts/game.html`, filled by `scripts/pages.ts` during the build. Table links sent before the games had their own paths (`/#code`) are forwarded to `/scala40` by `src/client/pages.ts`.
+`site/index.html` lists the games, and each game lives under its own path. The five game pages come from one template, `scripts/game.html`, filled by `scripts/pages.ts` during the build. Table links sent before the games had their own paths (`/#code`) are forwarded to `/scala40` by `src/client/pages.ts`.
 
 ## Visits
 

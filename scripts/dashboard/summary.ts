@@ -5,7 +5,7 @@ import { told } from './telling.ts';
 import { slotted, type Span, spanAt } from './zoom.ts';
 
 const FEED = 30;
-export const GAMES = ['scala40', 'briscola', 'scopa', 'burraco'] as const;
+export const GAMES = ['scala40', 'briscola', 'scopa', 'burraco', 'tressette'] as const;
 
 export interface Totals {
   readonly visits: number;

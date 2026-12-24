@@ -1,4 +1,4 @@
-import type { BriscolaQueue, BriscolaTable, BurracoQueue, BurracoTable, Queue, ScopaQueue, ScopaTable, Table } from './tables.ts';
+import type { BriscolaQueue, BriscolaTable, BurracoQueue, BurracoTable, Queue, ScopaQueue, ScopaTable, Table, TressetteQueue, TressetteTable } from './tables.ts';
 
 export interface Env {
   readonly TABLES: DurableObjectNamespace<Table>;
@@ -9,6 +9,8 @@ export interface Env {
   readonly SCOPA_QUEUE: DurableObjectNamespace<ScopaQueue>;
   readonly BURRACO_TABLES: DurableObjectNamespace<BurracoTable>;
   readonly BURRACO_QUEUE: DurableObjectNamespace<BurracoQueue>;
+  readonly TRESSETTE_TABLES: DurableObjectNamespace<TressetteTable>;
+  readonly TRESSETTE_QUEUE: DurableObjectNamespace<TressetteQueue>;
   readonly LIMITER: RateLimit;
   readonly MOVES: RateLimit;
   readonly VISITS: RateLimit;

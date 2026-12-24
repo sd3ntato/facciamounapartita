@@ -1,10 +1,11 @@
 import type { TableView } from '../../briscola/table.ts';
 import type { Look } from '../page.ts';
+import { turnOf } from '../trick/tables.ts';
 
-export function look({ phase, turn, players }: TableView): Look {
+export function look(table: TableView): Look {
   return {
-    turn: phase === 'play' ? turn : null,
-    over: phase === 'over',
-    places: players.map(({ cards, tricks }) => ({ cards, detail: tricks === 1 ? '1 presa' : `${String(tricks)} prese`, out: false, won: tricks, swept: [] })),
+    ...turnOf(table),
+    over: table.phase === 'over',
+    places: table.players.map(({ cards, tricks }) => ({ cards, detail: tricks === 1 ? '1 presa' : `${String(tricks)} prese`, out: false, won: tricks, swept: [] })),
   };
 }

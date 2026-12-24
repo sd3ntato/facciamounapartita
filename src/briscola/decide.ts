@@ -1,6 +1,7 @@
 import { beats, strength, worth } from './cards.ts';
 import { card } from '../game/neapolitan.ts';
 import { allied } from '../game/pairing.ts';
+import { rivalsAfter } from '../game/trick.ts';
 import type { Play } from './moves.ts';
 import { holder } from './play.ts';
 import type { TableView } from './table.ts';
@@ -23,12 +24,6 @@ function lasting(id: number, table: TableView, rivals: number): number {
   return (1 - beaten) ** rivals;
 }
 
-function rivalsAfter(table: TableView, seat: number): number {
-  const seats = table.players.length;
-  const left = seats - table.trick.length - 1;
-  return Array.from({ length: left }, (_, step) => (seat + step + 1) % seats).filter(other => !allied(seat, other, seats)).length;
-}
-
 function value(id: number, table: TableView, seat: number): number {
   const seats = table.players.length;
   const best = holder(table.trick, table.trump);
@@ -36,7 +31,7 @@ function value(id: number, table: TableView, seat: number): number {
   const winning = leads ? id : best.card;
   const ours = leads || allied(seat, best.seat, seats);
   const stake = table.trick.reduce((total, thrown) => total + worth(thrown.card), worth(id));
-  const chance = ours ? lasting(winning, table, rivalsAfter(table, seat)) : 0;
+  const chance = ours ? lasting(winning, table, rivalsAfter(table.trick, seat, seats)) : 0;
   return (2 * chance - 1) * stake - kept(id, table);
 }
 

@@ -1,6 +1,6 @@
 import type { Room } from './room.ts';
 
-export type GameName = 'scala40' | 'briscola' | 'scopa' | 'burraco';
+export type GameName = 'scala40' | 'briscola' | 'scopa' | 'burraco' | 'tressette';
 
 export interface Tally {
   readonly account: string;

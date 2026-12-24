@@ -71,7 +71,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     tagline: 'il gioco di carte, online, gratis e senza pubblicità: carte napoletane, tre in mano, vince chi supera 60 punti',
     deck: 'neapolitan',
     cards: ['B3', 'D1', 'C10'],
-    styles: ['neapolitan.css', 'briscola.css'],
+    styles: ['neapolitan.css', 'trick.css', 'briscola.css'],
     paired: true,
     full: null,
     counts: 'list',
@@ -105,6 +105,27 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     ],
     table: `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="left-over"></p></section><section id="lying"></section><p id="cheer" hidden>scopa!</p></section>
 <section id="choice" hidden><div id="options"></div><button id="undo" type="button" class="link quiet small">annulla</button></section>`,
+  },
+  tressette: {
+    heading: 'Tressette online gratis senza pubblicità, con amici',
+    description: 'Tressette online gratis, senza registrazione e senza pubblicità: in 2 o in 4 a coppie con gli amici mandando il link, contro il computer o con chi cerca una partita.',
+    art: 'Carte napoletane a ventaglio e la scritta tressette',
+    tagline: 'il gioco di carte, online, gratis e senza pubblicità: carte napoletane, dieci in mano, si risponde al seme e si arriva a 21 punti',
+    deck: 'neapolitan',
+    cards: ['C1', 'C3', 'C2'],
+    styles: ['neapolitan.css', 'trick.css', 'tressette.css'],
+    paired: true,
+    full: '21 punti',
+    counts: 'table',
+    guide: [
+      'tocca una carta per giocarla: se hai il seme giocato per primo devi rispondere, e prende la più alta di quel seme',
+      'l’ordine è 3, 2, asso, re, cavallo, fante, poi 7, 6, 5, 4',
+      'l’asso vale un punto, 3, 2 e figure un terzo, l’ultima presa un punto',
+      'accusi: asso, 2 e 3 dello stesso seme (napoletana) o tre assi, tre 2, tre 3 valgono 3 punti, quattro uguali 4; si dichiarano da soli',
+      'in 2 si pesca dopo ogni presa, e la carta pescata si fa vedere',
+      'vince chi arriva a 21',
+    ],
+    table: `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="left-over"></p><div id="drawn"></div><p id="drawer"></p></section><section id="trick"></section></section>`,
   },
 };
 

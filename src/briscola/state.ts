@@ -1,13 +1,10 @@
+import type { Thrown } from '../game/trick.ts';
+
 export type Phase = 'play' | 'taken' | 'over';
 
 export interface Player {
   hand: number[];
   won: number[];
-}
-
-export interface Thrown {
-  readonly seat: number;
-  readonly card: number;
 }
 
 export interface Game {

@@ -29,7 +29,7 @@ function follow(event: PointerEvent): void {
   carry(lift.ghost, event.clientX - lift.dx, event.clientY - lift.dy);
   const carried = lift.ghost.getBoundingClientRect();
   const over = page().spotAt(event.clientX, event.clientY, lift.id, carried);
-  if (over?.target.kind === 'hand') moveInHand(lift.id, carried.x + carried.width / 2);
+  if (over?.target.kind === 'hand') moveInHand(lift.id, carried.x + carried.width / 2, carried.y + carried.height / 2);
   else arrangeAs(lift.arranged);
   highlight(lift.over, over);
   lift.over = over;

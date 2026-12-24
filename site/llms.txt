@@ -20,6 +20,12 @@ Si gioca con gli amici mandando il link, contro il computer o con chi cerca una 
 
 Mazzo da 40 carte, tre in mano e quattro in tavola. Una carta prende quella di valore uguale, altrimenti più carte che sommate fanno il suo valore. Un punto a chi ha più carte, più denari, il settebello, la primiera migliore, e uno per ogni scopa. Vince chi arriva a 11.
 
+## Tressette
+
+Detto anche tresette. Si gioca con gli amici mandando il link, contro il computer o con chi cerca una partita, con le carte napoletane. In 2, o in 4 a coppie. Il codice è pubblico su GitHub.
+
+Mazzo da 40 carte, dieci in mano, nessuna briscola. Bisogna rispondere al seme, e prende la carta più alta: 3, 2, asso, re, cavallo, fante, 7, 6, 5, 4. L'asso vale un punto, 3, 2 e figure un terzo, l'ultima presa un punto. Accusi: napoletana e tre uguali 3 punti, quattro uguali 4. In 2 si pesca dopo ogni presa mostrando la carta. Si arriva a 21 punti, o si gioca una mano sola.
+
 ## Burraco
 
 Si gioca con gli amici mandando il link, contro il computer o con chi cerca una partita. In 2, o in 4 a coppie. Il codice è pubblico su GitHub.
@@ -38,6 +44,9 @@ Due mazzi con quattro jolly, undici carte a testa e due pozzetti. Si pesca una c
 - [Gioca a Scopa](https://facciamounapartita.it/scopa)
 - [Regole della Scopa](https://facciamounapartita.it/scopa/regole)
 - [Scopa, i dubbi al tavolo](https://facciamounapartita.it/scopa/dubbi)
+- [Gioca a Tressette](https://facciamounapartita.it/tressette)
+- [Regole del Tressette](https://facciamounapartita.it/tressette/regole)
+- [Tressette, i dubbi al tavolo](https://facciamounapartita.it/tressette/dubbi)
 - [Gioca a Burraco](https://facciamounapartita.it/burraco)
 - [Regole del Burraco](https://facciamounapartita.it/burraco/regole)
 - [Burraco, i dubbi al tavolo](https://facciamounapartita.it/burraco/dubbi)

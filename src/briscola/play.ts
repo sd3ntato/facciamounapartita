@@ -2,12 +2,11 @@ import { entry, refuse } from '../game/errors.ts';
 import { beats } from './cards.ts';
 import { card } from '../game/neapolitan.ts';
 import type { Play } from './moves.ts';
-import type { Game, Thrown } from './state.ts';
+import { takerOf, type Thrown } from '../game/trick.ts';
+import type { Game } from './state.ts';
 
 export function holder(trick: readonly Thrown[], trump: number): Thrown | null {
-  const [first, ...others] = trick;
-  if (first === undefined) return null;
-  return others.reduce((best, thrown) => (beats(thrown.card, best.card, card(trump).suit) ? thrown : best), first);
+  return takerOf(trick, (challenger, held) => beats(challenger, held, card(trump).suit));
 }
 
 export function perform(game: Game, seat: number, move: Play): Game {
