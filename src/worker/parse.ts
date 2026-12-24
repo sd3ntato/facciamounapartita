@@ -33,6 +33,7 @@ export function queueOrder(text: string): QueueOrder {
   const body = record(parsed(text, invalid));
   const type = body.type;
   if (type === 'accept') return { type };
+  if (type === 'watch') return { type, session: session(body.session), size: size(body.size), device: key(body.device) };
   if (type !== 'queue' && type !== 'seek') throw invalid();
   return { type, name: name(body.name), session: session(body.session), size: size(body.size), device: key(body.device) };
 }

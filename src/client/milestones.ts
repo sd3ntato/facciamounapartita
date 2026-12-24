@@ -11,9 +11,12 @@ function peopleIn(view: AnyView): number {
   return view.seats.filter(seat => !seat.bot).length;
 }
 
+export function companyOf(people: number, size: number): string {
+  return `${String(people)} persone, ${String(size - people)} bot`;
+}
+
 export function company(view: AnyView): string {
-  const people = peopleIn(view);
-  return `${String(people)} persone, ${String(view.seats.length - people)} bot`;
+  return companyOf(peopleIn(view), view.seats.length);
 }
 
 export function milestones(before: AnyView | null, after: AnyView, reached: (before: AnyTable, after: AnyTable, view: AnyView) => Milestone[]): Milestone[] {

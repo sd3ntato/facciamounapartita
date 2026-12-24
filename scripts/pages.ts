@@ -1,8 +1,8 @@
 import { readFile } from 'node:fs/promises';
+import { TITLES } from '../src/game/kin.ts';
 import type { GameName } from '../src/game/rules.ts';
 
 interface GamePage {
-  readonly name: string;
   readonly heading: string;
   readonly description: string;
   readonly art: string;
@@ -24,7 +24,6 @@ const COUNTS = { list: '<ol id="scores"></ol>', table: '<table id="counts"></tab
 
 const PAGES: Readonly<Record<GameName, GamePage>> = {
   scala40: {
-    name: 'Scala 40',
     heading: 'Scala 40 online gratis senza pubblicità, con amici',
     description: 'Scala 40 online gratis, senza registrazione e senza pubblicità: in 2 o in 4 con gli amici mandando il link, contro il computer o con chi cerca una partita.',
     art: 'Carte da gioco a ventaglio e la scritta scala 40',
@@ -45,7 +44,6 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     table: `<section id="table"><section id="area"></section><section id="piles"><button id="stock" type="button"></button><button id="pile" type="button" data-drop="pile"></button></section></section>`,
   },
   burraco: {
-    name: 'Burraco',
     heading: 'Burraco online gratis senza pubblicità, con amici',
     description: 'Burraco online gratis, senza registrazione e senza pubblicità: in 2 o in 4 a coppie con gli amici mandando il link, contro il computer o con chi cerca una partita.',
     art: 'Carte da gioco a ventaglio e la scritta burraco',
@@ -67,7 +65,6 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
 <section id="spread" data-drop="pile" hidden><div id="fan"></div><p><button id="take" type="button">prendi</button> <button id="putback" type="button">rimetti</button></p></section>`,
   },
   briscola: {
-    name: 'Briscola',
     heading: 'Briscola online gratis senza pubblicità, con amici',
     description: 'Briscola online gratis, senza registrazione e senza pubblicità: in 2 o in 4 a coppie con gli amici mandando il link, contro il computer o con chi cerca una partita.',
     art: 'Carte napoletane a ventaglio e la scritta briscola',
@@ -88,7 +85,6 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     table: `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="trump"></p><p id="left-over"></p></section><section id="trick"></section></section>`,
   },
   scopa: {
-    name: 'Scopa',
     heading: 'Scopa online gratis senza pubblicità, con amici',
     description: 'Scopa online gratis, senza registrazione e senza pubblicità: in 2 o in 4 a coppie con gli amici mandando il link, contro il computer o con chi cerca una partita.',
     art: 'Carte napoletane a ventaglio e la scritta scopa',
@@ -120,8 +116,8 @@ function parts(game: GameName, page: GamePage): Readonly<Record<string, string>>
   const { folder, size } = DECKS[page.deck];
   return {
     game,
-    name: page.name,
-    title: page.name.toLowerCase(),
+    name: TITLES[game],
+    title: TITLES[game].toLowerCase(),
     heading: page.heading,
     description: page.description,
     art: page.art,

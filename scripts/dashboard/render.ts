@@ -1,10 +1,11 @@
+import { TITLES } from '../../src/game/kin.ts';
 import { clock, dayOf } from './days.ts';
 import type { Presence } from './presence.ts';
 import type { FeedbackRow, PlayRow } from './rows.ts';
 import { gameOf, type Summary, type Trend } from './summary.ts';
 import { CLOSEST, slotLabel, type Span, tickLabel, WIDEST } from './zoom.ts';
 
-const NAMES = new Map([['scala40', 'Scala 40'], ['briscola', 'Briscola'], ['scopa', 'Scopa'], ['burraco', 'Burraco'], ['', 'pagina iniziale']]);
+const NAMES = new Map([...Object.entries(TITLES), ['', 'pagina iniziale']]);
 const WIDTH = 960;
 const HEIGHT = 120;
 const FLOOR = 18;

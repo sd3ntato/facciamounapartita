@@ -13,15 +13,19 @@
 .docked #sought{overflow:hidden;color:#888;font-size:12px;text-overflow:ellipsis}
 .docked #spinner{width:14px;height:14px}
 .docked #practice{display:none}
-#seek.offered{padding:0 14px;border-radius:999px;background:#111}
-.offered :is(#sought,.link){color:#fff}
+#seek:is(.offered,.choosing){padding:0 14px;border-radius:999px;background:#111}
+:is(.offered,.choosing) :is(#sought,.link){color:#fff}
 .offered #sought{display:flex;gap:.3em}
 .who{overflow:hidden;text-overflow:ellipsis}
-.offered #spinner{display:none}
+:is(.offered,.choosing) #spinner{display:none}
 .count{display:inline-block;min-width:.7em;font-weight:600}
-#accept{padding:1px 12px;border:0;background:#fff}
+#seek.choosing{flex-wrap:wrap;gap:6px 12px;width:min(250px,calc(100vw - 80px));height:auto;padding:8px 14px;border-radius:16px}
+.choosing #sought{flex-basis:100%}
+:is(#accept,#swap){padding:1px 12px;border:0;background:#fff}
 #seek.docked:not([hidden])~#game{padding-top:calc(var(--half) + 72px)}
+#seek.choosing:not([hidden])~#game{padding-top:calc(var(--half) + 98px)}
 @media (max-height:500px){
 #seek.docked{left:14px;top:6px;translate:none}
+#seek.choosing{gap:3px 10px;width:226px;padding:3px 8px;border-radius:12px}
 #seek.docked:not([hidden])~#game{padding-top:calc(var(--half) + 26px)}
 }

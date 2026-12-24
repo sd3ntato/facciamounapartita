@@ -1,5 +1,5 @@
 import { entry } from '../game/errors.ts';
-import { companions, type Guest, present, type Ticket } from '../game/gathering.ts';
+import { companions, type Guest, present, same, type Ticket } from '../game/gathering.ts';
 import { token } from '../game/random.ts';
 import type { Size } from '../game/room.ts';
 import { live, send } from './wire.ts';
@@ -16,8 +16,21 @@ interface Waiting extends Ticket {
   readonly socket: WebSocket;
 }
 
+interface Watcher extends Pick<Ticket, 'size' | 'device' | 'account'> {
+  readonly told: boolean;
+}
+
+function heldBy(socket: WebSocket): Ticket | Watcher | null {
+  return socket.deserializeAttachment() as Ticket | Watcher | null;
+}
+
 export function ticketOf(socket: WebSocket): Ticket | null {
-  return socket.deserializeAttachment() as Ticket | null;
+  const held = heldBy(socket);
+  return held === null || 'told' in held ? null : held;
+}
+
+export function watch(socket: WebSocket, { size, device, account, told }: Watcher): void {
+  socket.serializeAttachment({ size, device, account, told } satisfies Watcher);
 }
 
 export function hold(socket: WebSocket, { name, account, size, since, seen, device, playing, offer }: Ticket): void {
@@ -57,7 +70,7 @@ async function seat({ gather }: Hall, people: readonly Waiting[], code: string, 
     throw error;
   });
   people.forEach(({ socket }, index) => {
-    if (socket.readyState === WebSocket.READY_STATE_OPEN) send(socket, { type: 'matched', code, token: entry(seats, index, 'seat token') });
+    if (socket.readyState === WebSocket.READY_STATE_OPEN) send(socket, { type: 'matched', code, token: entry(seats, index, 'seat token'), people: people.length });
   });
 }
 
@@ -104,4 +117,17 @@ export async function expire(hall: Hall): Promise<void> {
   }
   for (const ticket of silent) await depart(hall, ticket);
   await schedule(hall, everyone(hall));
+}
+
+export function tellWatchers(hall: Hall): void {
+  const now = Date.now();
+  const waiting = everyone(hall).filter(one => one.offer === null && present(one, now));
+  for (const socket of live(hall.ctx, hall.leaving)) {
+    const held = heldBy(socket);
+    if (held === null || !('told' in held)) continue;
+    const here = waiting.some(one => one.size === held.size && !same(one, held));
+    if (here === held.told) continue;
+    watch(socket, { ...held, told: here });
+    send(socket, { type: 'around', here });
+  }
 }
