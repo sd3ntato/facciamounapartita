@@ -28,7 +28,7 @@ const PLAYED: readonly Pair[] = [['partite iniziate', 'started'], ['partite fini
 function length(seconds: number): string {
   const minutes = Math.floor(seconds / 60);
   if (minutes === 0) return `${String(seconds)} s`;
-  return minutes < 60 ? `${String(minutes)} min` : `${String(Math.floor(minutes / 60))} h ${String(minutes % 60)} min`;
+  return minutes < 60 ? `${String(minutes)} min` : `${String(Math.floor(minutes / 60))} h ${String(minutes % 60).padStart(2, '0')}`;
 }
 
 function shownAs(key: keyof Figures, figures: Figures): string {

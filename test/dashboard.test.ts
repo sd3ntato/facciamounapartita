@@ -51,7 +51,7 @@ test('the time played is the longest told by each visit at a table', () => {
   const told = (rows: readonly (readonly [string, string, number])[]): EventRow[] => rows.map(([view, page, value], id) => ({ id, at: NOON, day: '2026-12-23', view, page, device: 'telefono', kind: 'seconds', detail: '', value }));
   const shown = summarise({ events: told([['a', '/scopa#', 60], ['a', '/scopa#', 3700], ['b', '/briscola#', 200], ['c', '/scopa', 900]]), plays: [] }, NOON);
   assert.equal(shown.today.played, 3900);
-  assert.ok(render(shown, { feedback: [], accounts: 0 }, '').includes('<th>tempo di gioco</th><td>1 h 5 min</td><td>0 s</td><td>1 h 5 min</td>'));
+  assert.ok(render(shown, { feedback: [], accounts: 0 }, '').includes('<th>tempo di gioco</th><td>1 h 05</td><td>0 s</td><td>1 h 05</td>'));
 });
 
 test('only who is still looking counts as looking for an opponent', () => {
