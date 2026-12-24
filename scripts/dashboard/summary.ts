@@ -6,7 +6,7 @@ import { told } from './telling.ts';
 import { slotted, type Span, spanAt } from './zoom.ts';
 
 const FEED = 30;
-export const SHARED: readonly string[] = ['share', 'copy'];
+export const SHARED: readonly string[] = ['share', 'copy', 'recommend', 'to-message', 'to-story', 'to-whatsapp', 'to-telegram', 'to-facebook', 'to-copy', 'to-picture'];
 export const GAMES = ['scala40', 'briscola', 'scopa', 'burraco', 'tressette'] as const;
 
 export interface Totals {

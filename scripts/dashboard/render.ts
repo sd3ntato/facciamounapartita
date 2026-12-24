@@ -22,7 +22,7 @@ function named(game: string): string {
 
 type Pair = readonly [string, keyof Figures];
 
-const PEOPLE: readonly Pair[] = [['visite', 'visits'], ['nuovi', 'fresh'], ['tornati da un altro giorno', 'back'], ['accessi con Google', 'signed'], ['link condivisi o copiati', 'shared']];
+const PEOPLE: readonly Pair[] = [['visite', 'visits'], ['nuovi', 'fresh'], ['tornati da un altro giorno', 'back'], ['accessi con Google', 'signed'], ['condivisioni', 'shared']];
 const PLAYED: readonly Pair[] = [['partite iniziate', 'started'], ['partite finite', 'over'], ['cercano un avversario', 'searched'], ['lo trovano', 'found'], ['errori', 'errors']];
 
 function compared(title: string, pairs: readonly Pair[], { today, yesterday, ever }: Pick<Summary, 'today' | 'yesterday' | 'ever'>): string {

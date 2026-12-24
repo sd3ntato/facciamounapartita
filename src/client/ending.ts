@@ -1,27 +1,69 @@
 import { entry } from '../game/errors.ts';
 import { sidesOf } from '../game/pairing.ts';
 import type { AnyView } from '../views.ts';
+import { boastOf, type Final } from './boast.ts';
+import { hideBoast, renderBoast } from './boasting.ts';
 import { element, make, show } from './dom.ts';
+import { page } from './page.ts';
 import { renderNext, renderReplay } from './replay.ts';
 import { namesOf } from './sides.ts';
 
-export function row(label: string, cells: readonly string[]): HTMLTableRowElement {
-  const line = make('tr', '', '');
+export interface Headline {
+  readonly title: string;
+  readonly detail: string;
+}
+
+function headed(label: string): HTMLTableCellElement {
   const head = make('th', '', label);
   head.scope = 'row';
-  line.append(head, ...cells.map(cell => make('td', '', cell)));
+  return head;
+}
+
+function lined(cells: readonly HTMLTableCellElement[]): HTMLTableRowElement {
+  const line = make('tr', '', '');
+  line.append(...cells);
   return line;
 }
 
-export function renderCounts(view: AnyView, lines: (firsts: readonly number[]) => HTMLTableRowElement[]): void {
-  const sides = sidesOf(view.seats.length);
-  element('counts', HTMLTableElement).replaceChildren(row('', sides.map(seats => namesOf(view, seats))), ...lines(sides.map(seats => entry(seats, 0, 'side'))));
+export function listRow(label: string, cells: readonly string[]): HTMLTableRowElement {
+  return lined([headed(label), ...cells.map(cell => make('td', '', cell))]);
 }
 
-export function renderEnding(view: AnyView, headline: string, over: boolean, ready: readonly number[]): void {
-  element('winner', HTMLParagraphElement).textContent = headline;
-  if (over) renderReplay(view, ready);
-  else renderNext('prossima mano');
-  show('next', view.you !== null);
-  show('support', over);
+export function row(label: string, cells: readonly string[]): HTMLTableRowElement {
+  const [left, right] = cells;
+  if (left === undefined || right === undefined || cells.length > 2) return listRow(label, cells);
+  return lined([make('td', '', left), headed(label), make('td', '', right)]);
+}
+
+export function ownFirst<T>(all: readonly T[], own: (one: T) => boolean): readonly T[] {
+  const start = Math.max(all.findIndex(own), 0);
+  return [...all.slice(start), ...all.slice(0, start)];
+}
+
+export function renderRows(rows: readonly HTMLTableRowElement[], facing: boolean): void {
+  const counts = element('counts', HTMLTableElement);
+  counts.classList.toggle('facing', facing);
+  counts.replaceChildren(...rows);
+}
+
+export function renderCounts(view: AnyView, lines: (firsts: readonly number[]) => HTMLTableRowElement[]): void {
+  const sides = ownFirst(sidesOf(view.seats.length), seats => seats.some(seat => seat === view.you));
+  renderRows([row('', sides.map(seats => namesOf(view, seats))), ...lines(sides.map(seats => entry(seats, 0, 'side')))], sides.length === 2);
+}
+
+export function showOutcome(shown: boolean): void {
+  show('outcome', shown);
+  if (!shown) hideBoast();
+}
+
+export function renderEnding(view: AnyView, { title, detail }: Headline, final: Final | null, ready: readonly number[]): void {
+  element('winner', HTMLParagraphElement).textContent = title;
+  element('ended', HTMLParagraphElement).textContent = detail;
+  if (final === null) renderNext('prossima mano');
+  else renderReplay(view, ready);
+  show('acts', view.you !== null);
+  show('boast', final !== null);
+  show('support', final !== null);
+  if (final === null || view.you === null) hideBoast();
+  else renderBoast(boastOf(page().game, view.you, page().paired && sidesOf(view.seats.length).length < view.seats.length, final));
 }
