@@ -13,7 +13,7 @@ import { tally } from './tally.ts';
 
 export const SCALA40: Rules<Game, Play, TableView> = {
   ...COMMON,
-  begin: newGame,
+  begin: (seats, _, shuffle) => newGame(seats, shuffle),
   play: perform,
   next: nextHand,
   again: rematch,
@@ -25,5 +25,7 @@ export const SCALA40: Rules<Game, Play, TableView> = {
   relinquish: game => ({ ...game.phase === 'play' && game.taken !== null ? undo(game, game.turn) : game, draft: [] }),
   decide,
   table: tableView,
+  scores: game => game.players.map(({ score }) => score),
+  fewest: true,
   tally,
 };

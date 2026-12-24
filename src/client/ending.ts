@@ -1,12 +1,14 @@
 import { entry } from '../game/errors.ts';
 import { sidesOf } from '../game/pairing.ts';
 import type { AnyView } from '../views.ts';
-import { boastOf, type Final } from './boast.ts';
+import { boastOf, challengeBoast, type Final } from './boast.ts';
 import { hideBoast, renderBoast } from './boasting.ts';
 import { element, make, show } from './dom.ts';
 import { page } from './page.ts';
+import { renderRanking } from './ranking.ts';
 import { renderNext, renderReplay } from './replay.ts';
 import { namesOf } from './sides.ts';
+import { store } from './store.ts';
 
 export type Layout = 'facing' | 'columns' | 'listed';
 
@@ -61,11 +63,16 @@ export function showOutcome(shown: boolean): void {
 export function renderEnding(view: AnyView, { title, detail }: Headline, final: Final | null, ready: readonly number[]): void {
   element('winner', HTMLParagraphElement).textContent = title;
   element('ended', HTMLParagraphElement).textContent = detail;
+  const challenge = final !== null && view.daily !== null;
   if (final === null) renderNext('prossima mano');
+  else if (challenge) renderNext('altra partita');
   else renderReplay(view, ready);
+  renderRanking(challenge ? store.ranking : null);
+  show('counts', !challenge);
   show('acts', view.you !== null);
-  show('boast', final !== null);
   show('support', final !== null);
-  if (final === null || view.you === null) hideBoast();
+  show('boast', final !== null && (!challenge || store.ranking !== null));
+  if (final === null || view.you === null || (challenge && store.ranking === null)) hideBoast();
+  else if (challenge && store.ranking !== null) renderBoast(challengeBoast(page().game, store.ranking));
   else renderBoast(boastOf(page().game, view.you, page().paired && sidesOf(view.seats.length).length < view.seats.length, final));
 }

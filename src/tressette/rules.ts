@@ -24,5 +24,7 @@ export const TRESSETTE: Rules<Game, Play, TableView> = {
   relinquish: same,
   decide,
   table: tableView,
+  scores: game => game.players.map(({ score }) => score),
+  fewest: false,
   tally: tallyOver<Game>(winnersOf),
 };

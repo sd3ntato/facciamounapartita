@@ -15,9 +15,17 @@ export function sizeOf(value: string): Size {
   return found;
 }
 
+export interface Daily {
+  readonly id: string;
+  readonly day: string;
+  readonly seed: string;
+  shuffles: number;
+}
+
 export interface Room<Game> {
   size: Size;
   quick: boolean;
+  daily: Daily | null;
   seats: Seat[];
   game: Game | null;
 }

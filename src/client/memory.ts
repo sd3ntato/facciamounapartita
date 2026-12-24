@@ -3,7 +3,7 @@ import { isGame } from '../game/kin.ts';
 import type { GameName } from '../game/rules.ts';
 import type { Grant } from '../protocol.ts';
 import { page } from './page.ts';
-import { grantOf } from './shapes.ts';
+import { type Challenge, challengeOf, grantOf } from './shapes.ts';
 
 const SESSION_KEY = 'scala40-session';
 const NAME_KEY = 'scala40-name';
@@ -67,6 +67,19 @@ export function saveSeeking(code: string, size: Size): void {
 export function forgetSeeking(code: string): void {
   sessionStorage.removeItem(seekingKey(code));
   sessionStorage.removeItem(soughtKey(code));
+}
+
+function challengeKey(game: GameName): string {
+  return `${game}-daily`;
+}
+
+export function savedChallenge(game: GameName): Challenge | null {
+  const text = localStorage.getItem(challengeKey(game));
+  return text === null ? null : challengeOf(JSON.parse(text));
+}
+
+export function saveChallenge(game: GameName, challenge: Challenge): void {
+  localStorage.setItem(challengeKey(game), JSON.stringify(challenge));
 }
 
 export function savedName(): string | null {

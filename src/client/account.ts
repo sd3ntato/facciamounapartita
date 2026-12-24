@@ -7,7 +7,7 @@ import { grantOf, statsOf } from './shapes.ts';
 import { store } from './store.ts';
 import { tell } from './visits.ts';
 
-async function body(response: Response): Promise<unknown> {
+export async function body(response: Response): Promise<unknown> {
   if (!response.ok) throw new Error(`${response.url} answered ${String(response.status)}: ${await response.text()}`);
   return response.json();
 }

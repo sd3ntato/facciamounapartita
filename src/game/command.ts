@@ -2,6 +2,7 @@ import type { Move, Seating } from '../protocol.ts';
 import { addBot, dismissBot, endWithoutPeople } from './bots.ts';
 import { uncover } from './covering.ts';
 import { entry, present, refuse } from './errors.ts';
+import { type Shuffle, shuffled, shuffledAs } from './random.ts';
 import { automatic, type Held, MIN_PLAYERS, type Room } from './room.ts';
 import type { Rules } from './rules.ts';
 import { claim, join, pace, partner, resize, resume, unseat, vacate } from './seats.ts';
@@ -21,19 +22,28 @@ export function sit(draft: Room<unknown>, seat: number | null, order: Seating, a
   return index;
 }
 
+function shuffleOf({ daily }: Room<unknown>): Shuffle {
+  if (daily === null) return shuffled;
+  return items => {
+    daily.shuffles += 1;
+    return shuffledAs(items, `${daily.seed} ${String(daily.shuffles)}`);
+  };
+}
+
 export function start<G, P, T>(rules: Rules<G, P, T>, room: Room<G>): void {
   if (room.game !== null) return;
   refuse(room.seats.length < MIN_PLAYERS, `servono almeno ${String(MIN_PLAYERS)} giocatori`);
-  room.game = rules.begin(room.seats.length, room.quick);
+  room.game = rules.begin(room.seats.length, room.quick, shuffleOf(room));
 }
 
 function next<G, P, T>(rules: Rules<G, P, T>, room: Room<G>, seat: number, held: Held): void {
   const { game } = room;
   if (game === null) return;
   if (!rules.over(game)) {
-    room.game = rules.next(game);
+    room.game = rules.next(game, shuffleOf(room));
     return;
   }
+  refuse(room.daily !== null, 'la sfida del giorno si gioca una volta sola');
   const agreed = rules.agree(game, seat);
   if (room.seats.some((other, index) => !automatic(other) && held(index) && !rules.agreed(agreed, index))) {
     room.game = agreed;
@@ -42,7 +52,7 @@ function next<G, P, T>(rules: Rules<G, P, T>, room: Room<G>, seat: number, held:
   const seats = room.seats.length;
   room.game = null;
   vacate(room, held);
-  if (room.seats.length === seats) room.game = rules.again(game);
+  if (room.seats.length === seats) room.game = rules.again(game, shuffleOf(room));
 }
 
 export function apply<G, P, T>(rules: Rules<G, P, T>, draft: Room<G>, seat: number | null, move: Move<P>, held: Held): void {

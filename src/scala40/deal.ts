@@ -1,6 +1,6 @@
 import { dealtOnce, nextDealer } from '../game/common.ts';
 import { DECK, isJoker } from '../game/french.ts';
-import { shuffled } from '../game/random.ts';
+import type { Shuffle } from '../game/random.ts';
 import type { Game, Player } from './state.ts';
 import { following } from './turns.ts';
 
@@ -13,8 +13,8 @@ function opener(stock: number[]): number {
   return top;
 }
 
-export function dealHand(previous: readonly Player[], dealer: number): Game {
-  const stock = shuffled(DECK.map(held => held.id));
+export function dealHand(previous: readonly Player[], dealer: number, shuffle: Shuffle): Game {
+  const stock = shuffle(DECK.map(held => held.id));
   const players = previous.map(held => ({ ...held, hand: held.out ? [] : stock.splice(-HAND), opened: false }));
   const discard = [opener(stock)];
   return { players, dealer, turn: following(players, dealer), phase: 'draw', stock, discard, melds: [], places: [], draft: [], taken: null, outcome: null, ready: [] };
@@ -24,18 +24,18 @@ function fresh(seats: number): Player[] {
   return Array.from({ length: seats }, () => ({ hand: [], opened: false, score: 0, out: false }));
 }
 
-export function newGame(seats: number): Game {
-  return dealHand(fresh(seats), seats - 1);
+export function newGame(seats: number, shuffle: Shuffle): Game {
+  return dealHand(fresh(seats), seats - 1, shuffle);
 }
 
 function untouched(game: Game): boolean {
   return game.phase === 'draw' && game.discard.length === 1 && game.turn === following(game.players, game.dealer);
 }
 
-export function nextHand(game: Game): Game {
-  return dealtOnce(game, untouched(game), () => dealHand(game.players, following(game.players, game.dealer)));
+export function nextHand(game: Game, shuffle: Shuffle): Game {
+  return dealtOnce(game, untouched(game), () => dealHand(game.players, following(game.players, game.dealer), shuffle));
 }
 
-export function rematch(game: Game): Game {
-  return dealHand(fresh(game.players.length), nextDealer(game));
+export function rematch(game: Game, shuffle: Shuffle): Game {
+  return dealHand(fresh(game.players.length), nextDealer(game), shuffle);
 }

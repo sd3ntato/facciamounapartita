@@ -8,7 +8,7 @@ import { type View } from './support.ts';
 const TABLE: TableView = { game: 'scala40', phase: 'play', turn: 1, players: [], hand: null, melds: [], places: [], draft: [], discard: 7, beneath: null, stock: 40, taken: null, outcome: null, winner: null, ready: [] };
 
 function seen(table: TableView, bot: boolean): View {
-  return { you: 0, size: 2, quick: false, seats: [{ name: 'Anna', online: true, bot: false, covered: false }, { name: 'Bot', online: true, bot, covered: false }], table };
+  return { you: 0, size: 2, quick: false, daily: null, seats: [{ name: 'Anna', online: true, bot: false, covered: false }, { name: 'Bot', online: true, bot, covered: false }], table };
 }
 
 test('a bot lays its cards one by one and then discards', () => {

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { shuffled } from '../src/game/random.ts';
 import { DECK } from '../src/game/neapolitan.ts';
 import { decide } from '../src/briscola/decide.ts';
 import { newGame, rematch } from '../src/briscola/deal.ts';
@@ -26,7 +27,7 @@ function game(hands: number[][], stock: number[], trump: number): Game {
 }
 
 function room(names: string[]): Room<Game> {
-  const made: Room<Game> = { size: 4, quick: false, seats: [], game: null };
+  const made: Room<Game> = { size: 4, quick: false, daily: null, seats: [], game: null };
   for (const name of names) sit(made, null, { type: 'join', name, session: null }, null, () => true);
   return made;
 }
@@ -51,7 +52,7 @@ function playedOut(start: Game, choosers: readonly Chooser[]): Game {
 
 test('every card is dealt once, three each, with the trump last in the stock', () => {
   for (const [seats, cards] of [[2, 40], [3, 39], [4, 40]] as const) {
-    const start = newGame(seats);
+    const start = newGame(seats, shuffled);
     const all = [...start.stock, ...start.players.flatMap(({ hand }) => hand)];
     assert.deepEqual([new Set(all).size, all.length], [cards, cards]);
     assert.deepEqual(start.players.map(({ hand }) => hand.length), Array.from({ length: seats }, () => 3));
@@ -62,7 +63,7 @@ test('every card is dealt once, three each, with the trump last in the stock', (
 
 test('the deck is worth 120 points and the last to draw gets the trump card', () => {
   for (const seats of [2, 3, 4]) {
-    const start = newGame(seats);
+    const start = newGame(seats, shuffled);
     const { trump } = start;
     let current = start;
     while (current.phase !== 'over') {
@@ -119,7 +120,7 @@ test('more than 60 points win, 60 each is a draw, and partners add theirs up', (
 });
 
 test('the view hides the other hands and what is in the stock', () => {
-  const start = newGame(2);
+  const start = newGame(2, shuffled);
   const seen = tableView(start, 0);
   assert.deepEqual([seen.hand?.length, seen.stock, tableView(start, null).hand], [3, 34, null]);
   const hidden = [...entry(start.players, 1, 'player').hand, ...start.stock.slice(1)];
@@ -131,7 +132,7 @@ test('the view hides the other hands and what is in the stock', () => {
 test('the bot beats who plays at random, alone and in pairs', () => {
   for (const [choosers, seats] of [[[bot, careless], 2], [[bot, careless, bot, careless], 4]] as const) {
     const games = 400;
-    const won = Array.from({ length: games }, () => outcome(playedOut(newGame(seats), choosers))?.winners.includes(0) === true).filter(Boolean).length;
+    const won = Array.from({ length: games }, () => outcome(playedOut(newGame(seats, shuffled), choosers))?.winners.includes(0) === true).filter(Boolean).length;
     assert.ok(won > games * 0.65, `${String(won)} of ${String(games)} in ${String(seats)}`);
   }
 });
@@ -164,7 +165,7 @@ test('a rematch starts at once from the next player, or from the lobby when some
   table.game = finished([[1], [2]]);
   apply(BRISCOLA, table, 0, { type: 'next' }, seat => seat === 0);
   assert.deepEqual([table.game, table.seats.map(({ name }) => name)], [null, ['Anna']]);
-  assert.equal(rematch({ ...finished([[1], [2], [3]]), dealer: 1 }).turn, 0);
+  assert.equal(rematch({ ...finished([[1], [2], [3]]), dealer: 1 }, shuffled).turn, 0);
 });
 
 test('a rematch waits for the people at the table, not for bots or who left', () => {

@@ -21,9 +21,9 @@ export function command<P>(text: string, play: (body: Record<string, unknown>) =
   if (bare !== undefined) return { type: bare };
   if (type === 'cursor') return { type, pointer: pointer(body.pointer) };
   if (type === 'talk') return { type, talk: talk(body.talk) };
-  if (type === 'join') return { type, name: name(body.name), session: session(body.session) };
+  if (type === 'join' || type === 'daily') return { type, name: name(body.name), session: session(body.session) };
   if (type === 'resume') return { type, token: secret(body.token), session: session(body.session) };
-  if (type === 'dismiss' || type === 'partner') return { type, name: name(body.name) };
+  if (type === 'sign' || type === 'dismiss' || type === 'partner') return { type, name: name(body.name) };
   if (type === 'quick') return { type, quick: flag(body.quick) };
   if (type === 'size') return { type, size: size(body.size) };
   return { type: 'play', play: play(body) };

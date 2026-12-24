@@ -3,8 +3,8 @@ import test from 'node:test';
 import { afterResuming, startResuming } from '../src/client/resuming.ts';
 import { type View } from './support.ts';
 
-const WATCHING: View = { you: null, size: 4, quick: false, seats: [], table: null };
-const SEATED: View = { you: 0, size: 4, quick: false, seats: [], table: null };
+const WATCHING: View = { you: null, size: 4, quick: false, daily: null, seats: [], table: null };
+const SEATED: View = { you: 0, size: 4, quick: false, daily: null, seats: [], table: null };
 
 test('while a seat is being resumed the spectator view is kept aside', () => {
   assert.equal(afterResuming({ type: 'view', view: WATCHING }), WATCHING);

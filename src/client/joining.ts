@@ -1,5 +1,6 @@
 import type { Message } from '../protocol.ts';
 import type { AnyTable } from '../views.ts';
+import { challengeOver, ranked } from './challenging.ts';
 import { useConnection } from './channel.ts';
 import { breakContinuity } from './continuity.ts';
 import { showCursor } from './cursors.ts';
@@ -8,6 +9,7 @@ import { socketUrl } from './link.ts';
 import { forgetSeat, saveSeat, savedGrant, savedSeat } from './memory.ts';
 import { page } from './page.ts';
 import { planned } from './plan.ts';
+import { unsigned } from './ranking.ts';
 import { receive, rejected } from './receive.ts';
 import { afterResuming, startResuming } from './resuming.ts';
 import { Connection } from './socket.ts';
@@ -31,7 +33,9 @@ function listen(code: string, message: Message<AnyTable>): void {
   if (message.type === 'error') {
     rejected({ text: message.message, lasting: true });
     refused(message.message);
+    if (challengeOver()) unsigned(message.message);
   }
+  if (message.type === 'ranking') ranked(code, message.ranking);
   if (message.type === 'cursor') showCursor(message.seat, message.pointer);
   if (message.type === 'talk') heard(message.seat, message.talk);
 }

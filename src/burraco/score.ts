@@ -39,6 +39,10 @@ function counted(melds: readonly Meld[], pot: boolean, hand: readonly number[], 
   return { cards, clean, dirty, closing, potless, held, points: cards + clean + dirty + closing - potless - held };
 }
 
+export function scoresOf(game: Game): number[] {
+  return game.players.map((_, seat) => sideAt(game, seat).score);
+}
+
 export function settle(game: Game, closer: number | null): void {
   const counts = game.sides.map((side, index) => {
     const hand = game.players.flatMap((player, seat) => (sideOf(seat) === index ? player.hand : []));
@@ -46,7 +50,7 @@ export function settle(game: Game, closer: number | null): void {
     side.score += count.points;
     return count;
   });
-  const scores = game.players.map((_, seat) => sideAt(game, seat).score);
+  const scores = scoresOf(game);
   const winners = game.quick || Math.max(...scores) >= TARGET ? leadersOf(scores) : [];
   game.draft = [];
   game.outcome = { closer, counts, winners };

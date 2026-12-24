@@ -1,3 +1,4 @@
+import type { Shuffle } from './random.ts';
 import type { Room } from './room.ts';
 
 export type GameName = 'scala40' | 'briscola' | 'scopa' | 'burraco' | 'tressette';
@@ -10,12 +11,12 @@ export interface Tally {
 }
 
 export interface Rules<Game, Play, Table> {
-  readonly begin: (seats: number, quick: boolean) => Game;
+  readonly begin: (seats: number, quick: boolean, shuffle: Shuffle) => Game;
   readonly play: (game: Game, seat: number, move: Play) => Game;
-  readonly next: (game: Game) => Game;
+  readonly next: (game: Game, shuffle: Shuffle) => Game;
   readonly agree: (game: Game, seat: number) => Game;
   readonly agreed: (game: Game, seat: number) => boolean;
-  readonly again: (game: Game) => Game;
+  readonly again: (game: Game, shuffle: Shuffle) => Game;
   readonly over: (game: Game) => boolean;
   readonly active: (game: Game, seat: number) => boolean;
   readonly turn: (game: Game) => number | null;
@@ -26,5 +27,7 @@ export interface Rules<Game, Play, Table> {
   readonly relinquish: (game: Game) => Game;
   readonly decide: (table: Table, seat: number, people: readonly number[]) => Play;
   readonly table: (game: Game, seat: number | null) => Table;
+  readonly scores: (game: Game) => readonly number[];
+  readonly fewest: boolean;
   readonly tally: (before: Room<Game>, after: Room<Game>) => Tally[];
 }
