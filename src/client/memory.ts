@@ -40,18 +40,18 @@ function seekingKey(code: string): string {
   return `scala40-seeking-${code}`;
 }
 
-function movedKey(code: string): string {
-  return `scala40-moved-${code}`;
+function soughtKey(code: string): string {
+  return `scala40-sought-${code}`;
 }
 
 export function soughtGame(code: string): GameName {
-  const moved = sessionStorage.getItem(movedKey(code)) ?? page().game;
-  if (!isGame(moved)) throw new Error(`${moved} is not a game`);
-  return moved;
+  const sought = sessionStorage.getItem(soughtKey(code)) ?? page().game;
+  if (!isGame(sought)) throw new Error(`${sought} is not a game`);
+  return sought;
 }
 
 export function saveSought(code: string, game: GameName): void {
-  sessionStorage.setItem(movedKey(code), game);
+  sessionStorage.setItem(soughtKey(code), game);
 }
 
 export function savedSeeking(code: string): Size | null {
@@ -65,7 +65,7 @@ export function saveSeeking(code: string, size: Size): void {
 
 export function forgetSeeking(code: string): void {
   sessionStorage.removeItem(seekingKey(code));
-  sessionStorage.removeItem(movedKey(code));
+  sessionStorage.removeItem(soughtKey(code));
 }
 
 export function savedName(): string | null {
