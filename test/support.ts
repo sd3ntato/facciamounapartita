@@ -42,7 +42,7 @@ export function playingGame(players: Player[], stock: number[], discard: number[
 }
 
 export function filled(names: string[]): Room {
-  const room: Room = { size: 4, quick: false, seats: [], game: null };
+  const room: Room = { size: 4, quick: false, daily: null, seats: [], game: null };
   for (const name of names) sit(room, null, { type: 'join', name, session: null }, null, () => true);
   return room;
 }

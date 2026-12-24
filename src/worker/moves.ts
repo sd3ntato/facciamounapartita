@@ -4,6 +4,7 @@ import type { Move, Seating } from '../protocol.ts';
 import { count } from './accounts.ts';
 import { type Board, charge, hold, show } from './board.ts';
 import { altered } from './costs.ts';
+import { conclude, tellRanking } from './daily.ts';
 import { identify } from './sessions.ts';
 import { seatOf } from './wire.ts';
 
@@ -14,6 +15,7 @@ export async function seat<G, P, T>(board: Board<G, P, T>, socket: WebSocket, or
   const changed = altered(board.room, draft);
   if (changed) await charge(board, draft, address);
   if (seated !== null || order.type === 'resume') board.sockets.seat(socket, seated === null ? null : secretOf(draft, seated));
+  if (seated !== null) await tellRanking(board);
   if (changed || seated !== null) show(board, null);
 }
 
@@ -23,6 +25,7 @@ export async function play<G, P, T>(board: Board<G, P, T>, socket: WebSocket, mo
   apply(board.kind.rules, draft, seatOf(socket, draft), move, index => board.sockets.holds(draft, index, null));
   if (move.type === 'play' && board.kind.fleeting(move.play)) hold(board, draft);
   else if (board.unsaved || altered(before, draft)) await charge(board, draft, address);
+  await conclude(board, before);
   show(board, null);
   await count(board, before);
 }

@@ -19,6 +19,7 @@ export interface Figures extends Totals {
   readonly fresh: number | null;
   readonly back: number | null;
   readonly signed: number;
+  readonly played: number;
   readonly shared: number;
   readonly searched: number;
   readonly found: number;
@@ -94,12 +95,19 @@ function familiar(events: readonly EventRow[], wanted: readonly Return[]): numbe
   return told.length === 0 ? null : told.filter(({ detail }) => wanted.some(known => known === detail)).length;
 }
 
+function secondsPlayed(events: readonly EventRow[]): number {
+  const visits = new Map<string, number>();
+  for (const { kind, page, view, value } of events) if (kind === 'seconds' && page.endsWith('#')) visits.set(view, Math.max(visits.get(view) ?? 0, value));
+  return [...visits.values()].reduce((sum, seconds) => sum + seconds, 0);
+}
+
 function figures(events: readonly EventRow[]): Figures {
   return {
     ...totals(events),
     fresh: familiar(events, ['new']),
     back: familiar(events, ['yesterday', 'week', 'longer']),
     signed: views(events, ({ kind }) => kind === 'signed'),
+    played: secondsPlayed(events),
     shared: views(events, ({ kind, detail }) => kind === 'click' && SHARED.includes(detail)),
     searched: views(events, ({ kind, detail }) => kind === 'opened' && detail.startsWith('search')),
     found: views(events, ({ kind }) => kind === 'found'),

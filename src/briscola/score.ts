@@ -7,8 +7,12 @@ export interface Outcome {
   readonly winners: readonly number[];
 }
 
+export function scoresOf(game: Game): number[] {
+  return together(game.players.map(({ won }) => won.reduce((total, id) => total + worth(id), 0)));
+}
+
 export function outcome(game: Game): Outcome | null {
   if (game.phase !== 'over') return null;
-  const points = together(game.players.map(({ won }) => won.reduce((total, id) => total + worth(id), 0)));
+  const points = scoresOf(game);
   return { points, winners: leadersOf(points) };
 }

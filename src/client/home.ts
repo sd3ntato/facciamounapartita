@@ -17,6 +17,7 @@ let mode: Mode = 'friends';
 
 function step(shown: 'modes' | 'sizes'): void {
   for (const id of ['modes', 'sizes']) show(id, id === shown);
+  show('daily', shown === 'modes');
 }
 
 function choose(size: Size): void {

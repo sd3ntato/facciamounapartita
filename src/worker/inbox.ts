@@ -1,6 +1,7 @@
 import type { Talk } from '../talk.ts';
 import type { Board } from './board.ts';
 import { answering } from './answering.ts';
+import { challenge, sign } from './daily.ts';
 import { cover, play, seat } from './moves.ts';
 import { command } from './parse.ts';
 import { seatOf } from './wire.ts';
@@ -16,6 +17,8 @@ export function receive<G, P, T>(board: Board<G, P, T>, socket: WebSocket, messa
     if (order.type === 'cursor') board.sockets.relay(socket, order.pointer, board.room);
     else if (order.type === 'talk') say(board, socket, order.talk);
     else if (order.type === 'join' || order.type === 'resume') await seat(board, socket, order, address);
+    else if (order.type === 'daily') await challenge(board, socket, order, address);
+    else if (order.type === 'sign') await sign(board, socket, order, address);
     else if (order.type === 'cover') await cover(board, socket, address);
     else await play(board, socket, order, address);
   });

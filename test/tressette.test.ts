@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { shuffled } from '../src/game/random.ts';
 import { described, newCalls } from '../src/client/tressette/calling.ts';
 import { shownDraws } from '../src/client/tressette/draws.ts';
 import { written } from '../src/client/tressette/written.ts';
@@ -51,11 +52,11 @@ function playedOut(start: Game, choosers: readonly Chooser[]): Game {
 
 test('ten cards each, half the deck left for two, and never three players', () => {
   for (const [seats, left] of [[2, 20], [4, 0]] as const) {
-    const start = newGame(seats, false);
+    const start = newGame(seats, false, shuffled);
     assert.deepEqual([start.stock.length, start.players.map(({ hand }) => hand.length)], [left, Array.from({ length: seats }, () => 10)]);
     assert.equal(new Set([...start.stock, ...start.players.flatMap(({ hand }) => hand)]).size, 40);
   }
-  assert.throws(() => newGame(3, false), /in due o in quattro/);
+  assert.throws(() => newGame(3, false, shuffled), /in due o in quattro/);
 });
 
 test('the highest card of the suit led takes: three, two, ace, then the figures', () => {
@@ -136,15 +137,15 @@ test('thirds are dropped, the last trick is a point and the winner needs 21 alon
   assert.deepEqual([played.phase, played.outcome?.counts], ['scored', [{ thirds: 5, last: false, called: 0, points: 1 }, { thirds: 0, last: true, called: 0, points: 1 }]]);
   assert.deepEqual([ended([20, 5], false).outcome?.winners, ended([20, 20], false).phase, ended([20, 22], false).outcome?.winners], [[0], 'scored', [1]]);
   assert.deepEqual([ended([0, 0], true).phase, ended([0, 0], true).outcome?.winners], ['over', []]);
-  const again = nextHand(played);
+  const again = nextHand(played, shuffled);
   assert.deepEqual([again.players.map(({ score, called }) => [score, called]), again.turn], [[[1, 0], [1, 0]], 1]);
-  assert.deepEqual(nextHand(structuredClone(again)), again);
-  assert.deepEqual(rematch(played).players.map(({ score }) => score), [0, 0]);
+  assert.deepEqual(nextHand(structuredClone(again), shuffled), again);
+  assert.deepEqual(rematch(played, shuffled).players.map(({ score }) => score), [0, 0]);
 });
 
 test('every hand gives eleven points besides the calls', () => {
   for (const seats of [2, 4]) for (let round = 0; round < 100; round += 1) {
-    const counts = playedOut(newGame(seats, true), Array.from({ length: seats }, () => bot)).outcome?.counts ?? [];
+    const counts = playedOut(newGame(seats, true, shuffled), Array.from({ length: seats }, () => bot)).outcome?.counts ?? [];
     assert.equal(counts.slice(0, 2).reduce((total, { points, called }) => total + points - called, 0), 11);
   }
 });
@@ -153,7 +154,7 @@ test('the bot scores more than who plays at random, alone and in pairs', () => {
   for (const choosers of [[bot, careless], [bot, careless, bot, careless]]) {
     let ahead = 0;
     for (let round = 0; round < 300; round += 1) {
-      const [own, other] = playedOut(newGame(choosers.length, true), choosers).outcome?.counts ?? [];
+      const [own, other] = playedOut(newGame(choosers.length, true, shuffled), choosers).outcome?.counts ?? [];
       ahead += (own?.points ?? 0) - (own?.called ?? 0) - (other?.points ?? 0) + (other?.called ?? 0);
     }
     assert.ok(ahead > 450, `${String(ahead)} points in 300 hands of ${String(choosers.length)}`);
@@ -161,7 +162,7 @@ test('the bot scores more than who plays at random, alone and in pairs', () => {
 });
 
 test('the view hides the other hands and the stock, and shows what everybody saw', () => {
-  const start = newGame(2, false);
+  const start = newGame(2, false, shuffled);
   const seen = tableView(start, 0);
   assert.deepEqual([seen.hand?.length, seen.stock, tableView(start, null).hand], [10, 20, null]);
   assert.deepEqual(Object.keys(seen).sort(), ['calls', 'drawn', 'game', 'gone', 'hand', 'outcome', 'phase', 'players', 'quick', 'ready', 'stock', 'taker', 'trick', 'turn']);
@@ -169,13 +170,13 @@ test('the view hides the other hands and the stock, and shows what everybody saw
 });
 
 test('a room plays hand after hand, a bot covers who left and the wins are counted once', () => {
-  const room: Room<Game> = { size: 2, quick: false, seats: [], game: null };
+  const room: Room<Game> = { size: 2, quick: false, daily: null, seats: [], game: null };
   for (const name of ['Anna', 'Bea']) sit(room, null, { type: 'join', name, session: null }, null, () => true);
   room.seats = room.seats.map((seat, index) => ({ ...seat, account: `google-${String(index)}` }));
   apply(TRESSETTE, room, 0, { type: 'start' }, () => true);
   cover(TRESSETTE, room, 1, seat => seat !== 0);
   assert.equal(botTurn(TRESSETTE, room), 0);
-  const scored = { ...structuredClone(room), game: playedOut(newGame(2, false), [bot, bot]) };
+  const scored = { ...structuredClone(room), game: playedOut(newGame(2, false, shuffled), [bot, bot]) };
   assert.deepEqual([scored.game.phase, TRESSETTE.tally(room, scored)], ['scored', []]);
   apply(TRESSETTE, scored, 0, { type: 'next' }, () => true);
   assert.deepEqual([scored.game.phase, scored.game.turn], ['play', 1]);

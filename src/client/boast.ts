@@ -1,6 +1,7 @@
 import { TITLES } from '../game/kin.ts';
 import { entry } from '../game/errors.ts';
 import { allied } from '../game/pairing.ts';
+import type { Ranking } from '../ranking.ts';
 import type { GameName } from '../game/rules.ts';
 
 export interface Final {
@@ -47,6 +48,16 @@ function wordsFor(you: number, { winners, points }: Final): Words {
 
 function between([own, other]: readonly [number, number]): string {
   return own < 0 || other < 0 ? `${String(own)} a ${String(other)}` : `${String(own)} – ${String(other)}`;
+}
+
+function dateOf(day: string): string {
+  return new Date(`${day}T12:00:00Z`).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', timeZone: 'Europe/Rome' });
+}
+
+export function challengeBoast(game: GameName, { day, own, other, place, players }: Ranking): Boast {
+  const line = `sfida del ${dateOf(day)}`;
+  const among = players === 1 ? '' : `, ${String(place)}° su ${String(players)}`;
+  return { text: `${capital(line)} a ${TITLES[game].toLowerCase()}: ${String(own)} a ${String(other)}${among}. Con le stesse carte sai fare di meglio?`, line, big: between([own, other]), dare: 'sai fare di meglio?' };
 }
 
 export function boastOf(game: GameName, you: number, paired: boolean, final: Final): Boast {

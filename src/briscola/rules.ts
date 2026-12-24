@@ -5,7 +5,7 @@ import { newGame, next, rematch } from './deal.ts';
 import { decide } from './decide.ts';
 import type { Play } from './moves.ts';
 import { collect, perform } from './play.ts';
-import { outcome } from './score.ts';
+import { outcome, scoresOf } from './score.ts';
 import type { Game } from './state.ts';
 import { type TableView, tableView } from './table.ts';
 
@@ -13,7 +13,7 @@ const REST = 2000;
 
 export const BRISCOLA: Rules<Game, Play, TableView> = {
   ...COMMON,
-  begin: newGame,
+  begin: (seats, _, shuffle) => newGame(seats, shuffle),
   play: perform,
   next,
   again: rematch,
@@ -25,5 +25,7 @@ export const BRISCOLA: Rules<Game, Play, TableView> = {
   relinquish: same,
   decide,
   table: tableView,
+  scores: scoresOf,
+  fewest: false,
   tally: tallyOver(game => winnersOf({ outcome: outcome(game) })),
 };

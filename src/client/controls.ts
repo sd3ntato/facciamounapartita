@@ -1,4 +1,5 @@
 import { wireBoasting } from './boasting.ts';
+import { challengeOver, playAgain } from './challenging.ts';
 import { send } from './channel.ts';
 import { element, show } from './dom.ts';
 import { openTable, tableCode, tableLink } from './link.ts';
@@ -56,7 +57,10 @@ export function wire(): void {
     store.arranged = null;
     changed();
   });
-  click('next', () => { send({ type: 'next' }); });
+  click('next', () => {
+    if (challengeOver()) playAgain();
+    else send({ type: 'next' });
+  });
   element('sit', HTMLFormElement).addEventListener('submit', event => {
     event.preventDefault();
     const name = chosenName('name');

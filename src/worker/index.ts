@@ -2,7 +2,7 @@ import { TOKEN_PATTERN } from '../game/random.ts';
 import type { GameName } from '../game/rules.ts';
 import { PLAYS } from '../studying.ts';
 import { COUNTER } from '../visiting.ts';
-import { myStats, openSession } from './api.ts';
+import { daily, myStats, openSession } from './api.ts';
 import { countPlay, countVisit, uncounted } from './counter.ts';
 import { FEEDBACK } from '../feedback.ts';
 import type { Env } from './env.ts';
@@ -57,6 +57,7 @@ function played(path: string, env: Env): Route | null {
   if (rooms === undefined) return null;
   const rest = path.slice(rooms.path.length);
   if (rest === 'me') return { method: 'GET', guarded: false, limiter: env.LIMITER, handle: request => myStats(request, env, rooms.game) };
+  if (rest === 'daily') return { method: 'GET', guarded: false, limiter: env.VISITS, handle: request => daily(request, env, rooms.game) };
   if (rest === 'queue') return { method: 'GET', guarded: true, limiter: env.LIMITER, handle: request => upgraded(request, rooms.queue()) };
   if (!rest.startsWith(TABLES)) return null;
   const code = rest.slice(TABLES.length);

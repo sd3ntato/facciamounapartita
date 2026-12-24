@@ -52,6 +52,19 @@
 #rematch.asked{color:#111;font-size:16px}
 #next:disabled{color:#888}
 #next.asked{background:#111;border-color:#111;color:#fff}
+#ranking{display:flex;flex-direction:column;gap:10px}
+#reached{font-size:40px;line-height:1.1}
+#best{text-align:left}
+#best li{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:4px;padding:3px 10px;border-radius:8px}
+#best span{overflow-wrap:anywhere}
+#best span:first-child{color:#888}
+#best b{font-weight:400}
+#best .yours{background:#f1f5f3;font-weight:500}
+#best .yours b{font-weight:500}
+#signature{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px}
+#signature label,#unsigned{grid-column:1/-1}
+#unsigned{color:#b3261e}
+#unsigned:empty{display:none}
 #counts{width:100%;border-collapse:collapse}
 #counts:is(.facing,.columns){table-layout:fixed}
 #counts th{padding:1px 4px;color:#888;font-weight:300}
