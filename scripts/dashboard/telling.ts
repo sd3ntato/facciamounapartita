@@ -17,6 +17,11 @@ const SWAPS = new Map([
   ['taken', 'passa all’altro gioco'],
   ['refused', 'preferisce il suo gioco'],
 ]);
+const RETURNED = new Map([
+  ['yesterday', 'era già passato ieri'],
+  ['week', 'era già passato in settimana'],
+  ['longer', 'era già passato più di una settimana fa'],
+]);
 const CLOSERS = new Map([
   ['io', 'chiude una mano'],
   ['bot', 'il bot chiude una mano'],
@@ -36,6 +41,7 @@ function began(detail: string): string {
 export function told({ kind, detail }: Pick<EventRow, 'kind' | 'detail'>): string | null {
   switch (kind) {
     case 'entered': return detail === '' ? 'arriva' : `arriva da ${detail}`;
+    case 'familiar': return RETURNED.get(detail) ?? null;
     case 'opened': return opened(detail);
     case 'started': return began(detail);
     case 'hand': return CLOSERS.get(detail) ?? 'finisce una mano';

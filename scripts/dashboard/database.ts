@@ -23,12 +23,13 @@ export async function read(): Promise<Rows> {
   const since = daysBefore(today, 1);
   const oldest = daysBefore(today, MOST_DAYS - 1);
   const last = events.at(-1);
-  const [fresh, plays, feedback] = await query([
+  const [fresh, plays, feedback, enrolled] = await query([
     `SELECT id, at, day, view, page, device, kind, detail, value FROM events WHERE ${last === undefined ? `day >= '${oldest}' AND (day >= '${since}' OR kind IN (${LASTING.map(kind => `'${kind}'`).join(', ')}))` : `id > ${String(last.id)}`} ORDER BY id`,
     `SELECT id, at, view, page, device, ${PLAYED}, json_extract(data, '$.score') AS score FROM plays WHERE rowid > (SELECT max(rowid) FROM plays) - ${String(LATEST_PLAYS)}`,
     `SELECT id, at, game, text FROM feedback ORDER BY id DESC LIMIT ${String(LATEST_FEEDBACK)}`,
+    'SELECT count(*) AS accounts FROM accounts',
   ]);
-  if (fresh === undefined || plays === undefined || feedback === undefined) throw new Error('the database did not answer every question');
+  if (fresh === undefined || plays === undefined || feedback === undefined || enrolled === undefined) throw new Error('the database did not answer every question');
   events = [...events, ...fresh as EventRow[]].filter(({ day, kind }) => day >= since || (day >= oldest && LASTING.includes(kind)));
-  return { events, plays: plays as PlayRow[], feedback: feedback as FeedbackRow[] };
+  return { events, plays: plays as PlayRow[], feedback: feedback as FeedbackRow[], accounts: (enrolled as [Pick<Rows, 'accounts'>])[0].accounts };
 }

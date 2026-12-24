@@ -1,6 +1,8 @@
+import { returning } from '../returning.ts';
 import { COUNTER, type Device, type Happening, type Kind, LONGEST_DETAIL } from '../visiting.ts';
 import { deviceKind } from './device.ts';
 import { tableCode } from './link.ts';
+import { lastDay, saveDay } from './memory.ts';
 
 const IDLE = 30_000;
 const SECOND = 1000;
@@ -61,6 +63,10 @@ function begin(view: string, seconds: number, kind: Kind, detail: string): void 
   away = false;
   reach();
   tell(kind, detail);
+  const last = lastDay();
+  const today = new Date().toLocaleDateString('sv-SE');
+  saveDay(today);
+  if (kind === 'entered') tell('familiar', returning(last, today));
 }
 
 function carried(): Visit | null {
