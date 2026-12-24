@@ -8,6 +8,9 @@ import { chosenName } from './naming.ts';
 import { page } from './page.ts';
 import { changed, store } from './store.ts';
 
+const RECOMMEND = 'condividi il sito';
+const COPIED = 3000;
+
 function click(id: string, action: () => void): void {
   element(id, HTMLButtonElement).addEventListener('click', action);
 }
@@ -30,10 +33,16 @@ async function shareLink(): Promise<void> {
 async function recommend(shares: boolean): Promise<void> {
   const url = `${location.origin}${location.pathname}`;
   if (shares && await handled({ text: `${TITLES[page().game]} online gratis, senza pubblicità e senza registrazione`, url })) return;
-  element('recommend', HTMLButtonElement).textContent = await navigator.clipboard.writeText(url).then(() => 'link copiato', (error: unknown) => {
+  const button = element('recommend', HTMLButtonElement);
+  try {
+    await navigator.clipboard.writeText(url);
+  } catch (error) {
     console.error(error);
-    return url;
-  });
+    button.textContent = url;
+    return;
+  }
+  button.textContent = 'link copiato';
+  setTimeout(() => { button.textContent = RECOMMEND; }, COPIED);
 }
 
 async function copyLink(): Promise<void> {

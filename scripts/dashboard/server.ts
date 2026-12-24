@@ -32,7 +32,8 @@ function zoomIn(url: URL): number {
   return zoom;
 }
 
-async function answer(url: URL): Promise<string | Buffer | null> {
+async function answer(asked: string | undefined): Promise<string | Buffer | null> {
+  const url = new URL(`http://${HOST}${asked ?? ''}`);
   switch (url.pathname) {
     case '/': return page;
     case '/dati': {
@@ -54,7 +55,7 @@ createServer((request, response) => {
     response.writeHead(403).end();
     return;
   }
-  answer(new URL(request.url ?? '', `http://${HOST}`)).then(body => {
+  answer(request.url).then(body => {
     response.writeHead(body === null ? 404 : 200, HTML).end(body);
   }, (error: unknown) => {
     console.error(error);

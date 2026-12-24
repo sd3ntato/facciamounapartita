@@ -39,6 +39,19 @@ function seekingKey(code: string): string {
   return `scala40-seeking-${code}`;
 }
 
+function movedKey(code: string): string {
+  return `scala40-moved-${code}`;
+}
+
+export function moved(code: string): boolean {
+  return sessionStorage.getItem(movedKey(code)) !== null;
+}
+
+export function saveMoved(code: string, away: boolean): void {
+  if (away) sessionStorage.setItem(movedKey(code), 'yes');
+  else sessionStorage.removeItem(movedKey(code));
+}
+
 export function savedSeeking(code: string): Size | null {
   const size = sessionStorage.getItem(seekingKey(code));
   return size === null ? null : sizeOf(size);
@@ -50,6 +63,7 @@ export function saveSeeking(code: string, size: Size): void {
 
 export function forgetSeeking(code: string): void {
   sessionStorage.removeItem(seekingKey(code));
+  saveMoved(code, false);
 }
 
 export function savedName(): string | null {
