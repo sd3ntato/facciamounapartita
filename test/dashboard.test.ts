@@ -15,7 +15,7 @@ function events(rows: readonly (readonly [number, string, EventRow['kind'], stri
 
 const PLAY: PlayRow = { id: 'p', at: NOON - 1000, view: 'c', page: '/briscola#', device: 'computer', people: 1, seconds: 125, ended: 0, score: '<b>' };
 
-test('a game between two people is counted once, and yesterday only up to this time', () => {
+test('a game between two people is counted once, and yesterday is the whole day', () => {
   const rows = events([
     [1500, 'y', 'entered', ''], [1400, 'z', 'entered', ''],
     [40, 'a', 'entered', 'www.reddit.com'], [39, 'b', 'entered', 'com.reddit.frontpage'],
@@ -24,7 +24,7 @@ test('a game between two people is counted once, and yesterday only up to this t
   ]);
   const shown = summarise({ events: rows, plays: [PLAY] }, NOON);
   assert.deepEqual([shown.today.visits, shown.today.started, shown.today.over], [2, 1, 1]);
-  assert.equal(shown.yesterday.visits, 1);
+  assert.equal(shown.yesterday.visits, 2);
   assert.deepEqual(shown.sources, [{ name: 'Reddit', visits: 2 }]);
   const visited = (zoom: number): number => trendOf(rows, NOON, zoom).visits.reduce((sum, value) => sum + value, 0);
   assert.deepEqual([WIDEST, -1, 0, 1, CLOSEST].map(visited), [4, 4, 2, 2, 2]);

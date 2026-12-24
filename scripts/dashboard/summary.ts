@@ -1,4 +1,4 @@
-import { dayOf, daysBefore, minuteOf, wallMinute } from './days.ts';
+import { dayOf, daysBefore, wallMinute } from './days.ts';
 import { type Presence, present } from './presence.ts';
 import type { Return } from '../../src/returning.ts';
 import type { EventRow, Rows } from './rows.ts';
@@ -110,7 +110,7 @@ function figures(events: readonly EventRow[]): Figures {
 export function summarise({ events, plays }: Pick<Rows, 'events' | 'plays'>, now: number): Summary {
   const day = dayOf(now);
   const today = events.filter(row => row.day === day);
-  const before = events.filter(row => row.day === daysBefore(day, 1) && minuteOf(row.at) <= minuteOf(now));
+  const before = events.filter(row => row.day === daysBefore(day, 1));
   return {
     at: now,
     active: present({ events, plays }, now),

@@ -27,7 +27,7 @@ const PLAYED: readonly Pair[] = [['partite iniziate', 'started'], ['partite fini
 
 function compared(title: string, pairs: readonly Pair[], { today, yesterday, ever }: Pick<Summary, 'today' | 'yesterday' | 'ever'>): string {
   const rows = pairs.map(([label, key]) => `<tr${key === 'errors' && today.errors > 0 ? ' class="wrong"' : ''}><th>${label}</th><td>${String(today[key] ?? '–')}</td><td>${String(yesterday[key] ?? '–')}</td><td>${String(ever[key] ?? '–')}</td></tr>`);
-  return `<table><thead><tr><th>${title}</th><th>oggi</th><th>ieri a quest’ora</th><th>totale</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+  return `<table><thead><tr><th>${title}</th><th>oggi</th><th>ieri</th><th>totale</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 
 function bars(title: string, span: Span, values: readonly number[]): string {
