@@ -2,6 +2,7 @@ import { entry } from '../game/errors.ts';
 import { companions, type Guest, present, type Ticket } from '../game/gathering.ts';
 import { token } from '../game/random.ts';
 import type { Size } from '../game/room.ts';
+import type { Watch } from '../queueing.ts';
 import { live, send } from './wire.ts';
 
 const ANSWER_WITHIN = 20_000;
@@ -16,8 +17,21 @@ interface Waiting extends Ticket {
   readonly socket: WebSocket;
 }
 
+interface Watcher extends Pick<Watch, 'size' | 'device'> {
+  readonly told: boolean;
+}
+
+function heldBy(socket: WebSocket): Ticket | Watcher | null {
+  return socket.deserializeAttachment() as Ticket | Watcher | null;
+}
+
 export function ticketOf(socket: WebSocket): Ticket | null {
-  return socket.deserializeAttachment() as Ticket | null;
+  const held = heldBy(socket);
+  return held === null || 'told' in held ? null : held;
+}
+
+export function watch(socket: WebSocket, { size, device }: Watch, told: boolean): void {
+  socket.serializeAttachment({ size, device, told } satisfies Watcher);
 }
 
 export function hold(socket: WebSocket, { name, account, size, since, seen, device, playing, offer }: Ticket): void {
@@ -104,4 +118,17 @@ export async function expire(hall: Hall): Promise<void> {
   }
   for (const ticket of silent) await depart(hall, ticket);
   await schedule(hall, everyone(hall));
+}
+
+export function tellWatchers(hall: Hall): void {
+  const now = Date.now();
+  const waiting = everyone(hall).filter(one => one.offer === null && present(one, now));
+  for (const socket of live(hall.ctx, hall.leaving)) {
+    const held = heldBy(socket);
+    if (held === null || !('told' in held)) continue;
+    const here = waiting.some(({ size, device }) => size === held.size && device !== held.device);
+    if (here === held.told) continue;
+    socket.serializeAttachment({ ...held, told: here } satisfies Watcher);
+    send(socket, { type: 'around', here });
+  }
 }

@@ -12,12 +12,19 @@ export interface Enqueue {
   readonly device: string;
 }
 
-export type QueueOrder = Enqueue | { readonly type: 'accept' };
+export interface Watch {
+  readonly type: 'watch';
+  readonly size: Size;
+  readonly device: string;
+}
+
+export type QueueOrder = Enqueue | Watch | { readonly type: 'accept' };
 
 export type QueueMessage =
   | { readonly type: 'waiting' }
   | { readonly type: 'offered'; readonly names: readonly string[] }
   | { readonly type: 'awaiting'; readonly names: readonly string[] }
   | { readonly type: 'dropped' }
+  | { readonly type: 'around'; readonly here: boolean }
   | { readonly type: 'matched'; readonly code: string; readonly token: string }
   | { readonly type: 'error'; readonly message: string };

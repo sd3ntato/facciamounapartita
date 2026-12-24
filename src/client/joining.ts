@@ -6,6 +6,7 @@ import { showCursor } from './cursors.ts';
 import { keepUp, outrun } from './freshness.ts';
 import { socketUrl } from './link.ts';
 import { forgetSeat, saveSeat, savedGrant, savedSeat } from './memory.ts';
+import { page } from './page.ts';
 import { planned } from './plan.ts';
 import { receive, rejected } from './receive.ts';
 import { afterResuming, startResuming } from './resuming.ts';
@@ -22,7 +23,7 @@ function listen(code: string, message: Message<AnyTable>): void {
   if (message.type === 'seat' && message.token === null) forgetSeat(code);
   if (message.type === 'seat' && message.token !== null) {
     const newcomer = savedSeat(code) === null;
-    saveSeat(code, message.token);
+    saveSeat(page().game, code, message.token);
     if (newcomer) greetTable();
   }
   const view = afterResuming(message);

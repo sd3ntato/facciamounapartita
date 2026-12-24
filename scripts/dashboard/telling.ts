@@ -3,13 +3,19 @@ import type { EventRow } from './rows.ts';
 const CLICKS = new Map([
   ['share', 'condivide il link'],
   ['copy', 'copia il link'],
-  ['support', 'apre le donazioni'],
+  ['/donazioni', 'apre le donazioni'],
+  ['recommend', 'condivide il sito'],
   ['unseek', 'smette di cercare'],
 ]);
 const WITH = new Map([
   ['ai', 'sceglie il computer'],
   ['friends', 'apre un tavolo per gli amici'],
   ['search', 'cerca un avversario'],
+]);
+const SWAPS = new Map([
+  ['shown', 'vede che c’è qualcuno all’altro gioco'],
+  ['taken', 'passa all’altro gioco'],
+  ['refused', 'preferisce il suo gioco'],
 ]);
 const CLOSERS = new Map([
   ['io', 'chiude una mano'],
@@ -35,6 +41,7 @@ export function told({ kind, detail }: Pick<EventRow, 'kind' | 'detail'>): strin
     case 'hand': return CLOSERS.get(detail) ?? 'finisce una mano';
     case 'over': return `partita ${detail}`;
     case 'offered': return 'riceve una proposta';
+    case 'swap': return SWAPS.get(detail) ?? null;
     case 'found': return 'trova un avversario!';
     case 'installed': return 'installa il sito';
     case 'signed': return 'accede con Google';

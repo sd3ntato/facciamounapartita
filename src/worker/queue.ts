@@ -2,12 +2,12 @@ import { DurableObject } from 'cloudflare:workers';
 import { refuse } from '../game/errors.ts';
 import type { Guest } from '../game/gathering.ts';
 import type { Size } from '../game/room.ts';
-import { PING, PONG } from '../queueing.ts';
+import { type Enqueue, PING, PONG } from '../queueing.ts';
 import { answering } from './answering.ts';
 import { Budget, MESSAGES } from './budget.ts';
 import { afford } from './costs.ts';
 import type { Env } from './env.ts';
-import { accept, depart, expire, type Hall, hold, match, ticketOf } from './matching.ts';
+import { accept, depart, expire, type Hall, hold, match, tellWatchers, ticketOf, watch } from './matching.ts';
 import { queueOrder } from './parse.ts';
 import { callerOf } from './requests.ts';
 import { identify } from './sessions.ts';
@@ -28,28 +28,42 @@ export abstract class WaitingRoom extends DurableObject<Env> {
 
   override webSocketMessage(socket: WebSocket, message: string | ArrayBuffer): Promise<void> {
     return answering(this.budget, socket, message, addressOf(this.ctx, socket), async text => {
-      if (text === PING) return this.beat(socket);
-      const order = queueOrder(text);
-      if (order.type === 'accept') return accept(this.hall(null), socket);
-      const address = addressOf(this.ctx, socket);
-      await afford(this.env, address);
-      const account = await identify(this.env.SESSION_SECRET, order);
-      refuse(ticketOf(socket) !== null, 'stai già cercando');
-      refuse(this.ctx.getWebSockets(address).filter(other => ticketOf(other) !== null).length >= PER_ADDRESS, 'da questa connessione state già cercando in tanti, riprova tra poco');
-      const now = Date.now();
-      hold(socket, { name: order.name, account, size: order.size, since: now, seen: now, device: order.device, playing: order.type === 'seek', offer: null });
-      send(socket, { type: 'waiting' });
-      await match(this.hall(null), order.size);
+      await this.obey(socket, text);
+      tellWatchers(this.hall(null));
     });
   }
 
   override async webSocketClose(socket: WebSocket): Promise<void> {
     const ticket = ticketOf(socket);
-    if (ticket !== null) await depart(this.hall(socket), ticket);
+    if (ticket === null) return;
+    await depart(this.hall(socket), ticket);
+    tellWatchers(this.hall(socket));
   }
 
-  override alarm(): Promise<void> {
-    return expire(this.hall(null));
+  override async alarm(): Promise<void> {
+    await expire(this.hall(null));
+    tellWatchers(this.hall(null));
+  }
+
+  private async obey(socket: WebSocket, text: string): Promise<void> {
+    if (text === PING) return this.beat(socket);
+    const order = queueOrder(text);
+    if (order.type === 'accept') return accept(this.hall(null), socket);
+    refuse(ticketOf(socket) !== null, 'stai già cercando');
+    if (order.type === 'watch') watch(socket, order, false);
+    else await this.enqueue(socket, order);
+  }
+
+  private async enqueue(socket: WebSocket, order: Enqueue): Promise<void> {
+    const address = addressOf(this.ctx, socket);
+    await afford(this.env, address);
+    const account = await identify(this.env.SESSION_SECRET, order);
+    refuse(ticketOf(socket) !== null, 'stai già cercando');
+    refuse(this.ctx.getWebSockets(address).filter(other => ticketOf(other) !== null).length >= PER_ADDRESS, 'da questa connessione state già cercando in tanti, riprova tra poco');
+    const now = Date.now();
+    hold(socket, { name: order.name, account, size: order.size, since: now, seen: now, device: order.device, playing: order.type === 'seek', offer: null });
+    send(socket, { type: 'waiting' });
+    await match(this.hall(null), order.size);
   }
 
   private hall(leaving: WebSocket | null): Hall {
