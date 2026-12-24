@@ -93,5 +93,5 @@ export function seat(sheet: Sheet, players: number): void {
   if (players < FEWEST || players > MOST) throw new Error(`${String(players)} cannot play`);
   sheet.names.splice(players);
   while (sheet.names.length < players) sheet.names.push('');
-  sheet.draft = blankLoss(players);
+  sheet.draft = { points: sheet.names.map((_, player) => sheet.draft.points[player] ?? 0), back: null };
 }

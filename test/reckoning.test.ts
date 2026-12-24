@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { blankRound, blankSheet, isBlank, type Round, type Tally, totalsOf, winnerOf, worth } from '../src/burraco/reckoning.ts';
 import { record, reopen } from '../src/game/ledger.ts';
-import { blankSheet as emptySheet, canReturn, giveBack, record as recordLosses, reopen as correct, standingOf, withdraw } from '../src/scala40/reckoning.ts';
+import { blankSheet as emptySheet, canReturn, giveBack, record as recordLosses, reopen as correct, seat, standingOf, withdraw } from '../src/scala40/reckoning.ts';
 import { primieraOf } from '../src/scopa/score.ts';
 
 const NOTHING: Tally = { clean: 0, half: 0, dirty: 0, laid: 0, held: 0, closed: false, potless: false };
@@ -120,4 +120,14 @@ test('a return that is no longer needed goes away when an older hand is correcte
   recordLosses(sheet);
   assert.deepEqual(standingOf(sheet).totals, [10, 40, 92]);
   assert.equal(sheet.rounds.length, 2);
+});
+
+test('changing the number of players keeps the points already written', () => {
+  const sheet = emptySheet(4, 101);
+  sheet.draft.points[0] = 30;
+  sheet.draft.points[3] = 12;
+  seat(sheet, 3);
+  seat(sheet, 5);
+  assert.deepEqual(sheet.draft.points, [30, 0, 0, 0, 0]);
+  assert.throws(() => { seat(sheet, 7); });
 });

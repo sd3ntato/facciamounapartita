@@ -114,11 +114,9 @@ function change(next: Match): void {
   render();
 }
 
-function play(move: Move): void {
-  const before = tableOf(match);
-  const id = outer(before, move.from);
+function play(move: Move, from: DOMRect): void {
+  const id = outer(tableOf(match), move.from);
   if (id === null) throw new Error('an empty row has no card to move');
-  const from = cardOf(id).getBoundingClientRect();
   if (!match.begun) tell('click', 'solitaire-begun');
   change({ ...match, moves: [...match.moves, move], begun: true });
   if (isWon(tableOf(match))) tell('click', 'solitaire-won');
@@ -150,10 +148,10 @@ function drop(event: PointerEvent, landed: boolean): void {
   if (!moving) return;
   const at = card.getBoundingClientRect();
   const to = landed ? targetAt(event, from) : null;
-  if (to !== null) play({ from, to });
   card.style.transform = '';
   card.classList.remove('held');
   if (to === null) glide(card, at);
+  else play({ from, to }, at);
 }
 
 table.addEventListener('pointerdown', event => {
@@ -178,7 +176,7 @@ table.addEventListener('click', ({ target, detail }) => {
   const card = pressed(target);
   if (card === null || (dragged && detail !== 0)) return;
   const move = bestMove(tableOf(match), spotOf(card));
-  if (move !== null) play(move);
+  if (move !== null) play(move, card.getBoundingClientRect());
 });
 element('undo', HTMLButtonElement).addEventListener('click', () => { change({ ...match, moves: match.moves.slice(0, -1) }); });
 element('restart', HTMLButtonElement).addEventListener('click', () => { change({ ...match, moves: [] }); });
