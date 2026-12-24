@@ -8,6 +8,8 @@ import { page } from './page.ts';
 import { renderNext, renderReplay } from './replay.ts';
 import { namesOf } from './sides.ts';
 
+export type Layout = 'facing' | 'columns' | 'listed';
+
 export interface Headline {
   readonly title: string;
   readonly detail: string;
@@ -40,15 +42,15 @@ export function ownFirst<T>(all: readonly T[], own: (one: T) => boolean): readon
   return [...all.slice(start), ...all.slice(0, start)];
 }
 
-export function renderRows(rows: readonly HTMLTableRowElement[], facing: boolean): void {
+export function renderRows(rows: readonly HTMLTableRowElement[], layout: Layout): void {
   const counts = element('counts', HTMLTableElement);
-  counts.classList.toggle('facing', facing);
+  counts.className = layout;
   counts.replaceChildren(...rows);
 }
 
 export function renderCounts(view: AnyView, lines: (firsts: readonly number[]) => HTMLTableRowElement[]): void {
   const sides = ownFirst(sidesOf(view.seats.length), seats => seats.some(seat => seat === view.you));
-  renderRows([row('', sides.map(seats => namesOf(view, seats))), ...lines(sides.map(seats => entry(seats, 0, 'side')))], sides.length === 2);
+  renderRows([row('', sides.map(seats => namesOf(view, seats))), ...lines(sides.map(seats => entry(seats, 0, 'side')))], sides.length === 2 ? 'facing' : 'columns');
 }
 
 export function showOutcome(shown: boolean): void {

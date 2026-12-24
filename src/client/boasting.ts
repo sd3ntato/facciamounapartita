@@ -62,7 +62,7 @@ function unfold(): void {
   const native = shares();
   for (const id of MESSAGING) show(id, native);
   for (const id of LINKING) show(id, !native);
-  if (native) show('to-story', navigator.canShare({ files: [PROBE] }));
+  if (native) show('to-story', 'canShare' in navigator && navigator.canShare({ files: [PROBE] }));
   card = postcard(current(), native ? STORY : SQUARE);
   card.catch((error: unknown) => { console.error(error); });
   show('ways', true);

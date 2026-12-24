@@ -30,6 +30,6 @@ export function renderOutcome(view: View<TableView>, table: TableView): void {
   const finished = (phase === 'scored' || phase === 'over') && outcome !== null;
   showOutcome(finished);
   if (!finished) return;
-  renderRows(rows(view, table, outcome.penalties), view.seats.length === 2);
+  renderRows(rows(view, table, outcome.penalties), view.seats.length === 2 ? 'facing' : 'listed');
   renderEnding(view, headline(view, table), phase === 'over' ? { winners: winner === null ? [] : [winner], points: null } : null, ready);
 }
