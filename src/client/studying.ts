@@ -1,8 +1,10 @@
 import type { Command } from '../protocol.ts';
-import { type Count, COUNTS, type Play, PLAYS, type Zone, ZONES } from '../studying.ts';
+import { type Count, COUNTS, MOST_ATTEMPTS, type Play, PLAYS, type Zone, ZONES } from '../studying.ts';
 import type { AnyTable, AnyView } from '../views.ts';
+import { attempted, drafted } from './attempts.ts';
 import { page } from './page.ts';
 import { onChange, store } from './store.ts';
+import { meant, type Tap } from './tapping.ts';
 import { carriedOver, visited } from './visits.ts';
 import { zoneOf } from './zones.ts';
 
@@ -23,6 +25,9 @@ interface Study {
   last: string;
   refusal: string;
   readonly refusals: Record<string, number>;
+  readonly attempts: string[];
+  attempt: string | null;
+  tap: Tap | null;
   score: string;
   touched: number;
 }
@@ -57,15 +62,15 @@ function begun(): Study {
   counts.loaded = Math.round(domContentLoadedEventEnd);
   counts.resumed = running === true && !carriedOver() ? 1 : 0;
   running = false;
-  return { id: crypto.randomUUID(), counts, taps: zeros(ZONES), empty: zeros(ZONES), hover: zeros(ZONES), last: '', refusal: '', refusals: {}, score: '', touched: performance.now() };
+  return { id: crypto.randomUUID(), counts, taps: zeros(ZONES), empty: zeros(ZONES), hover: zeros(ZONES), last: '', refusal: '', refusals: {}, attempts: [], attempt: null, tap: null, score: '', touched: performance.now() };
 }
 
 function report(): void {
   const visit = visited();
   if (study === null || visit === null) return;
-  const { id, counts, taps, empty, hover, last, refusal, refusals, score, touched } = study;
+  const { id, counts, taps, empty, hover, last, refusal, refusals, attempts, score, touched } = study;
   if (counts.ended === 0) counts.idle = Math.min(LONGEST_IDLE, Math.round((performance.now() - touched) / SECOND));
-  const play: Play = { id, ...visit, counts, taps, empty, hover, last, refusal, refusals, score };
+  const play: Play = { id, ...visit, counts, taps, empty, hover, last, refusal, refusals, attempts, score };
   const text = JSON.stringify(play);
   if (text === sent) return;
   sent = text;
@@ -129,6 +134,8 @@ export function acted(command: Command): void {
   if (counts.moves === 1) counts.first = counts.seconds;
   if (study.refusal !== '') counts.since += 1;
   study.last = command.type;
+  const table = store.view?.table ?? null;
+  study.attempt = table === null ? null : attempted(command, table);
 }
 
 export function refused(reason: string): void {
@@ -139,6 +146,10 @@ export function refused(reason: string): void {
   const kind = reason.replace(/\d+/gu, 'N');
   study.refusals[kind] = (study.refusals[kind] ?? 0) + 1;
   study.last = 'refused';
+  const table = store.view?.table ?? null;
+  const attempt = study.attempt ?? (table === null ? null : drafted(table));
+  study.attempt = null;
+  if (attempt !== null && study.attempts.length < MOST_ATTEMPTS) study.attempts.push(attempt);
 }
 
 export function disconnected(): void {
@@ -155,11 +166,22 @@ function choosing(): boolean {
   return document.querySelector('#choice:not([hidden]), #spread:not([hidden])') !== null;
 }
 
+function noteTap(noted: Study, target: Element, zone: Zone): void {
+  const table = store.view?.table ?? null;
+  if (table === null) return;
+  const card = target.closest<HTMLElement>('#hand [data-card]')?.dataset.card ?? null;
+  const tap = { at: performance.now(), zone, card };
+  const playing = table.phase === 'play' && page().look(table).turn === store.view?.you;
+  for (const count of meant(noted.tap, tap, playing, noted.counts.dragged > 0)) noted.counts[count] += 1;
+  noted.tap = tap;
+}
+
 function tapped(target: Element): void {
   if (study === null) return;
   const { counts, taps, empty } = study;
   const zone = zoneOf(target);
   taps[zone] += 1;
+  noteTap(study, target, zone);
   if (target.closest('#help[aria-expanded="false"]') !== null) counts.helped += 1;
   if (target.closest('a[href$="/regole"]') !== null) counts.ruled += 1;
   if (zone === 'buttons' || zone === 'around' || choosing()) return;
@@ -182,7 +204,10 @@ function released({ pointerId, clientX, clientY, target }: PointerEvent): void {
   press = null;
   if (start?.pointer !== pointerId || !(target instanceof Element)) return;
   if (Math.hypot(clientX - start.x, clientY - start.y) < TAP) tapped(target);
-  else if (start.zone === 'hand' && study !== null) study.counts.dragged += 1;
+  else if (start.zone === 'hand' && study !== null) {
+    study.counts.dragged += 1;
+    study.tap = null;
+  }
 }
 
 export function wireStudy(): void {

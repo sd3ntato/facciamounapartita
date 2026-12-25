@@ -39,7 +39,8 @@ test('a finished hand counts even when the game goes on, and a game of briscola 
 });
 
 test('what people write is never read as page code', () => {
-  const html = render(summarise({ events: [], plays: [PLAY] }, NOON, null), { feedback: [{ id: 1, at: NOON, game: 'scopa', text: '<img src=x onerror=alert(1)>' }] }, '', '');
+  const html = render(summarise({ events: [], plays: [PLAY] }, NOON, null), { feedback: [{ id: 1, at: NOON, game: 'scopa', text: '<img src=x onerror=alert(1)>' }], taps: [{ game: 'burraco', device: 'telefono', plays: 9, picked: 4, several: 2, aimed: 1, still: 0 }] }, '', '');
+  assert.ok(html.includes('<th>Burraco, telefono</th><td>9</td><td>4</td><td>2</td><td>1</td><td>0</td>'));
   assert.ok(!html.includes('<img') && !html.includes('<small><b>'));
 });
 
