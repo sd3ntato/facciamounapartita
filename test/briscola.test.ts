@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { shuffled } from '../src/game/random.ts';
+import { type Shuffle, shuffled } from '../src/game/random.ts';
 import { DECK } from '../src/game/neapolitan.ts';
 import { decide } from '../src/briscola/decide.ts';
 import { newGame, rematch } from '../src/briscola/deal.ts';
@@ -15,6 +15,7 @@ import { cover } from '../src/game/covering.ts';
 import { allied } from '../src/game/pairing.ts';
 import type { Room } from '../src/game/room.ts';
 import { entry } from '../src/game/errors.ts';
+import { repeated } from './support.ts';
 
 const [DENARI, COPPE, SPADE] = [0, 1, 2];
 
@@ -39,7 +40,7 @@ function finished(points: number[][]): Game {
 type Chooser = (current: Game, seat: number) => number;
 
 const bot: Chooser = (current, seat) => decide(tableView(current, seat), seat).card;
-const careless: Chooser = (current, seat) => entry(entry(current.players, seat, 'player').hand, Math.floor(Math.random() * entry(current.players, seat, 'player').hand.length), 'card');
+const careless = (mixed: Shuffle): Chooser => (current, seat) => entry(mixed(entry(current.players, seat, 'player').hand), 0, 'card');
 
 function playedOut(start: Game, choosers: readonly Chooser[]): Game {
   let current = start;
@@ -130,9 +131,10 @@ test('the view hides the other hands and what is in the stock', () => {
 });
 
 test('the bot beats who plays at random, alone and in pairs', () => {
-  for (const [choosers, seats] of [[[bot, careless], 2], [[bot, careless, bot, careless], 4]] as const) {
+  const [deal, random] = [repeated('deal'), careless(repeated('careless'))];
+  for (const [choosers, seats] of [[[bot, random], 2], [[bot, random, bot, random], 4]] as const) {
     const games = 400;
-    const won = Array.from({ length: games }, () => outcome(playedOut(newGame(seats, shuffled), choosers))?.winners.includes(0) === true).filter(Boolean).length;
+    const won = Array.from({ length: games }, () => outcome(playedOut(newGame(seats, deal), choosers))?.winners.includes(0) === true).filter(Boolean).length;
     assert.ok(won > games * 0.65, `${String(won)} of ${String(games)} in ${String(seats)}`);
   }
 });
