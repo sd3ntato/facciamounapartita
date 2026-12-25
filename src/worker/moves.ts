@@ -5,6 +5,7 @@ import { count } from './accounts.ts';
 import { type Board, charge, hold, show } from './board.ts';
 import { altered } from './costs.ts';
 import { conclude, tellRanking } from './daily.ts';
+import { remember } from './rewinding.ts';
 import { identify } from './sessions.ts';
 import { seatOf } from './wire.ts';
 
@@ -22,7 +23,9 @@ export async function seat<G, P, T>(board: Board<G, P, T>, socket: WebSocket, or
 export async function play<G, P, T>(board: Board<G, P, T>, socket: WebSocket, move: Move<P>, address: string): Promise<void> {
   const before = board.room;
   const draft = structuredClone(before);
-  apply(board.kind.rules, draft, seatOf(socket, draft), move, index => board.sockets.holds(draft, index, null));
+  const mover = seatOf(socket, draft);
+  apply(board.kind.rules, draft, mover, move, index => board.sockets.holds(draft, index, null));
+  await remember(board, draft, mover, move);
   if (move.type === 'play' && board.kind.fleeting(move.play)) hold(board, draft);
   else if (board.unsaved || altered(before, draft)) await charge(board, draft, address);
   await conclude(board, before);

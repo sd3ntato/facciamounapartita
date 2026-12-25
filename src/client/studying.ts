@@ -12,7 +12,7 @@ const ASLEEP = 120;
 const LONGEST_IDLE = 3600;
 const TAP = 6;
 const REACTION = 700;
-const ASIDE: readonly Command['type'][] = ['bot', 'leave', 'dismiss', 'size', 'quick', 'partner', 'start', 'next', 'join', 'resume', 'cover', 'talk'];
+const ASIDE: readonly Command['type'][] = ['bot', 'leave', 'dismiss', 'size', 'quick', 'partner', 'start', 'next', 'join', 'resume', 'cover', 'rewind', 'talk'];
 
 interface Study {
   readonly id: string;

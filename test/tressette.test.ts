@@ -170,7 +170,7 @@ test('the view hides the other hands and the stock, and shows what everybody saw
 });
 
 test('a room plays hand after hand, a bot covers who left and the wins are counted once', () => {
-  const room: Room<Game> = { size: 2, quick: false, daily: null, seats: [], game: null };
+  const room: Room<Game> = { size: 2, quick: false, daily: null, past: 0, seats: [], game: null };
   for (const name of ['Anna', 'Bea']) sit(room, null, { type: 'join', name, session: null }, null, () => true);
   room.seats = room.seats.map((seat, index) => ({ ...seat, account: `google-${String(index)}` }));
   apply(TRESSETTE, room, 0, { type: 'start' }, () => true);

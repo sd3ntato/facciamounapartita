@@ -4,6 +4,7 @@ import { answering } from './answering.ts';
 import { challenge, sign } from './daily.ts';
 import { cover, play, seat } from './moves.ts';
 import { command } from './parse.ts';
+import { rewind } from './rewinding.ts';
 import { seatOf } from './wire.ts';
 
 function say<G, P, T>(board: Board<G, P, T>, socket: WebSocket, talk: Talk): void {
@@ -20,6 +21,7 @@ export function receive<G, P, T>(board: Board<G, P, T>, socket: WebSocket, messa
     else if (order.type === 'daily') await challenge(board, socket, order, address);
     else if (order.type === 'sign') await sign(board, socket, order, address);
     else if (order.type === 'cover') await cover(board, socket, address);
+    else if (order.type === 'rewind') await rewind(board, socket, address);
     else await play(board, socket, order, address);
   });
 }

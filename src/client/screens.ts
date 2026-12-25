@@ -7,6 +7,7 @@ import { renderNote, startable } from './note.ts';
 import { renderPlayers, renderWaiting } from './players.ts';
 import { page } from './page.ts';
 import { store } from './store.ts';
+import { renderUndo } from './undoing.ts';
 import { usePointer } from './cursors.ts';
 
 export function paint(): void {
@@ -25,7 +26,6 @@ export function paint(): void {
   if (view === null) return;
   if (table === null) {
     show('order', false);
-    show('hint', false);
     show('sound', false);
     renderWaiting(view);
     show('sit', view.you === null);
@@ -37,6 +37,7 @@ export function paint(): void {
   renderPlayers(view, table);
   page().paint(view, table);
   renderHint();
+  renderUndo();
   show('hand', view.you !== null);
   element('dock', HTMLElement).classList.toggle('watching', view.you === null);
   show('order', view.you !== null);

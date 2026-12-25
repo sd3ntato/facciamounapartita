@@ -1,5 +1,6 @@
 import type { Advice } from '../game/advice.ts';
 import type { AnyTable, AnyView } from '../views.ts';
+import { withBots } from './alone.ts';
 import { element, show } from './dom.ts';
 import { laying } from './laying/laying.ts';
 import { page } from './page.ts';
@@ -14,13 +15,8 @@ interface Known {
 let asked = false;
 let known: Known | null = null;
 
-function helped(view: AnyView | null): view is AnyView & { readonly you: number; readonly table: AnyTable } {
-  if (typeof view?.you !== 'number' || view.table === null || view.daily !== null) return false;
-  return !page().look(view.table).over && view.seats.every(({ bot }, seat) => bot || seat === view.you);
-}
-
 function advisable(view: AnyView | null): boolean {
-  return helped(view) && page().look(view.table).turn === view.you;
+  return withBots(view) && page().look(view.table).turn === view.you;
 }
 
 function adviceFor(table: AnyTable, seat: number): Advice {
@@ -31,16 +27,16 @@ function adviceFor(table: AnyTable, seat: number): Advice {
 
 export function hint(): Advice | null {
   const { view } = store;
-  if (!helped(view) || !advisable(view)) {
+  if (!withBots(view) || !advisable(view)) {
     asked = false;
     known = null;
   }
-  return asked && helped(view) ? adviceFor(view.table, view.you) : null;
+  return asked && withBots(view) ? adviceFor(view.table, view.you) : null;
 }
 
 export function renderHint(): void {
   const advice = hint();
-  show('hint', helped(store.view));
+  show('hint', withBots(store.view));
   const button = element('hint', HTMLButtonElement);
   button.disabled = !advisable(store.view);
   button.ariaPressed = String(advice !== null);

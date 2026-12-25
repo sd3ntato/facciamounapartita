@@ -3,7 +3,8 @@
 #game{padding-top:calc(var(--half) + 48px)}
 #game:has(#left:empty):has(#right:empty){padding-left:6px;padding-right:6px}
 #hand{padding-left:12px;padding-right:12px}
-#bar{padding-right:16px}
+#bar{position:relative;padding-right:16px}
+#aids{position:absolute;right:10px;top:-14px;bottom:auto;flex-direction:row}
 #game:not([hidden])~#corner{flex-direction:row;top:10px;right:10px;bottom:auto}
 #across{left:36%}
 #outcome{top:calc(50% + 24px);max-height:calc(100dvh - 64px)}

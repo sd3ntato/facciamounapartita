@@ -24,6 +24,7 @@ import { changed, onChange } from './store.ts';
 import { wireStudy } from './studying.ts';
 import { tallied } from './tallied.ts';
 import { renderTalk, wireTalk } from './talking.ts';
+import { wireUndo } from './undoing.ts';
 import { carryVisit, wireVisits } from './visits.ts';
 
 async function greeting(grant: Grant): Promise<string | null> {
@@ -58,6 +59,7 @@ export function openPage(page: Page): void {
   wireTalk();
   wireHelp();
   wireHint();
+  wireUndo();
   element('name', HTMLInputElement).value = savedName() ?? '';
   wireAccount(greeting);
   const code = tableCode();
