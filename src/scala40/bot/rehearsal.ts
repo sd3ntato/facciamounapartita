@@ -14,6 +14,7 @@ function imagined(table: TableView, seat: number): Game {
   const players = table.players.map((held, index) => ({ hand: index === seat ? [...handOf(table)] : [], opened: held.opened, score: held.score, out: held.out }));
   return {
     players,
+    quick: table.quick,
     dealer: seat,
     turn: seat,
     phase: 'draw',

@@ -8,7 +8,7 @@ const run = promisify(execFile);
 const LARGEST = 256 * 1024 * 1024;
 const LATEST_PLAYS = 150;
 const LATEST_FEEDBACK = 5;
-const LASTING: readonly EventRow['kind'][] = ['entered', 'familiar', 'signed', 'opened', 'found', 'started', 'over', 'error', 'seconds'];
+const LASTING: readonly EventRow['kind'][] = ['entered', 'moved', 'familiar', 'signed', 'opened', 'found', 'started', 'over', 'error', 'seconds'];
 const PLAYED = ['people', 'seconds', 'ended'].map(count => `json_extract(data, '$.counts.${count}') AS ${count}`).join(', ');
 
 async function query(statements: readonly string[]): Promise<unknown[][]> {

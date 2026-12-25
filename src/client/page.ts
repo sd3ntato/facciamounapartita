@@ -1,3 +1,4 @@
+import type { Advice, Naming } from '../game/advice.ts';
 import type { GameName } from '../game/rules.ts';
 import type { AnyTable, AnyView } from '../views.ts';
 import type { Milestone } from './milestones.ts';
@@ -41,6 +42,7 @@ export interface Page {
   readonly arrive: (view: AnyView, before: AnyView | null, continuous: AnyView | null) => () => void;
   readonly rejected: (reason: string) => void;
   readonly paint: (view: AnyView, table: AnyTable) => void;
+  readonly advise: (table: AnyTable, seat: number, naming: Naming) => Advice;
   readonly note: (view: AnyView, table: AnyTable) => string;
   readonly reached: (before: AnyTable, after: AnyTable, view: AnyView) => Milestone[];
 }

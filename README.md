@@ -4,7 +4,7 @@ Card games in the browser, free and with no ads: https://facciamounapartita.it
 
 ## Scala 40
 
-Play Scala 40 online, free and with no ads, two or four at a table: with friends by sending them the link, against bots, or with whoever else is looking for a game.
+Play Scala 40 online, free and with no ads, two or four at a table, up to 101 points or a single hand: with friends by sending them the link, against bots, or with whoever else is looking for a game.
 
 https://facciamounapartita.it/scala40
 
@@ -16,7 +16,7 @@ https://facciamounapartita.it/briscola
 
 ## Scopa
 
-Play Scopa online with Neapolitan cards, two at a table or four in pairs, in the same ways: friends, bots, or whoever is looking for a game.
+Play Scopa online with Neapolitan cards, two at a table or four in pairs, up to 11 points or a single hand, in the same ways: friends, bots, or whoever is looking for a game.
 
 https://facciamounapartita.it/scopa
 

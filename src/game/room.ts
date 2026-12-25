@@ -26,6 +26,7 @@ export interface Room<Game> {
   size: Size;
   quick: boolean;
   daily: Daily | null;
+  past: number;
   seats: Seat[];
   game: Game | null;
 }
@@ -37,4 +38,8 @@ export type Held = (seat: number) => boolean;
 
 export function automatic(seat: Seat): boolean {
   return seat.bot || seat.covered;
+}
+
+export function alone({ daily, seats }: Room<unknown>, seat: number | null): boolean {
+  return seat !== null && daily === null && seats.every(({ bot }, index) => bot || index === seat);
 }

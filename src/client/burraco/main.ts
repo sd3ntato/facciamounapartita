@@ -1,9 +1,10 @@
+import { advise } from '../../burraco/advise.ts';
 import { makeMeld } from '../../burraco/meld.ts';
 import { TARGET } from '../../burraco/score.ts';
 import { picture } from '../french.ts';
 import { renderHand } from '../hand.ts';
 import { laidInput, wireLaid } from '../laying/input.ts';
-import { stagedCards } from '../laying/laying.ts';
+import { laying, stagedCards } from '../laying/laying.ts';
 import { closer, reachedByHands } from '../milestones.ts';
 import { openPage } from '../opening.ts';
 import { mine } from '../store.ts';
@@ -34,6 +35,7 @@ openPage({
     renderOutcome(view, table);
     renderHand(table.hand ?? [], stagedCards(), null);
   },
+  advise: (shown, seat, naming) => advise({ ...ownTable(shown), draft: laying.staged }, seat, naming),
   note: (view, table) => note(view, ownTable(table)),
   reached: (before, after, view) => reachedByHands(ownTable(before), ownTable(after), view, closer(view, ownTable(after).outcome?.closer ?? null)),
 });

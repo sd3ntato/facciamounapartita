@@ -39,6 +39,10 @@ export interface Cover {
   readonly type: 'cover';
 }
 
+export interface Rewind {
+  readonly type: 'rewind';
+}
+
 export interface Cursor {
   readonly type: 'cursor';
   readonly pointer: Pointer;
@@ -49,9 +53,9 @@ export interface Speech {
   readonly talk: Talk;
 }
 
-export type Command = Lobby | Progress | Seating | Challenge | Signature | Cover | Speech | ScalaPlay | BriscolaPlay | ScopaPlay | BurracoPlay;
+export type Command = Lobby | Progress | Seating | Challenge | Signature | Cover | Rewind | Speech | ScalaPlay | BriscolaPlay | ScopaPlay | BurracoPlay;
 
-export type Inbound<Play> = Move<Play> | Seating | Challenge | Signature | Cover | Cursor | Speech;
+export type Inbound<Play> = Move<Play> | Seating | Challenge | Signature | Cover | Rewind | Cursor | Speech;
 
 export type Message<Table> =
   | { readonly type: 'version'; readonly id: string }

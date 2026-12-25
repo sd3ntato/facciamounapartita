@@ -23,17 +23,24 @@ button{touch-action:manipulation;user-select:none;width:32px;height:32px;border:
 button:hover{border-color:#999}
 button:disabled{opacity:.35;cursor:default}
 figure{margin-bottom:24px}
-svg{display:block;overflow:visible;width:100%;height:auto;margin-top:4px}
+#strip{overflow-x:auto;overscroll-behavior-x:contain}
+figure{width:max-content}
+figcaption{position:sticky;left:0;width:max-content}
+svg{display:block;margin-top:4px}
 .bar{fill:#4d8069}
 .hit{fill:transparent}
 g:hover .hit{fill:#0000000a}
 g:hover .bar{fill:#2f5a47}
 line{stroke:#ddd}
 text{fill:#767676;font-size:11px}
-.peak,.value{fill:#111}
-.value{visibility:hidden;pointer-events:none}
-g:hover .value{visibility:visible}
-svg:has(g:hover) :is(.hour,.peak){visibility:hidden}
+.value,.when{fill:#111;pointer-events:none}
+.when{visibility:hidden}
+g:hover .when{visibility:visible}
+svg:has(g:hover) .tick{visibility:hidden}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:36px}
+.picks button{width:auto;padding:0 12px;font-size:13px}
+.picks [aria-pressed=true]{border-color:#111;background:#111;color:#fff}
+.picks+.columns{margin-top:20px}
 .columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:32px;margin-top:36px}
 .wide{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
 ul{list-style:none}
@@ -58,11 +65,12 @@ const HOLD = 400;
 const REPEAT = 90;
 const main = document.querySelector('main');
 const wrong = document.querySelector('#wrong');
-let zoom = 0;
-let drawn = 0;
+let zoom = 5;
+let game = '';
+let drawn = 5;
 let holding;
 async function ask(path) {
-  const answer = await fetch(`${path}?zoom=${zoom}`);
+  const answer = await fetch(`${path}?zoom=${zoom}&gioco=${game}`);
   const text = await answer.text();
   if (!answer.ok) throw new Error(text);
   return text;
@@ -71,16 +79,57 @@ function failed(error) {
   console.error(error);
   wrong.textContent = `non riesco ad aggiornare: ${error.message}`;
 }
-function put(asked, change) {
-  const pressed = document.activeElement.dataset.zoom;
-  change();
+function parsed(text) {
+  const holder = document.createElement('main');
+  holder.innerHTML = text;
+  return holder;
+}
+function putTrend(next, asked) {
+  const old = main.querySelector('#trend');
   drawn = asked;
+  if (old.outerHTML === next.outerHTML) return;
+  const pressed = document.activeElement.dataset.zoom;
+  const strip = old.querySelector('#strip');
+  const fresh = next.querySelector('#strip');
+  const latest = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 2;
+  const half = strip.clientWidth / 2;
+  const middle = Number(strip.dataset.from) + (strip.scrollLeft + half) / strip.scrollWidth * strip.dataset.minutes;
+  old.querySelector('.zoom').replaceWith(next.querySelector('.zoom'));
+  strip.innerHTML = fresh.innerHTML;
+  Object.assign(strip.dataset, fresh.dataset);
+  strip.scrollLeft = latest ? strip.scrollWidth : (middle - strip.dataset.from) / strip.dataset.minutes * strip.scrollWidth - half;
   if (pressed !== undefined) main.querySelector(`[data-zoom="${pressed}"]`).focus();
+}
+function putFigures(next, asked) {
+  const old = main.querySelector('#figures');
+  if (asked !== game || old.outerHTML === next.outerHTML) return;
+  const pressed = document.activeElement.dataset.game;
+  old.replaceWith(next);
+  if (pressed !== undefined) next.querySelector(`[data-game="${pressed}"]`).focus();
+}
+async function choose(wanted) {
+  game = wanted;
+  putFigures(parsed(await ask('/tabelle')).firstElementChild, wanted);
+}
+function putAll(text, asked, chosen) {
+  const next = parsed(text);
+  if (main.querySelector('#trend') === null) {
+    main.replaceChildren(...next.childNodes);
+    main.querySelector('#strip').scrollLeft = main.querySelector('#strip').scrollWidth;
+    drawn = asked;
+    return;
+  }
+  [...next.children].forEach((part, index) => {
+    const old = main.children[index];
+    if (part.id === 'trend') putTrend(part, asked);
+    else if (part.id === 'figures') putFigures(part, chosen);
+    else if (old.outerHTML !== part.outerHTML) old.replaceWith(part);
+  });
 }
 async function draw() {
   const asked = zoom;
   const text = await ask('/grafici');
-  if (asked === zoom) put(asked, () => { main.querySelector('#trend').outerHTML = text; });
+  if (asked === zoom) putTrend(parsed(text).firstElementChild, asked);
 }
 function step(by) {
   if (drawn !== zoom || main.querySelector(`[data-zoom="${by}"]`).disabled) return;
@@ -101,6 +150,7 @@ main.addEventListener('pointerdown', ({ target, button }) => {
 });
 for (const kind of ['pointerup', 'pointercancel', 'blur']) addEventListener(kind, () => { clearTimeout(holding); });
 main.addEventListener('click', ({ target, detail }) => {
+  if (target.dataset.game !== undefined) choose(target.dataset.game).catch(failed);
   if (detail === 0 && target.dataset.zoom !== undefined) step(Number(target.dataset.zoom));
 });
 async function refresh() {
@@ -110,8 +160,9 @@ async function refresh() {
   }
   try {
     const asked = zoom;
+    const chosen = game;
     const text = await ask('/dati');
-    put(asked, () => { main.innerHTML = text; });
+    putAll(text, asked, chosen);
     document.title = `${main.querySelector('#now').dataset.active} attivi`;
     wrong.textContent = '';
     if (asked !== zoom) await draw();

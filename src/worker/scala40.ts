@@ -27,7 +27,7 @@ export function parse(body: Record<string, unknown>): Play {
 
 function whole(game: Game): Game {
   const taken = game.taken === null ? null : { ...game.taken, before: whole(game.taken.before) };
-  return Object.assign({ ready: [] }, game, { places: Object.values(game.places), taken });
+  return Object.assign({ ready: [], quick: false }, game, { places: Object.values(game.places), taken });
 }
 
 function mended(room: Room<Game>): Room<Game> {

@@ -13,7 +13,7 @@ import { tally } from './tally.ts';
 
 export const SCALA40: Rules<Game, Play, TableView> = {
   ...COMMON,
-  begin: (seats, _, shuffle) => newGame(seats, shuffle),
+  begin: newGame,
   play: perform,
   next: nextHand,
   again: rematch,

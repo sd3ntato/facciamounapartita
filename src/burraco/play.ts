@@ -1,6 +1,6 @@
 import { GameError, present, refuse } from '../game/errors.ts';
 import { remove } from '../game/hand.ts';
-import { type Draft, place, stage, UNFIT } from '../game/laid.ts';
+import { type Draft, lifted, place, stage, UNFIT } from '../game/laid.ts';
 import type { Meld } from '../game/meld.ts';
 import { burracoOf, extendMeld, isWild, makeMeld } from './meld.ts';
 import type { Play } from './moves.ts';
@@ -103,7 +103,7 @@ function attach(game: Game, seat: number, index: number, ids: readonly number[])
   refuse(game.owners[index] !== sideOf(seat), 'quella combinazione è degli avversari');
   remove(player, ids);
   game.melds[index] = present(extendMeld(meld, ids), 'quelle carte non si attaccano lì');
-  game.draft = game.draft.map(group => ({ ...group, cards: group.cards.filter(id => !ids.includes(id)) })).filter(({ cards }) => cards.length > 0);
+  game.draft = lifted(game.draft, ids);
   settled(game, seat);
   fly(game, seat);
 }
@@ -112,6 +112,7 @@ function discard(game: Game, seat: number, id: number): void {
   const player = acting(game, seat, 'play');
   refuse(!player.hand.includes(id), 'quella carta non è nella tua mano');
   refuse(id === game.barred, 'non puoi scartare la carta appena presa');
+  game.draft = lifted(game.draft, [id]);
   commit(game, seat, game.draft);
   const side = sideAt(game, seat);
   const closing = side.pot && player.hand.length === 1;

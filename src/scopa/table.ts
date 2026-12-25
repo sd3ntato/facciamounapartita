@@ -12,6 +12,7 @@ export interface TableView {
   readonly game: 'scopa';
   readonly phase: Phase;
   readonly turn: number;
+  readonly quick: boolean;
   readonly players: readonly PlayerView[];
   readonly hand: readonly number[] | null;
   readonly stock: number;
@@ -26,6 +27,7 @@ export function tableView(game: Game, seat: number | null): TableView {
     game: 'scopa',
     phase: game.phase,
     turn: game.turn,
+    quick: game.quick,
     players: game.players.map(({ hand, won, swept, score }) => ({ cards: hand.length, won: won.length, swept, score })),
     hand: seat === null ? null : entry(game.players, seat, 'player').hand,
     stock: game.stock.length,

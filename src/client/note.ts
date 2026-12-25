@@ -1,6 +1,7 @@
 import type { GameName } from '../game/rules.ts';
 import type { AnyView } from '../views.ts';
 import { element } from './dom.ts';
+import { hint } from './hinting.ts';
 import { tableCode } from './link.ts';
 import { listed } from './listing.ts';
 import { page } from './page.ts';
@@ -20,7 +21,7 @@ function missing(view: AnyView): string {
 
 function describe(view: AnyView | null): string {
   if (view === null) return 'connessione al tavolo…';
-  if (view.table !== null) return `${view.you === null ? 'stai guardando · ' : ''}${page().note(view, view.table)}`;
+  if (view.table !== null) return `${view.you === null ? 'stai guardando · ' : ''}${hint()?.text ?? page().note(view, view.table)}`;
   const { length } = view.seats;
   if (view.you === null) return length < view.size ? 'scegli un nome e siediti' : 'il tavolo è pieno';
   if (length < 2) return 'manda il link agli amici e aspettali qui, o aggiungi un bot';

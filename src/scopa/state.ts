@@ -29,6 +29,7 @@ export interface Outcome {
 
 export interface Game {
   players: Player[];
+  readonly quick: boolean;
   dealer: number;
   turn: number;
   phase: Phase;

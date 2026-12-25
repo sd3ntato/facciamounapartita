@@ -8,7 +8,7 @@ const PACE = 900;
 const BETWEEN_BOTS = 2000;
 
 export function emptyRoom<G>(): Room<G> {
-  return { size: MAX_SEATS, quick: false, daily: null, seats: [], game: null };
+  return { size: MAX_SEATS, quick: false, daily: null, past: 0, seats: [], game: null };
 }
 
 export async function load<G>(storage: DurableObjectStorage): Promise<Room<G>> {

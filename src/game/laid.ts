@@ -39,6 +39,10 @@ export function stage(game: { draft: Draft[] }, { hand }: Holder, groups: readon
   game.draft = groups.map(group => ({ key: group.key, cards: [...group.cards], at: group.at }));
 }
 
+export function lifted(draft: readonly Draft[], ids: readonly number[]): Draft[] {
+  return draft.map(group => ({ ...group, cards: group.cards.filter(id => !ids.includes(id)) })).filter(({ cards }) => cards.length > 0);
+}
+
 export function place(game: { readonly melds: readonly Group[]; places: Place[] }, index: number, at: Place): void {
   refuse(index >= game.melds.length, 'quella combinazione non è in tavola');
   game.places[index] = at;

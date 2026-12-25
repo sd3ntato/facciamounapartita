@@ -12,7 +12,7 @@ function best(values: readonly number[]): string[] {
   return values.map(value => (alone && value === top ? `${String(value)} ✓` : String(value)));
 }
 
-function lines(counts: readonly Count[], totals: readonly number[]): HTMLTableRowElement[] {
+function lines(counts: readonly Count[], totals: readonly number[] | null): HTMLTableRowElement[] {
   return [
     row('carte', best(counts.map(({ cards }) => cards))),
     row('denari', best(counts.map(({ coins }) => coins))),
@@ -20,14 +20,14 @@ function lines(counts: readonly Count[], totals: readonly number[]): HTMLTableRo
     row('primiera', best(counts.map(({ primiera }) => primiera ?? 0))),
     row('scope', counts.map(({ sweeps }) => String(sweeps))),
     row('punti', counts.map(({ points }) => `+${String(points)}`)),
-    row('totale', totals.map(String)),
+    ...totals === null ? [] : [row('totale', totals.map(String))],
   ];
 }
 
-export function renderOutcome(view: AnyView, { outcome, phase, players, ready }: TableView): void {
+export function renderOutcome(view: AnyView, { outcome, phase, players, quick, ready }: TableView): void {
   showOutcome(outcome !== null);
   if (outcome === null) return;
-  renderCounts(view, firsts => lines(firsts.map(seat => entry(outcome.counts, seat, 'count')), firsts.map(seat => entry(players, seat, 'player').score)));
+  renderCounts(view, firsts => lines(firsts.map(seat => entry(outcome.counts, seat, 'count')), quick ? null : firsts.map(seat => entry(players, seat, 'player').score)));
   const final = { winners: outcome.winners, points: players.map(({ score }) => score) };
   if (phase === 'over') renderEnding(view, { title: victory(view, final), detail: '' }, final, ready);
   else renderEnding(view, handOver(TARGET), null, ready);

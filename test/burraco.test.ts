@@ -237,6 +237,12 @@ test('a bot lays its last card to take the pot, and keeps its wild cards off the
   assert.deepEqual(chosen([JOKER, OTHER_JOKER, card(2, SPADES)], true, [queens]).type, 'attach');
 });
 
+test('a card laid on the table is thrown on the pile in a single move', () => {
+  const loose = card(9, SPADES);
+  const now = after(game([loose, card(4, HEARTS), card(6, CLUBS)], false, []), { type: 'stage', groups: [{ key: 0, cards: [loose], at: AT }], live: false }, { type: 'discard', card: loose });
+  assert.deepEqual([now.pile.at(-1), now.turn, now.draft, now.melds], [loose, 1, [], []]);
+});
+
 test('moves from the page are checked', () => {
   const staging = { type: 'stage', groups: [{ key: 0, cards: [1, 2, 3], at: AT }], live: false };
   assert.deepEqual(parse(staging), staging);

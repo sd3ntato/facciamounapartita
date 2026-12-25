@@ -16,7 +16,7 @@ export interface Standing {
 }
 
 export function challenged<G, P, T>(rules: Rules<G, P, T>, guest: Guest, daily: Daily): Room<G> {
-  const room: Room<G> = { size: 2, quick: false, daily, seats: [], game: null };
+  const room: Room<G> = { size: 2, quick: false, daily, past: 0, seats: [], game: null };
   admit(room, guest.name, guest.account, false);
   addBot(room);
   start(rules, room);
