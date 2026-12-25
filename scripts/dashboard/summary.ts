@@ -4,6 +4,7 @@ import type { Return } from '../../src/returning.ts';
 import type { Device } from '../../src/visiting.ts';
 import type { EventRow, Rows } from './rows.ts';
 import { told } from './telling.ts';
+import { comebacks, stayed } from './visits.ts';
 import { slotted, type Span, spanAt } from './zoom.ts';
 
 const FEED = 30;
@@ -21,7 +22,6 @@ export interface Figures extends Totals {
   readonly phones: number;
   readonly computers: number;
   readonly tablets: number;
-  readonly seated: number;
   readonly fresh: number | null;
   readonly back: number | null;
   readonly signed: number;
@@ -31,6 +31,12 @@ export interface Figures extends Totals {
   readonly searched: number;
   readonly found: number;
   readonly errors: number;
+}
+
+interface Stretch {
+  readonly earlier: readonly EventRow[];
+  readonly events: readonly EventRow[];
+  readonly back: ReadonlySet<number>;
 }
 
 export interface GameTotals extends Totals {
@@ -80,13 +86,20 @@ function opens({ kind, page, detail }: EventRow, game: Game): boolean {
   return kind === 'entered' || (kind === 'moved' && gameOf(detail) !== game);
 }
 
-function arrivals(events: readonly EventRow[], game: Game | null): EventRow[] {
-  return events.filter(row => game === null ? row.kind === 'entered' : opens(row, game));
+function arrivals({ earlier, events, back }: Stretch, game: Game | null): EventRow[] {
+  return [...events.filter(row => back.has(row.id) || (game === null ? row.kind === 'entered' : opens(row, game))), ...stayed(earlier, events)];
 }
 
-function totals(events: readonly EventRow[], game: Game | null): Totals {
+function stretch(told: readonly EventRow[], wanted: string | null, back: ReadonlySet<number>, game: Game | null): Stretch {
+  const all = game === null ? told : told.filter(({ page }) => gameOf(page) === game);
+  if (wanted === null) return { earlier: [], events: all, back };
+  return { earlier: all.filter(({ day }) => day < wanted), events: all.filter(({ day }) => day === wanted), back };
+}
+
+function totals(during: Stretch, game: Game | null): Totals {
+  const { events } = during;
   const games = (kind: EventRow['kind']): number => Math.round(events.reduce((sum, row) => row.kind === kind ? sum + weightOf(row) : sum, 0));
-  return { visits: arrivals(events, game).length, started: games('started'), over: games('over') };
+  return { visits: arrivals(during, game).length, started: games('started'), over: games('over') };
 }
 
 function sourceOf({ detail, page }: EventRow): string {
@@ -117,18 +130,15 @@ function secondsPlayed(events: readonly EventRow[]): number {
   return [...visits.values()].reduce((sum, seconds) => sum + seconds, 0);
 }
 
-function figures(told: readonly EventRow[], wanted: string | null, game: Game | null): Figures {
-  const all = game === null ? told : told.filter(({ page }) => gameOf(page) === game);
-  const events = wanted === null ? all : all.filter(({ day }) => day === wanted);
-  const earlier = wanted === null ? [] : all.filter(({ day }) => day < wanted);
-  const arrived = arrivals(events, game);
+function figures(during: Stretch, game: Game | null): Figures {
+  const { earlier, events } = during;
+  const arrived = arrivals(during, game);
   const from = (held: Device): number => arrived.filter(({ device }) => device === held).length;
   return {
-    ...totals(events, game),
+    ...totals(during, game),
     phones: from('telefono'),
     computers: from('computer'),
     tablets: from('tablet'),
-    seated: views(events, ({ page }) => page.endsWith('#')),
     fresh: game === null ? familiar(events, ['new']) : null,
     back: game === null ? familiar(events, ['yesterday', 'week', 'longer']) : null,
     signed: views(events, ({ kind }) => kind === 'signed'),
@@ -144,14 +154,15 @@ function figures(told: readonly EventRow[], wanted: string | null, game: Game | 
 export function summarise({ events, plays }: Pick<Rows, 'events' | 'plays'>, now: number, game: Game | null): Summary {
   const day = dayOf(now);
   const today = events.filter(row => row.day === day);
+  const back = comebacks(events);
   return {
     at: now,
     active: present({ events, plays }, now),
-    today: figures(events, day, game),
-    yesterday: figures(events, daysBefore(day, 1), game),
-    ever: figures(events, null, game),
+    today: figures(stretch(events, day, back, game), game),
+    yesterday: figures(stretch(events, daysBefore(day, 1), back, game), game),
+    ever: figures(stretch(events, null, back, game), game),
     since: events[0]?.day ?? null,
-    games: GAMES.map(played => ({ game: played, ...totals(today.filter(({ page }) => gameOf(page) === played), played) })),
+    games: GAMES.map(played => ({ game: played, ...totals(stretch(events, day, back, played), played) })),
     sources: sources(today),
     feed: [...today].reverse().flatMap(row => {
       const text = told(row);
@@ -164,6 +175,6 @@ export function trendOf(events: readonly EventRow[], now: number, zoom: number):
   const minutes = [wallMinute(now), ...events.map(({ at }) => wallMinute(at))];
   const ends = minutes.reduce(({ first, last }, minute) => ({ first: Math.min(first, minute), last: Math.max(last, minute) }), { first: Infinity, last: -Infinity });
   const span = spanAt(ends.first, ends.last, zoom);
-  const during = (kind: EventRow['kind']): number[] => slotted(span, events.filter(row => row.kind === kind).map(row => ({ minute: wallMinute(row.at), weight: kind === 'started' ? weightOf(row) : 1 })));
-  return { span, visits: during('entered'), started: during('started') };
+  const during = (rows: readonly EventRow[], weight: (row: EventRow) => number): number[] => slotted(span, rows.map(row => ({ minute: wallMinute(row.at), weight: weight(row) })));
+  return { span, visits: during(arrivals(stretch(events, null, comebacks(events), null), null), () => 1), started: during(events.filter(({ kind }) => kind === 'started'), weightOf) };
 }

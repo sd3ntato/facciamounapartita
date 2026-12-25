@@ -111,10 +111,20 @@ test('a game counts who opened it from outside or from another page, once per op
   assert.deepEqual([all.trained, scopa.trained], [1, 0]);
 });
 
-test('who plays across midnight sits at a table on both days, and each day counts only its own time', () => {
+test('who plays across midnight visits on both days, and each day counts only its own time', () => {
   const at = (id: number, day: string, kind: EventRow['kind'], value: number): EventRow => ({ id, at: NOON, day, view: 'a', page: '/scala40#', device: 'computer', kind, detail: '', value });
-  const { today, yesterday, ever } = summarise({ events: [at(1, '2026-12-22', 'started', 1), at(2, '2026-12-22', 'seconds', 600), at(3, '2026-12-23', 'seconds', 1500)], plays: [] }, NOON, null);
-  assert.deepEqual([today.visits, today.seated, today.played], [0, 1, 900]);
-  assert.deepEqual([yesterday.seated, yesterday.played], [1, 600]);
-  assert.deepEqual([ever.seated, ever.played], [1, 1500]);
+  const { today, yesterday, ever } = summarise({ events: [at(1, '2026-12-22', 'entered', 0), at(2, '2026-12-22', 'seconds', 600), at(3, '2026-12-23', 'over', 1), at(4, '2026-12-23', 'seconds', 1500)], plays: [] }, NOON, null);
+  assert.deepEqual([today.visits, today.computers, today.played], [1, 1, 900]);
+  assert.deepEqual([yesterday.visits, yesterday.played], [1, 600]);
+  assert.deepEqual([ever.visits, ever.played], [1, 1500]);
+});
+
+test('who opens the page again after half an hour visits again, who reloads or goes back does not', () => {
+  const at = (id: number, minutes: number, view: string, page: string, kind: EventRow['kind']): EventRow => ({ id, at: NOON + minutes * MINUTE, day: '2026-12-23', view, page, device: 'telefono', kind, detail: '', value: 0 });
+  const rows = [
+    at(1, 0, 'a', '/', 'entered'), at(2, 1, 'b', '/scopa#', 'moved'), at(3, 40, 'b', '/scopa#', 'seconds'), at(4, 40.02, 'c', '/', 'returned'),
+    at(5, 41, 'c', '/', 'seconds'), at(6, 41.01, 'd', '/', 'returned'), at(7, 100, 'e', '/scopa#', 'returned'),
+  ];
+  assert.equal(summarise({ events: rows, plays: [] }, NOON, null).today.visits, 2);
+  assert.equal(trendOf(rows, NOON, WIDEST).visits.reduce((sum, value) => sum + value, 0), 2);
 });
