@@ -11,10 +11,12 @@ const FEED = 30;
 export const SHARED: readonly string[] = ['share', 'copy', 'recommend', 'to-message', 'to-story', 'to-whatsapp', 'to-telegram', 'to-facebook', 'to-copy', 'to-picture'];
 export const GAMES = ['scala40', 'briscola', 'scopa', 'burraco', 'tressette'] as const;
 export type Game = (typeof GAMES)[number];
+const SINGLE_HAND: Game = 'briscola';
 
 export interface Totals {
   readonly visits: number;
   readonly started: number;
+  readonly hands: number;
   readonly over: number;
 }
 
@@ -96,10 +98,14 @@ function stretch(told: readonly EventRow[], wanted: string | null, back: Readonl
   return { earlier: all.filter(({ day }) => day < wanted), events: all.filter(({ day }) => day === wanted), back };
 }
 
+function endsHand({ kind, page }: EventRow): boolean {
+  return kind === (gameOf(page) === SINGLE_HAND ? 'over' : 'hand');
+}
+
 function totals(during: Stretch, game: Game | null): Totals {
   const { events } = during;
-  const games = (kind: EventRow['kind']): number => Math.round(events.reduce((sum, row) => row.kind === kind ? sum + weightOf(row) : sum, 0));
-  return { visits: arrivals(during, game).length, started: games('started'), over: games('over') };
+  const count = (wanted: (row: EventRow) => boolean): number => Math.round(events.reduce((sum, row) => wanted(row) ? sum + weightOf(row) : sum, 0));
+  return { visits: arrivals(during, game).length, started: count(({ kind }) => kind === 'started'), hands: count(endsHand), over: count(({ kind }) => kind === 'over') };
 }
 
 function sourceOf({ detail, page }: EventRow): string {
