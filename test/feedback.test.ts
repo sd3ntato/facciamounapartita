@@ -6,6 +6,7 @@ const GIVEN = { game: 'scopa', device: 'telefono', text: 'bello!\n\tma manca il 
 
 test('feedback is kept as written, with the game and the device', () => {
   assert.deepEqual(opinion(GIVEN), GIVEN);
+  assert.equal(opinion({ ...GIVEN, game: 'tornei' }).game, 'tornei');
 });
 
 test('feedback the page would not send is refused', () => {

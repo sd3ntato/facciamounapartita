@@ -25,6 +25,7 @@ export interface Figures extends Totals {
   readonly back: number | null;
   readonly signed: number;
   readonly played: number;
+  readonly trained: number;
   readonly shared: number;
   readonly searched: number;
   readonly found: number;
@@ -128,6 +129,7 @@ function figures(all: readonly EventRow[], game: Game | null): Figures {
     back: game === null ? familiar(events, ['yesterday', 'week', 'longer']) : null,
     signed: views(events, ({ kind }) => kind === 'signed'),
     played: secondsPlayed(events),
+    trained: views(events, ({ kind, page, detail }) => kind === 'moved' && detail === '/tornei' && GAMES.some(one => one === gameOf(page))),
     shared: views(events, ({ kind, detail }) => kind === 'click' && SHARED.includes(detail)),
     searched: views(events, ({ kind, detail }) => kind === 'opened' && detail.startsWith('search')),
     found: views(events, ({ kind }) => kind === 'found'),

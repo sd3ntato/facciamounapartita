@@ -5,7 +5,7 @@ import type { PlayRow, Rows } from './rows.ts';
 import { type Figures, type Game, GAMES, gameOf, type Summary, type Trend } from './summary.ts';
 import { CLOSEST, slotLabel, type Span, tickEvery, tickLabel, WIDEST } from './zoom.ts';
 
-const NAMES = new Map([...Object.entries(TITLES), ['', 'pagina iniziale']]);
+const NAMES = new Map([...Object.entries(TITLES), ['', 'pagina iniziale'], ['tornei', 'Tornei']]);
 const FRAME = 1052;
 const NARROWEST = 24;
 const LABEL = 100;
@@ -24,7 +24,7 @@ function named(game: string): string {
 
 type Pair = readonly [string, keyof Figures];
 
-const PEOPLE: readonly Pair[] = [['visite', 'visits'], ['da telefono', 'phones'], ['da computer', 'computers'], ['da tablet', 'tablets'], ['nuovi', 'fresh'], ['tornati da un altro giorno', 'back'], ['accessi con Google', 'signed'], ['condivisioni', 'shared']];
+const PEOPLE: readonly Pair[] = [['visite', 'visits'], ['da telefono', 'phones'], ['da computer', 'computers'], ['da tablet', 'tablets'], ['nuovi', 'fresh'], ['tornati da un altro giorno', 'back'], ['accessi con Google', 'signed'], ['dai tornei a un gioco', 'trained'], ['condivisioni', 'shared']];
 const PLAYED: readonly Pair[] = [['partite iniziate', 'started'], ['partite finite', 'over'], ['tempo di gioco', 'played'], ['cercano un avversario', 'searched'], ['lo trovano', 'found'], ['errori', 'errors']];
 
 function length(seconds: number): string {

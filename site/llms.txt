@@ -54,5 +54,6 @@ Due mazzi con quattro jolly, undici carte a testa e due pozzetti. Si pesca una c
 - [Segnapunti per la Scala 40](https://facciamounapartita.it/scala40/segnapunti)
 - [Calcolo della primiera](https://facciamounapartita.it/scopa/primiera)
 - [Solitario di Napoleone con le carte napoletane](https://facciamounapartita.it/solitario)
+- [Tornei di burraco, briscola e scala 40 dal vivo in Italia](https://facciamounapartita.it/tornei)
 - [Privacy](https://facciamounapartita.it/privacy)
 - [Codice](https://github.com/sd3ntato/facciamounapartita)

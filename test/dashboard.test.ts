@@ -102,9 +102,11 @@ test('a game counts who opened it from outside or from another page, once per op
     at(1, 'a', '/', 'entered', '', 'telefono'), at(2, 'b', '/scopa', 'moved', '/', 'telefono'), at(3, 'c', '/scopa/regole', 'moved', '/scopa', 'telefono'),
     at(4, 'd', '/scopa#', 'entered', '', 'tablet'), at(5, 'e', '/scopa#', 'moved', '/scopa', 'computer'), at(6, 'f', '/briscola', 'moved', '/scopa', 'computer'),
     at(7, 'b', '/scopa#', 'started', '', 'telefono'), at(8, 'f', '/briscola#', 'started', '', 'computer'), at(9, 'a', '/', 'familiar', 'new', 'telefono'),
+    at(10, 'g', '/burraco', 'moved', '/tornei', 'telefono'), at(11, 'h', '/', 'moved', '/tornei', 'telefono'),
   ];
   const all = summarise({ events: rows, plays: [] }, NOON, null).today;
   const scopa = summarise({ events: rows, plays: [] }, NOON, 'scopa').today;
   assert.deepEqual([all.visits, all.phones, all.computers, all.tablets, all.started, all.fresh], [2, 1, 0, 1, 2, 1]);
   assert.deepEqual([scopa.visits, scopa.phones, scopa.computers, scopa.tablets, scopa.started, scopa.fresh], [3, 1, 1, 1, 1, null]);
+  assert.deepEqual([all.trained, scopa.trained], [1, 0]);
 });

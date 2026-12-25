@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { TITLES } from '../src/game/kin.ts';
 import type { GameName } from '../src/game/rules.ts';
+import { filled } from './template.ts';
 
 interface GamePage {
   readonly heading: string;
@@ -149,13 +150,5 @@ function parts(game: GameName, page: GamePage): Readonly<Record<string, string>>
 
 export async function gamePages(): Promise<{ readonly file: string; readonly html: string }[]> {
   const template = await readFile(TEMPLATE, 'utf8');
-  return (Object.keys(PAGES) as GameName[]).map(game => {
-    const filled = parts(game, PAGES[game]);
-    const html = template.replace(/\{\{(\w+)\}\}/g, (_, key: string) => {
-      const part = filled[key];
-      if (part === undefined) throw new Error(`the page of ${game} has no ${key}`);
-      return part;
-    });
-    return { file: `${game}.html`, html };
-  });
+  return (Object.keys(PAGES) as GameName[]).map(game => ({ file: `${game}.html`, html: filled(template, parts(game, PAGES[game])) }));
 }
