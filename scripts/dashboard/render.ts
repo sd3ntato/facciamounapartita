@@ -2,7 +2,7 @@ import { TITLES } from '../../src/game/kin.ts';
 import { clock, dayOf } from './days.ts';
 import type { Presence } from './presence.ts';
 import type { PlayRow, Rows } from './rows.ts';
-import { type Figures, gameOf, type Summary, type Trend } from './summary.ts';
+import { type Figures, type Game, GAMES, gameOf, type Summary, type Trend } from './summary.ts';
 import { CLOSEST, slotLabel, type Span, tickEvery, tickLabel, WIDEST } from './zoom.ts';
 
 const NAMES = new Map([...Object.entries(TITLES), ['', 'pagina iniziale']]);
@@ -24,7 +24,7 @@ function named(game: string): string {
 
 type Pair = readonly [string, keyof Figures];
 
-const PEOPLE: readonly Pair[] = [['visite', 'visits'], ['nuovi', 'fresh'], ['tornati da un altro giorno', 'back'], ['accessi con Google', 'signed'], ['condivisioni', 'shared']];
+const PEOPLE: readonly Pair[] = [['visite', 'visits'], ['da telefono', 'phones'], ['da computer', 'computers'], ['da tablet', 'tablets'], ['nuovi', 'fresh'], ['tornati da un altro giorno', 'back'], ['accessi con Google', 'signed'], ['condivisioni', 'shared']];
 const PLAYED: readonly Pair[] = [['partite iniziate', 'started'], ['partite finite', 'over'], ['tempo di gioco', 'played'], ['cercano un avversario', 'searched'], ['lo trovano', 'found'], ['errori', 'errors']];
 
 function length(seconds: number): string {
@@ -83,11 +83,20 @@ function now(active: readonly Presence[]): string {
   return `<section id="now" data-active="${String(active.length)}"><div><h2>attivi adesso</h2><strong>${String(active.length)}</strong><p>${String(plays.length)} in partita, ${String(active.length - plays.length)} sul sito</p><p>${String(active.filter(({ seeking }) => seeking).length)} in cerca di un avversario</p></div>${listed(plays.map(playing), 'nessuno sta giocando')}</section>`;
 }
 
-export function render(shown: Summary, { feedback, accounts }: Pick<Rows, 'feedback' | 'accounts'>, trend: string): string {
+function pick(game: Game | null, chosen: Game | null): string {
+  return `<button type="button" data-game="${game ?? ''}" aria-pressed="${String(game === chosen)}">${game === null ? 'tutti' : named(game)}</button>`;
+}
+
+export function renderFigures(shown: Summary, { accounts }: Pick<Rows, 'accounts'>, game: Game | null): string {
+  return `<section id="figures"><p class="picks">${[null, ...GAMES].map(one => pick(one, game)).join('')}</p>
+<div class="columns kpi">${compared('persone', PEOPLE, shown)}${compared('partite', PLAYED, shown)}</div>
+<p class="quiet">${shown.since === null ? '' : `totale dal ${shown.since}, `}account Google in tutto: ${String(accounts)}</p></section>`;
+}
+
+export function render(shown: Summary, { feedback }: Pick<Rows, 'feedback'>, figures: string, trend: string): string {
   return `<header><h1>facciamo una partita</h1><p class="quiet">aggiornato alle ${clock(shown.at)}</p></header>
 ${now(shown.active)}
-<div class="columns kpi">${compared('persone', PEOPLE, shown)}${compared('partite', PLAYED, shown)}</div>
-<p class="quiet">${shown.since === null ? '' : `totale dal ${shown.since}, `}account Google in tutto: ${String(accounts)}</p>
+${figures}
 ${trend}
 <div class="columns">
 <section><h2>giochi</h2><table><thead><tr><th></th><th>iniziate</th><th>finite</th></tr></thead><tbody>${shown.games.map(({ game, started, over }) => `<tr><th>${named(game)}</th><td>${String(started)}</td><td>${String(over)}</td></tr>`).join('')}</tbody></table></section>

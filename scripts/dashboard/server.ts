@@ -1,9 +1,9 @@
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { read } from './database.ts';
-import { render, renderTrend } from './render.ts';
+import { render, renderFigures, renderTrend } from './render.ts';
 import type { Rows } from './rows.ts';
-import { summarise, trendOf } from './summary.ts';
+import { type Game, GAMES, summarise, trendOf } from './summary.ts';
 import { CLOSEST, WIDEST } from './zoom.ts';
 
 const PORT = 4040;
@@ -32,19 +32,34 @@ function zoomIn(url: URL): number {
   return zoom;
 }
 
+function gameIn(url: URL): Game | null {
+  const asked = url.searchParams.get('gioco');
+  if (asked === '') return null;
+  const game = GAMES.find(one => one === asked);
+  if (game === undefined) throw new Error(`there is no game ${url.search}`);
+  return game;
+}
+
 async function answer(asked: string | undefined): Promise<string | Buffer | null> {
   const url = new URL(`http://${HOST}${asked ?? ''}`);
   switch (url.pathname) {
     case '/': return page;
     case '/dati': {
       const zoom = zoomIn(url);
+      const game = gameIn(url);
       const rows = await shared();
-      return render(summarise(rows, Date.now()), rows, renderTrend(trendOf(rows.events, Date.now(), zoom), zoom));
+      const shown = summarise(rows, Date.now(), game);
+      return render(shown, rows, renderFigures(shown, rows, game), renderTrend(trendOf(rows.events, Date.now(), zoom), zoom));
     }
     case '/grafici': {
       const zoom = zoomIn(url);
       const { events } = known ?? await shared();
       return renderTrend(trendOf(events, Date.now(), zoom), zoom);
+    }
+    case '/tabelle': {
+      const game = gameIn(url);
+      const rows = known ?? await shared();
+      return renderFigures(summarise(rows, Date.now(), game), rows, game);
     }
     default: return null;
   }

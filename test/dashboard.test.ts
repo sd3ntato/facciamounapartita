@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { render } from '../scripts/dashboard/render.ts';
+import { render, renderFigures } from '../scripts/dashboard/render.ts';
 import type { EventRow, PlayRow } from '../scripts/dashboard/rows.ts';
 import { wallMinute } from '../scripts/dashboard/days.ts';
 import { summarise, trendOf } from '../scripts/dashboard/summary.ts';
@@ -22,7 +22,7 @@ test('a game between two people is counted once, and yesterday is the whole day'
     [30, 'a', 'started', '2 persone, 0 bot'], [30, 'b', 'started', '2 persone, 0 bot'],
     [1, 'a', 'over', 'vinta'], [1, 'b', 'over', 'persa'],
   ]);
-  const shown = summarise({ events: rows, plays: [PLAY] }, NOON);
+  const shown = summarise({ events: rows, plays: [PLAY] }, NOON, null);
   assert.deepEqual([shown.today.visits, shown.today.started, shown.today.over], [2, 1, 1]);
   assert.equal(shown.yesterday.visits, 2);
   assert.deepEqual(shown.sources, [{ name: 'Reddit', visits: 2 }]);
@@ -32,24 +32,24 @@ test('a game between two people is counted once, and yesterday is the whole day'
 });
 
 test('what people write is never read as page code', () => {
-  const html = render(summarise({ events: [], plays: [PLAY] }, NOON), { feedback: [{ id: 1, at: NOON, game: 'scopa', text: '<img src=x onerror=alert(1)>' }], accounts: 0 }, '');
+  const html = render(summarise({ events: [], plays: [PLAY] }, NOON, null), { feedback: [{ id: 1, at: NOON, game: 'scopa', text: '<img src=x onerror=alert(1)>' }] }, '', '');
   assert.ok(!html.includes('<img') && !html.includes('<small><b>'));
 });
 
 test('who comes back from another day is counted apart from who is new or was here today', () => {
   const rows = events([[1500, 'y', 'familiar', 'week'], [9, 'a', 'familiar', 'new'], [8, 'b', 'familiar', 'today'], [7, 'c', 'familiar', 'yesterday'], [6, 'd', 'familiar', 'longer'], [5, 'a', 'signed', '']]);
-  const { today, yesterday } = summarise({ events: rows, plays: [] }, NOON);
+  const { today, yesterday } = summarise({ events: rows, plays: [] }, NOON, null);
   assert.deepEqual([today.fresh, today.back, today.signed, yesterday.fresh, yesterday.back], [1, 2, 1, 0, 1]);
-  const { ever, since } = summarise({ events: rows, plays: [] }, NOON);
+  const { ever, since } = summarise({ events: rows, plays: [] }, NOON, null);
   assert.deepEqual([ever.fresh, ever.back, since], [1, 3, '2026-12-22']);
-  assert.equal(summarise({ events: [], plays: [] }, NOON).today.back, null);
+  assert.equal(summarise({ events: [], plays: [] }, NOON, null).today.back, null);
 });
 
 test('the time played is the longest told by each visit at a table', () => {
   const told = (rows: readonly (readonly [string, string, number])[]): EventRow[] => rows.map(([view, page, value], id) => ({ id, at: NOON, day: '2026-12-23', view, page, device: 'telefono', kind: 'seconds', detail: '', value }));
-  const shown = summarise({ events: told([['a', '/scopa#', 60], ['a', '/scopa#', 3700], ['b', '/briscola#', 200], ['c', '/scopa', 900]]), plays: [] }, NOON);
+  const shown = summarise({ events: told([['a', '/scopa#', 60], ['a', '/scopa#', 3700], ['b', '/briscola#', 200], ['c', '/scopa', 900]]), plays: [] }, NOON, null);
   assert.equal(shown.today.played, 3900);
-  assert.ok(render(shown, { feedback: [], accounts: 0 }, '').includes('<th>tempo di gioco</th><td>1 h 05</td><td>0 s</td><td>1 h 05</td>'));
+  assert.ok(renderFigures(shown, { accounts: 0 }, null).includes('<th>tempo di gioco</th><td>1 h 05</td><td>0 s</td><td>1 h 05</td>'));
 });
 
 test('only who is still looking counts as looking for an opponent', () => {
@@ -57,7 +57,7 @@ test('only who is still looking counts as looking for an opponent', () => {
     [1.9, 'a', 'opened', 'search 2'], [1.9, 'a', 'seeking', 'start'], [1.8, 'b', 'seeking', 'start'], [1.7, 'b', 'seeking', 'stop'],
     [1.6, 'c', 'seeking', 'start'], [1.5, 'c', 'found', '4'], [1.4, 'd', 'seeking', 'start'], [1.3, 'd', 'moved', ''], [1.2, 'e', 'seeking', 'start'], [1.2, 'e', 'moved', ''],
   ]);
-  const shown = summarise({ events: rows, plays: [] }, NOON);
+  const shown = summarise({ events: rows, plays: [] }, NOON, null);
   assert.deepEqual(shown.active.map(({ seeking }) => seeking), [true, false, false, false, true]);
   assert.equal(shown.today.searched, 1);
 });
@@ -66,13 +66,13 @@ test('who closed the page is not active, who plays or came back is', () => {
   const rows = events([[1, 'gone', 'entered', ''], [0.5, 'gone', 'seconds', ''], [1.5, 'back', 'seconds', ''], [0.5, 'back', 'click', 'order'], [1, 'reader', 'entered', ''], [5, 'old', 'entered', '']]);
   const report = { ...PLAY, view: 'quit', at: NOON - 31_000 };
   const quit = events([[0.5, 'quit', 'seconds', '']]);
-  const { active } = summarise({ events: [...rows, ...quit], plays: [PLAY, report] }, NOON);
+  const { active } = summarise({ events: [...rows, ...quit], plays: [PLAY, report] }, NOON, null);
   assert.deepEqual(active.map(({ page, play }) => [page, play?.view]), [['/scopa#', undefined], ['/scopa#', undefined], ['/briscola#', 'c']]);
 });
 
 test('who changes page is still active, and a game left behind is not still being played', () => {
   const rows = events([[0.18, 'm', 'seconds', ''], [0.17, 'm', 'moved', '/scopa']]);
-  const { active } = summarise({ events: rows, plays: [{ ...PLAY, view: 'm', at: NOON - 20_000 }] }, NOON);
+  const { active } = summarise({ events: rows, plays: [{ ...PLAY, view: 'm', at: NOON - 20_000 }] }, NOON, null);
   assert.deepEqual(active, [{ page: '/scopa#', play: null, seeking: false }]);
 });
 
@@ -94,4 +94,17 @@ test('every zoom keeps the whole history and only changes how long a bar is, als
   const halves = spanAt(first, last, WIDEST + 1);
   assert.deepEqual([slotLabel(halves, 0), slotLabel(halves, 1)], ['27 mar, 00:00–12:00', '27 mar, 12:00–00:00']);
   assert.deepEqual(slotted(halves, [{ minute: first, weight: 1 }]), [0, 1, 0, 0, 0, 0, 0]);
+});
+
+test('a game counts who opened it from outside or from another page, once per opening and by device', () => {
+  const at = (id: number, view: string, page: string, kind: EventRow['kind'], detail: string, device: EventRow['device']): EventRow => ({ id, at: NOON, day: '2026-12-23', view, page, device, kind, detail, value: kind === 'started' ? 1 : 0 });
+  const rows = [
+    at(1, 'a', '/', 'entered', '', 'telefono'), at(2, 'b', '/scopa', 'moved', '/', 'telefono'), at(3, 'c', '/scopa/regole', 'moved', '/scopa', 'telefono'),
+    at(4, 'd', '/scopa#', 'entered', '', 'tablet'), at(5, 'e', '/scopa#', 'moved', '/scopa', 'computer'), at(6, 'f', '/briscola', 'moved', '/scopa', 'computer'),
+    at(7, 'b', '/scopa#', 'started', '', 'telefono'), at(8, 'f', '/briscola#', 'started', '', 'computer'), at(9, 'a', '/', 'familiar', 'new', 'telefono'),
+  ];
+  const all = summarise({ events: rows, plays: [] }, NOON, null).today;
+  const scopa = summarise({ events: rows, plays: [] }, NOON, 'scopa').today;
+  assert.deepEqual([all.visits, all.phones, all.computers, all.tablets, all.started, all.fresh], [2, 1, 0, 1, 2, 1]);
+  assert.deepEqual([scopa.visits, scopa.phones, scopa.computers, scopa.tablets, scopa.started, scopa.fresh], [3, 1, 1, 1, 1, null]);
 });
