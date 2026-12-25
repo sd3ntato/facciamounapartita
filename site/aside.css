@@ -8,7 +8,7 @@
 #opinion{box-sizing:border-box;width:100%;padding:8px 12px;border:1px solid #ddd;border-radius:12px;color:inherit;font:inherit;resize:vertical}
 #thanks:empty{display:none}
 @media (pointer:coarse){#opinion{font-size:16px}}
-@media (max-width:640px) and (min-height:560px){
+@media (max-width:640px) and (min-height:560px),(max-width:299px){
 #aside{top:52px;right:10px}
 .panel{top:92px;right:10px;max-height:calc(100dvh - 104px)}
 #game{padding-top:calc(var(--half) + 68px)}
