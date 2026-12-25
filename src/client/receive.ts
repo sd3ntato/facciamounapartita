@@ -6,8 +6,8 @@ import { page } from './page.ts';
 import { retreat } from './retreat.ts';
 import { refreshAccount } from './signin.ts';
 import { changed, type Notice, store } from './store.ts';
-import { follow } from './trail.ts';
-import { forgetUndo, wentBack } from './undoing.ts';
+import { follow, wentBack } from './trail.ts';
+import { forgetUndo } from './undoing.ts';
 import { send } from './visits.ts';
 
 function outdated(notice: Notice, before: AnyView | null, after: AnyView): boolean {
@@ -22,7 +22,7 @@ export function receive(view: AnyView): void {
   if (store.notice !== null && outdated(store.notice, before, view)) store.notice = null;
   if (view.table === null && before !== null && before.table !== null) refreshAccount();
   const last = previous(before);
-  const goingBack = wentBack(before, view) ? retreat(before, view) : null;
+  const goingBack = last !== null && wentBack(last, view) ? retreat(last, view) : null;
   if (goingBack === null) follow(last, view);
   const settled = page().arrive(view, before, goingBack === null ? last : null);
   store.view = view;

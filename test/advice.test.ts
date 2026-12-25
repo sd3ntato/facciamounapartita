@@ -4,6 +4,7 @@ import { advise as adviseBurraco, suggested as burracoMove } from '../src/burrac
 import { BURRACO_RULES } from '../src/burraco/rules.ts';
 import type { Rules } from '../src/game/rules.ts';
 import { advise as adviseScala, suggested as scalaMove } from '../src/scala40/advise.ts';
+import { makeMeld } from '../src/scala40/combine.ts';
 import { SCALA40 } from '../src/scala40/rules.ts';
 import { winner } from '../src/scala40/score.ts';
 import { SCOPA } from '../src/scopa/rules.ts';
@@ -58,6 +59,16 @@ test('cards laid by mistake are to be taken back', () => {
   const { text, cards } = adviseScala(laidOut([LOOSE, OTHER]), 0, String);
   assert.match(text, /^riprendi/);
   assert.deepEqual(cards, [LOOSE, OTHER]);
+});
+
+test('cards laid in the wrong groups come back in hand before the card taken from the pile does', () => {
+  const melds = [[78, 39, 65, 52], [61, 74, 87, 100], [82, 31, 104], [30, 56, 69, 95], [71, 20, 73]].map(cards => makeMeld(cards));
+  const game = playingGame([seated([10, 101, 92, 44, 84, 99, 63], true), seated([card(9, CLUBS)], false)], [card(3, CLUBS)], [card(4, CLUBS)]);
+  game.melds = melds.filter(meld => meld !== null);
+  game.places = game.melds.map(() => ({ x: 0.5, y: 0.5 }));
+  game.draft = [[10], [84, 101, 92]].map((cards, key) => ({ key, cards, at: { x: 0.5, y: 0.5 } }));
+  assert.equal(game.melds.length, 5);
+  assert.match(adviseScala({ ...SCALA40.table(game, 0), taken: 63 }, 0, String).text, /^riprendi/);
 });
 
 test('a single hand of scala 40 goes to the lowest penalty, or to nobody when two share it', () => {

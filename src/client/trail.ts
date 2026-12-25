@@ -37,6 +37,10 @@ function pickedUp(old: AnyTable, now: AnyTable): Taking | null {
   return left.length === 0 ? null : { seat: old.turn, cards: left };
 }
 
+export function wentBack(before: AnyView, view: AnyView): boolean {
+  return before.table?.outcome === null && before.past !== null && view.table !== null && view.past !== null && view.past < before.past;
+}
+
 export function follow(before: AnyView | null, { table, past }: AnyView): void {
   if (table === null || past === null || past < (before?.past ?? 0)) steps.clear();
   const old = before?.table ?? null;

@@ -107,6 +107,6 @@ test('a game counts who opened it from outside or from another page, once per op
   const all = summarise({ events: rows, plays: [] }, NOON, null).today;
   const scopa = summarise({ events: rows, plays: [] }, NOON, 'scopa').today;
   assert.deepEqual([all.visits, all.phones, all.computers, all.tablets, all.started, all.fresh], [2, 1, 0, 1, 2, 1]);
-  assert.deepEqual([scopa.visits, scopa.phones, scopa.computers, scopa.tablets, scopa.started, scopa.fresh], [3, 1, 1, 1, 1, null]);
+  assert.deepEqual([scopa.visits, scopa.phones, scopa.computers, scopa.tablets, scopa.started, scopa.fresh], [2, 1, 0, 1, 1, null]);
   assert.deepEqual([all.trained, scopa.trained], [1, 0]);
 });

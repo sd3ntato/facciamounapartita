@@ -76,7 +76,7 @@ function weightOf({ value }: EventRow): number {
 
 function opens({ kind, page, detail }: EventRow, game: Game): boolean {
   if (gameOf(page) !== game) return false;
-  return kind === 'entered' || (kind === 'moved' && (gameOf(detail) !== game || detail === page.replace('#', '')));
+  return kind === 'entered' || (kind === 'moved' && gameOf(detail) !== game);
 }
 
 function arrivals(events: readonly EventRow[], game: Game | null): EventRow[] {

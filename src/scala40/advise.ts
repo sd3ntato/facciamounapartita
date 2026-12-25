@@ -11,6 +11,7 @@ export function suggested(table: TableView, seat: number): Play {
   const laid = first?.type === 'stage' && first.groups.length === table.draft.length && first.groups.every(group => table.draft.some(own => alike(own, group)));
   const move = laid ? nextPlay({ ...table, draft: first.groups }, seat, []) : first;
   if (move !== null) return move;
+  if (table.draft.length > 0 && nextPlay({ ...table, draft: [] }, seat, []) !== null) return { type: 'stage', groups: [], live: false };
   if (table.taken === null) throw new Error('there is no legal way to end this turn');
   return { type: 'undo' };
 }
