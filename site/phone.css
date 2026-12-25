@@ -1,4 +1,4 @@
-@media (max-width:640px) and (min-height:560px){
+@media (max-width:640px) and (min-height:560px),(max-width:299px){
 :root{--small:clamp(40px,11vw,60px)}
 #game{padding-top:calc(var(--half) + 48px)}
 #game:has(#left:empty):has(#right:empty){padding-left:6px;padding-right:6px}
@@ -9,3 +9,4 @@
 #across{left:36%}
 #outcome{top:calc(50% + 24px);max-height:calc(100dvh - 64px)}
 }
+@media (max-width:299px){#game #across{left:27%}}

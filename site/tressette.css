@@ -15,7 +15,7 @@
 #left-over{grid-area:2/1}
 #drawer{grid-area:2/2}
 }
-@media (max-width:640px) and (min-height:501px){
+@media (max-width:640px) and (min-height:501px),(max-width:299px){
 :root{--card:clamp(46px,min(15.2vw,11.5vh),84px);--mine:30px}
 #game{padding-bottom:calc(var(--card)*var(--tall)*2 + 64px + var(--row))}
 #hand{flex-wrap:wrap;align-content:flex-start;min-height:calc(var(--card)*var(--tall)*2 + 32px);padding-inline:max(12px,calc(50% - var(--card)*2.5 - 13px))}
@@ -28,3 +28,4 @@
 #aside{top:52px;right:10px}
 #across{left:34%}
 }
+@media (max-width:299px){:root{--card:15.2vw}}

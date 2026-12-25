@@ -95,7 +95,7 @@
 #hand{padding-right:64px}
 .seats{gap:14px}
 }
-@media (max-width:640px) and (min-height:501px){
+@media (max-width:640px) and (min-height:501px),(max-width:299px){
 #bar{grid-template-columns:1fr;gap:0}
 #turn{grid-column:1}
 }
