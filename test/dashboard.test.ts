@@ -110,3 +110,11 @@ test('a game counts who opened it from outside or from another page, once per op
   assert.deepEqual([scopa.visits, scopa.phones, scopa.computers, scopa.tablets, scopa.started, scopa.fresh], [2, 1, 0, 1, 1, null]);
   assert.deepEqual([all.trained, scopa.trained], [1, 0]);
 });
+
+test('who plays across midnight sits at a table on both days, and each day counts only its own time', () => {
+  const at = (id: number, day: string, kind: EventRow['kind'], value: number): EventRow => ({ id, at: NOON, day, view: 'a', page: '/scala40#', device: 'computer', kind, detail: '', value });
+  const { today, yesterday, ever } = summarise({ events: [at(1, '2026-12-22', 'started', 1), at(2, '2026-12-22', 'seconds', 600), at(3, '2026-12-23', 'seconds', 1500)], plays: [] }, NOON, null);
+  assert.deepEqual([today.visits, today.seated, today.played], [0, 1, 900]);
+  assert.deepEqual([yesterday.seated, yesterday.played], [1, 600]);
+  assert.deepEqual([ever.seated, ever.played], [1, 1500]);
+});

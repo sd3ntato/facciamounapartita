@@ -21,6 +21,7 @@ export interface Figures extends Totals {
   readonly phones: number;
   readonly computers: number;
   readonly tablets: number;
+  readonly seated: number;
   readonly fresh: number | null;
   readonly back: number | null;
   readonly signed: number;
@@ -116,19 +117,22 @@ function secondsPlayed(events: readonly EventRow[]): number {
   return [...visits.values()].reduce((sum, seconds) => sum + seconds, 0);
 }
 
-function figures(all: readonly EventRow[], game: Game | null): Figures {
-  const events = game === null ? all : all.filter(({ page }) => gameOf(page) === game);
+function figures(told: readonly EventRow[], wanted: string | null, game: Game | null): Figures {
+  const all = game === null ? told : told.filter(({ page }) => gameOf(page) === game);
+  const events = wanted === null ? all : all.filter(({ day }) => day === wanted);
+  const earlier = wanted === null ? [] : all.filter(({ day }) => day < wanted);
   const arrived = arrivals(events, game);
-  const from = (wanted: Device): number => arrived.filter(({ device }) => device === wanted).length;
+  const from = (held: Device): number => arrived.filter(({ device }) => device === held).length;
   return {
     ...totals(events, game),
     phones: from('telefono'),
     computers: from('computer'),
     tablets: from('tablet'),
+    seated: views(events, ({ page }) => page.endsWith('#')),
     fresh: game === null ? familiar(events, ['new']) : null,
     back: game === null ? familiar(events, ['yesterday', 'week', 'longer']) : null,
     signed: views(events, ({ kind }) => kind === 'signed'),
-    played: secondsPlayed(events),
+    played: secondsPlayed([...earlier, ...events]) - secondsPlayed(earlier),
     trained: views(events, ({ kind, page, detail }) => kind === 'moved' && detail === '/tornei' && GAMES.some(one => one === gameOf(page))),
     shared: views(events, ({ kind, detail }) => kind === 'click' && SHARED.includes(detail)),
     searched: views(events, ({ kind, detail }) => kind === 'opened' && detail.startsWith('search')),
@@ -140,13 +144,12 @@ function figures(all: readonly EventRow[], game: Game | null): Figures {
 export function summarise({ events, plays }: Pick<Rows, 'events' | 'plays'>, now: number, game: Game | null): Summary {
   const day = dayOf(now);
   const today = events.filter(row => row.day === day);
-  const before = events.filter(row => row.day === daysBefore(day, 1));
   return {
     at: now,
     active: present({ events, plays }, now),
-    today: figures(today, game),
-    yesterday: figures(before, game),
-    ever: figures(events, game),
+    today: figures(events, day, game),
+    yesterday: figures(events, daysBefore(day, 1), game),
+    ever: figures(events, null, game),
     since: events[0]?.day ?? null,
     games: GAMES.map(played => ({ game: played, ...totals(today.filter(({ page }) => gameOf(page) === played), played) })),
     sources: sources(today),
