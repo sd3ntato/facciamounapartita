@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { shuffled } from '../src/game/random.ts';
+import { type Shuffle, shuffled } from '../src/game/random.ts';
 import { botTurn } from '../src/game/bots.ts';
 import { apply, sit } from '../src/game/command.ts';
 import { cover } from '../src/game/covering.ts';
@@ -18,6 +18,7 @@ import type { Game, Player } from '../src/scopa/state.ts';
 import { tableView } from '../src/scopa/table.ts';
 import { takes } from '../src/scopa/taking.ts';
 import { parse } from '../src/worker/scopa.ts';
+import { repeated } from './support.ts';
 
 const [DENARI, COPPE, SPADE, BASTONI] = [0, 1, 2, 3];
 
@@ -40,11 +41,11 @@ function lay(current: Game, seat: number, id: number, take: number[]): Game {
 type Chooser = (current: Game) => Play;
 
 const bot: Chooser = current => decide(tableView(current, current.turn));
-const careless: Chooser = current => {
+const careless = (mixed: Shuffle): Chooser => current => {
   const hand = entry(current.players, current.turn, 'player').hand;
-  const id = entry(hand, Math.floor(Math.random() * hand.length), 'card');
+  const id = entry(mixed(hand), 0, 'card');
   const options = takes(current.lying, id);
-  return { type: 'lay', card: id, take: options[Math.floor(Math.random() * options.length)] ?? [] };
+  return { type: 'lay', card: id, take: mixed(options)[0] ?? [] };
 };
 
 function playedOut(start: Game, choosers: readonly Chooser[]): Game {
@@ -157,10 +158,11 @@ test('a whole hand gives out every card and at least the points nobody can share
 });
 
 test('the bot scores more than who plays at random, alone and in pairs', () => {
-  for (const [choosers, seats] of [[[bot, careless], 2], [[bot, careless, bot, careless], 4]] as const) {
+  const [deal, random] = [repeated('deal'), careless(repeated('careless'))];
+  for (const [choosers, seats] of [[[bot, random], 2], [[bot, random, bot, random], 4]] as const) {
     let ahead = 0;
     for (let round = 0; round < 300; round += 1) {
-      const { players } = playedOut(newGame(seats, false, shuffled), choosers);
+      const { players } = playedOut(newGame(seats, false, deal), choosers);
       ahead += (players[0]?.score ?? 0) - (players[1]?.score ?? 0);
     }
     assert.ok(ahead > 300, `${String(ahead)} points in 300 hands of ${String(seats)}`);

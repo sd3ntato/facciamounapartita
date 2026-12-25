@@ -2,6 +2,7 @@ import type { Suit } from '../src/game/french.ts';
 import { botTurn as anyBotTurn } from '../src/game/bots.ts';
 import { apply as applyAny, sit } from '../src/game/command.ts';
 import { cover as coverAny } from '../src/game/covering.ts';
+import { type Shuffle, shuffledAs } from '../src/game/random.ts';
 import type { Held, Room as AnyRoom } from '../src/game/room.ts';
 import type { Tally } from '../src/game/rules.ts';
 import { view as viewAny } from '../src/game/view.ts';
@@ -31,6 +32,11 @@ export function card(rank: number, suit: Suit): number {
 
 export function twin(rank: number, suit: Suit): number {
   return DECK_SIZE + card(rank, suit);
+}
+
+export function repeated(seed: string): Shuffle {
+  let round = 0;
+  return items => shuffledAs(items, `${seed} ${String(round += 1)}`);
 }
 
 export function seated(hand: number[], opened: boolean): Player {

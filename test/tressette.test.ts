@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { shuffled } from '../src/game/random.ts';
+import { type Shuffle, shuffled } from '../src/game/random.ts';
 import { described, newCalls } from '../src/client/tressette/calling.ts';
 import { shownDraws } from '../src/client/tressette/draws.ts';
 import { written } from '../src/client/tressette/written.ts';
@@ -19,6 +19,7 @@ import { TRESSETTE } from '../src/tressette/rules.ts';
 import { settle } from '../src/tressette/score.ts';
 import type { Game } from '../src/tressette/state.ts';
 import { tableView } from '../src/tressette/table.ts';
+import { repeated } from './support.ts';
 
 const [DENARI, COPPE, SPADE, BASTONI] = [0, 1, 2, 3] as const;
 
@@ -37,9 +38,9 @@ function toss(current: Game, seat: number, id: number): Game {
 type Chooser = (current: Game, seat: number) => number;
 
 const bot: Chooser = (current, seat) => decide(tableView(current, seat), seat).card;
-const careless: Chooser = (current, seat) => {
+const careless = (mixed: Shuffle): Chooser => (current, seat) => {
   const options = playable(entry(current.players, seat, 'player').hand, ledIn(current.trick));
-  return entry(options, Math.floor(Math.random() * options.length), 'card');
+  return entry(mixed(options), 0, 'card');
 };
 
 function playedOut(start: Game, choosers: readonly Chooser[]): Game {
@@ -151,10 +152,11 @@ test('every hand gives eleven points besides the calls', () => {
 });
 
 test('the bot scores more than who plays at random, alone and in pairs', () => {
-  for (const choosers of [[bot, careless], [bot, careless, bot, careless]]) {
+  const [deal, random] = [repeated('deal'), careless(repeated('careless'))];
+  for (const choosers of [[bot, random], [bot, random, bot, random]]) {
     let ahead = 0;
     for (let round = 0; round < 300; round += 1) {
-      const [own, other] = playedOut(newGame(choosers.length, true, shuffled), choosers).outcome?.counts ?? [];
+      const [own, other] = playedOut(newGame(choosers.length, true, deal), choosers).outcome?.counts ?? [];
       ahead += (own?.points ?? 0) - (own?.called ?? 0) - (other?.points ?? 0) + (other?.called ?? 0);
     }
     assert.ok(ahead > 450, `${String(ahead)} points in 300 hands of ${String(choosers.length)}`);
