@@ -25,3 +25,18 @@ test('a discard lays the staged groups where they were placed', () => {
   assert.deepEqual([game.melds.length, game.turn, player.hand, game.draft], [2, 1, [card(2, DIAMONDS)], []]);
   assert.deepEqual(game.places, [CORNER, MIDDLE]);
 });
+
+test('a card laid on the table is thrown on the pile in a single move', () => {
+  const room = filled(['Anna', 'Bea']);
+  apply(room, 0, { type: 'start' });
+  const { game } = room;
+  const player = game?.players[0];
+  assert.ok(game && player);
+  const loose = card(7, HEARTS);
+  player.hand = [loose, card(2, DIAMONDS), card(5, CLUBS)];
+  game.turn = 0;
+  game.phase = 'play';
+  apply(room, 0, { type: 'stage', groups: [{ key: 0, cards: [loose], at: CORNER }], live: false });
+  apply(room, 0, { type: 'discard', card: loose });
+  assert.deepEqual([game.discard.at(-1), game.turn, game.draft, game.melds], [loose, 1, [], []]);
+});

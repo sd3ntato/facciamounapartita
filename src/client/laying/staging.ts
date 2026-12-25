@@ -32,8 +32,8 @@ export function dropWith(act: (id: number, target: Drop) => void): (id: number, 
       group.cards.push(id);
     }
     laying.staged = groups.filter(group => group.cards.length > 0);
-    if (JSON.stringify(laying.staged) !== before) send({ type: 'stage', groups: laying.staged, live: false });
     if (target.kind !== 'table' && target.kind !== 'group' && target.kind !== 'hand') act(id, target);
+    else if (JSON.stringify(laying.staged) !== before) send({ type: 'stage', groups: laying.staged, live: false });
     changed();
   };
 }

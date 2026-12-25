@@ -6,7 +6,7 @@
 
 Si gioca con gli amici mandando il link, contro il computer o con chi cerca una partita, dal browser e anche dal telefono, senza scaricare nulla. In 2 o in 4. Il codice è pubblico su GitHub.
 
-Due mazzi con quattro jolly, tredici carte a testa. Per aprire servono almeno 40 punti, e già in quel turno si possono attaccare carte alle combinazioni in tavola; l'asso vale come 1 o dopo il re; ogni combinazione ha al massimo un jolly. La carta in cima al pozzo si prende solo per usarla nello stesso turno. Si chiude scartando l'ultima carta, e chi arriva a 101 punti è fuori.
+Due mazzi con quattro jolly, tredici carte a testa. Per aprire servono almeno 40 punti, e già in quel turno si possono attaccare carte alle combinazioni in tavola; l'asso vale come 1 o dopo il re; ogni combinazione ha al massimo un jolly. La carta in cima al pozzo si prende solo per usarla nello stesso turno. Si chiude scartando l'ultima carta, e chi arriva a 101 punti è fuori, o si gioca una mano sola.
 
 ## Briscola
 
@@ -18,7 +18,7 @@ Mazzo da 40 carte, tre in mano. L'asso vale 11, il tre 10, il re 4, il cavallo 3
 
 Si gioca con gli amici mandando il link, contro il computer o con chi cerca una partita, con le carte napoletane. In 2, o in 4 a coppie. Il codice è pubblico su GitHub.
 
-Mazzo da 40 carte, tre in mano e quattro in tavola. Una carta prende quella di valore uguale, altrimenti più carte che sommate fanno il suo valore. Un punto a chi ha più carte, più denari, il settebello, la primiera migliore, e uno per ogni scopa. Vince chi arriva a 11.
+Mazzo da 40 carte, tre in mano e quattro in tavola. Una carta prende quella di valore uguale, altrimenti più carte che sommate fanno il suo valore. Un punto a chi ha più carte, più denari, il settebello, la primiera migliore, e uno per ogni scopa. Vince chi arriva a 11, o si gioca una mano sola.
 
 ## Tressette
 
