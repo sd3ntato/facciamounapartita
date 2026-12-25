@@ -3,11 +3,13 @@ import { clock, dayOf } from './days.ts';
 import type { Presence } from './presence.ts';
 import type { PlayRow, Rows } from './rows.ts';
 import { type Figures, gameOf, type Summary, type Trend } from './summary.ts';
-import { CLOSEST, slotLabel, type Span, tickLabel, WIDEST } from './zoom.ts';
+import { CLOSEST, slotLabel, type Span, tickEvery, tickLabel, WIDEST } from './zoom.ts';
 
 const NAMES = new Map([...Object.entries(TITLES), ['', 'pagina iniziale']]);
-const WIDTH = 960;
-const HEIGHT = 120;
+const FRAME = 1052;
+const NARROWEST = 24;
+const LABEL = 100;
+const HEIGHT = 140;
 const FLOOR = 18;
 const CEILING = 14;
 const EDGE = 64;
@@ -41,20 +43,23 @@ function compared(title: string, pairs: readonly Pair[], { today, yesterday, eve
 }
 
 function bars(title: string, span: Span, values: readonly number[]): string {
-  const step = WIDTH / values.length;
+  const step = Math.max(NARROWEST, FRAME / values.length);
+  const width = step * values.length;
   const most = Math.max(...values, 1);
-  const peak = values.indexOf(most);
   const room = HEIGHT - FLOOR - CEILING;
   const drawn = values.map((value, index) => {
+    if (value === 0) return '';
     const tall = value / most * room;
     const x = index * step;
-    const shape = value === 0 ? '' : `<rect class="bar" x="${String(x + 1)}" y="${String(HEIGHT - FLOOR - tall)}" width="${String(step - 2)}" height="${String(tall)}" rx="2"/>`;
     const middle = x + step / 2;
-    return `<g><rect class="hit" x="${String(x)}" y="0" width="${String(step)}" height="${String(HEIGHT - FLOOR)}"/>${shape}<text class="value" x="${String(middle)}" y="${String(HEIGHT - FLOOR - tall - 4)}" text-anchor="middle">${String(value)}</text><text class="value" x="${String(Math.min(Math.max(middle, EDGE), WIDTH - EDGE))}" y="${String(HEIGHT - 4)}" text-anchor="middle">${slotLabel(span, index)}</text></g>`;
+    return `<g><rect class="hit" x="${String(x)}" y="0" width="${String(step)}" height="${String(HEIGHT - FLOOR)}"/><rect class="bar" x="${String(x + 1)}" y="${String(HEIGHT - FLOOR - tall)}" width="${String(step - 2)}" height="${String(tall)}" rx="2"/><text class="value" x="${String(middle)}" y="${String(HEIGHT - FLOOR - tall - 4)}" text-anchor="middle">${String(value)}</text><text class="when" x="${String(Math.min(Math.max(middle, EDGE), width - EDGE))}" y="${String(HEIGHT - 4)}" text-anchor="middle">${slotLabel(span, index)}</text></g>`;
   });
-  const label = peak < 0 ? '' : `<text class="peak" x="${String((peak + 0.5) * step)}" y="${String(CEILING - 4)}" text-anchor="middle">${String(most)}</text>`;
-  const hours = Array.from({ length: Math.ceil(span.minutes / span.tick) }, (_, tick) => tick * span.tick / span.slot).map(index => `<text class="hour" x="${String(index * step)}" y="${String(HEIGHT - 4)}">${tickLabel(span, index)}</text>`);
-  return `<figure><figcaption>${title}</figcaption><svg viewBox="0 0 ${String(WIDTH)} ${String(HEIGHT)}" role="img" aria-label="${title}">${drawn.join('')}<line x1="0" x2="${String(WIDTH)}" y1="${String(HEIGHT - FLOOR)}" y2="${String(HEIGHT - FLOOR)}"/>${label}${hours.join('')}</svg></figure>`;
+  const every = tickEvery(span, LABEL / step);
+  const ticks = Array.from({ length: Math.ceil(values.length / every) }, (_, tick) => tick * every).map(index => {
+    const late = index * step > width - LABEL;
+    return `<text class="tick" x="${String(late ? width : index * step)}" y="${String(HEIGHT - 4)}"${late ? ' text-anchor="end"' : ''}>${tickLabel(span, index)}</text>`;
+  });
+  return `<figure><figcaption>${title}</figcaption><svg width="${String(width)}" height="${String(HEIGHT)}" role="img" aria-label="${title}"><line x1="0" x2="${String(width)}" y1="${String(HEIGHT - FLOOR)}" y2="${String(HEIGHT - FLOOR)}"/>${drawn.join('')}${ticks.join('')}</svg></figure>`;
 }
 
 function zoomer(step: number, mark: string, label: string, able: boolean): string {
@@ -62,7 +67,7 @@ function zoomer(step: number, mark: string, label: string, able: boolean): strin
 }
 
 export function renderTrend({ span, visits, started }: Trend, zoom: number): string {
-  return `<section id="trend"><div class="zoom"><h2>${span.name}</h2>${zoomer(-1, '−', 'allarga il periodo', zoom > WIDEST)}${zoomer(1, '+', 'stringi il periodo', zoom < CLOSEST)}</div>${bars('visite', span, visits)}${bars('partite iniziate', span, started)}</section>`;
+  return `<section id="trend"><div class="zoom"><h2>ogni barra: ${span.name}</h2>${zoomer(-1, '−', 'barre più larghe', zoom > WIDEST)}${zoomer(1, '+', 'barre più strette', zoom < CLOSEST)}</div><div id="strip" data-from="${String(span.from)}" data-minutes="${String(span.count * span.slot)}">${bars('visite', span, visits)}${bars('partite iniziate', span, started)}</div></section>`;
 }
 
 function listed(rows: readonly string[], empty: string): string {

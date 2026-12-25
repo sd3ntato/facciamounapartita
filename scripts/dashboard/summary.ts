@@ -136,7 +136,9 @@ export function summarise({ events, plays }: Pick<Rows, 'events' | 'plays'>, now
 }
 
 export function trendOf(events: readonly EventRow[], now: number, zoom: number): Trend {
-  const span = spanAt(wallMinute(now), zoom);
+  const minutes = [wallMinute(now), ...events.map(({ at }) => wallMinute(at))];
+  const ends = minutes.reduce(({ first, last }, minute) => ({ first: Math.min(first, minute), last: Math.max(last, minute) }), { first: Infinity, last: -Infinity });
+  const span = spanAt(ends.first, ends.last, zoom);
   const during = (kind: EventRow['kind']): number[] => slotted(span, events.filter(row => row.kind === kind).map(row => ({ minute: wallMinute(row.at), weight: kind === 'started' ? weightOf(row) : 1 })));
   return { span, visits: during('entered'), started: during('started') };
 }

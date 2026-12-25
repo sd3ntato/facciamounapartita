@@ -4,7 +4,7 @@ import { render } from '../scripts/dashboard/render.ts';
 import type { EventRow, PlayRow } from '../scripts/dashboard/rows.ts';
 import { wallMinute } from '../scripts/dashboard/days.ts';
 import { summarise, trendOf } from '../scripts/dashboard/summary.ts';
-import { CLOSEST, slotLabel, slotted, spanAt, WIDEST } from '../scripts/dashboard/zoom.ts';
+import { CLOSEST, slotLabel, slotted, spanAt, tickEvery, WIDEST } from '../scripts/dashboard/zoom.ts';
 
 const NOON = Date.parse('2026-12-23T12:00:00+01:00');
 const MINUTE = 60_000;
@@ -26,10 +26,8 @@ test('a game between two people is counted once, and yesterday is the whole day'
   assert.deepEqual([shown.today.visits, shown.today.started, shown.today.over], [2, 1, 1]);
   assert.equal(shown.yesterday.visits, 2);
   assert.deepEqual(shown.sources, [{ name: 'Reddit', visits: 2 }]);
-  const visited = (zoom: number): number => trendOf(rows, NOON, zoom).visits.reduce((sum, value) => sum + value, 0);
-  assert.deepEqual([WIDEST, -1, 0, 1, CLOSEST].map(visited), [4, 4, 2, 2, 2]);
-  assert.equal(trendOf(rows, NOON, 0).visits[22], 2);
-  assert.equal(trendOf(rows, NOON, CLOSEST).visits[20], 1);
+  for (let zoom = WIDEST; zoom <= CLOSEST; zoom += 1) assert.equal(trendOf(rows, NOON, zoom).visits.reduce((sum, value) => sum + value, 0), 4);
+  assert.deepEqual(trendOf(rows, NOON, WIDEST).visits, [2, 2]);
   assert.deepEqual(shown.feed.map(({ text }) => text).slice(0, 2), ['partita persa', 'partita vinta']);
 });
 
@@ -80,17 +78,20 @@ test('who changes page is still active, and a game left behind is not still bein
 
 test('a game started by two people across two bars is one game', () => {
   const rows = events([[31, 'a', 'started', ''], [29, 'b', 'started', '']]);
-  assert.equal(trendOf(rows, NOON, 0).started.reduce((sum, value) => sum + value, 0), 1);
+  assert.equal(trendOf(rows, NOON, 6).started.reduce((sum, value) => sum + value, 0), 1);
 });
 
-test('every zoom has whole bars, one day at a time, also when the clocks change', () => {
-  const minute = wallMinute(Date.parse('2027-03-30T10:00:00+02:00'));
-  for (let zoom = WIDEST; zoom <= CLOSEST; zoom += 1) {
-    const { minutes, slot, tick } = spanAt(minute, zoom);
-    assert.deepEqual([minutes % slot, tick % slot], [0, 0]);
-    if (zoom <= 0) assert.equal(minutes, (1 - zoom) * 24 * 60);
+test('every zoom keeps the whole history and only changes how long a bar is, also when the clocks change', () => {
+  const first = wallMinute(Date.parse('2027-03-27T23:30:00+01:00'));
+  const last = wallMinute(Date.parse('2027-03-30T10:00:00+02:00'));
+  const spans = Array.from({ length: CLOSEST - WIDEST + 1 }, (_, step) => spanAt(first, last, WIDEST + step));
+  for (const [step, span] of spans.entries()) {
+    assert.equal(span.from, Math.floor(first / 1440) * 1440);
+    assert.ok(span.from + span.count * span.slot > last && span.from + (span.count - 1) * span.slot <= last);
+    assert.ok(step === 0 || span.slot < (spans[step - 1]?.slot ?? 0));
+    assert.ok(tickEvery(span, 4) >= 4);
   }
-  const month = spanAt(minute, WIDEST);
-  assert.deepEqual([slotLabel(month, 0), slotLabel(month, 59)], ['1 mar, 00:00–12:00', '30 mar, 12:00–00:00']);
-  assert.equal(slotted(month, [{ minute: wallMinute(Date.parse('2027-03-27T23:30:00+01:00')), weight: 1 }])[53], 1);
+  const halves = spanAt(first, last, WIDEST + 1);
+  assert.deepEqual([slotLabel(halves, 0), slotLabel(halves, 1)], ['27 mar, 00:00–12:00', '27 mar, 12:00–00:00']);
+  assert.deepEqual(slotted(halves, [{ minute: first, weight: 1 }]), [0, 1, 0, 0, 0, 0, 0]);
 });
