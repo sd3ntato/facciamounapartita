@@ -31,6 +31,13 @@ test('a game between two people is counted once, and yesterday is the whole day'
   assert.deepEqual(shown.feed.map(({ text }) => text).slice(0, 2), ['partita persa', 'partita vinta']);
 });
 
+test('a finished hand counts even when the game goes on, and a game of briscola is one hand', () => {
+  const row = (id: number, page: string, kind: EventRow['kind'], value: number): EventRow => ({ id, at: NOON, day: '2026-12-23', view: String(id), page, device: 'telefono', kind, detail: '', value });
+  const shown = summarise({ events: [row(1, '/scala40#', 'hand', 1), row(2, '/scala40#', 'hand', 1), row(3, '/scala40#', 'over', 1), row(4, '/scopa#', 'hand', 2), row(5, '/scopa#', 'hand', 2), row(6, '/briscola#', 'over', 1)], plays: [] }, NOON, null);
+  assert.deepEqual([shown.today.hands, shown.today.over], [4, 2]);
+  assert.deepEqual(shown.games.map(({ hands }) => hands), [2, 1, 1, 0, 0]);
+});
+
 test('what people write is never read as page code', () => {
   const html = render(summarise({ events: [], plays: [PLAY] }, NOON, null), { feedback: [{ id: 1, at: NOON, game: 'scopa', text: '<img src=x onerror=alert(1)>' }] }, '', '');
   assert.ok(!html.includes('<img') && !html.includes('<small><b>'));

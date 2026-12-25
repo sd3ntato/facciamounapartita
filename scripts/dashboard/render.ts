@@ -25,7 +25,7 @@ function named(game: string): string {
 type Pair = readonly [string, keyof Figures];
 
 const PEOPLE: readonly Pair[] = [['visite', 'visits'], ['da telefono', 'phones'], ['da computer', 'computers'], ['da tablet', 'tablets'], ['nuovi', 'fresh'], ['tornati da un altro giorno', 'back'], ['accessi con Google', 'signed'], ['dai tornei a un gioco', 'trained'], ['condivisioni', 'shared']];
-const PLAYED: readonly Pair[] = [['partite iniziate', 'started'], ['partite finite', 'over'], ['tempo di gioco', 'played'], ['cercano un avversario', 'searched'], ['lo trovano', 'found'], ['errori', 'errors']];
+const PLAYED: readonly Pair[] = [['partite iniziate', 'started'], ['mani finite', 'hands'], ['partite finite', 'over'], ['tempo di gioco', 'played'], ['cercano un avversario', 'searched'], ['lo trovano', 'found'], ['errori', 'errors']];
 
 function length(seconds: number): string {
   const minutes = Math.floor(seconds / 60);
@@ -99,7 +99,7 @@ ${now(shown.active)}
 ${figures}
 ${trend}
 <div class="columns">
-<section><h2>giochi</h2><table><thead><tr><th></th><th>iniziate</th><th>finite</th></tr></thead><tbody>${shown.games.map(({ game, started, over }) => `<tr><th>${named(game)}</th><td>${String(started)}</td><td>${String(over)}</td></tr>`).join('')}</tbody></table></section>
+<section><h2>giochi</h2><table><thead><tr><th></th><th>iniziate</th><th>mani</th><th>finite</th></tr></thead><tbody>${shown.games.map(({ game, started, hands, over }) => `<tr><th>${named(game)}</th><td>${String(started)}</td><td>${String(hands)}</td><td>${String(over)}</td></tr>`).join('')}</tbody></table></section>
 <section><h2>da dove arrivano</h2><table><tbody>${shown.sources.map(({ name, visits }) => `<tr><th>${safe(name)}</th><td>${String(visits)}</td></tr>`).join('')}</tbody></table></section>
 </div>
 <div class="columns wide">
