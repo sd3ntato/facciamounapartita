@@ -25,9 +25,9 @@ export function anchor(region: Region): string {
   return region.toLowerCase().replaceAll(/[ ’]/gu, '-');
 }
 
-function row({ tournament: { games, time, town, province, about, source, link }, dates }: Row): string {
+function row({ tournament: { title, games, time, town, province, about, source, link }, dates }: Row): string {
   const hour = time === null ? '' : `<span>${time}</span>`;
-  return `<li data-games="${games.join(' ')}" data-until="${dates.until}"><p class="when"><time datetime="${dates.from}">${when(dates)}</time>${hour}</p><div><b>${town} (${province})</b><p>${about}</p><p class="grey">${games.map(game => PLAYED[game]).join(' e ')} · <a href="${link}" rel="nofollow">${source}</a></p></div></li>`;
+  return `<li data-games="${games.join(' ')}" data-until="${dates.until}"><p class="when"><time datetime="${dates.from}">${when(dates)}</time>${hour}</p><div><h3>${title}</h3><p>${town} (${province})</p><p>${about}</p><p class="grey">${games.map(game => PLAYED[game]).join(' e ')} · <a href="${link}" rel="nofollow">${source}</a></p></div></li>`;
 }
 
 export function rowsOf(region: Region, tournaments: readonly Tournament[]): Row[] {

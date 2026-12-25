@@ -11,6 +11,7 @@ export interface Dates {
 }
 
 export interface Tournament {
+  readonly title: string;
   readonly games: readonly [Played, ...Played[]];
   readonly dates: readonly [Dates, ...Dates[]];
   readonly time: string | null;
