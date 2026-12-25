@@ -2,7 +2,7 @@ import { TITLES } from '../../src/game/kin.ts';
 import { clock, dayOf } from './days.ts';
 import type { Presence } from './presence.ts';
 import type { PlayRow, Rows, TapRow } from './rows.ts';
-import { type Figures, type Game, GAMES, gameOf, type Summary, type Trend } from './summary.ts';
+import { type Figures, type Game, GAMES, gameOf, type GameTotals, type Summary, type Trend } from './summary.ts';
 import { CLOSEST, slotLabel, type Span, tickEvery, tickLabel, WIDEST } from './zoom.ts';
 
 const NAMES = new Map([...Object.entries(TITLES), ['', 'pagina iniziale'], ['tornei', 'Tornei']]);
@@ -37,9 +37,13 @@ function shownAs(key: keyof Figures, figures: Figures): string {
   return key === 'played' ? length(figures.played) : String(figures[key] ?? '–');
 }
 
+function byDay(title: string, rows: readonly string[]): string {
+  return `<table><thead><tr><th>${title}</th><th>oggi</th><th>ieri</th><th>totale</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+}
+
 function compared(title: string, pairs: readonly Pair[], { today, yesterday, ever }: Pick<Summary, 'today' | 'yesterday' | 'ever'>): string {
   const rows = pairs.map(([label, key]) => `<tr${key === 'errors' && today.errors > 0 ? ' class="wrong"' : ''}><th>${label}</th>${[today, yesterday, ever].map(figures => `<td>${shownAs(key, figures)}</td>`).join('')}</tr>`);
-  return `<table><thead><tr><th>${title}</th><th>oggi</th><th>ieri</th><th>totale</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+  return byDay(title, rows);
 }
 
 function bars(title: string, span: Span, values: readonly number[]): string {
@@ -93,20 +97,30 @@ export function renderFigures(shown: Summary, { accounts }: Pick<Rows, 'accounts
 <p class="quiet">${shown.since === null ? '' : `totale dal ${shown.since}, `}account Google in tutto: ${String(accounts)}</p></section>`;
 }
 
+export function renderPlayed(games: readonly GameTotals[]): string {
+  return `<table><thead><tr><th></th><th>iniziate</th><th>mani</th><th>finite</th></tr></thead><tbody>${games.map(({ game, started, hands, over }) => `<tr><th>${named(game)}</th><td>${String(started)}</td><td>${String(hands)}</td><td>${String(over)}</td></tr>`).join('')}</tbody></table>`;
+}
+
+export function renderGames(games: readonly GameTotals[], { at, since }: Pick<Summary, 'at' | 'since'>): string {
+  const today = dayOf(at);
+  const choices = ['oggi', 'ieri', 'totale', 'periodo'].map(days => `<button type="button" data-days="${days}" aria-pressed="${String(days === 'oggi')}">${days}</button>`);
+  return `<section id="games"><h2>giochi</h2><p class="picks">${choices.join('')}</p><p id="period" hidden><label>dal <input type="date" name="from" required value="${since ?? today}"></label> <label>al <input type="date" name="to" required value="${today}"></label></p>${renderPlayed(games)}</section>`;
+}
+
 function tapping(taps: readonly TapRow[]): string {
   if (taps.length === 0) return '<p class="quiet">ancora nessuna partita contata</p>';
   const rows = taps.map(({ game, device, plays, picked, several, aimed, still }) => `<tr><th>${named(game)}, ${device}</th>${[plays, picked, several, aimed, still].map(count => `<td>${String(count)}</td>`).join('')}</tr>`);
   return `<table><thead><tr><th></th>${['partite', 'toccano una carta', 'ne toccano più d’una', 'poi toccano il tavolo o gli scarti', 'non trascinano mai'].map(title => `<th>${title}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 
-export function render(shown: Summary, { feedback, taps }: Pick<Rows, 'feedback' | 'taps'>, figures: string, trend: string): string {
+export function render(shown: Summary, { feedback, taps }: Pick<Rows, 'feedback' | 'taps'>, figures: string, trend: string, games: string): string {
   return `<header><h1>facciamo una partita</h1><p class="quiet">aggiornato alle ${clock(shown.at)}</p></header>
 ${now(shown.active)}
 ${figures}
 ${trend}
-<div class="columns">
-<section><h2>giochi</h2><table><thead><tr><th></th><th>iniziate</th><th>mani</th><th>finite</th></tr></thead><tbody>${shown.games.map(({ game, started, hands, over }) => `<tr><th>${named(game)}</th><td>${String(started)}</td><td>${String(hands)}</td><td>${String(over)}</td></tr>`).join('')}</tbody></table></section>
-<section><h2>da dove arrivano</h2><table><tbody>${shown.sources.map(({ name, visits }) => `<tr><th>${safe(name)}</th><td>${String(visits)}</td></tr>`).join('')}</tbody></table></section>
+<div class="columns" id="halves">
+${games}
+<section class="kpi" id="sources"><h2>da dove arrivano</h2>${byDay('', shown.sources.map(({ name, today, yesterday, ever }) => `<tr><th>${safe(name)}</th>${[today, yesterday, ever].map(count => `<td>${String(count)}</td>`).join('')}</tr>`))}</section>
 </div>
 <section><h2>toccare o trascinare</h2>${tapping(taps)}</section>
 <div class="columns wide">

@@ -40,6 +40,9 @@ svg:has(g:hover) .tick{visibility:hidden}
 .picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:36px}
 .picks button{width:auto;padding:0 12px;font-size:13px}
 .picks [aria-pressed=true]{border-color:#111;background:#111;color:#fff}
+#games .picks{margin:0 0 12px}
+#period{margin-bottom:12px;color:#767676}
+#period input{padding:4px 8px;border:1px solid #ddd;border-radius:8px;background:#fff;color:#111;font:inherit;font-size:13px}
 .picks+.columns{margin-top:20px}
 .columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:32px;margin-top:36px}
 .wide{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
@@ -67,10 +70,11 @@ const main = document.querySelector('main');
 const wrong = document.querySelector('#wrong');
 let zoom = 5;
 let game = '';
+let days = 'oggi';
 let drawn = 5;
 let holding;
 async function ask(path) {
-  const answer = await fetch(`${path}?zoom=${zoom}&gioco=${game}`);
+  const answer = await fetch(`${path}?zoom=${zoom}&gioco=${game}&giorni=${days}`);
   const text = await answer.text();
   if (!answer.ok) throw new Error(text);
   return text;
@@ -111,7 +115,27 @@ async function choose(wanted) {
   game = wanted;
   putFigures(parsed(await ask('/tabelle')).firstElementChild, wanted);
 }
-function putAll(text, asked, chosen) {
+function putTable(name, table) {
+  const old = main.querySelector(`${name} table`);
+  if (old.outerHTML !== table.outerHTML) old.replaceWith(table);
+}
+async function during(wanted) {
+  days = wanted;
+  const text = await ask('/giochi');
+  if (wanted === days) putTable('#games', parsed(text).firstElementChild);
+}
+function period() {
+  const [from, to] = main.querySelectorAll('#period input');
+  to.min = from.value;
+  if (from.validity.valid && to.validity.valid) during(`${from.value}..${to.value}`).catch(failed);
+}
+function chooseDays(wanted) {
+  for (const button of main.querySelectorAll('[data-days]')) button.setAttribute('aria-pressed', String(button.dataset.days === wanted));
+  main.querySelector('#period').hidden = wanted !== 'periodo';
+  if (wanted === 'periodo') period();
+  else during(wanted).catch(failed);
+}
+function putAll(text, asked, chosen, counted) {
   const next = parsed(text);
   if (main.querySelector('#trend') === null) {
     main.replaceChildren(...next.childNodes);
@@ -123,6 +147,10 @@ function putAll(text, asked, chosen) {
     const old = main.children[index];
     if (part.id === 'trend') putTrend(part, asked);
     else if (part.id === 'figures') putFigures(part, chosen);
+    else if (part.id === 'halves') {
+      if (counted === days) putTable('#games', part.querySelector('#games table'));
+      putTable('#sources', part.querySelector('#sources table'));
+    }
     else if (old.outerHTML !== part.outerHTML) old.replaceWith(part);
   });
 }
@@ -151,7 +179,11 @@ main.addEventListener('pointerdown', ({ target, button }) => {
 for (const kind of ['pointerup', 'pointercancel', 'blur']) addEventListener(kind, () => { clearTimeout(holding); });
 main.addEventListener('click', ({ target, detail }) => {
   if (target.dataset.game !== undefined) choose(target.dataset.game).catch(failed);
+  if (target.dataset.days !== undefined) chooseDays(target.dataset.days);
   if (detail === 0 && target.dataset.zoom !== undefined) step(Number(target.dataset.zoom));
+});
+main.addEventListener('change', ({ target }) => {
+  if (target.closest('#period') !== null) period();
 });
 async function refresh() {
   if (document.hidden) {
@@ -161,8 +193,9 @@ async function refresh() {
   try {
     const asked = zoom;
     const chosen = game;
+    const counted = days;
     const text = await ask('/dati');
-    putAll(text, asked, chosen);
+    putAll(text, asked, chosen, counted);
     document.title = `${main.querySelector('#now').dataset.active} attivi`;
     wrong.textContent = '';
     if (asked !== zoom) await draw();

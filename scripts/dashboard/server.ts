@@ -1,9 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { read } from './database.ts';
-import { render, renderFigures, renderTrend } from './render.ts';
+import { type Days, dayOf, daysAsked } from './days.ts';
+import { render, renderFigures, renderGames, renderPlayed, renderTrend } from './render.ts';
 import type { Rows } from './rows.ts';
-import { type Game, GAMES, summarise, trendOf } from './summary.ts';
+import { type Game, GAMES, gamesDuring, summarise, trendOf } from './summary.ts';
 import { CLOSEST, WIDEST } from './zoom.ts';
 
 const PORT = 4040;
@@ -40,6 +41,10 @@ function gameIn(url: URL): Game | null {
   return game;
 }
 
+function daysIn(url: URL): Days | null {
+  return daysAsked(url.searchParams.get('giorni') ?? '', dayOf(Date.now()));
+}
+
 async function answer(asked: string | undefined): Promise<string | Buffer | null> {
   const url = new URL(`http://${HOST}${asked ?? ''}`);
   switch (url.pathname) {
@@ -47,9 +52,15 @@ async function answer(asked: string | undefined): Promise<string | Buffer | null
     case '/dati': {
       const zoom = zoomIn(url);
       const game = gameIn(url);
+      const days = daysIn(url);
       const rows = await shared();
       const shown = summarise(rows, Date.now(), game);
-      return render(shown, rows, renderFigures(shown, rows, game), renderTrend(trendOf(rows.events, Date.now(), zoom), zoom));
+      return render(shown, rows, renderFigures(shown, rows, game), renderTrend(trendOf(rows.events, Date.now(), zoom), zoom), renderGames(gamesDuring(rows.events, days), shown));
+    }
+    case '/giochi': {
+      const days = daysIn(url);
+      const { events } = known ?? await shared();
+      return renderPlayed(gamesDuring(events, days));
     }
     case '/grafici': {
       const zoom = zoomIn(url);

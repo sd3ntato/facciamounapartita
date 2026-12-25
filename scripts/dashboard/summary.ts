@@ -1,4 +1,4 @@
-import { dayOf, daysBefore, wallMinute } from './days.ts';
+import { type Days, dayOf, daysAsked, daysBefore, wallMinute } from './days.ts';
 import { type Presence, present } from './presence.ts';
 import type { Return } from '../../src/returning.ts';
 import type { Device } from '../../src/visiting.ts';
@@ -47,7 +47,9 @@ export interface GameTotals extends Totals {
 
 export interface Source {
   readonly name: string;
-  readonly visits: number;
+  readonly today: number;
+  readonly yesterday: number;
+  readonly ever: number;
 }
 
 export interface Told {
@@ -70,7 +72,6 @@ export interface Summary {
   readonly yesterday: Figures;
   readonly ever: Figures;
   readonly since: string | null;
-  readonly games: readonly GameTotals[];
   readonly sources: readonly Source[];
   readonly feed: readonly Told[];
 }
@@ -92,10 +93,10 @@ function arrivals({ earlier, events, back }: Stretch, game: Game | null): EventR
   return [...events.filter(row => back.has(row.id) || (game === null ? row.kind === 'entered' : opens(row, game))), ...stayed(earlier, events)];
 }
 
-function stretch(told: readonly EventRow[], wanted: string | null, back: ReadonlySet<number>, game: Game | null): Stretch {
+function stretch(told: readonly EventRow[], wanted: Days | null, back: ReadonlySet<number>, game: Game | null): Stretch {
   const all = game === null ? told : told.filter(({ page }) => gameOf(page) === game);
   if (wanted === null) return { earlier: [], events: all, back };
-  return { earlier: all.filter(({ day }) => day < wanted), events: all.filter(({ day }) => day === wanted), back };
+  return { earlier: all.filter(({ day }) => day < wanted.from), events: all.filter(({ day }) => day >= wanted.from && day <= wanted.to), back };
 }
 
 function endsHand({ kind, page }: EventRow): boolean {
@@ -115,10 +116,14 @@ function sourceOf({ detail, page }: EventRow): string {
   return detail;
 }
 
-function sources(events: readonly EventRow[]): Source[] {
-  const visits = new Map<string, number>();
-  for (const row of events) if (row.kind === 'entered') visits.set(sourceOf(row), (visits.get(sourceOf(row)) ?? 0) + 1);
-  return [...visits].map(([name, count]) => ({ name, visits: count })).sort((a, b) => b.visits - a.visits);
+function sources(events: readonly EventRow[], today: string): Source[] {
+  const yesterday = daysBefore(today, 1);
+  const entered = events.filter(({ kind }) => kind === 'entered').map(row => ({ name: sourceOf(row), day: row.day }));
+  return [...new Set(entered.map(({ name }) => name))].map(name => {
+    const from = entered.filter(row => row.name === name);
+    const on = (wanted: string): number => from.filter(({ day }) => day === wanted).length;
+    return { name, today: on(today), yesterday: on(yesterday), ever: from.length };
+  }).sort((a, b) => b.ever - a.ever);
 }
 
 function views(events: readonly EventRow[], wanted: (row: EventRow) => boolean): number {
@@ -157,6 +162,11 @@ function figures(during: Stretch, game: Game | null): Figures {
   };
 }
 
+export function gamesDuring(events: readonly EventRow[], days: Days | null): GameTotals[] {
+  const back = comebacks(events);
+  return GAMES.map(game => ({ game, ...totals(stretch(events, days, back, game), game) }));
+}
+
 export function summarise({ events, plays }: Pick<Rows, 'events' | 'plays'>, now: number, game: Game | null): Summary {
   const day = dayOf(now);
   const today = events.filter(row => row.day === day);
@@ -164,12 +174,11 @@ export function summarise({ events, plays }: Pick<Rows, 'events' | 'plays'>, now
   return {
     at: now,
     active: present({ events, plays }, now),
-    today: figures(stretch(events, day, back, game), game),
-    yesterday: figures(stretch(events, daysBefore(day, 1), back, game), game),
+    today: figures(stretch(events, daysAsked('oggi', day), back, game), game),
+    yesterday: figures(stretch(events, daysAsked('ieri', day), back, game), game),
     ever: figures(stretch(events, null, back, game), game),
     since: events[0]?.day ?? null,
-    games: GAMES.map(played => ({ game: played, ...totals(stretch(events, day, back, played), played) })),
-    sources: sources(today),
+    sources: sources(events, day),
     feed: [...today].reverse().flatMap(row => {
       const text = told(row);
       return text === null ? [] : [{ at: row.at, device: row.device, game: gameOf(row.page), text }];
