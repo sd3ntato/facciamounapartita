@@ -10,6 +10,20 @@ export function daysBefore(day: string, days: number): string {
   return new Date(Date.parse(day) - days * DAY).toISOString().slice(0, 10);
 }
 
+export interface Days {
+  readonly from: string;
+  readonly to: string;
+}
+
+export function daysAsked(asked: string, today: string): Days | null {
+  if (asked === 'totale') return null;
+  if (asked === 'oggi') return { from: today, to: today };
+  if (asked === 'ieri') return { from: daysBefore(today, 1), to: daysBefore(today, 1) };
+  const [, from, to] = /^(\d{4}-\d\d-\d\d)\.\.(\d{4}-\d\d-\d\d)$/u.exec(asked) ?? [];
+  if (from === undefined || to === undefined || from > to) throw new Error(`there are no days ${asked}`);
+  return { from, to };
+}
+
 export function clock(at: number): string {
   return CLOCK.format(at);
 }

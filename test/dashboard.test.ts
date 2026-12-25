@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { render, renderFigures } from '../scripts/dashboard/render.ts';
 import type { EventRow, PlayRow } from '../scripts/dashboard/rows.ts';
-import { wallMinute } from '../scripts/dashboard/days.ts';
-import { summarise, trendOf } from '../scripts/dashboard/summary.ts';
+import { daysAsked, wallMinute } from '../scripts/dashboard/days.ts';
+import { gamesDuring, summarise, trendOf } from '../scripts/dashboard/summary.ts';
 import { CLOSEST, slotLabel, slotted, spanAt, tickEvery, WIDEST } from '../scripts/dashboard/zoom.ts';
 
 const NOON = Date.parse('2026-12-23T12:00:00+01:00');
@@ -25,7 +25,7 @@ test('a game between two people is counted once, and yesterday is the whole day'
   const shown = summarise({ events: rows, plays: [PLAY] }, NOON, null);
   assert.deepEqual([shown.today.visits, shown.today.started, shown.today.over], [2, 1, 1]);
   assert.equal(shown.yesterday.visits, 2);
-  assert.deepEqual(shown.sources, [{ name: 'Reddit', visits: 2 }]);
+  assert.deepEqual(shown.sources, [{ name: 'link di un amico', today: 0, yesterday: 2, ever: 2 }, { name: 'Reddit', today: 2, yesterday: 0, ever: 2 }]);
   for (let zoom = WIDEST; zoom <= CLOSEST; zoom += 1) assert.equal(trendOf(rows, NOON, zoom).visits.reduce((sum, value) => sum + value, 0), 4);
   assert.deepEqual(trendOf(rows, NOON, WIDEST).visits, [2, 2]);
   assert.deepEqual(shown.feed.map(({ text }) => text).slice(0, 2), ['partita persa', 'partita vinta']);
@@ -33,13 +33,21 @@ test('a game between two people is counted once, and yesterday is the whole day'
 
 test('a finished hand counts even when the game goes on, and a game of briscola is one hand', () => {
   const row = (id: number, page: string, kind: EventRow['kind'], value: number): EventRow => ({ id, at: NOON, day: '2026-12-23', view: String(id), page, device: 'telefono', kind, detail: '', value });
-  const shown = summarise({ events: [row(1, '/scala40#', 'hand', 1), row(2, '/scala40#', 'hand', 1), row(3, '/scala40#', 'over', 1), row(4, '/scopa#', 'hand', 2), row(5, '/scopa#', 'hand', 2), row(6, '/briscola#', 'over', 1)], plays: [] }, NOON, null);
+  const rows = [row(1, '/scala40#', 'hand', 1), row(2, '/scala40#', 'hand', 1), row(3, '/scala40#', 'over', 1), row(4, '/scopa#', 'hand', 2), row(5, '/scopa#', 'hand', 2), row(6, '/briscola#', 'over', 1)];
+  const shown = summarise({ events: rows, plays: [] }, NOON, null);
   assert.deepEqual([shown.today.hands, shown.today.over], [4, 2]);
-  assert.deepEqual(shown.games.map(({ hands }) => hands), [2, 1, 1, 0, 0]);
+  assert.deepEqual(gamesDuring(rows, null).map(({ hands }) => hands), [2, 1, 1, 0, 0]);
+});
+
+test('the games are counted over today, yesterday, everything or the days chosen, both ends included', () => {
+  const rows = ['2026-12-20', '2026-12-21', '2026-12-22', '2026-12-22', '2026-12-23'].map((day, id): EventRow => ({ id, at: NOON, day, view: String(id), page: '/scopa#', device: 'telefono', kind: 'started', detail: '', value: 1 }));
+  const started = (asked: string): number | undefined => gamesDuring(rows, daysAsked(asked, '2026-12-23')).find(({ game }) => game === 'scopa')?.started;
+  assert.deepEqual(['oggi', 'ieri', 'totale', '2026-12-21..2026-12-22'].map(started), [1, 2, 5, 3]);
+  for (const wrong of ['', 'domani', '2026-12-22..2026-12-21']) assert.throws(() => started(wrong));
 });
 
 test('what people write is never read as page code', () => {
-  const html = render(summarise({ events: [], plays: [PLAY] }, NOON, null), { feedback: [{ id: 1, at: NOON, game: 'scopa', text: '<img src=x onerror=alert(1)>' }], taps: [{ game: 'burraco', device: 'telefono', plays: 9, picked: 4, several: 2, aimed: 1, still: 0 }] }, '', '');
+  const html = render(summarise({ events: [], plays: [PLAY] }, NOON, null), { feedback: [{ id: 1, at: NOON, game: 'scopa', text: '<img src=x onerror=alert(1)>' }], taps: [{ game: 'burraco', device: 'telefono', plays: 9, picked: 4, several: 2, aimed: 1, still: 0 }] }, '', '', '');
   assert.ok(html.includes('<th>Burraco, telefono</th><td>9</td><td>4</td><td>2</td><td>1</td><td>0</td>'));
   assert.ok(!html.includes('<img') && !html.includes('<small><b>'));
 });
