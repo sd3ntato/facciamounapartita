@@ -5,7 +5,7 @@ import { wireVisits } from './visits.ts';
 const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' });
 const picks = [...document.querySelectorAll<HTMLButtonElement>('[data-pick]')];
 
-function given(found: HTMLElement, name: 'pick' | 'play' | 'games' | 'until'): string {
+function given(found: HTMLElement, name: 'pick' | 'games' | 'until'): string {
   const value = found.dataset[name];
   if (value === undefined) throw new Error(`a part of the page has no ${name}`);
   return value;
@@ -13,7 +13,6 @@ function given(found: HTMLElement, name: 'pick' | 'play' | 'games' | 'until'): s
 
 function list(picked: string): void {
   for (const pick of picks) pick.setAttribute('aria-pressed', String(given(pick, 'pick') === picked));
-  for (const play of document.querySelectorAll<HTMLElement>('[data-play]')) play.hidden = given(play, 'play') !== picked;
   let any = false;
   for (const region of document.querySelectorAll<HTMLElement>('.region')) {
     const rows = [...region.querySelectorAll('li')];
