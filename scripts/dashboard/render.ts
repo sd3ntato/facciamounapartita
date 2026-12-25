@@ -1,7 +1,7 @@
 import { TITLES } from '../../src/game/kin.ts';
 import { clock, dayOf } from './days.ts';
 import type { Presence } from './presence.ts';
-import type { PlayRow, Rows } from './rows.ts';
+import type { PlayRow, Rows, TapRow } from './rows.ts';
 import { type Figures, type Game, GAMES, gameOf, type Summary, type Trend } from './summary.ts';
 import { CLOSEST, slotLabel, type Span, tickEvery, tickLabel, WIDEST } from './zoom.ts';
 
@@ -93,7 +93,13 @@ export function renderFigures(shown: Summary, { accounts }: Pick<Rows, 'accounts
 <p class="quiet">${shown.since === null ? '' : `totale dal ${shown.since}, `}account Google in tutto: ${String(accounts)}</p></section>`;
 }
 
-export function render(shown: Summary, { feedback }: Pick<Rows, 'feedback'>, figures: string, trend: string): string {
+function tapping(taps: readonly TapRow[]): string {
+  if (taps.length === 0) return '<p class="quiet">ancora nessuna partita contata</p>';
+  const rows = taps.map(({ game, device, plays, picked, several, aimed, still }) => `<tr><th>${named(game)}, ${device}</th>${[plays, picked, several, aimed, still].map(count => `<td>${String(count)}</td>`).join('')}</tr>`);
+  return `<table><thead><tr><th></th>${['partite', 'toccano una carta', 'ne toccano più d’una', 'poi toccano il tavolo o gli scarti', 'non trascinano mai'].map(title => `<th>${title}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+}
+
+export function render(shown: Summary, { feedback, taps }: Pick<Rows, 'feedback' | 'taps'>, figures: string, trend: string): string {
   return `<header><h1>facciamo una partita</h1><p class="quiet">aggiornato alle ${clock(shown.at)}</p></header>
 ${now(shown.active)}
 ${figures}
@@ -102,6 +108,7 @@ ${trend}
 <section><h2>giochi</h2><table><thead><tr><th></th><th>iniziate</th><th>mani</th><th>finite</th></tr></thead><tbody>${shown.games.map(({ game, started, hands, over }) => `<tr><th>${named(game)}</th><td>${String(started)}</td><td>${String(hands)}</td><td>${String(over)}</td></tr>`).join('')}</tbody></table></section>
 <section><h2>da dove arrivano</h2><table><tbody>${shown.sources.map(({ name, visits }) => `<tr><th>${safe(name)}</th><td>${String(visits)}</td></tr>`).join('')}</tbody></table></section>
 </div>
+<section><h2>toccare o trascinare</h2>${tapping(taps)}</section>
 <div class="columns wide">
 <section><h2>in diretta</h2>${listed(shown.feed.map(({ at, device, game, text }) => `<time>${clock(at)}</time> <b>${named(game)}</b> <span>${safe(text)}</span><small>${device}</small>`), 'ancora niente, oggi')}</section>
 <section><h2>feedback</h2>${listed(feedback.map(({ at, game, text }) => `<time>${dayOf(at)} ${clock(at)}</time> <b>${named(game)}</b> <span>${safe(text)}</span>`), 'nessuno, per ora')}</section>

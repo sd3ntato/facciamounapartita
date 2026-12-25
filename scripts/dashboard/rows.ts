@@ -31,9 +31,20 @@ export interface FeedbackRow {
   readonly text: string;
 }
 
+export interface TapRow {
+  readonly game: string;
+  readonly device: Device;
+  readonly plays: number;
+  readonly picked: number;
+  readonly several: number;
+  readonly aimed: number;
+  readonly still: number;
+}
+
 export interface Rows {
   readonly events: readonly EventRow[];
   readonly plays: readonly PlayRow[];
   readonly feedback: readonly FeedbackRow[];
+  readonly taps: readonly TapRow[];
   readonly accounts: number;
 }

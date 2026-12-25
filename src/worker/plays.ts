@@ -1,7 +1,7 @@
-import { COUNTS, MOST_REASONS, type Play, type Totals, ZONES } from '../studying.ts';
+import { COUNTS, MOST_ATTEMPTS, MOST_REASONS, type Play, type Totals, ZONES } from '../studying.ts';
 import { DEVICES } from '../visiting.ts';
 import { invalid } from '../game/errors.ts';
-import { below, oneOf, record } from './fields.ts';
+import { below, list, oneOf, record } from './fields.ts';
 import { DETAIL, LONGEST, PAGE, text, VIEW } from './visits.ts';
 
 function totals<Name extends string>(value: unknown, names: readonly Name[]): Totals<Name> {
@@ -29,6 +29,7 @@ export function played(value: unknown): Play {
     last: text(body.last, DETAIL),
     refusal: text(body.refusal, DETAIL),
     refusals: reasons(body.refusals),
+    attempts: list(body.attempts, MOST_ATTEMPTS, attempt => text(attempt, DETAIL)),
     score: text(body.score, DETAIL),
   };
 }
