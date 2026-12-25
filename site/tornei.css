@@ -1,0 +1,19 @@
+#others{position:absolute}
+.page{padding-top:56px}
+.page h1{font-size:26px;line-height:1.2;text-wrap:balance}
+.page h2{margin-top:28px;font-size:18px}
+.grey{color:#767676}
+#picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#picks button{background:#fff}
+#picks [aria-pressed=true]{border-color:#111;background:#111;color:#fff}
+#train{margin-top:10px;text-wrap:balance}
+#regions{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px}
+.page .region ul{padding:0;list-style:none}
+.region li{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid #eee}
+.region div{min-width:0;overflow-wrap:anywhere}
+.when{display:flex;flex-direction:column}
+.when span{color:#767676}
+#feedback{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+#opinion{box-sizing:border-box;width:100%;padding:8px 12px;border:1px solid #ddd;border-radius:12px;background:#fff;color:inherit;font:inherit;resize:vertical}
+#thanks:empty{display:none}
+@media (pointer:coarse){#opinion{font-size:16px}}

@@ -1,3 +1,5 @@
+import { throwing } from '../../game/advice.ts';
+import { decide } from '../../tressette/decide.ts';
 import { TARGET } from '../../tressette/score.ts';
 import type { TableView } from '../../tressette/table.ts';
 import { throwInput } from '../dropping.ts';
@@ -57,6 +59,7 @@ openPage({
     renderHand(table.hand ?? [], sent === null ? [] : [sent], null);
     renderBarred(table);
   },
+  advise: (table, seat, naming) => throwing(decide(tableOf(GAME, table), seat), naming),
   note: (view, shown) => {
     const table = tableOf(GAME, shown);
     return note(view, table, own(table));

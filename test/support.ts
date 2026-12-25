@@ -38,11 +38,11 @@ export function seated(hand: number[], opened: boolean): Player {
 }
 
 export function playingGame(players: Player[], stock: number[], discard: number[]): Game {
-  return { players, dealer: players.length - 1, turn: 0, phase: 'play', stock, discard, melds: [], places: [], draft: [], taken: null, outcome: null, ready: [] };
+  return { players, quick: false, dealer: players.length - 1, turn: 0, phase: 'play', stock, discard, melds: [], places: [], draft: [], taken: null, outcome: null, ready: [] };
 }
 
 export function filled(names: string[]): Room {
-  const room: Room = { size: 4, quick: false, daily: null, seats: [], game: null };
+  const room: Room = { size: 4, quick: false, daily: null, past: 0, seats: [], game: null };
   for (const name of names) sit(room, null, { type: 'join', name, session: null }, null, () => true);
   return room;
 }

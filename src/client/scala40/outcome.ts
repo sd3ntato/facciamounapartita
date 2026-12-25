@@ -7,13 +7,13 @@ import { seatName } from '../seat.ts';
 import { closedBy, victory } from '../sides.ts';
 
 function headline(view: View<TableView>, table: TableView): Headline {
-  if (table.phase === 'over') return { title: table.winner === null ? 'nessuno è rimasto in gioco' : victory(view, { winners: [table.winner], points: null }), detail: '' };
+  if (table.phase === 'over') return { title: table.winner === null && !table.quick ? 'nessuno è rimasto in gioco' : victory(view, { winners: table.winner === null ? [] : [table.winner], points: null }), detail: '' };
   const closer = table.outcome?.closer ?? null;
   const unclosed = table.stock === 0 ? 'il mazzo è finito' : 'nessuno può più chiudere';
   return { title: closer === null ? unclosed : closedBy(view, closer), detail: `a ${String(LIMIT)} si è fuori` };
 }
 
-function rows(view: View<TableView>, { players }: TableView, penalties: readonly number[]): HTMLTableRowElement[] {
+function rows(view: View<TableView>, { players, quick }: TableView, penalties: readonly number[]): HTMLTableRowElement[] {
   const seats = ownFirst(players.map((_, seat) => seat), seat => seat === view.you);
   const names = seats.map(seat => seatName(view, seat));
   const lost = seats.map(seat => `+${String(entry(penalties, seat, 'penalty'))}`);
@@ -21,6 +21,7 @@ function rows(view: View<TableView>, { players }: TableView, penalties: readonly
     const { score, out } = entry(players, seat, 'player');
     return `${String(score)}${out ? ' · fuori' : ''}`;
   });
+  if (quick) return seats.length === 2 ? [row('', names), row('penalità', lost)] : [listRow('', ['penalità']), ...names.map((name, index) => listRow(name, [entry(lost, index, 'penalty')]))];
   if (seats.length === 2) return [row('', names), row('mano', lost), row('totale', totals)];
   return [listRow('', ['mano', 'totale']), ...names.map((name, index) => listRow(name, [entry(lost, index, 'penalty'), entry(totals, index, 'total')]))];
 }

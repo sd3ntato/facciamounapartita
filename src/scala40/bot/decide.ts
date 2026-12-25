@@ -35,13 +35,13 @@ function playing(table: TableView, position: Position, sides: Sides): Play | nul
   return first === undefined ? { type: 'discard', card: plan.discard } : { type: 'attach', meld: first.meld, cards: [first.card] };
 }
 
-function next(table: TableView, seat: number, watching: readonly number[]): Play | null {
+export function nextPlay(table: TableView, seat: number, watching: readonly number[]): Play | null {
   return playing(table, { hand: handOf(table), melds: table.melds, opened: entry(table.players, seat, 'player').opened, taken: table.taken, top: table.discard }, { own: seat, watching });
 }
 
 export function decide(table: TableView, seat: number, watching: readonly number[]): Play {
-  if (table.phase === 'draw') return { type: table.discard !== null && finishes(table, seat, next) ? 'take' : 'draw' };
-  const move = next(table, seat, watching);
+  if (table.phase === 'draw') return { type: table.discard !== null && finishes(table, seat, nextPlay) ? 'take' : 'draw' };
+  const move = nextPlay(table, seat, watching);
   if (move === null) throw new Error('the bot has no legal way to end its turn');
   return move;
 }

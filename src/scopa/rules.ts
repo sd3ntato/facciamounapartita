@@ -12,7 +12,7 @@ const REST = 1500;
 
 export const SCOPA: Rules<Game, Play, TableView> = {
   ...COMMON,
-  begin: (seats, _, shuffle) => newGame(seats, shuffle),
+  begin: newGame,
   play: perform,
   next: nextHand,
   again: rematch,

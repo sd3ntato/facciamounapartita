@@ -1,3 +1,6 @@
+import { called, told } from '../../game/advice.ts';
+import { decide } from '../../scopa/decide.ts';
+import { TARGET } from '../../scopa/score.ts';
 import { dismissible } from '../dismissing.ts';
 import { element } from '../dom.ts';
 import { throwInput } from '../dropping.ts';
@@ -27,7 +30,7 @@ dismissible(() => laying.choice !== null && !settling(), '#choice', giveUp);
 openPage({
   game: GAME,
   paired: true,
-  lengths: null,
+  lengths: { quick: 'si gioca una mano sola', full: `si arriva a ${String(TARGET)} punti` },
   picture,
   weight,
   ...throwInput(() => playable() !== null, play),
@@ -39,6 +42,10 @@ openPage({
     renderBoard(view, table);
     renderOutcome(view, table);
     renderHand(table.hand ?? [], laying.laid === null ? [] : [laying.laid.card], laying.choice?.card ?? null);
+  },
+  advise: (table, _, naming) => {
+    const { card, take } = decide(tableOf(GAME, table));
+    return told(`gioca ${naming(card)}${take.length === 0 ? '' : ` e prendi ${called(take, naming)}`}`, [card, ...take]);
   },
   note: (view, table) => note(view, tableOf(GAME, table)),
   reached: (before, after, view) => reachedByHands(tableOf(GAME, before), tableOf(GAME, after), view, ''),

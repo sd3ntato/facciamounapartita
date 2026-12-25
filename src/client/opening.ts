@@ -8,6 +8,7 @@ import { wireDrag } from './drag.ts';
 import { announceFound } from './found.ts';
 import { wireGestures } from './gesture.ts';
 import { wireHelp } from './help.ts';
+import { wireHint } from './hinting.ts';
 import { wireHome } from './home.ts';
 import { enterTable } from './entering.ts';
 import { tableCode } from './link.ts';
@@ -23,6 +24,7 @@ import { changed, onChange } from './store.ts';
 import { wireStudy } from './studying.ts';
 import { tallied } from './tallied.ts';
 import { renderTalk, wireTalk } from './talking.ts';
+import { wireUndo } from './undoing.ts';
 import { carryVisit, wireVisits } from './visits.ts';
 
 async function greeting(grant: Grant): Promise<string | null> {
@@ -56,6 +58,8 @@ export function openPage(page: Page): void {
   wireSeeking();
   wireTalk();
   wireHelp();
+  wireHint();
+  wireUndo();
   element('name', HTMLInputElement).value = savedName() ?? '';
   wireAccount(greeting);
   const code = tableCode();

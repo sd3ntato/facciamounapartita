@@ -2,12 +2,14 @@ import { TITLES } from '../../src/game/kin.ts';
 import { clock, dayOf } from './days.ts';
 import type { Presence } from './presence.ts';
 import type { PlayRow, Rows } from './rows.ts';
-import { type Figures, gameOf, type Summary, type Trend } from './summary.ts';
-import { CLOSEST, slotLabel, type Span, tickLabel, WIDEST } from './zoom.ts';
+import { type Figures, type Game, GAMES, gameOf, type Summary, type Trend } from './summary.ts';
+import { CLOSEST, slotLabel, type Span, tickEvery, tickLabel, WIDEST } from './zoom.ts';
 
-const NAMES = new Map([...Object.entries(TITLES), ['', 'pagina iniziale']]);
-const WIDTH = 960;
-const HEIGHT = 120;
+const NAMES = new Map([...Object.entries(TITLES), ['', 'pagina iniziale'], ['tornei', 'Tornei']]);
+const FRAME = 1052;
+const NARROWEST = 24;
+const LABEL = 100;
+const HEIGHT = 140;
 const FLOOR = 18;
 const CEILING = 14;
 const EDGE = 64;
@@ -22,7 +24,7 @@ function named(game: string): string {
 
 type Pair = readonly [string, keyof Figures];
 
-const PEOPLE: readonly Pair[] = [['visite', 'visits'], ['nuovi', 'fresh'], ['tornati da un altro giorno', 'back'], ['accessi con Google', 'signed'], ['condivisioni', 'shared']];
+const PEOPLE: readonly Pair[] = [['visite', 'visits'], ['da telefono', 'phones'], ['da computer', 'computers'], ['da tablet', 'tablets'], ['nuovi', 'fresh'], ['tornati da un altro giorno', 'back'], ['accessi con Google', 'signed'], ['dai tornei a un gioco', 'trained'], ['condivisioni', 'shared']];
 const PLAYED: readonly Pair[] = [['partite iniziate', 'started'], ['partite finite', 'over'], ['tempo di gioco', 'played'], ['cercano un avversario', 'searched'], ['lo trovano', 'found'], ['errori', 'errors']];
 
 function length(seconds: number): string {
@@ -41,20 +43,23 @@ function compared(title: string, pairs: readonly Pair[], { today, yesterday, eve
 }
 
 function bars(title: string, span: Span, values: readonly number[]): string {
-  const step = WIDTH / values.length;
+  const step = Math.max(NARROWEST, FRAME / values.length);
+  const width = step * values.length;
   const most = Math.max(...values, 1);
-  const peak = values.indexOf(most);
   const room = HEIGHT - FLOOR - CEILING;
   const drawn = values.map((value, index) => {
+    if (value === 0) return '';
     const tall = value / most * room;
     const x = index * step;
-    const shape = value === 0 ? '' : `<rect class="bar" x="${String(x + 1)}" y="${String(HEIGHT - FLOOR - tall)}" width="${String(step - 2)}" height="${String(tall)}" rx="2"/>`;
     const middle = x + step / 2;
-    return `<g><rect class="hit" x="${String(x)}" y="0" width="${String(step)}" height="${String(HEIGHT - FLOOR)}"/>${shape}<text class="value" x="${String(middle)}" y="${String(HEIGHT - FLOOR - tall - 4)}" text-anchor="middle">${String(value)}</text><text class="value" x="${String(Math.min(Math.max(middle, EDGE), WIDTH - EDGE))}" y="${String(HEIGHT - 4)}" text-anchor="middle">${slotLabel(span, index)}</text></g>`;
+    return `<g><rect class="hit" x="${String(x)}" y="0" width="${String(step)}" height="${String(HEIGHT - FLOOR)}"/><rect class="bar" x="${String(x + 1)}" y="${String(HEIGHT - FLOOR - tall)}" width="${String(step - 2)}" height="${String(tall)}" rx="2"/><text class="value" x="${String(middle)}" y="${String(HEIGHT - FLOOR - tall - 4)}" text-anchor="middle">${String(value)}</text><text class="when" x="${String(Math.min(Math.max(middle, EDGE), width - EDGE))}" y="${String(HEIGHT - 4)}" text-anchor="middle">${slotLabel(span, index)}</text></g>`;
   });
-  const label = peak < 0 ? '' : `<text class="peak" x="${String((peak + 0.5) * step)}" y="${String(CEILING - 4)}" text-anchor="middle">${String(most)}</text>`;
-  const hours = Array.from({ length: Math.ceil(span.minutes / span.tick) }, (_, tick) => tick * span.tick / span.slot).map(index => `<text class="hour" x="${String(index * step)}" y="${String(HEIGHT - 4)}">${tickLabel(span, index)}</text>`);
-  return `<figure><figcaption>${title}</figcaption><svg viewBox="0 0 ${String(WIDTH)} ${String(HEIGHT)}" role="img" aria-label="${title}">${drawn.join('')}<line x1="0" x2="${String(WIDTH)}" y1="${String(HEIGHT - FLOOR)}" y2="${String(HEIGHT - FLOOR)}"/>${label}${hours.join('')}</svg></figure>`;
+  const every = tickEvery(span, LABEL / step);
+  const ticks = Array.from({ length: Math.ceil(values.length / every) }, (_, tick) => tick * every).map(index => {
+    const late = index * step > width - LABEL;
+    return `<text class="tick" x="${String(late ? width : index * step)}" y="${String(HEIGHT - 4)}"${late ? ' text-anchor="end"' : ''}>${tickLabel(span, index)}</text>`;
+  });
+  return `<figure><figcaption>${title}</figcaption><svg width="${String(width)}" height="${String(HEIGHT)}" role="img" aria-label="${title}"><line x1="0" x2="${String(width)}" y1="${String(HEIGHT - FLOOR)}" y2="${String(HEIGHT - FLOOR)}"/>${drawn.join('')}${ticks.join('')}</svg></figure>`;
 }
 
 function zoomer(step: number, mark: string, label: string, able: boolean): string {
@@ -62,7 +67,7 @@ function zoomer(step: number, mark: string, label: string, able: boolean): strin
 }
 
 export function renderTrend({ span, visits, started }: Trend, zoom: number): string {
-  return `<section id="trend"><div class="zoom"><h2>${span.name}</h2>${zoomer(-1, '−', 'allarga il periodo', zoom > WIDEST)}${zoomer(1, '+', 'stringi il periodo', zoom < CLOSEST)}</div>${bars('visite', span, visits)}${bars('partite iniziate', span, started)}</section>`;
+  return `<section id="trend"><div class="zoom"><h2>ogni barra: ${span.name}</h2>${zoomer(-1, '−', 'barre più larghe', zoom > WIDEST)}${zoomer(1, '+', 'barre più strette', zoom < CLOSEST)}</div><div id="strip" data-from="${String(span.from)}" data-minutes="${String(span.count * span.slot)}">${bars('visite', span, visits)}${bars('partite iniziate', span, started)}</div></section>`;
 }
 
 function listed(rows: readonly string[], empty: string): string {
@@ -78,11 +83,20 @@ function now(active: readonly Presence[]): string {
   return `<section id="now" data-active="${String(active.length)}"><div><h2>attivi adesso</h2><strong>${String(active.length)}</strong><p>${String(plays.length)} in partita, ${String(active.length - plays.length)} sul sito</p><p>${String(active.filter(({ seeking }) => seeking).length)} in cerca di un avversario</p></div>${listed(plays.map(playing), 'nessuno sta giocando')}</section>`;
 }
 
-export function render(shown: Summary, { feedback, accounts }: Pick<Rows, 'feedback' | 'accounts'>, trend: string): string {
+function pick(game: Game | null, chosen: Game | null): string {
+  return `<button type="button" data-game="${game ?? ''}" aria-pressed="${String(game === chosen)}">${game === null ? 'tutti' : named(game)}</button>`;
+}
+
+export function renderFigures(shown: Summary, { accounts }: Pick<Rows, 'accounts'>, game: Game | null): string {
+  return `<section id="figures"><p class="picks">${[null, ...GAMES].map(one => pick(one, game)).join('')}</p>
+<div class="columns kpi">${compared('persone', PEOPLE, shown)}${compared('partite', PLAYED, shown)}</div>
+<p class="quiet">${shown.since === null ? '' : `totale dal ${shown.since}, `}account Google in tutto: ${String(accounts)}</p></section>`;
+}
+
+export function render(shown: Summary, { feedback }: Pick<Rows, 'feedback'>, figures: string, trend: string): string {
   return `<header><h1>facciamo una partita</h1><p class="quiet">aggiornato alle ${clock(shown.at)}</p></header>
 ${now(shown.active)}
-<div class="columns kpi">${compared('persone', PEOPLE, shown)}${compared('partite', PLAYED, shown)}</div>
-<p class="quiet">${shown.since === null ? '' : `totale dal ${shown.since}, `}account Google in tutto: ${String(accounts)}</p>
+${figures}
 ${trend}
 <div class="columns">
 <section><h2>giochi</h2><table><thead><tr><th></th><th>iniziate</th><th>finite</th></tr></thead><tbody>${shown.games.map(({ game, started, over }) => `<tr><th>${named(game)}</th><td>${String(started)}</td><td>${String(over)}</td></tr>`).join('')}</tbody></table></section>

@@ -3,8 +3,11 @@ import { noticeAbsence } from './absence.ts';
 import { previous } from './continuity.ts';
 import { milestones } from './milestones.ts';
 import { page } from './page.ts';
+import { retreat } from './retreat.ts';
 import { refreshAccount } from './signin.ts';
 import { changed, type Notice, store } from './store.ts';
+import { follow, wentBack } from './trail.ts';
+import { forgetUndo } from './undoing.ts';
 import { send } from './visits.ts';
 
 function outdated(notice: Notice, before: AnyView | null, after: AnyView): boolean {
@@ -18,13 +21,18 @@ export function receive(view: AnyView): void {
   for (const { kind, detail, people } of milestones(before, view, page().reached)) send(kind, detail, people);
   if (store.notice !== null && outdated(store.notice, before, view)) store.notice = null;
   if (view.table === null && before !== null && before.table !== null) refreshAccount();
-  const settled = page().arrive(view, before, previous(before));
+  const last = previous(before);
+  const goingBack = last !== null && wentBack(last, view) ? retreat(last, view) : null;
+  if (goingBack === null) follow(last, view);
+  const settled = page().arrive(view, before, goingBack === null ? last : null);
   store.view = view;
   changed();
   settled();
+  goingBack?.();
 }
 
 export function rejected(notice: Notice): void {
+  forgetUndo();
   page().rejected(notice.text);
   store.notice = notice;
   changed();

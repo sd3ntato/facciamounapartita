@@ -1,11 +1,13 @@
 import { atChallenge } from './challenging.ts';
 import { element, show } from './dom.ts';
+import { renderHint } from './hinting.ts';
 import { tableCode } from './link.ts';
 import { lastTable } from './memory.ts';
 import { renderNote, startable } from './note.ts';
 import { renderPlayers, renderWaiting } from './players.ts';
 import { page } from './page.ts';
 import { store } from './store.ts';
+import { renderUndo } from './undoing.ts';
 import { usePointer } from './cursors.ts';
 
 export function paint(): void {
@@ -34,6 +36,8 @@ export function paint(): void {
   usePointer(view.you);
   renderPlayers(view, table);
   page().paint(view, table);
+  renderHint();
+  renderUndo();
   show('hand', view.you !== null);
   element('dock', HTMLElement).classList.toggle('watching', view.you === null);
   show('order', view.you !== null);
