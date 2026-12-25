@@ -1,3 +1,5 @@
+import { decide } from '../../briscola/decide.ts';
+import { throwing } from '../../game/advice.ts';
 import { throwInput } from '../dropping.ts';
 import { renderHand } from '../hand.ts';
 import { reachedGame } from '../milestones.ts';
@@ -32,6 +34,7 @@ openPage({
     renderOutcome(view, table);
     renderHand(table.hand ?? [], own === null ? [] : [own], null);
   },
+  advise: (table, seat, naming) => throwing(decide(tableOf(GAME, table), seat), naming),
   note: (view, table) => note(view, tableOf(GAME, table), 'gioca una carta'),
   reached: (before, after, view) => reachedGame(tableOf(GAME, before), tableOf(GAME, after), view),
 });

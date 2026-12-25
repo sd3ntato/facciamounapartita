@@ -1,5 +1,6 @@
 import { atChallenge } from './challenging.ts';
 import { element, show } from './dom.ts';
+import { renderHint } from './hinting.ts';
 import { tableCode } from './link.ts';
 import { lastTable } from './memory.ts';
 import { renderNote, startable } from './note.ts';
@@ -24,6 +25,7 @@ export function paint(): void {
   if (view === null) return;
   if (table === null) {
     show('order', false);
+    show('hint', false);
     show('sound', false);
     renderWaiting(view);
     show('sit', view.you === null);
@@ -34,6 +36,7 @@ export function paint(): void {
   usePointer(view.you);
   renderPlayers(view, table);
   page().paint(view, table);
+  renderHint();
   show('hand', view.you !== null);
   element('dock', HTMLElement).classList.toggle('watching', view.you === null);
   show('order', view.you !== null);

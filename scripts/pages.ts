@@ -30,7 +30,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     cards: ['QS', 'KS', 'Joker1'],
     styles: ['laid.css'],
     paired: false,
-    full: null,
+    full: '101 punti',
     guide: [
       'pesca dal mazzo, oppure prendi la carta in cima al pozzo: quella va usata subito',
       'trascina le carte sul tavolo per fare scale dello stesso seme o tris: si calano quando scarti, e toccandole tornano in mano',
@@ -88,7 +88,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     cards: ['S7', 'D7', 'C7'],
     styles: ['neapolitan.css', 'scopa.css'],
     paired: true,
-    full: null,
+    full: '11 punti',
     guide: [
       'tocca una carta per giocarla: prende quella uguale, o più carte che sommate fanno il suo valore',
       'fante 8, cavallo 9, re 10',

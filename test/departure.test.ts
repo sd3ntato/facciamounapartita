@@ -5,7 +5,7 @@ import { departures } from '../src/client/laying/departure.ts';
 import type { TableView } from '../src/scala40/table.ts';
 import { type View } from './support.ts';
 
-const TABLE: TableView = { game: 'scala40', phase: 'play', turn: 1, players: [], hand: null, melds: [], places: [], draft: [], discard: 7, beneath: null, stock: 40, taken: null, outcome: null, winner: null, ready: [] };
+const TABLE: TableView = { game: 'scala40', phase: 'play', turn: 1, quick: false, players: [], hand: null, melds: [], places: [], draft: [], discard: 7, beneath: null, stock: 40, taken: null, outcome: null, winner: null, ready: [] };
 
 function seen(table: TableView, bot: boolean): View {
   return { you: 0, size: 2, quick: false, daily: null, seats: [{ name: 'Anna', online: true, bot: false, covered: false }, { name: 'Bot', online: true, bot, covered: false }], table };

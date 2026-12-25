@@ -1,9 +1,11 @@
+import { advise } from '../../scala40/advise.ts';
 import { makeMeld } from '../../scala40/combine.ts';
+import { LIMIT } from '../../scala40/score.ts';
 import { send } from '../channel.ts';
 import { picture } from '../french.ts';
 import { renderHand } from '../hand.ts';
 import { laidInput, wireLaid } from '../laying/input.ts';
-import { stagedCards } from '../laying/laying.ts';
+import { laying, stagedCards } from '../laying/laying.ts';
 import { openPage } from '../opening.ts';
 import { mine } from '../store.ts';
 import { renderBoard } from './board.ts';
@@ -21,7 +23,7 @@ wireLaid(() => { send({ type: 'take' }); });
 openPage({
   game: 'scala40',
   paired: false,
-  lengths: null,
+  lengths: { quick: 'si gioca una mano sola', full: `a ${String(LIMIT)} punti si è fuori` },
   picture,
   weight,
   ...laidInput(welcomed, act, makeMeld),
@@ -34,6 +36,7 @@ openPage({
     renderOutcome(view, view.table);
     renderHand(view.table.hand ?? [], stagedCards(), view.table.taken);
   },
+  advise: (shown, seat, naming) => advise({ ...ownTable(shown), draft: laying.staged }, seat, naming),
   note: (view, table) => note(view, ownTable(table)),
   reached: (before, after, view) => reached(ownTable(before), ownTable(after), view),
 });

@@ -8,6 +8,7 @@ import { wireDrag } from './drag.ts';
 import { announceFound } from './found.ts';
 import { wireGestures } from './gesture.ts';
 import { wireHelp } from './help.ts';
+import { wireHint } from './hinting.ts';
 import { wireHome } from './home.ts';
 import { enterTable } from './entering.ts';
 import { tableCode } from './link.ts';
@@ -56,6 +57,7 @@ export function openPage(page: Page): void {
   wireSeeking();
   wireTalk();
   wireHelp();
+  wireHint();
   element('name', HTMLInputElement).value = savedName() ?? '';
   wireAccount(greeting);
   const code = tableCode();
