@@ -9,11 +9,12 @@ import { publish } from './drafts.ts';
 import { me, refreshMe } from './me.ts';
 import { openSocial } from './opening.ts';
 import { button, certain, hourOf, linked, personLink, playerPath, quiet, reporting, say, whenOf } from './parts.ts';
-import { cupOf, nothing } from './shapes.ts';
+import { cupOf, nothing, words } from './shapes.ts';
 
 const id = location.pathname.split('/')[2] ?? '';
 const ROUNDS = ['finale', 'semifinali', 'quarti di finale', 'ottavi di finale', 'sedicesimi di finale'];
 const HOUR = 60 * 60 * 1000;
+const WEEK = 7 * 24 * HOUR;
 const KEPT = 3000;
 let shown = '';
 
@@ -49,9 +50,9 @@ function claiming({ one, other, done, at, code }: Tie, game: GameName): HTMLElem
   return Date.now() < at + WALKOVER ? [...play, retire, make('span', 'grey small', `se non arriva, dalle ${hourOf(at + WALKOVER)} puoi passare tu`)] : [...play, retire, quiet(button('non gioca: passo io', 'passo io', change('claim', {})))];
 }
 
-function tieRow(tie: Tie, game: GameName, yours: boolean): HTMLLIElement {
+function tieRow(tie: Tie, game: GameName, arbiter: boolean, playing: boolean): HTMLLIElement {
   const row = make('li', '', '');
-  row.append(side(tie.one, tie), ' – ', side(tie.other, tie), ...claiming(tie, game), ...judging(tie, yours));
+  row.append(side(tie.one, tie), ' – ', side(tie.other, tie), ...playing ? [...claiming(tie, game), ...judging(tie, arbiter)] : []);
   return row;
 }
 
@@ -61,15 +62,20 @@ function bracket({ ties, game, arbiter, state }: Cup): HTMLElement[] {
   const rounds = [...new Set(ties.map(({ round }) => round))].sort((one, other) => other - one);
   return rounds.flatMap(round => {
     const list = make('ul', 'ties', '');
-    list.append(...ties.filter(tie => tie.round === round).map(tie => tieRow(tie, game, arbiter && state === 'playing')));
+    list.append(...ties.filter(tie => tie.round === round).map(tie => tieRow(tie, game, arbiter, state === 'playing')));
     return [make('h2', '', ROUNDS[last - round] ?? `turno ${String(round)}`), list];
   });
 }
 
-function status({ state, starts, champion }: Cup): string {
+function inside({ entered, starts }: Cup): boolean {
+  return entered && Date.now() >= starts - CHECK_IN;
+}
+
+function status(cup: Cup): string {
+  const { state, starts, champion } = cup;
   switch (state) {
-    case 'open': return `Collegati al sito tra le ${hourOf(starts - CHECK_IN)} e le ${hourOf(starts + CHECK_IN)}: il tabellone si fa con chi c’è. Quando tocca a te compare un avviso su qualsiasi pagina.`;
-    case 'playing': return 'Si sta giocando. Chi non gioca per dieci minuti lascia passare l’avversario.';
+    case 'open': return inside(cup) ? `Ci sei: resta sul sito, il tabellone si fa alle ${hourOf(starts + CHECK_IN)}.` : `Collegati al sito tra le ${hourOf(starts - CHECK_IN)} e le ${hourOf(starts + CHECK_IN)}: il tabellone si fa con chi c’è. Quando tocca a te compare un avviso su qualsiasi pagina.`;
+    case 'playing': return cup.entered && !plays(cup) ? 'Si sta giocando. Eri iscritto, ma all’inizio non c’eri.' : 'Si sta giocando. Chi non gioca per dieci minuti lascia passare l’avversario.';
     case 'over': return champion === null ? 'Finito.' : `Ha vinto ${champion}.`;
     case 'void': return 'Questo torneo non si è fatto.';
   }
@@ -94,6 +100,13 @@ function plays({ ties }: Cup): boolean {
   return own !== null && ties.some(({ one, other }) => one === own || other === own);
 }
 
+function again({ title, game, starts }: Cup): () => Promise<void> {
+  return async () => {
+    const weeks = Math.ceil((Date.now() + HOUR - starts) / WEEK);
+    location.assign(`/torneo/${await write('new-cup', { title, game, starts: starts + weeks * WEEK, playing: true }, words)}`);
+  };
+}
+
 function acts(cup: Cup): HTMLElement[] {
   const member = (me()?.profile ?? null) !== null;
   const open = cup.state === 'open';
@@ -109,13 +122,14 @@ function acts(cup: Cup): HTMLElement[] {
   }
   if (open) made.push(button('calendario', 'torneo in calendario', () => { saveDate(cup); }));
   if (cup.state === 'over' && cup.champion !== null && cup.champion === me()?.profile?.name) made.push(button('dillo in bacheca', 'vittoria in bacheca', async () => { if (await publish({ text: `Ho vinto il torneo ${cup.title}!`, game: null, cup: id, code: null })) say('pubblicato in bacheca'); }));
+  if (cup.yours && (cup.state === 'over' || cup.state === 'void')) made.push(button('rifallo', 'rifai il torneo', again(cup)));
   if (member && !cup.yours) made.push(reporting('cup', { cup: id }));
   if (cup.arbiter && (open || (cup.state === 'playing' && !plays(cup)))) made.push(quiet(certain('annulla il torneo', 'annulla il torneo', change('cancel', {}))));
   return made;
 }
 
 function paint(cup: Cup): void {
-  const now = JSON.stringify([cup, me()?.matches, me()?.profile, cup.ties.map(({ at }) => Date.now() < at + WALKOVER)]);
+  const now = JSON.stringify([cup, me()?.matches, me()?.profile, cup.ties.map(({ at }) => Date.now() < at + WALKOVER), inside(cup)]);
   if (now === shown) return;
   shown = now;
   element('named', HTMLHeadingElement).textContent = cup.title;

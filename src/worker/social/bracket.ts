@@ -36,7 +36,7 @@ async function tableFor({ env, db }: Desk, cup: Cup, one: string, other: string)
   return code;
 }
 
-export async function pairUp(desk: Desk, cup: Cup, pairings: readonly Pairing<string>[], from: CupState): Promise<void> {
+export async function pairUp(desk: Desk, cup: Cup, pairings: readonly Pairing<string>[], from: CupState): Promise<boolean> {
   const { db, now } = desk;
   const written = await Promise.all(pairings.map(async ({ round, slot, one, other }): Promise<D1PreparedStatement[]> => {
     const code = one === null || other === null ? null : await tableFor(desk, cup, one, other);
@@ -44,7 +44,8 @@ export async function pairUp(desk: Desk, cup: Cup, pairings: readonly Pairing<st
     if (one === null || other === null || code === null) return [tie];
     return [tie, turnNotice(db, now, cup, code, one, other), turnNotice(db, now, cup, code, other, one)];
   }));
-  await db.batch([...written.flat(), db.prepare("UPDATE cups SET state = 'playing' WHERE id = ? AND state = ?").bind(cup.id, from)]);
+  const done = await db.batch([...written.flat(), db.prepare("UPDATE cups SET state = 'playing' WHERE id = ? AND state = ?").bind(cup.id, from)]);
+  return done.at(-1)?.meta.changes === 1;
 }
 
 export async function advance(desk: Desk, cup: Cup): Promise<void> {
@@ -60,7 +61,7 @@ export async function advance(desk: Desk, cup: Cup): Promise<void> {
       if (meta.changes > 0) await cupNotice(db, now, 'over', cup.id, final.winner).run();
       return;
     }
-    await pairUp(desk, cup, next, 'playing');
+    if (!await pairUp(desk, cup, next, 'playing')) return;
   }
 }
 

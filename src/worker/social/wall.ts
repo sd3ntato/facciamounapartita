@@ -72,9 +72,13 @@ async function visible(db: D1Database, own: string, id: number): Promise<number 
   return found.parent;
 }
 
-async function tellAuthor({ db, now }: Ask, of: number, kind: 'replied' | 'liked', who: string, about: number | null): Promise<void> {
-  const author = await db.prepare('SELECT account FROM posts WHERE id = ?').bind(of).first<string>('account');
-  if (author !== null) await notice(db, now, { account: author, kind, who, post: about, cup: null, game: null }).run();
+async function tell({ db, now }: Ask, to: readonly string[], kind: 'replied' | 'liked', who: string, about: number | null): Promise<void> {
+  if (to.length > 0) await db.batch(to.map(account => notice(db, now, { account, kind, who, post: about, cup: null, game: null })));
+}
+
+async function thread({ db }: Ask, parent: number): Promise<string[]> {
+  const { results } = await db.prepare('SELECT DISTINCT account FROM posts WHERE id = ?1 OR parent = ?1').bind(parent).all<{ readonly account: string }>();
+  return results.map(({ account }) => account);
 }
 
 export async function post(ask: Ask): Promise<null> {
@@ -94,7 +98,7 @@ export async function post(ask: Ask): Promise<null> {
     refuse(replies !== null && replies >= MOST_REPLIES, 'qui ci sono già troppe risposte');
   }
   const id = await db.prepare('INSERT INTO posts (account, parent, at, game, cup, code, text, cleared) VALUES (?, ?, ?, ?, (SELECT id FROM cups WHERE id = ?), ?, ?, 0) RETURNING id').bind(account, parent, now, game, cup, game === null ? null : code, written).first<number>('id');
-  if (parent !== null) await tellAuthor(ask, parent, 'replied', account, id);
+  if (parent !== null) await tell(ask, await thread(ask, parent), 'replied', account, id);
   return null;
 }
 
@@ -105,7 +109,8 @@ export async function like(ask: Ask): Promise<null> {
   if (flag(body.wanted)) {
     await visible(db, account, id);
     await db.prepare('INSERT OR IGNORE INTO likes (post, account) VALUES (?, ?)').bind(id, account).run();
-    await tellAuthor(ask, id, 'liked', account, id);
+    const author = await db.prepare('SELECT account FROM posts WHERE id = ?').bind(id).first<string>('account');
+    await tell(ask, author === null ? [] : [author], 'liked', account, id);
   } else await db.prepare('DELETE FROM likes WHERE post = ? AND account = ?').bind(id, account).run();
   return null;
 }

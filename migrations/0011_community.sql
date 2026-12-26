@@ -31,6 +31,7 @@ CREATE TABLE friendships (
   PRIMARY KEY (asker, asked)
 ) STRICT;
 
+CREATE UNIQUE INDEX friendships_by_pair ON friendships (min(asker, asked), max(asker, asked));
 CREATE INDEX friendships_by_asked ON friendships (asked);
 
 CREATE TABLE blocks (

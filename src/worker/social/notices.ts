@@ -21,12 +21,16 @@ interface Row extends Omit<Notice, 'who' | 'fresh'>, Person {
 }
 
 export function notice(db: D1Database, now: number, { account, kind, who, post, cup, game }: Told): D1PreparedStatement {
-  return db.prepare(`INSERT INTO notices (account, at, kind, who, post, cup, game, read) SELECT account, ?2, ?3, ?4, ?5, ?6, ?7, 0 FROM profiles WHERE account = ?1 AND ?4 IS NOT ?1
+  return db.prepare(`INSERT INTO notices (account, at, kind, who, post, cup, game, read) SELECT account, ?2, ?3, ?4, ?5, ?6, ?7, 0 FROM profiles WHERE account = ?1 AND ?4 IS NOT ?1 AND NOT EXISTS (SELECT 1 FROM blocks WHERE blocker = ?1 AND blocked = ?4)
     AND NOT EXISTS (SELECT 1 FROM notices WHERE account = ?1 AND kind = ?3 AND who IS ?4 AND post IS ?5 AND cup IS ?6 AND game IS ?7 AND (read = 0 OR kind = 'liked'))`).bind(account, now, kind, who, post, cup, game);
 }
 
 export function cupNotice(db: D1Database, now: number, kind: NoticeKind, cup: string, who: string | null): D1PreparedStatement {
   return db.prepare('INSERT INTO notices (account, at, kind, who, cup, read) SELECT account, ?, ?, ?, cup, 0 FROM entrants WHERE cup = ?').bind(now, kind, who, cup);
+}
+
+export function missedNotice(db: D1Database, now: number, cup: string): D1PreparedStatement {
+  return db.prepare("INSERT INTO notices (account, at, kind, who, cup, read) SELECT account, ?, 'missed', NULL, cup, 0 FROM entrants e WHERE cup = ? AND NOT EXISTS (SELECT 1 FROM ties WHERE cup = e.cup AND (one = e.account OR other = e.account))").bind(now, cup);
 }
 
 export function turnNotice(db: D1Database, now: number, { id, game }: { readonly id: string; readonly game: GameName }, code: string, account: string, who: string): D1PreparedStatement {

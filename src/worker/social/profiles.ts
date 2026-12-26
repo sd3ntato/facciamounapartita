@@ -8,6 +8,7 @@ import { name as nameIn } from '../seating.ts';
 import { EXPIRED } from '../sessions.ts';
 import { type Ask, memberCalled, moderator, signed } from './asking.ts';
 import { cupIn, withdraw } from './cups.ts';
+import { notice } from './notices.ts';
 
 const RESERVED = ['admin', 'amministratore', 'amministrazione', 'moderatore', 'moderatrice', 'staff', 'bot', 'ospite', 'facciamounapartita', 'facciamopartita'];
 
@@ -62,6 +63,7 @@ export async function rename(ask: Ask): Promise<string> {
   await db.batch([
     db.prepare('INSERT OR IGNORE INTO barred (slug) VALUES (?)').bind(slugOf(taken)),
     db.prepare('UPDATE profiles SET name = ?, slug = ? WHERE account = ?').bind(name, slugOf(name), account),
+    notice(db, ask.now, { account, kind: 'renamed', who: null, post: null, cup: null, game: null }),
   ]);
   return slugOf(name);
 }

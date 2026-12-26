@@ -16,18 +16,21 @@ function sentence({ kind, who, game, title, starts, text }: Notice): string {
   switch (kind) {
     case 'asked': return `${name} ti ha chiesto l’amicizia`;
     case 'accepted': return `${name} ha accettato la tua amicizia`;
-    case 'replied': return `${name} ti ha risposto: ${text ?? ''}`;
+    case 'replied': return `${name} ha risposto: ${text ?? ''}`;
     case 'liked': return `${name} ha messo mi piace a: ${text ?? ''}`;
     case 'invited': return `${name} ti ha invitato a ${played}`;
     case 'declined': return `${name} ora non può giocare a ${played}`;
     case 'soon': return `${cup} comincia alle ${hourOf(starts ?? 0)}: fatti trovare sul sito`;
     case 'turn': return `${cup}: tocca a te contro ${name}`;
     case 'over': return who === null ? `${cup} è finito` : name === me()?.profile?.name ? `${cup}: hai vinto!` : `${cup}: ha vinto ${name}`;
+    case 'missed': return `${cup} è cominciato senza di te: all’inizio non c’eri`;
+    case 'renamed': return `il tuo nome è stato tolto: ora ti chiami ${me()?.profile?.name ?? 'in un altro modo'}, scegline uno nuovo`;
     case 'void': return `${cup} non si è fatto`;
   }
 }
 
-function pathOf({ cup, thread, who }: Notice): string {
+function pathOf({ kind, cup, thread, who }: Notice): string {
+  if (kind === 'renamed') return '/profilo';
   if (cup !== null) return `/torneo/${cup}`;
   if (thread !== null) return `/bacheca#m${String(thread)}`;
   return who === null ? '/' : playerPath(who.name);

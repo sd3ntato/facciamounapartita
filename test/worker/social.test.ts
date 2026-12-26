@@ -3,7 +3,7 @@ import test from 'node:test';
 import { AVATARS, CHECK_IN, HIDING_REPORTS, WALKOVER } from '../../src/social.ts';
 import { Refused } from '../../src/worker/requests.ts';
 import { decide } from '../../src/worker/social/bracket.ts';
-import { award, claim, createCup, cup, cups, enter, retire } from '../../src/worker/social/cups.ts';
+import { award, cancel, claim, createCup, cup, cups, enter, retire } from '../../src/worker/social/cups.ts';
 import { answered, befriend, block, invite } from '../../src/worker/social/friends.ts';
 import { complain } from '../../src/worker/social/complaints.ts';
 import { me } from '../../src/worker/social/me.ts';
@@ -161,7 +161,7 @@ test('a tournament pairs who is there, takes the results from the tables and cro
     await db.prepare("UPDATE profiles SET role = 'moderator' WHERE slug = 'dina'").run();
     await assert.rejects(award(ask('google-Dina', late, { cup: id, winner: loser.toLowerCase(), loser: winner.toLowerCase() })), says('questa partita è già decisa'));
     const told = async (name: string) => (await notices(ask(`google-${name}`, late, {}))).map(({ kind }) => kind);
-    assert.deepEqual([(await told(winner)).slice(0, 2), await told('Dina')], [['over', 'turn'], ['over', 'soon']]);
+    assert.deepEqual([(await told(winner)).slice(0, 2), await told('Dina')], [['over', 'turn'], ['over', 'missed', 'soon']]);
     assert.equal((await player(ask(null, late, { slug: winner.toLowerCase() }))).cups, 1);
   });
 });
@@ -227,6 +227,8 @@ test('friendships and invites leave a notice for whoever they concern', async ()
     await befriend(as('Anna', { slug: 'bea', wanted: true }));
     assert.deepEqual(await told('Bea'), ['asked']);
     await befriend(as('Bea', { slug: 'anna', wanted: true }));
+    await befriend(as('Bea', { slug: 'anna', wanted: true }));
+    assert.deepEqual([(await me(as('Bea', {}))).asked, (await me(as('Anna', {}))).asking], [[], []]);
     await invite(as('Anna', { slug: 'bea', game: 'scopa', code: CODE }));
     assert.equal((await told('Bea'))[0], 'invited');
     await answered(as('Bea', { slug: 'anna', coming: false }));
@@ -296,6 +298,29 @@ test('who was silenced stays silent after deleting the account, and a name taken
     await mute(as('Ciro', { slug: 'anna', wanted: false }));
     assert.equal(await role(), 'player');
     await rename(as('Ciro', { slug: 'bea' }));
+    assert.deepEqual((await notices(as('Bea', {}))).map(({ kind }) => kind), ['renamed']);
     for (const name of ['Bea', 'Admin 1', 'Staff-1']) await assert.rejects(saveProfile(as('Bea', { name, avatar: AVATARS[0] })), says('serve un altro nome'));
+  });
+});
+
+test('a tournament called off while the next table is laid stops there', async () => {
+  await during(['Anna', 'Bea', 'Ciro'], async here => {
+    const { ask, db, gathered } = here;
+    const starts = NOON + HOUR;
+    const id = await createCup(ask('google-Anna', NOON, { title: 'Coppa', game: 'scopa', starts, playing: false }));
+    await db.prepare("INSERT INTO entrants (cup, account, at) SELECT ?, account, 0 FROM profiles").bind(id).run();
+    await db.prepare('UPDATE profiles SET seen = ?').bind(starts).run();
+    const late = starts + CHECK_IN;
+    await cup(ask(null, late, { cup: id }));
+    const [one = '', other = ''] = gathered[0] ?? [];
+    const { env } = ask(null, late, {});
+    const tables = env.SCOPA_TABLES;
+    const stopping = { getByName: (code: string) => ({ gather: async (...given: readonly unknown[]) => {
+      await db.prepare("UPDATE cups SET state = 'void' WHERE id = ?").bind(id).run();
+      return (tables.getByName(code).gather as (...all: readonly unknown[]) => Promise<string[]>)(...given);
+    } }) };
+    await decide({ env: { ...env, SCOPA_TABLES: stopping as unknown as typeof env.SCOPA_TABLES }, db, now: late }, id, `google-${one}`, `google-${other}`);
+    assert.equal(gathered.length, 2);
+    await assert.rejects(cancel(ask('google-Bea', late, { cup: id })), Refused);
   });
 });

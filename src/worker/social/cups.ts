@@ -1,6 +1,6 @@
 import { flag, oneOf, text } from '../../fields.ts';
 import { firstRound, FEWEST_ENTRANTS, MOST_ENTRANTS } from '../../game/bracket.ts';
-import { decent } from '../../game/decency.ts';
+import { civil } from '../../game/decency.ts';
 import { invalid, refuse } from '../../game/errors.ts';
 import { GAMES } from '../../game/kin.ts';
 import { shuffled } from '../../game/random.ts';
@@ -10,7 +10,7 @@ import { Refused } from '../requests.ts';
 import { roomsOf } from '../rooms.ts';
 import { type Ask, type Member, member, memberCalled, memberOf } from './asking.ts';
 import { advance, type Cup as Bracketed, concede, concludeAt, type Desk, pairUp } from './bracket.ts';
-import { cupNotice } from './notices.ts';
+import { cupNotice, missedNotice } from './notices.ts';
 
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
@@ -53,7 +53,7 @@ async function begin(desk: Desk, due: DueRow): Promise<void> {
     await callOff(desk, id, 'open');
     return;
   }
-  await pairUp(desk, due, firstRound(shuffled(results.map(({ account }) => account))), 'open');
+  if (await pairUp(desk, due, firstRound(shuffled(results.map(({ account }) => account))), 'open')) await missedNotice(db, now, id).run();
   await advance(desk, due);
 }
 
@@ -162,7 +162,7 @@ export async function createCup(ask: Ask): Promise<string> {
   const title = tidied(body.title);
   const playing = flag(body.playing);
   refuse(title.length < SHORTEST_TITLE || title.length > LONGEST_TITLE, `il nome del torneo va da ${String(SHORTEST_TITLE)} a ${String(LONGEST_TITLE)} caratteri`);
-  refuse(!decent(title) || hasLink(title), 'serve un altro nome');
+  refuse(!civil(title) || hasLink(title), 'serve un altro nome');
   const game = oneOf(body.game, GAMES);
   const starts = startIn(body.starts, now);
   const { account, role } = await member(ask);

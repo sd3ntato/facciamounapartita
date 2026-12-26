@@ -4,6 +4,7 @@ const ANYWHERE = ['merd', 'stronz', 'puttan', 'coglion', 'fanculo', 'vaffa', 'fr
 const ALONE = ['nigger', 'nigga', 'cazzo', 'cazzi', 'cazzone', 'cazzoni', 'cazzata', 'minchia', 'minchione', 'troia', 'zoccola', 'diocane', 'dioporco', 'dioboia', 'figa', 'fica', 'culo', 'negro', 'negra', 'nazi', 'duce', 'troie', 'porco', 'porn', 'porno', 'cunt', 'tette', 'dio', 'gesu', 'madonna', 'allah', 'mongolo', 'handicappato'];
 const DIGITS = new Map([['0', 'o'], ['1', 'i'], ['3', 'e'], ['4', 'a'], ['5', 's'], ['7', 't'], ['8', 'b']]);
 
+const SPLIT = ['porcodio', 'porcamadon'];
 const SYLLABLE = 2;
 
 function plain(name: string): string {
@@ -28,7 +29,7 @@ export function civil(text: string): boolean {
   const words = plain(text).split(/[^\p{L}]+/u).filter(word => word !== '').map(squeezed);
   const pairs = words.slice(1).map((word, index) => `${words[index] ?? ''}${word}`);
   const rude = (word: string): boolean => WHOLE.has(word) && !MILD.has(word);
-  return !words.some(word => rude(word) || HIDDEN.some(part => word.includes(part))) && !pairs.some(pair => rude(pair) || HIDDEN.includes(pair));
+  return !words.some(word => rude(word) || HIDDEN.some(part => word.includes(part))) && !pairs.some(pair => rude(pair) || SPLIT.some(part => pair.startsWith(part)));
 }
 
 export function insistDecency(name: string): void {
