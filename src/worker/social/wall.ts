@@ -6,10 +6,11 @@ import { CUP_ID, hasLink, LONGEST_POST, type Post, POSTS_PER_PAGE, TABLE_WAITS, 
 import { Refused } from '../requests.ts';
 import { key } from '../seating.ts';
 import { type Ask, member, memberOf, moderator } from './asking.ts';
+import { rationed } from './locks.ts';
 import { HIDDEN, notice } from './notices.ts';
 
-const DAY = 24 * 60 * 60 * 1000;
 const POSTS_A_DAY = 30;
+const REPORTS_A_DAY = 10;
 const VISIBLE = /[\p{L}\p{N}\p{P}\p{S}]/u;
 const MOST_REPLIES = 100;
 const NEWEST = Number.MAX_SAFE_INTEGER;
@@ -90,13 +91,12 @@ export async function post(ask: Ask): Promise<null> {
   const code = maybe(body.code, key);
   const { account, role } = await member(ask);
   refuse(role === 'muted', 'non puoi scrivere in bacheca');
-  const today = await db.prepare('SELECT COUNT(*) AS posts FROM posts WHERE account = ? AND at > ?').bind(account, now - DAY).first<number>('posts');
-  refuse(today !== null && today >= POSTS_A_DAY, 'per oggi hai scritto abbastanza');
   if (parent !== null) {
     refuse(await visible(db, account, parent) !== null, 'si risponde solo al primo messaggio');
     const replies = await db.prepare('SELECT COUNT(*) AS replies FROM posts WHERE parent = ?').bind(parent).first<number>('replies');
     refuse(replies !== null && replies >= MOST_REPLIES, 'qui ci sono già troppe risposte');
   }
+  await rationed(ask, `post ${account}`, POSTS_A_DAY, 'per oggi hai scritto abbastanza');
   const id = await db.prepare('INSERT INTO posts (account, parent, at, game, cup, code, text, cleared) VALUES (?, ?, ?, ?, (SELECT id FROM cups WHERE id = ?), ?, ?, 0) RETURNING id').bind(account, parent, now, game, cup, game === null ? null : code, written).first<number>('id');
   if (parent !== null) await tell(ask, await thread(ask, parent), 'replied', account, id);
   return null;
@@ -120,6 +120,7 @@ export async function report(ask: Ask): Promise<null> {
   const id = idIn(body.post);
   const { account } = await member(ask);
   await visible(db, account, id);
+  await rationed(ask, `report ${account}`, REPORTS_A_DAY, 'per oggi hai segnalato abbastanza');
   await db.prepare('INSERT OR IGNORE INTO reports (post, account, at) VALUES (?, ?, ?)').bind(id, account, now).run();
   return null;
 }

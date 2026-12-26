@@ -1,6 +1,7 @@
 CREATE TABLE profiles (
   account TEXT PRIMARY KEY REFERENCES accounts (id) ON DELETE CASCADE,
   slug TEXT NOT NULL UNIQUE,
+  look TEXT NOT NULL UNIQUE,
   name TEXT NOT NULL,
   avatar TEXT NOT NULL,
   role TEXT NOT NULL CHECK (role IN ('player', 'moderator', 'muted')),
@@ -17,7 +18,7 @@ CREATE TABLE passwords (
 
 ALTER TABLE accounts ADD COLUMN version INTEGER NOT NULL DEFAULT 0;
 
-CREATE TABLE arrivals (
+CREATE TABLE rations (
   mark TEXT PRIMARY KEY,
   day INTEGER NOT NULL,
   made INTEGER NOT NULL
@@ -28,7 +29,7 @@ CREATE TABLE silenced (
 ) STRICT;
 
 CREATE TABLE barred (
-  slug TEXT PRIMARY KEY
+  look TEXT PRIMARY KEY
 ) STRICT;
 
 CREATE TABLE friendships (

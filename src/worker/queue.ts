@@ -53,6 +53,7 @@ export abstract class WaitingRoom extends DurableObject<Env> {
   }
 
   private async lookOut(socket: WebSocket, order: Watch): Promise<void> {
+    await afford(this.env, addressOf(this.ctx, socket));
     const account = await identify(this.env, order);
     refuse(ticketOf(socket) !== null, 'stai già cercando');
     watch(socket, { size: order.size, device: order.device, account, told: false });

@@ -3,7 +3,7 @@ import { HIDING_REPORTS, type Notice, type NoticeKind, type Person } from '../..
 import { type Ask, member } from './asking.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
-export const HIDDEN = `(SELECT COUNT(*) FROM reports r JOIN profiles j ON j.account = r.account WHERE r.post = p.id AND p.cleared = 0 AND j.at <= r.at - ${String(DAY)}) >= ${String(HIDING_REPORTS)}`;
+export const HIDDEN = `(SELECT COUNT(*) FROM reports r JOIN profiles j ON j.account = r.account WHERE r.post = p.id AND p.cleared = 0 AND j.role != 'muted' AND j.at <= r.at - ${String(DAY)}) >= ${String(HIDING_REPORTS)}`;
 const SHOWN = 50;
 const KEPT = 60 * DAY;
 

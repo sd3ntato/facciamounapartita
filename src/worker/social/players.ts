@@ -6,6 +6,7 @@ import { recordsOf } from '../accounts.ts';
 import { type Ask, memberCalled, memberOf } from './asking.ts';
 import { bondBetween } from './friends.ts';
 
+const CUP_THAT_COUNTS = 4;
 const RATED = 'SELECT p.account, p.name, p.avatar, r.game, r.rating, r.played, RANK() OVER (PARTITION BY r.game ORDER BY r.rating DESC) AS place FROM ratings r JOIN profiles p ON p.account = r.account';
 
 interface RatedRow extends Omit<Rated, 'yours'> {
@@ -24,7 +25,7 @@ export async function player(ask: Ask): Promise<Player> {
   const found = await memberCalled(db, body.slug);
   const [bond, cups, duels, careers, ratings] = await Promise.all([
     bondBetween(db, account, found.account),
-    db.prepare('SELECT COUNT(*) AS won FROM cups WHERE champion = ?').bind(found.account).first<number>('won'),
+    db.prepare(`SELECT COUNT(*) AS won FROM cups c WHERE champion = ? AND (SELECT COUNT(*) FROM ties WHERE cup = c.id AND code IS NOT NULL) >= ${String(CUP_THAT_COUNTS - 1)}`).bind(found.account).first<number>('won'),
     duelsBetween(db, account, found.account),
     recordsOf(db, found.account),
     db.prepare(`WITH rated AS (${RATED}) SELECT * FROM rated WHERE account = ?`).bind(found.account).all<RatedRow>(),

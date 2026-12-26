@@ -68,7 +68,7 @@ test('one connection makes only so many accounts a day', async () => {
     for (let made = 0; made < 10; made++) await born(`Uno${String(made)}`, NOON);
     await assert.rejects(born('Undici', NOON), /riprova domani/u);
     await born('Undici', NOON + 24 * 60 * 60 * 1000);
-    assert.equal(await here.db.prepare('SELECT COUNT(*) AS kept FROM arrivals').first('kept'), 1);
+    assert.equal(await here.db.prepare('SELECT COUNT(*) AS kept FROM rations').first('kept'), 1);
   } finally {
     await here.close();
   }

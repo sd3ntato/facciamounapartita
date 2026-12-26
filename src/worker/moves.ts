@@ -3,8 +3,8 @@ import { cover as coverSeats } from '../game/covering.ts';
 import { entry, refuse } from '../game/errors.ts';
 import type { Room } from '../game/room.ts';
 import type { Move, Seating } from '../protocol.ts';
-import { type Board, charge, hold, show } from './board.ts';
-import { altered } from './costs.ts';
+import { type Board, charge, hold, keep, show } from './board.ts';
+import { afford, altered } from './costs.ts';
 import { conclude, tellRanking } from './daily.ts';
 import { remember } from './rewinding.ts';
 import { identify } from './sessions.ts';
@@ -23,12 +23,13 @@ async function recognise(db: D1Database, draft: Room<unknown>, seat: number): Pr
 }
 
 export async function seat<G, P, T>(board: Board<G, P, T>, socket: WebSocket, order: Seating, address: string): Promise<void> {
+  await afford(board.env, address);
   const account = await identify(board.env, order);
   const draft = structuredClone(board.room);
   const seated = sit(draft, seatOf(socket, board.room), order, account, index => board.sockets.holds(board.room, index, null));
   if (seated !== null) await recognise(board.env.DB, draft, seated);
   const changed = altered(board.room, draft);
-  if (changed) await charge(board, draft, address);
+  if (changed) await keep(board, draft);
   if (seated !== null || order.type === 'resume') board.sockets.seat(socket, seated === null ? null : secretOf(draft, seated));
   if (seated !== null) await tellRanking(board);
   if (changed || seated !== null) show(board, null);

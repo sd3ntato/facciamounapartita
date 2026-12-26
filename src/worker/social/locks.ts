@@ -5,7 +5,6 @@ import { Refused } from '../requests.ts';
 import { sessionKey } from '../sessions.ts';
 import type { Ask } from './asking.ts';
 
-const NEWCOMERS_A_DAY = 10;
 const DAY = 24 * 60 * 60 * 1000;
 
 export async function keyed(secret: string | undefined, words: string): Promise<string> {
@@ -26,14 +25,14 @@ export async function insistPassword(ask: Ask, account: string): Promise<void> {
   refuse(await sealed(text(ask.body.proof, SECRET)) !== seal, 'la password di adesso non è giusta');
 }
 
-export async function welcomeOne({ env, db, now, caller }: Ask): Promise<void> {
+export async function rationed({ env, db, now }: Ask, what: string, most: number, message: string): Promise<void> {
   const day = Math.floor(now / DAY);
-  const mark = await keyed(env.SESSION_SECRET, `arrival ${String(day)} ${caller}`);
+  const mark = await keyed(env.SESSION_SECRET, `${String(day)} ${what}`);
   const [, counted] = await db.batch<{ readonly made: number }>([
-    db.prepare('DELETE FROM arrivals WHERE day < ?').bind(day),
-    db.prepare('INSERT INTO arrivals (mark, day, made) VALUES (?, ?, 1) ON CONFLICT (mark) DO UPDATE SET made = made + 1 RETURNING made').bind(mark, day),
+    db.prepare('DELETE FROM rations WHERE day < ?').bind(day),
+    db.prepare('INSERT INTO rations (mark, day, made) VALUES (?, ?, 1) ON CONFLICT (mark) DO UPDATE SET made = made + 1 RETURNING made').bind(mark, day),
   ]);
   const made = counted?.results[0]?.made;
-  if (made === undefined) throw new Error('the database did not count the new accounts');
-  refuse(made > NEWCOMERS_A_DAY, 'da questa connessione oggi sono già nati tanti account, riprova domani');
+  if (made === undefined) throw new Error('the database did not count what was done today');
+  refuse(made > most, message);
 }

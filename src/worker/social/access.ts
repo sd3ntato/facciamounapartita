@@ -7,9 +7,10 @@ import { Refused } from '../requests.ts';
 import { name as nameIn } from '../seating.ts';
 import { closeSessions, issue, sessionKey } from '../sessions.ts';
 import { type Ask, signed } from './asking.ts';
-import { guarded, insistPassword, keyed, welcomeOne } from './locks.ts';
-import { freeName } from './profiles.ts';
+import { guarded, insistPassword, keyed, rationed } from './locks.ts';
+import { freeName, lookOf } from './profiles.ts';
 
+const NEWCOMERS_A_DAY = 10;
 const WRONG = 'nome o password sbagliati';
 
 interface Lock {
@@ -30,15 +31,15 @@ export async function salt({ env, db, body }: Ask): Promise<string> {
 }
 
 export async function register(ask: Ask): Promise<Grant> {
-  const { env, db, now, body } = ask;
+  const { env, db, now, caller, body } = ask;
   const { name, slug } = await freeName(db, body.name, null);
   const [grain, proof] = [text(body.salt, SECRET), text(body.proof, SECRET)];
-  await welcomeOne(ask);
+  await rationed(ask, `account ${caller}`, NEWCOMERS_A_DAY, 'da questa connessione oggi sono già nati tanti account, riprova domani');
   const account = `password-${crypto.randomUUID()}`;
   await db.batch([
     db.prepare('INSERT INTO accounts (id) VALUES (?)').bind(account),
     db.prepare('INSERT INTO passwords (account, salt, seal) VALUES (?, ?, ?)').bind(account, grain, await sealed(proof)),
-    db.prepare("INSERT INTO profiles (account, slug, name, avatar, role, at, seen, busy) VALUES (?, ?, ?, ?, 'player', ?, ?, 0)").bind(account, slug, name, AVATARS[0], now, now),
+    db.prepare("INSERT INTO profiles (account, slug, look, name, avatar, role, at, seen, busy) VALUES (?, ?, ?, ?, ?, 'player', ?, ?, 0)").bind(account, slug, lookOf(slug), name, AVATARS[0], now, now),
   ]);
   return issue({ account, name }, 0, sessionKey(env.SESSION_SECRET));
 }

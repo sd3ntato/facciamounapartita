@@ -3,7 +3,7 @@ import test from 'node:test';
 import { AVATARS, CHECK_IN, HIDING_REPORTS, WALKOVER } from '../../src/social.ts';
 import { Refused } from '../../src/worker/requests.ts';
 import { decide } from '../../src/worker/social/bracket.ts';
-import { award, cancel, claim, createCup, cup, cups, enter, retire } from '../../src/worker/social/cups.ts';
+import { award, cancel, claim, createCup, cup, cups, enter, expel, retire } from '../../src/worker/social/cups.ts';
 import { answered, befriend, block, invite } from '../../src/worker/social/friends.ts';
 import { complain } from '../../src/worker/social/complaints.ts';
 import { me } from '../../src/worker/social/me.ts';
@@ -40,6 +40,8 @@ test('a profile needs a sign-in, a free and decent name, and can change', async 
     await assert.rejects(save('google-Bea', 'ànna'), says('questo nome è già preso'));
     await assert.rejects(save('google-Bea', 'Admin'), says('serve un altro nome'));
     await assert.rejects(save('google-Bea', 'Анна'), says('nel nome usa solo lettere e numeri'));
+    await save('google-Bea', 'Valerio');
+    await assert.rejects(save('google-Anna', 'VaIer1o'), says('questo nome è già preso'));
     await save('google-Bea', 'Bea Rossi');
     await save('google-Anna', 'Anna B');
     assert.equal((await player(ask(null, NOON, { slug: 'bea-rossi' }))).name, 'Bea Rossi');
@@ -166,7 +168,7 @@ test('a tournament pairs who is there, takes the results from the tables and cro
     await assert.rejects(award(ask('google-Dina', late, { cup: id, winner: loser.toLowerCase(), loser: winner.toLowerCase() })), says('questa partita è già decisa'));
     const told = async (name: string) => (await notices(ask(`google-${name}`, late, {}))).map(({ kind }) => kind);
     assert.deepEqual([(await told(winner)).slice(0, 2), await told('Dina')], [['over', 'turn'], ['over', 'missed', 'soon']]);
-    assert.equal((await player(ask(null, late, { slug: winner.toLowerCase() }))).cups, 1);
+    assert.equal((await player(ask(null, late, { slug: winner.toLowerCase() }))).cups, 0);
   });
 });
 
@@ -307,7 +309,7 @@ test('who was silenced stays silent after deleting the account, and a name taken
     assert.equal(await role(), 'player');
     await rename(as('Ciro', { slug: 'bea' }));
     assert.deepEqual((await notices(as('Bea', {}))).map(({ kind }) => kind), ['renamed']);
-    for (const name of ['Bea', 'Admin 1', 'Staff-1', 'Moderatori', 'Assistenza']) await assert.rejects(saveProfile(as('Bea', { name, avatar: AVATARS[0] })), says('serve un altro nome'));
+    for (const name of ['Bea', 'Admin 1', 'Staff-1', 'Moderatori', 'Assistenza', 'Adm1n', 'M0derat0re', 'B0t', '5taff']) await assert.rejects(saveProfile(as('Bea', { name, avatar: AVATARS[0] })), says('serve un altro nome'));
   });
 });
 
@@ -330,5 +332,38 @@ test('a tournament called off while the next table is laid stops there', async (
     await decide({ env: { ...env, SCOPA_TABLES: stopping as unknown as typeof env.SCOPA_TABLES }, db, now: late }, id, `google-${one}`, `google-${other}`);
     assert.equal(gathered.length, 2);
     await assert.rejects(cancel(ask('google-Bea', late, { cup: id })), Refused);
+  });
+});
+
+test('a day allows only so many posts, reports and requests, also when they are deleted', async () => {
+  await during(['Anna', 'Bea'], async ({ ask }) => {
+    const as = (name: string, body: Readonly<Record<string, unknown>>) => ask(`google-${name}`, NOON, body);
+    const said = { text: 'ciao', parent: null, game: null, cup: null, code: null };
+    for (let id = 1; id <= 30; id++) {
+      await post(as('Anna', said));
+      await remove(as('Anna', { post: id }));
+    }
+    await assert.rejects(post(as('Anna', said)), says('per oggi hai scritto abbastanza'));
+    for (let turn = 0; turn < 2; turn++) {
+      await befriend(as('Anna', { slug: 'bea', wanted: true }));
+      await befriend(as('Bea', { slug: 'anna', wanted: false }));
+    }
+    await assert.rejects(befriend(as('Anna', { slug: 'bea', wanted: true })), says('per oggi basta richieste a questo giocatore'));
+  });
+});
+
+test('who organises can turn someone away, and does not judge a tournament they play in', async () => {
+  await during(['Anna', 'Bea', 'Ciro', 'Dina', 'Elio'], async ({ ask, db }) => {
+    const starts = NOON + HOUR;
+    const id = await createCup(ask('google-Anna', NOON, { title: 'Coppa', game: 'scopa', starts, playing: true }));
+    for (const name of ['Bea', 'Ciro', 'Dina', 'Elio']) await enter(ask(`google-${name}`, NOON, { cup: id, wanted: true }));
+    await assert.rejects(expel(ask('google-Bea', NOON, { cup: id, slug: 'elio' })), Refused);
+    await block(ask('google-Anna', NOON, { slug: 'elio', wanted: true }));
+    await expel(ask('google-Anna', NOON, { cup: id, slug: 'elio' }));
+    await assert.rejects(enter(ask('google-Elio', NOON, { cup: id, wanted: true })), says('chi organizza non ti ha ammesso'));
+    await db.prepare('UPDATE profiles SET seen = ?').bind(starts).run();
+    const { ties } = await cup(ask(null, starts + CHECK_IN, { cup: id }));
+    const [away] = ties.filter(({ one, other }) => one !== 'Anna' && other !== 'Anna');
+    await assert.rejects(award(ask('google-Anna', starts + CHECK_IN, { cup: id, winner: away?.one?.toLowerCase(), loser: away?.other?.toLowerCase() })), says('il torneo è iniziato e ci giochi anche tu'));
   });
 });

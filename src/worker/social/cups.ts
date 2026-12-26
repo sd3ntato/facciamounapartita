@@ -104,7 +104,7 @@ export async function tidyCups(desk: Desk): Promise<void> {
 
 export async function cups(ask: Ask): Promise<CupLine[]> {
   await tidyCups(ask);
-  const { results } = await ask.db.prepare(`SELECT * FROM (${LINES} WHERE c.state IN ('open', 'playing') ORDER BY c.starts LIMIT ${String(SHOWN_NEXT)})
+  const { results } = await ask.db.prepare(`SELECT * FROM (${LINES} WHERE c.state IN ('open', 'playing') ORDER BY entrants < ${String(FEWEST_ENTRANTS)}, c.starts LIMIT ${String(SHOWN_NEXT)})
     UNION ALL SELECT * FROM (${LINES} WHERE c.state = 'over' ORDER BY c.starts DESC LIMIT ${String(SHOWN_OVER)})`).all<CupLine>();
   return results;
 }
@@ -181,8 +181,9 @@ export async function createCup(ask: Ask): Promise<string> {
 export async function enter(ask: Ask): Promise<null> {
   const { db, now, body } = ask;
   const { account } = await member(ask);
-  const { id, state } = await cupIn(ask);
+  const { id, host, state } = await cupIn(ask);
   refuse(state !== 'open', 'le iscrizioni sono chiuse');
+  refuse(await db.prepare('SELECT 1 FROM blocks WHERE blocker = ? AND blocked = ?').bind(host, account).first() !== null, 'chi organizza non ti ha ammesso');
   if (!flag(body.wanted)) {
     await db.prepare('DELETE FROM entrants WHERE cup = ? AND account = ?').bind(id, account).run();
     return null;
@@ -205,11 +206,23 @@ async function arbiter(ask: Ask): Promise<Arbiter> {
   return { id, game, account, role };
 }
 
+async function insistImpartial(db: D1Database, { id, account, role }: Omit<Arbiter, 'game'>): Promise<void> {
+  if (role === 'moderator') return;
+  const plays = await db.prepare('SELECT 1 FROM ties WHERE cup = ? AND (one = ? OR other = ?)').bind(id, account, account).first();
+  refuse(plays !== null, 'il torneo è iniziato e ci giochi anche tu');
+}
+
+export async function expel(ask: Ask): Promise<null> {
+  const { id } = await arbiter(ask);
+  const { account } = await memberCalled(ask.db, ask.body.slug);
+  await ask.db.prepare("DELETE FROM entrants WHERE cup = ? AND account = ? AND (SELECT state FROM cups WHERE id = entrants.cup) = 'open'").bind(id, account).run();
+  return null;
+}
+
 export async function cancel(ask: Ask): Promise<null> {
   const { id, game, account, role } = await arbiter(ask);
   await callOff(ask, id, 'open');
-  const plays = await ask.db.prepare('SELECT 1 FROM ties WHERE cup = ? AND (one = ? OR other = ?)').bind(id, account, account).first();
-  refuse(plays !== null && role !== 'moderator', 'il torneo è iniziato e ci giochi anche tu');
+  await insistImpartial(ask.db, { id, account, role });
   const { results } = await ask.db.prepare('SELECT code FROM ties WHERE cup = ? AND done = 0').bind(id).all<Pick<OpenTie, 'code'>>();
   await callOff(ask, id, 'playing');
   await Promise.all(results.map(({ code }) => concludeAt(ask, game, code)));
@@ -219,7 +232,7 @@ export async function cancel(ask: Ask): Promise<null> {
 export async function award(ask: Ask): Promise<null> {
   const { id, account, role } = await arbiter(ask);
   const [winner, loser] = await Promise.all([memberCalled(ask.db, ask.body.winner), memberCalled(ask.db, ask.body.loser)]);
-  refuse(role !== 'moderator' && [winner.account, loser.account].includes(account), 'la tua partita si decide al tavolo');
+  await insistImpartial(ask.db, { id, account, role });
   refuse(!await concede(ask, id, winner.account, loser.account), 'questa partita è già decisa');
   return null;
 }

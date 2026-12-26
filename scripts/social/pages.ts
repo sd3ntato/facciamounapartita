@@ -49,7 +49,7 @@ ${strangers('Per scrivere')}
     title: 'Tornei online di scala 40, burraco, briscola, scopa e tressette',
     description: 'Tornei online gratis di scala 40, burraco, briscola, scopa e tressette: iscriviti o organizza il tuo, a eliminazione diretta.',
     body: `<h1>tornei online</h1>
-<p class="grey">In 2 per tavolo, a eliminazione diretta. Quelli dal vivo sono <a href="/tornei">qui</a>.</p>
+<p class="grey">In 2 per tavolo, a eliminazione diretta. Sul profilo contano le vittorie dai 4 giocatori in su. Quelli dal vivo sono <a href="/tornei">qui</a>.</p>
 <p id="empty" class="grey" hidden>nessun torneo in programma</p>
 <ul id="next" class="rows"></ul>
 <h2>organizzane uno</h2>

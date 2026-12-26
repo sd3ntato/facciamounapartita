@@ -27,7 +27,7 @@ function written(db: D1Database, game: GameName, tally: Tally): D1PreparedStatem
 }
 
 export async function enrol(db: D1Database, account: string): Promise<void> {
-  await db.prepare('INSERT OR IGNORE INTO accounts (id) VALUES (?)').bind(account).run();
+  await db.prepare('INSERT OR IGNORE INTO accounts (id, version) VALUES (?, ?)').bind(account, Date.now()).run();
 }
 
 export async function statsOf(db: D1Database, game: GameName, account: string): Promise<Stats> {

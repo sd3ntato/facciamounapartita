@@ -35,7 +35,7 @@ function side(name: string | null, { one, other, winner, done }: Tie): HTMLEleme
 
 function judging(tie: Tie, yours: boolean): HTMLElement[] {
   const { one, other, done } = tie;
-  if (!yours || (me()?.profile?.name !== undefined && [one, other].includes(me()?.profile?.name ?? null)) || done || one === null || other === null) return [];
+  if (!yours || done || one === null || other === null) return [];
   const pass = (winner: string, loser: string): HTMLElement => quiet(certain(`passa ${winner}`, 'fai passare', change('award', { winner: slugOf(winner), loser: slugOf(loser) })));
   return [pass(one, other), pass(other, one)];
 }
@@ -56,13 +56,14 @@ function tieRow(tie: Tie, game: GameName, arbiter: boolean, playing: boolean): H
   return row;
 }
 
-function bracket({ ties, game, arbiter, state }: Cup): HTMLElement[] {
+function bracket(cup: Cup): HTMLElement[] {
+  const { ties, game, arbiter, state } = cup;
   if (ties.length === 0) return [];
   const last = lastRound(ties);
   const rounds = [...new Set(ties.map(({ round }) => round))].sort((one, other) => other - one);
   return rounds.flatMap(round => {
     const list = make('ul', 'ties', '');
-    list.append(...ties.filter(tie => tie.round === round).map(tie => tieRow(tie, game, arbiter, state === 'playing')));
+    list.append(...ties.filter(tie => tie.round === round).map(tie => tieRow(tie, game, arbiter && !plays(cup), state === 'playing')));
     return [make('h2', '', ROUNDS[last - round] ?? `turno ${String(round)}`), list];
   });
 }
@@ -142,7 +143,7 @@ function paint(cup: Cup): void {
   show('entrants', cup.ties.length === 0);
   element('people', HTMLElement).replaceChildren(...cup.people.map(person => {
     const row = make('li', '', '');
-    row.append(personLink(person));
+    row.append(personLink(person), ...cup.arbiter && cup.state === 'open' && person.name !== me()?.profile?.name ? [quiet(certain('togli', 'togli un iscritto', change('expel', { slug: slugOf(person.name) })))] : []);
     return row;
   }));
   element('many', HTMLHeadingElement).textContent = `iscritti: ${String(cup.people.length)}`;

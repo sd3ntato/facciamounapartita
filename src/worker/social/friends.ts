@@ -5,8 +5,10 @@ import type { GameName } from '../../game/rules.ts';
 import type { Bond } from '../../social.ts';
 import { key } from '../seating.ts';
 import { type Ask, type Member, member, memberCalled } from './asking.ts';
+import { rationed } from './locks.ts';
 import { notice } from './notices.ts';
 
+const ASKED_A_DAY = 2;
 const MOST_ASKED = 200;
 const MOST_WAITING = 500;
 const FRIENDLY = "kind IN ('asked', 'accepted', 'invited', 'declined')";
@@ -50,6 +52,7 @@ export async function befriend(ask: Ask): Promise<null> {
   refuse(asked !== null && asked >= MOST_ASKED, 'hai già troppi amici');
   const waiting = await db.prepare('SELECT COUNT(*) AS waiting FROM friendships WHERE asked = ?').bind(other).first<number>('waiting');
   refuse(waiting !== null && waiting >= MOST_WAITING, 'questo giocatore ha già troppe richieste');
+  await rationed(ask, `friend ${own} ${other}`, ASKED_A_DAY, 'per oggi basta richieste a questo giocatore');
   const { meta: added } = await db.prepare('INSERT OR IGNORE INTO friendships (asker, asked, accepted, at) VALUES (?, ?, 0, ?)').bind(own, other, now).run();
   if (added.changes > 0) await notice(db, now, { account: other, kind: 'asked', who: own, post: null, cup: null, game: null }).run();
   return null;

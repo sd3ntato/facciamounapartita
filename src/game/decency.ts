@@ -7,8 +7,12 @@ const DIGITS = new Map([['0', 'o'], ['1', 'i'], ['3', 'e'], ['4', 'a'], ['5', 's
 const SPLIT = ['porcodio', 'porcamadon'];
 const SYLLABLE = 2;
 
+export function lettered(text: string): string {
+  return text.replace(/\d/gu, digit => DIGITS.get(digit) ?? digit);
+}
+
 function plain(name: string): string {
-  return name.normalize('NFKD').toLowerCase().replace(/\p{M}/gu, '').replace(/\d/gu, digit => DIGITS.get(digit) ?? digit);
+  return lettered(name.normalize('NFKD').toLowerCase().replace(/\p{M}/gu, ''));
 }
 
 function squeezed(text: string): string {
