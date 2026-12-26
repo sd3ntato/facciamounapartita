@@ -15,6 +15,14 @@ CREATE TABLE passwords (
   seal TEXT NOT NULL
 ) STRICT;
 
+CREATE TABLE silenced (
+  mark TEXT PRIMARY KEY
+) STRICT;
+
+CREATE TABLE barred (
+  slug TEXT PRIMARY KEY
+) STRICT;
+
 CREATE TABLE friendships (
   asker TEXT NOT NULL REFERENCES profiles (account) ON DELETE CASCADE,
   asked TEXT NOT NULL REFERENCES profiles (account) ON DELETE CASCADE,
@@ -75,7 +83,8 @@ CREATE TABLE cups (
   starts INTEGER NOT NULL,
   state TEXT NOT NULL CHECK (state IN ('open', 'playing', 'over', 'void')),
   champion TEXT REFERENCES profiles (account) ON DELETE SET NULL,
-  warned INTEGER NOT NULL
+  warned INTEGER NOT NULL,
+  checked INTEGER NOT NULL
 ) STRICT;
 
 CREATE INDEX cups_by_start ON cups (state, starts);
@@ -166,6 +175,7 @@ CREATE TABLE notices (
 ) STRICT;
 
 CREATE INDEX notices_by_account ON notices (account, read);
+CREATE INDEX notices_by_age ON notices (at);
 CREATE INDEX notices_by_who ON notices (who);
 CREATE INDEX notices_by_post ON notices (post);
 CREATE INDEX notices_by_cup ON notices (cup);

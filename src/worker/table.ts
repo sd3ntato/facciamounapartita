@@ -10,7 +10,7 @@ import { emptyRoom, load } from './keeping.ts';
 import type { Kind } from './kind.ts';
 import { callerOf } from './requests.ts';
 import { Sockets } from './sockets.ts';
-import { gather, woken } from './waking.ts';
+import { conclude, gather, woken } from './waking.ts';
 import { addressOf } from './wire.ts';
 
 export abstract class GameTable<G, P, T> extends DurableObject<Env> {
@@ -29,6 +29,10 @@ export abstract class GameTable<G, P, T> extends DurableObject<Env> {
 
   holding(): Promise<Holding> {
     return this.inTurn(() => holding(this.board));
+  }
+
+  conclude(): Promise<void> {
+    return this.inTurn(() => conclude(this.board));
   }
 
   override fetch(request: Request): Response {

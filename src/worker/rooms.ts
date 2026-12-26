@@ -7,6 +7,7 @@ import type { Holding } from './holding.ts';
 
 interface Gathering extends Fetcher {
   readonly holding: () => Promise<Holding>;
+  readonly conclude: () => Promise<void>;
   readonly gather: (guests: readonly Guest[], size: Size, cup: RoomCup | null) => Promise<string[]>;
 }
 

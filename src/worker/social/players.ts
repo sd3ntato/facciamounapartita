@@ -34,7 +34,8 @@ export async function player(ask: Ask): Promise<Player> {
     const rated = ratings.results.find(({ game }) => game === career.game);
     return { ...career, rating: rated?.rating ?? null, place: rated?.place ?? null };
   });
-  return { name: found.name, avatar: found.avatar, bond, cups, duels, arbiter: (await memberOf(ask))?.role === 'moderator', standings };
+  const arbiter = (await memberOf(ask))?.role === 'moderator';
+  return { name: found.name, avatar: found.avatar, bond, cups, duels, arbiter, muted: arbiter && found.role === 'muted', standings };
 }
 
 export async function ranking({ db, account, body }: Ask): Promise<Rated[]> {

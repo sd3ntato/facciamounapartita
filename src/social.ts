@@ -105,6 +105,7 @@ export interface Player extends Person {
   readonly bond: Bond;
   readonly cups: number;
   readonly duels: Duels;
+  readonly muted: boolean;
   readonly arbiter: boolean;
   readonly standings: readonly Standing[];
 }
@@ -177,6 +178,7 @@ export interface Tie {
   readonly winner: string | null;
   readonly done: boolean;
   readonly at: number;
+  readonly code: string | null;
 }
 
 export interface Cup extends CupLine {

@@ -25,7 +25,7 @@ async function pairIn(ask: Ask): Promise<Pair> {
 function forgotten(db: D1Database, { own, other }: Pair): D1PreparedStatement[] {
   return [
     db.prepare(`DELETE FROM friendships WHERE ${FRIENDSHIP}`).bind(own.account, other.account),
-    db.prepare("DELETE FROM notices WHERE kind = 'asked' AND ((account = ?1 AND who = ?2) OR (account = ?2 AND who = ?1))").bind(own.account, other.account),
+    db.prepare("DELETE FROM notices WHERE ((account = ?1 AND who = ?2) OR (account = ?2 AND who = ?1))").bind(own.account, other.account),
     db.prepare('DELETE FROM invites WHERE (host = ?1 AND guest = ?2) OR (host = ?2 AND guest = ?1)').bind(own.account, other.account),
   ];
 }
@@ -40,7 +40,7 @@ export async function befriend(ask: Ask): Promise<null> {
   }
   const blocked = await db.prepare('SELECT 1 FROM blocks WHERE (blocker = ?1 AND blocked = ?2) OR (blocker = ?2 AND blocked = ?1)').bind(own, other).first();
   refuse(blocked !== null, 'questo giocatore non si può aggiungere');
-  const { meta } = await db.prepare('UPDATE friendships SET accepted = 1 WHERE asker = ? AND asked = ?').bind(other, own).run();
+  const { meta } = await db.prepare('UPDATE friendships SET accepted = 1 WHERE asker = ? AND asked = ? AND accepted = 0').bind(other, own).run();
   if (meta.changes > 0) {
     await notice(db, now, { account: other, kind: 'accepted', who: own, post: null, cup: null, game: null }).run();
     return null;

@@ -10,13 +10,13 @@ import { answered, befriend, block, invite } from './friends.ts';
 import { me } from './me.ts';
 import { notices } from './notices.ts';
 import { player, ranking } from './players.ts';
-import { deleteAccount, rename, saveProfile } from './profiles.ts';
+import { deleteAccount, mute, rename, saveProfile } from './profiles.ts';
 import { absolve, like, post, remove, report, wall } from './wall.ts';
 
 type Action = (ask: Ask) => Promise<unknown>;
 
 const READS: Readonly<Record<string, Action>> = { me, salt, notices, player, ranking, wall, cups, cup };
-const WRITES: Readonly<Record<string, Action>> = { profile: saveProfile, delete: deleteAccount, friend: befriend, block, invite, answered, like, report, absolve, remove, complain, rename, retire, enter, cancel, award, claim };
+const WRITES: Readonly<Record<string, Action>> = { profile: saveProfile, delete: deleteAccount, friend: befriend, block, invite, answered, like, report, absolve, remove, complain, mute, rename, retire, enter, cancel, award, claim };
 const TOLD: Readonly<Record<string, Action>> = { post, 'new-cup': createCup, register, 'enter-with': enterWith, password: changePassword };
 
 export interface Social {

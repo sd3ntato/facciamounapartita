@@ -41,6 +41,7 @@ export async function refreshMe(): Promise<void> {
     if (asked === latest) learn(found);
   } catch (error) {
     if (!(error instanceof Rejection) || error.status !== ACCESS_NEEDED) throw error;
-    learn(null);
+    known = null;
+    for (const watcher of watchers) watcher(null);
   }
 }

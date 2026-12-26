@@ -26,13 +26,14 @@ export interface Daily {
 export interface RoomCup {
   readonly id: string;
   readonly title: string;
+  readonly closed: boolean;
 }
 
 export interface Room<Game> {
   size: Size;
   quick: boolean;
   daily: Daily | null;
-  readonly cup: RoomCup | null;
+  cup: RoomCup | null;
   past: number;
   seats: Seat[];
   game: Game | null;

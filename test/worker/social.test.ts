@@ -9,7 +9,7 @@ import { complain } from '../../src/worker/social/complaints.ts';
 import { me } from '../../src/worker/social/me.ts';
 import { notices } from '../../src/worker/social/notices.ts';
 import { player, ranking } from '../../src/worker/social/players.ts';
-import { deleteAccount, rename, saveProfile } from '../../src/worker/social/profiles.ts';
+import { deleteAccount, mute, rename, saveProfile } from '../../src/worker/social/profiles.ts';
 import { absolve, like, post, remove, report, wall } from '../../src/worker/social/wall.ts';
 import { NOON, people, type World, world } from './support.ts';
 
@@ -232,7 +232,7 @@ test('friendships and invites leave a notice for whoever they concern', async ()
     await answered(as('Bea', { slug: 'anna', coming: false }));
     assert.deepEqual(await told('Anna'), ['declined', 'accepted']);
     await block(as('Bea', { slug: 'anna', wanted: true }));
-    assert.ok(!(await told('Bea')).includes('asked'));
+    assert.deepEqual([await told('Anna'), await told('Bea')], [[], []]);
   });
 });
 
@@ -245,5 +245,57 @@ test('a moderator can take a name away, and a deleted account leaves no report b
     assert.match((await player(ask(null, NOON, { slug }))).name, /^Giocatore \d{4}$/u);
     await deleteAccount(ask('google-Anna', NOON, {}));
     assert.equal(await db.prepare('SELECT COUNT(*) AS left FROM complaints').first('left'), 0);
+  });
+});
+
+test('many requests at once start one bracket, and call each player once', async () => {
+  await during(['Anna', 'Bea', 'Ciro', 'Dina'], async ({ ask }) => {
+    const starts = NOON + HOUR;
+    const id = await createCup(ask('google-Anna', NOON, { title: 'Coppa', game: 'scopa', starts, playing: true }));
+    for (const name of ['Bea', 'Ciro', 'Dina']) await enter(ask(`google-${name}`, NOON, { cup: id, wanted: true }));
+    for (const name of ['Anna', 'Bea', 'Ciro', 'Dina']) await me(ask(`google-${name}`, starts, {}));
+    const late = starts + CHECK_IN;
+    const [begun] = await Promise.all(Array.from({ length: 6 }, () => cup(ask(null, late, { cup: id }))));
+    const ties = (await cup(ask(null, late, { cup: id }))).ties;
+    assert.deepEqual([begun?.id, ties.length], [id, 2]);
+    for (const { one, other } of ties) for (const [name, against] of [[one, other], [other, one]]) {
+      const called = (await notices(ask(`google-${name ?? ''}`, late, {}))).filter(({ kind }) => kind === 'turn');
+      assert.deepEqual(called.map(({ who }) => who?.name), [against]);
+    }
+  });
+});
+
+test('who does not play for ten minutes lets the opponent through, and the table is told', async () => {
+  await during(['Anna', 'Bea'], async here => {
+    const { ask, gathered, concluded } = here;
+    const starts = NOON + HOUR;
+    const id = await createCup(ask('google-Anna', NOON, { title: 'Coppa', game: 'scopa', starts, playing: true }));
+    await enter(ask('google-Bea', NOON, { cup: id, wanted: true }));
+    for (const name of ['Anna', 'Bea']) await me(ask(`google-${name}`, starts, {}));
+    const late = starts + CHECK_IN;
+    await cup(ask(null, late, { cup: id }));
+    const [still = '', waiting] = gathered[0] ?? [];
+    here.await(still, late + WALKOVER);
+    assert.equal((await cup(ask(null, late + WALKOVER, { cup: id }))).state, 'playing');
+    const ended = await cup(ask(null, late + 2 * WALKOVER, { cup: id }));
+    assert.deepEqual([ended.champion, concluded.length], [waiting, 1]);
+  });
+});
+
+test('who was silenced stays silent after deleting the account, and a name taken away does not come back', async () => {
+  await during(['Anna', 'Bea', 'Ciro'], async ({ ask, db }) => {
+    const as = (name: string, body: Readonly<Record<string, unknown>>) => ask(`google-${name}`, NOON, body);
+    await db.prepare("UPDATE profiles SET role = 'moderator' WHERE slug = 'ciro'").run();
+    await assert.rejects(mute(as('Bea', { slug: 'anna', wanted: true })), Refused);
+    await mute(as('Ciro', { slug: 'anna', wanted: true }));
+    await deleteAccount(as('Anna', {}));
+    await db.prepare("INSERT INTO accounts (id) VALUES ('google-Anna')").run();
+    await saveProfile(as('Anna', { name: 'Anna', avatar: AVATARS[0] }));
+    const role = () => db.prepare("SELECT role FROM profiles WHERE account = 'google-Anna'").first('role');
+    assert.equal(await role(), 'muted');
+    await mute(as('Ciro', { slug: 'anna', wanted: false }));
+    assert.equal(await role(), 'player');
+    await rename(as('Ciro', { slug: 'bea' }));
+    for (const name of ['Bea', 'Admin 1', 'Staff-1']) await assert.rejects(saveProfile(as('Bea', { name, avatar: AVATARS[0] })), says('serve un altro nome'));
   });
 });

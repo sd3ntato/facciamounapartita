@@ -25,9 +25,10 @@ export function decent(name: string): boolean {
 }
 
 export function civil(text: string): boolean {
-  const words = plain(text).split(/[^\p{L}]+/u).map(squeezed);
+  const words = plain(text).split(/[^\p{L}]+/u).filter(word => word !== '').map(squeezed);
   const pairs = words.slice(1).map((word, index) => `${words[index] ?? ''}${word}`);
-  return !words.some(word => (WHOLE.has(word) && !MILD.has(word)) || HIDDEN.some(part => word.includes(part))) && !pairs.some(pair => WHOLE.has(pair) || HIDDEN.includes(pair));
+  const rude = (word: string): boolean => WHOLE.has(word) && !MILD.has(word);
+  return !words.some(word => rude(word) || HIDDEN.some(part => word.includes(part))) && !pairs.some(pair => rude(pair) || HIDDEN.includes(pair));
 }
 
 export function insistDecency(name: string): void {

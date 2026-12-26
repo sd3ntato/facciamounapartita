@@ -5,7 +5,6 @@ import { element, make, show } from '../dom.ts';
 import { tableCode } from '../link.ts';
 import { page } from '../page.ts';
 import { store } from '../store.ts';
-
 import { reason, write } from './asking.ts';
 import { publish } from './drafts.ts';
 import { me } from './me.ts';
@@ -77,6 +76,10 @@ export function renderCompany(): void {
   if (view === null) return;
   const { cup } = view;
   show('in-cup', cup !== null);
+  if (cup?.closed === true) {
+    location.replace(`/torneo/${cup.id}`);
+    return;
+  }
   if (cup !== null) {
     const link = element('in-cup', HTMLAnchorElement);
     link.textContent = cup.title;

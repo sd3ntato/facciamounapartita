@@ -152,6 +152,10 @@ element('older', HTMLButtonElement).addEventListener('click', () => { attempt(el
 onSubmit('writing', async () => {
   await write('post', { text: field.value, parent: null, game: draft?.game ?? null, cup: draft?.cup ?? null, code: draft?.code ?? null }, nothing);
   draft = null;
+  if ('thread' in thread()) {
+    location.assign('/bacheca');
+    return;
+  }
   field.value = '';
   await load();
 });

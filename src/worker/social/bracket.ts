@@ -5,7 +5,7 @@ import type { GameName } from '../../game/rules.ts';
 import type { CupState } from '../../social.ts';
 import type { Env } from '../env.ts';
 import { roomsOf } from '../rooms.ts';
-import { cupNotice, notice } from './notices.ts';
+import { cupNotice, turnNotice } from './notices.ts';
 
 export interface Desk {
   readonly env: Env;
@@ -32,19 +32,19 @@ async function tableFor({ env, db }: Desk, cup: Cup, one: string, other: string)
   const { results } = await db.prepare('SELECT account, name FROM profiles WHERE account IN (?, ?)').bind(one, other).all<Named>();
   const guests = [one, other].map(account => present(results.find(found => found.account === account), 'giocatore non trovato'));
   const code = token();
-  await roomsOf(env, cup.game).table(code).gather(guests, 2, { id: cup.id, title: cup.title });
+  await roomsOf(env, cup.game).table(code).gather(guests, 2, { id: cup.id, title: cup.title, closed: false });
   return code;
 }
 
 export async function pairUp(desk: Desk, cup: Cup, pairings: readonly Pairing<string>[], from: CupState): Promise<void> {
   const { db, now } = desk;
-  const written = await Promise.all(pairings.map(async ({ round, slot, one, other }) => {
+  const written = await Promise.all(pairings.map(async ({ round, slot, one, other }): Promise<D1PreparedStatement[]> => {
     const code = one === null || other === null ? null : await tableFor(desk, cup, one, other);
-    return db.prepare(`INSERT OR IGNORE INTO ties (cup, round, slot, one, other, winner, done, code, at) SELECT id, ?, ?, ?, ?, ?, ?, ?, ? FROM cups WHERE id = ? AND state = ?`).bind(round, slot, one, other, code === null ? one ?? other : null, code === null ? 1 : 0, code, now, cup.id, from);
+    const tie = db.prepare(`INSERT OR IGNORE INTO ties (cup, round, slot, one, other, winner, done, code, at) SELECT id, ?, ?, ?, ?, ?, ?, ?, ? FROM cups WHERE id = ? AND state = ?`).bind(round, slot, one, other, code === null ? one ?? other : null, code === null ? 1 : 0, code, now, cup.id, from);
+    if (one === null || other === null || code === null) return [tie];
+    return [tie, turnNotice(db, now, cup, code, one, other), turnNotice(db, now, cup, code, other, one)];
   }));
-  const called = pairings.flatMap(({ one, other }) => (one === null || other === null ? [] : [{ account: one, who: other }, { account: other, who: one }]));
-  const told = called.map(({ account, who }) => notice(db, now, { account, kind: 'turn', who, post: null, cup: cup.id, game: cup.game }));
-  await db.batch([...written, ...told, db.prepare("UPDATE cups SET state = 'playing' WHERE id = ? AND state = ?").bind(cup.id, from)]);
+  await db.batch([...written.flat(), db.prepare("UPDATE cups SET state = 'playing' WHERE id = ? AND state = ?").bind(cup.id, from)]);
 }
 
 export async function advance(desk: Desk, cup: Cup): Promise<void> {
@@ -72,5 +72,20 @@ export async function decide(desk: Desk, cup: string, winner: string, loser: str
   const found = await db.prepare('SELECT id, title, game FROM cups WHERE id = ?').bind(cup).first<Cup>();
   if (found === null) throw new Error(`the cup ${cup} is gone`);
   await advance(desk, found);
+  return true;
+}
+
+export async function concludeAt({ env }: Desk, game: GameName, code: string): Promise<void> {
+  try {
+    await roomsOf(env, game).table(code).conclude();
+  } catch (error) {
+    console.error(error);
+  }
+}
+
+export async function concede(desk: Desk, cup: string, winner: string, loser: string): Promise<boolean> {
+  const table = await desk.db.prepare('SELECT t.code, c.game FROM ties t JOIN cups c ON c.id = t.cup WHERE t.cup = ?3 AND t.done = 0 AND ((t.one = ?1 AND t.other = ?2) OR (t.one = ?2 AND t.other = ?1))').bind(winner, loser, cup).first<{ readonly code: string; readonly game: GameName }>();
+  if (table === null || !await decide(desk, cup, winner, loser)) return false;
+  await concludeAt(desk, table.game, table.code);
   return true;
 }

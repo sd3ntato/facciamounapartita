@@ -14,6 +14,7 @@ export const NOON = Date.UTC(2027, 0, 10, 12);
 export interface World {
   readonly db: D1Database;
   readonly gathered: readonly string[][];
+  readonly concluded: readonly string[];
   readonly await: (name: string | null, since: number) => void;
   readonly ask: (account: string | null, now: number, body: Readonly<Record<string, unknown>>) => Ask;
   readonly close: () => Promise<void>;
@@ -30,13 +31,14 @@ export async function world(): Promise<World> {
   const { env: { DB: db }, dispose } = await getPlatformProxy<Pick<Env, 'DB'>>({ configPath: CONFIG, persist: false });
   await migrated(db);
   const gathered: string[][] = [];
+  const concluded: string[] = [];
   let held: Holding = { account: null, since: 0 };
-  const tables = { getByName: () => ({ holding: () => Promise.resolve(held), gather: (guests: readonly { readonly name: string }[]) => {
+  const tables = { getByName: (code: string) => ({ holding: () => Promise.resolve(held), conclude: () => { concluded.push(code); return Promise.resolve(); }, gather: (guests: readonly { readonly name: string }[]) => {
     gathered.push(guests.map(({ name }) => name));
     return Promise.resolve([]);
   } }) };
   const env = { DB: db, SESSION_SECRET: 'a secret long enough for the tests', LIMITER: { limit: () => Promise.resolve({ success: true }) }, SCOPA_TABLES: tables, BRISCOLA_TABLES: tables } as unknown as Env;
-  return { db, gathered, await: (name, since) => { held = { account: name === null ? null : `google-${name}`, since }; }, ask: (account, now, body) => ({ env, db, now, account, body }), close: dispose };
+  return { db, gathered, concluded, await: (name, since) => { held = { account: name === null ? null : `google-${name}`, since }; }, ask: (account, now, body) => ({ env, db, now, account, body }), close: dispose };
 }
 
 export async function people({ db, ask }: World, names: readonly string[]): Promise<void> {

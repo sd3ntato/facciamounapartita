@@ -8,7 +8,7 @@ import { SCOPA } from '../src/scopa/rules.ts';
 const GUESTS = [{ name: 'Anna', account: 'google-anna' }, { name: 'Bea', account: 'google-bea' }];
 
 function tied() {
-  return gathered(SCOPA, GUESTS, 2, { id: 'abcd1234', title: 'Coppa' });
+  return gathered(SCOPA, GUESTS, 2, { id: 'abcd1234', title: 'Coppa', closed: false });
 }
 
 test('the seats of a tournament table stay with who was called', () => {

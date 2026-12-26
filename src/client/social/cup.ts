@@ -1,5 +1,6 @@
 import { lastRound } from '../../game/bracket.ts';
 import { TITLES } from '../../game/kin.ts';
+import type { GameName } from '../../game/rules.ts';
 import { CHECK_IN, type Cup, POLLING, slugOf, type Tie, WALKOVER } from '../../social.ts';
 import { element, make, show } from '../dom.ts';
 import { handed, shares } from '../sending.ts';
@@ -38,28 +39,29 @@ function judging(tie: Tie, yours: boolean): HTMLElement[] {
   return [pass(one, other), pass(other, one)];
 }
 
-function claiming({ one, other, done, at }: Tie): HTMLElement[] {
+function claiming({ one, other, done, at, code }: Tie, game: GameName): HTMLElement[] {
   const own = me()?.profile?.name ?? null;
-  if (done || own === null || ![one, other].includes(own)) return [];
-  const match = me()?.matches.find(({ cup }) => cup === id);
-  const play = match === undefined ? [] : [linked('gioca', `/${match.game}#${match.code}`)];
+  if (done || code === null) return [];
+  const table = `/${game}#${code}`;
+  if (own === null || ![one, other].includes(own)) return [linked('guarda', table)];
+  const play = [linked('gioca', table)];
   const retire = quiet(certain('mi ritiro', 'mi ritiro', change('retire', {})));
   return Date.now() < at + WALKOVER ? [...play, retire, make('span', 'grey small', `se non arriva, dalle ${hourOf(at + WALKOVER)} puoi passare tu`)] : [...play, retire, quiet(button('non gioca: passo io', 'passo io', change('claim', {})))];
 }
 
-function tieRow(tie: Tie, yours: boolean): HTMLLIElement {
+function tieRow(tie: Tie, game: GameName, yours: boolean): HTMLLIElement {
   const row = make('li', '', '');
-  row.append(side(tie.one, tie), ' – ', side(tie.other, tie), ...claiming(tie), ...judging(tie, yours));
+  row.append(side(tie.one, tie), ' – ', side(tie.other, tie), ...claiming(tie, game), ...judging(tie, yours));
   return row;
 }
 
-function bracket({ ties, arbiter, state }: Cup): HTMLElement[] {
+function bracket({ ties, game, arbiter, state }: Cup): HTMLElement[] {
   if (ties.length === 0) return [];
   const last = lastRound(ties);
   const rounds = [...new Set(ties.map(({ round }) => round))].sort((one, other) => other - one);
   return rounds.flatMap(round => {
     const list = make('ul', 'ties', '');
-    list.append(...ties.filter(tie => tie.round === round).map(tie => tieRow(tie, arbiter && state === 'playing')));
+    list.append(...ties.filter(tie => tie.round === round).map(tie => tieRow(tie, game, arbiter && state === 'playing')));
     return [make('h2', '', ROUNDS[last - round] ?? `turno ${String(round)}`), list];
   });
 }
@@ -67,7 +69,7 @@ function bracket({ ties, arbiter, state }: Cup): HTMLElement[] {
 function status({ state, starts, champion }: Cup): string {
   switch (state) {
     case 'open': return `Collegati al sito tra le ${hourOf(starts - CHECK_IN)} e le ${hourOf(starts + CHECK_IN)}: il tabellone si fa con chi c’è. Quando tocca a te compare un avviso su qualsiasi pagina.`;
-    case 'playing': return 'Si sta giocando. Se dopo dieci minuti l’avversario non gioca, da qui passi tu.';
+    case 'playing': return 'Si sta giocando. Chi non gioca per dieci minuti lascia passare l’avversario.';
     case 'over': return champion === null ? 'Finito.' : `Ha vinto ${champion}.`;
     case 'void': return 'Questo torneo non si è fatto.';
   }

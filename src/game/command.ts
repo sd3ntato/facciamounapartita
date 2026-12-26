@@ -58,6 +58,7 @@ function next<G, P, T>(rules: Rules<G, P, T>, room: Room<G>, seat: number, held:
 export function apply<G, P, T>(rules: Rules<G, P, T>, draft: Room<G>, seat: number | null, move: Move<P>, held: Held): void {
   const mover = present(seat, 'prima siediti al tavolo');
   refuse(draft.cup !== null && move.type !== 'play' && move.type !== 'next', 'in un torneo il tavolo non si cambia');
+  refuse(draft.cup?.closed === true, 'la partita è già decisa');
   switch (move.type) {
     case 'bot': addBot(draft); return;
     case 'leave': unseat(draft, mover); return;

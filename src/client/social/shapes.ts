@@ -67,9 +67,9 @@ function standing(value: unknown): Standing {
 
 
 export function playerOf(value: unknown): Player {
-  const { bond, cups, duels, arbiter, standings } = record(value);
+  const { bond, cups, duels, arbiter, muted, standings } = record(value);
   const { won, lost } = record(duels);
-  return { ...person(value), bond: oneOf(bond, BONDS), cups: count(cups), duels: { won: count(won), lost: count(lost) }, arbiter: flag(arbiter), standings: listOf(standing)(standings) };
+  return { ...person(value), bond: oneOf(bond, BONDS), cups: count(cups), duels: { won: count(won), lost: count(lost) }, arbiter: flag(arbiter), muted: flag(muted), standings: listOf(standing)(standings) };
 }
 
 export function rankingOf(value: unknown): Rated[] {
@@ -99,8 +99,8 @@ export function cupsOf(value: unknown): CupLine[] {
 }
 
 function tie(value: unknown): Tie {
-  const { round, slot, one, other, winner, done, at } = record(value);
-  return { round: count(round), slot: count(slot), one: maybe(one, words), other: maybe(other, words), winner: maybe(winner, words), done: flag(done), at: count(at) };
+  const { round, slot, one, other, winner, done, at, code } = record(value);
+  return { round: count(round), slot: count(slot), one: maybe(one, words), other: maybe(other, words), winner: maybe(winner, words), done: flag(done), at: count(at), code: maybe(code, words) };
 }
 
 export function cupOf(value: unknown): Cup {

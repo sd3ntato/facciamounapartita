@@ -1,10 +1,7 @@
-import { GAMES, TITLES } from '../../game/kin.ts';
-import { token } from '../../game/random.ts';
 import { type Friend, type Me, type Person, type Presence, PRESENCES, slugOf } from '../../social.ts';
 import { element, make, show } from '../dom.ts';
-import { savePlan } from '../plan.ts';
-import { tell } from '../visits.ts';
 import { write } from './asking.ts';
+import { gameChoices } from './inviting.ts';
 import { me, refreshMe } from './me.ts';
 import { openSocial } from './opening.ts';
 import { button, certain, onSubmit, personLink, quiet, say } from './parts.ts';
@@ -21,18 +18,6 @@ function change(path: 'friend' | 'block', name: string, wanted: boolean): () => 
   };
 }
 
-function games(friend: string, own: string): HTMLElement {
-  const choices = make('p', 'choices', '');
-  choices.append(...GAMES.map(game => button(TITLES[game].toLowerCase(), `invita a ${game}`, async () => {
-    const code = token();
-    await write('invite', { slug: slugOf(friend), game, code }, nothing);
-    savePlan(code, { name: own, size: 2, quick: false, bots: 0 });
-    tell('opened', 'invite 2');
-    location.assign(`/${game}#${code}`);
-  })));
-  return choices;
-}
-
 function line(person: Person, ...acts: readonly HTMLElement[]): HTMLLIElement {
   const row = make('li', '', '');
   row.append(personLink(person), ...acts);
@@ -47,7 +32,7 @@ function friendLine(friend: Friend, own: string): HTMLLIElement {
   });
   invite.ariaExpanded = String(inviting === name);
   const row = line(friend, make('span', presence === 'online' ? 'online small' : 'grey small', SHOWN[presence]), ...presence === 'online' ? [invite] : [], quiet(certain('togli', 'togli un amico', change('friend', name, false))));
-  if (inviting === name) row.append(games(name, own));
+  if (inviting === name) row.append(gameChoices(name, own));
   return row;
 }
 

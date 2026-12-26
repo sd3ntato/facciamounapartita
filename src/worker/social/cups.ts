@@ -4,11 +4,12 @@ import { decent } from '../../game/decency.ts';
 import { invalid, refuse } from '../../game/errors.ts';
 import { GAMES } from '../../game/kin.ts';
 import { shuffled } from '../../game/random.ts';
+import type { GameName } from '../../game/rules.ts';
 import { CHECK_IN, type Cup, CUP_ID, CUP_SOON, type CupLine, type CupState, GONE, hasLink, LONGEST_TITLE, type Person, SHORTEST_TITLE, tidied, type Tie, WALKOVER } from '../../social.ts';
 import { Refused } from '../requests.ts';
 import { roomsOf } from '../rooms.ts';
 import { type Ask, type Member, member, memberCalled, memberOf } from './asking.ts';
-import { advance, type Cup as Bracketed, decide, type Desk, pairUp } from './bracket.ts';
+import { advance, type Cup as Bracketed, concede, concludeAt, type Desk, pairUp } from './bracket.ts';
 import { cupNotice } from './notices.ts';
 
 const MINUTE = 60_000;
@@ -60,34 +61,41 @@ interface OpenTie {
   readonly one: string;
   readonly other: string;
   readonly code: string;
+  readonly at: number;
 }
 
-async function closeStale(desk: Desk, cup: DueRow): Promise<void> {
-  const { db, env } = desk;
-  const { results } = await db.prepare('SELECT one, other, code FROM ties WHERE cup = ? AND done = 0').bind(cup.id).all<OpenTie>();
-  for (const { one, other, code } of results) {
-    const { account } = await roomsOf(env, cup.game).table(code).holding();
-    if (account === one) await decide(desk, cup.id, other, one);
-    if (account === other) await decide(desk, cup.id, one, other);
+async function passAbsent(desk: Desk, cup: DueRow): Promise<void> {
+  const { db, env, now } = desk;
+  const { meta } = await db.prepare('UPDATE cups SET checked = ?1 WHERE id = ?2 AND checked <= ?1 - ?3').bind(now, cup.id, MINUTE).run();
+  if (meta.changes === 0) return;
+  const { results } = await db.prepare('SELECT one, other, code, at FROM ties WHERE cup = ? AND done = 0 AND at <= ?').bind(cup.id, now - WALKOVER).all<OpenTie>();
+  for (const { one, other, code, at } of results) {
+    const { account, since } = await roomsOf(env, cup.game).table(code).holding();
+    if (since > now - WALKOVER) continue;
+    if (account === one) await concede(desk, cup.id, other, one);
+    else if (account === other) await concede(desk, cup.id, one, other);
+    else if (at <= now - STALE) {
+      await db.prepare('UPDATE ties SET done = 1 WHERE cup = ? AND code = ? AND done = 0').bind(cup.id, code).run();
+      await concludeAt(desk, cup.game, code);
+    }
   }
-  await db.prepare('UPDATE ties SET done = 1 WHERE cup = ? AND done = 0 AND at < ?').bind(cup.id, desk.now - STALE).run();
   await advance(desk, cup);
 }
 
 export async function tidyCups(desk: Desk): Promise<void> {
   const { db, now } = desk;
   try {
-    const [soon, due, stale] = await Promise.all([
+    const [soon, due, waited] = await Promise.all([
       db.prepare(`SELECT id, title, game, starts FROM cups WHERE state = 'open' AND warned = 0 AND starts <= ? LIMIT ${String(AT_ONCE)}`).bind(now + CUP_SOON).all<DueRow>(),
       db.prepare(`SELECT id, title, game, starts FROM cups WHERE state = 'open' AND starts <= ? ORDER BY starts LIMIT ${String(AT_ONCE)}`).bind(now - CHECK_IN).all<DueRow>(),
-      db.prepare(`SELECT id, title, game, starts FROM cups c WHERE state = 'playing' AND starts < ?1 AND NOT EXISTS (SELECT 1 FROM ties WHERE cup = c.id AND at >= ?1) ORDER BY starts LIMIT ${String(AT_ONCE)}`).bind(now - STALE).all<DueRow>(),
+      db.prepare(`SELECT id, title, game, starts FROM cups c WHERE state = 'playing' AND checked <= ?1 AND EXISTS (SELECT 1 FROM ties WHERE cup = c.id AND done = 0 AND at <= ?2) ORDER BY checked LIMIT ${String(AT_ONCE)}`).bind(now - MINUTE, now - WALKOVER).all<DueRow>(),
     ]);
     for (const { id } of soon.results) {
       const { meta } = await db.prepare('UPDATE cups SET warned = 1 WHERE id = ? AND warned = 0').bind(id).run();
       if (meta.changes > 0) await cupNotice(db, now, 'soon', id, null).run();
     }
     for (const cup of due.results) await begin(desk, cup);
-    for (const cup of stale.results) await closeStale(desk, cup);
+    for (const cup of waited.results) await passAbsent(desk, cup);
   } catch (error) {
     console.error(error);
   }
@@ -125,7 +133,7 @@ export async function cup(ask: Ask): Promise<Cup> {
     cupLine(db, id),
     db.prepare('SELECT name, avatar FROM profiles WHERE account = ?').bind(host).first<Person>(),
     db.prepare('SELECT p.account, p.name, p.avatar FROM entrants e JOIN profiles p ON p.account = e.account WHERE e.cup = ? ORDER BY e.at').bind(id).all<EntrantRow>(),
-    db.prepare(`SELECT t.round, t.slot, one.name AS one, other.name AS other, winner.name AS winner, t.done, t.at FROM ties t
+    db.prepare(`SELECT t.round, t.slot, one.name AS one, other.name AS other, winner.name AS winner, t.done, t.at, CASE t.done WHEN 0 THEN t.code END AS code FROM ties t
       LEFT JOIN profiles one ON one.account = t.one LEFT JOIN profiles other ON other.account = t.other LEFT JOIN profiles winner ON winner.account = t.winner
       WHERE t.cup = ? ORDER BY t.round, t.slot`).bind(id).all<TieRow>(),
   ]);
@@ -163,7 +171,7 @@ export async function createCup(ask: Ask): Promise<string> {
   refuse(open !== null && open >= MOST_OPEN, `puoi avere al massimo ${String(MOST_OPEN)} tornei in programma`);
   const id = crypto.randomUUID().slice(0, 8);
   await db.batch([
-    db.prepare("INSERT INTO cups (id, host, title, game, starts, state, champion, warned) VALUES (?, ?, ?, ?, ?, 'open', NULL, 0)").bind(id, account, title, game, starts),
+    db.prepare("INSERT INTO cups (id, host, title, game, starts, state, champion, warned, checked) VALUES (?, ?, ?, ?, ?, 'open', NULL, 0, 0)").bind(id, account, title, game, starts),
     ...playing ? [db.prepare('INSERT INTO entrants (cup, account, at) VALUES (?, ?, ?)').bind(id, account, now)] : [],
   ]);
   return id;
@@ -185,22 +193,25 @@ export async function enter(ask: Ask): Promise<null> {
 
 interface Arbiter {
   readonly id: string;
+  readonly game: GameName;
   readonly account: string;
   readonly role: Member['role'];
 }
 
 async function arbiter(ask: Ask): Promise<Arbiter> {
-  const [{ id, host }, { account, role }] = await Promise.all([cupIn(ask), member(ask)]);
+  const [{ id, host, game }, { account, role }] = await Promise.all([cupIn(ask), member(ask)]);
   if (host !== account && role !== 'moderator') throw new Refused(403, 'solo per chi organizza');
-  return { id, account, role };
+  return { id, game, account, role };
 }
 
 export async function cancel(ask: Ask): Promise<null> {
-  const { id, account, role } = await arbiter(ask);
+  const { id, game, account, role } = await arbiter(ask);
   await callOff(ask, id, 'open');
   const plays = await ask.db.prepare('SELECT 1 FROM ties WHERE cup = ? AND (one = ? OR other = ?)').bind(id, account, account).first();
   refuse(plays !== null && role !== 'moderator', 'il torneo è iniziato e ci giochi anche tu');
+  const { results } = await ask.db.prepare('SELECT code FROM ties WHERE cup = ? AND done = 0').bind(id).all<Pick<OpenTie, 'code'>>();
   await callOff(ask, id, 'playing');
+  await Promise.all(results.map(({ code }) => concludeAt(ask, game, code)));
   return null;
 }
 
@@ -208,7 +219,7 @@ export async function award(ask: Ask): Promise<null> {
   const { id, account, role } = await arbiter(ask);
   const [winner, loser] = await Promise.all([memberCalled(ask.db, ask.body.winner), memberCalled(ask.db, ask.body.loser)]);
   refuse(role !== 'moderator' && [winner.account, loser.account].includes(account), 'la tua partita si decide al tavolo');
-  refuse(!await decide(ask, id, winner.account, loser.account), 'questa partita è già decisa');
+  refuse(!await concede(ask, id, winner.account, loser.account), 'questa partita è già decisa');
   return null;
 }
 
@@ -233,7 +244,7 @@ export async function claim(ask: Ask): Promise<null> {
   const { account, since } = await roomsOf(env, game).table(code).holding();
   refuse(account !== opponent, account === null ? 'al tavolo si aspettano tutti e due' : 'al tavolo tocca a te');
   refuse(now < since + GONE, 'ha giocato da poco: aspetta ancora qualche minuto');
-  refuse(!await decide(ask, id, own, opponent), 'questa partita è già decisa');
+  refuse(!await concede(ask, id, own, opponent), 'questa partita è già decisa');
   return null;
 }
 
@@ -241,11 +252,11 @@ export async function retire(ask: Ask): Promise<null> {
   const { account } = await member(ask);
   const { id } = await cupIn(ask);
   const { opponent } = await ownTie(ask, id, account);
-  await decide(ask, id, opponent, account);
+  await concede(ask, id, opponent, account);
   return null;
 }
 
 export async function withdraw(desk: Desk, account: string): Promise<void> {
   const { results } = await desk.db.prepare('SELECT cup, CASE one WHEN ?1 THEN other ELSE one END AS other FROM ties WHERE done = 0 AND (one = ?1 OR other = ?1)').bind(account).all<{ readonly cup: string; readonly other: string }>();
-  for (const { cup: id, other } of results) await decide(desk, id, other, account);
+  for (const { cup: id, other } of results) await concede(desk, id, other, account);
 }

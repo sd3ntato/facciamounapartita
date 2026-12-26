@@ -23,7 +23,7 @@ function personOf({ name, avatar }: Person): Person {
 
 function presenceOf({ seen, busy }: FriendRow, now: number): Presence {
   if (seen <= now - ONLINE) return 'away';
-  return busy === 1 ? 'playing' : 'online';
+  return busy > now - 2 * FRESH ? 'playing' : 'online';
 }
 
 export async function me(ask: Ask): Promise<Me> {
@@ -32,8 +32,9 @@ export async function me(ask: Ask): Promise<Me> {
   const [profile, lock] = await Promise.all([memberOf(ask), db.prepare('SELECT 1 FROM passwords WHERE account = ?').bind(account).first()]);
   const locked = lock !== null;
   if (profile === null) return { profile: null, friends: [], asking: [], asked: [], blocked: [], invites: [], matches: [], unread: 0, locked };
-  const busy = body.playing === 'yes' ? 1 : 0;
-  if (profile.seen < now - FRESH || profile.busy !== busy) await db.prepare('UPDATE profiles SET seen = ?, busy = ? WHERE account = ?').bind(now, busy, account).run();
+  const playing = body.playing === 'yes';
+  const busy = playing ? now : profile.busy;
+  if (profile.seen < now - FRESH || (playing && profile.busy < now - FRESH)) await db.prepare('UPDATE profiles SET seen = ?, busy = ? WHERE account = ?').bind(now, busy, account).run();
   await tidyCups(ask);
   const [bonds, blocked, invites, matches, unread] = await Promise.all([
     db.prepare(`SELECT p.name, p.avatar, p.seen, p.busy, f.accepted, f.asker = ?1 AS mine FROM friendships f
