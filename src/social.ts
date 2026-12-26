@@ -82,6 +82,7 @@ export interface Me {
   readonly invites: readonly Invite[];
   readonly matches: readonly Match[];
   readonly unread: number;
+  readonly locked: boolean;
 }
 
 export interface Standing {

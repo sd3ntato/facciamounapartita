@@ -24,7 +24,7 @@ function named(game: string): string {
 
 type Pair = readonly [string, keyof Figures];
 
-const PEOPLE: readonly Pair[] = [['visite', 'visits'], ['da telefono', 'phones'], ['da computer', 'computers'], ['da tablet', 'tablets'], ['nuovi', 'fresh'], ['tornati da un altro giorno', 'back'], ['accessi con Google', 'signed'], ['dai tornei a un gioco', 'trained'], ['condivisioni', 'shared']];
+const PEOPLE: readonly Pair[] = [['visite', 'visits'], ['da telefono', 'phones'], ['da computer', 'computers'], ['da tablet', 'tablets'], ['nuovi', 'fresh'], ['tornati da un altro giorno', 'back'], ['accessi', 'signed'], ['dai tornei a un gioco', 'trained'], ['condivisioni', 'shared']];
 const PLAYED: readonly Pair[] = [['partite iniziate', 'started'], ['mani finite', 'hands'], ['partite finite', 'over'], ['tempo di gioco', 'played'], ['cercano un avversario', 'searched'], ['lo trovano', 'found'], ['errori', 'errors']];
 
 function length(seconds: number): string {
@@ -94,7 +94,7 @@ function pick(game: Game | null, chosen: Game | null): string {
 export function renderFigures(shown: Summary, { accounts, profiles }: Pick<Rows, 'accounts' | 'profiles'>, game: Game | null): string {
   return `<section id="figures"><p class="picks">${[null, ...GAMES].map(one => pick(one, game)).join('')}</p>
 <div class="columns kpi">${compared('persone', PEOPLE, shown)}${compared('partite', PLAYED, shown)}</div>
-<p class="quiet">${shown.since === null ? '' : `totale dal ${shown.since}, `}account Google in tutto: ${String(accounts)}, con un profilo: ${String(profiles)}</p></section>`;
+<p class="quiet">${shown.since === null ? '' : `totale dal ${shown.since}, `}account in tutto: ${String(accounts)}, con un profilo: ${String(profiles)}</p></section>`;
 }
 
 export function renderPlayed(games: readonly GameTotals[]): string {

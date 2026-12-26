@@ -7,6 +7,7 @@ import { savedDraft } from './drafts.ts';
 import { refreshMe } from './me.ts';
 import { openSocial } from './opening.ts';
 import { certain, onSubmit, playerPath, portrait, quiet, say } from './parts.ts';
+import { renew } from './password.ts';
 import { nothing, profileOf } from './shapes.ts';
 
 let filled = '';
@@ -47,7 +48,16 @@ element('goodbye', HTMLElement).append(quiet(certain('elimina l’account e tutt
   location.assign('/');
 })));
 
+onSubmit('renewing', async () => {
+  const [current, renewed] = [element('current', HTMLInputElement), element('renewed', HTMLInputElement)];
+  await renew(filled, current.value, renewed.value);
+  current.value = '';
+  renewed.value = '';
+  say('password cambiata');
+});
+
 openSocial(known => {
+  element('renewing', HTMLFormElement).hidden = known?.locked !== true;
   element('profile', HTMLFormElement).hidden = known === null;
   element('goodbye', HTMLElement).hidden = known === null;
   const profile = known?.profile ?? null;

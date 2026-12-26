@@ -60,7 +60,7 @@ export function told({ kind, detail }: Pick<EventRow, 'kind' | 'detail'>): strin
     case 'swap': return SWAPS.get(detail) ?? null;
     case 'found': return 'trova un avversario!';
     case 'installed': return 'installa il sito';
-    case 'signed': return 'accede con Google';
+    case 'signed': return 'accede';
     case 'error': return `errore: ${detail}`;
     case 'click': return CLICKS.get(detail) ?? null;
     case 'moved':

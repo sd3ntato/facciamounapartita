@@ -13,9 +13,11 @@ interface SocialPage {
 
 const TEMPLATE = new URL('page.html', import.meta.url);
 
+const NAMELESS = '<p id="nameless" hidden><a href="/profilo">Scegli il tuo nome</a>: è l’ultimo passo.</p>';
+
 function strangers(why: string): string {
-  return `<p id="stranger" class="grey" hidden>${why} accedi con Google, in alto a destra. Per giocare non serve.</p>
-<p id="nameless" hidden><a href="/profilo">Scegli il tuo nome</a>: è l’ultimo passo.</p>`;
+  return `<p id="stranger" class="grey" hidden>${why} <a href="/accedi">accedi</a>. Per giocare non serve.</p>
+${NAMELESS}`;
 }
 
 export const SOCIAL_PAGES: readonly SocialPage[] = [
@@ -76,11 +78,31 @@ ${strangers('Per avere una lista di amici')}
     description: 'Scegli il nome e la carta con cui ti vedono gli altri.',
     body: `<h1>il tuo profilo</h1>
 ${strangers('Per avere un profilo').replace(/<p id="nameless".*/u, '<p id="nameless" hidden>Scegli un nome e una carta.</p>')}
-<form id="profile" hidden><p class="grey small">Sono pubblici, insieme alle partite giocate e vinte e al posto in classifica. Il nome di Google non lo vede nessuno.</p>
+<form id="profile" hidden><p class="grey small">Sono pubblici, insieme alle partite giocate e vinte e al posto in classifica. Se entri con Google, il tuo nome di Google non lo vede nessuno.</p>
 <p><input id="called" type="text" maxlength="16" placeholder="il tuo nome" aria-label="nome" autocomplete="nickname" required> <button>salva</button></p>
 <fieldset id="avatars" aria-label="carta"></fieldset></form>
 <p data-member hidden><a id="public" href="/profilo">come ti vedono gli altri</a></p>
+<form id="renewing" hidden><h2>password</h2><p class="grey small">Per entrare usi il nome qui sopra e la password: se cambi nome, entri con quello nuovo.</p>
+<label>adesso <input id="current" type="password" autocomplete="current-password" maxlength="128" required></label><label>nuova <input id="renewed" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label><button>cambia password</button></form>
 <p id="goodbye" hidden></p>`,
+  },
+  {
+    file: 'accedi', script: 'access', link: null, found: false,
+    title: 'Accedi',
+    description: 'Entra con un nome e una password, oppure con Google. Per giocare non serve.',
+    body: `<h1>accedi</h1>
+<p id="stranger" class="grey" hidden>Serve per amici, bacheca, classifica e tornei online. Per giocare no.</p>
+${NAMELESS}
+<p data-member hidden>Sei già dentro: <a href="/profilo">il tuo profilo</a></p>
+<div id="entering" hidden>
+<form id="access"><p><label><input id="known" type="radio" name="how" checked> ho un account</label> <label><input id="fresh" type="radio" name="how"> sono nuovo</label></p>
+<label>nome <input id="called" type="text" name="username" maxlength="16" autocomplete="username" required></label><label>password <input id="password" type="password" name="password" minlength="8" maxlength="128" autocomplete="current-password" required></label>
+<p id="promise" class="grey small" hidden>Il nome lo vedono tutti. La password ha almeno 8 caratteri: scrivitela, perché non ti chiediamo una mail per recuperarla.</p>
+<p id="forgotten" class="grey small">Password dimenticata? Scrivici a <a href="mailto:sd3ntato-aim@googlegroups.com">sd3ntato-aim@googlegroups.com</a>.</p>
+<button id="go">entra</button></form>
+<p class="grey small">oppure</p>
+<p><span id="with-google"></span><span id="gsi" hidden></span></p>
+</div>`,
   },
   {
     file: 'notifiche', script: 'notices', link: null, found: false,

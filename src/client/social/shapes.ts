@@ -46,7 +46,7 @@ export function profileOf(value: unknown): Person {
 }
 
 export function meOf(value: unknown): Me {
-  const { profile, friends, asking, asked, blocked, invites, matches, unread } = record(value);
+  const { profile, friends, asking, asked, blocked, invites, matches, unread, locked } = record(value);
   return {
     profile: maybe(profile, person),
     friends: listOf(friend => ({ ...person(friend), presence: oneOf(record(friend).presence, PRESENCES) }))(friends),
@@ -56,6 +56,7 @@ export function meOf(value: unknown): Me {
     invites: listOf(invite)(invites),
     matches: listOf(match)(matches),
     unread: count(unread),
+    locked: flag(locked),
   };
 }
 

@@ -15,8 +15,6 @@ button:disabled{color:#ccc;cursor:default}
 #account{position:fixed;top:12px;right:16px;max-width:calc(100vw - 144px);margin:0;display:flex;gap:8px;align-items:center}
 .hub #account{position:absolute}
 .hub #home{padding-top:56px}
-#signin{padding:0 10px}
-#gsi.pending{position:absolute;opacity:0;pointer-events:none}
 .link{padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline}
 .quiet a{color:inherit}
 .grey{color:#767676}

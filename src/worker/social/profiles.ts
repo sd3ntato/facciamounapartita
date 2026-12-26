@@ -10,16 +10,26 @@ import { cupIn, withdraw } from './cups.ts';
 
 const RESERVED = ['admin', 'amministratore', 'amministrazione', 'moderatore', 'moderatrice', 'staff', 'bot', 'ospite', 'facciamounapartita', 'facciamo-partita'];
 
-export async function saveProfile(ask: Ask): Promise<Person> {
-  const { db, now, body } = ask;
-  const account = signed(ask);
-  const name = nameIn(body.name);
-  const avatar = oneOf(body.avatar, AVATARS);
+interface Named {
+  readonly name: string;
+  readonly slug: string;
+}
+
+export async function freeName(db: D1Database, given: unknown, account: string | null): Promise<Named> {
+  const name = nameIn(given);
   const slug = slugOf(name);
   refuse(!validSlug(slug), 'nel nome usa solo lettere e numeri');
   refuse(!decent(name) || RESERVED.includes(slug), 'serve un altro nome');
   const holder = await db.prepare('SELECT account FROM profiles WHERE slug = ?').bind(slug).first<string>('account');
   refuse(holder !== null && holder !== account, 'questo nome è già preso');
+  return { name, slug };
+}
+
+export async function saveProfile(ask: Ask): Promise<Person> {
+  const { db, now, body } = ask;
+  const account = signed(ask);
+  const avatar = oneOf(body.avatar, AVATARS);
+  const { name, slug } = await freeName(db, body.name, account);
   const { meta } = await db.prepare(`INSERT INTO profiles (account, slug, name, avatar, role, at, seen, busy) SELECT id, ?1, ?2, ?3, 'player', ?4, ?4, 0 FROM accounts WHERE id = ?5
     ON CONFLICT (account) DO UPDATE SET slug = excluded.slug, name = excluded.name, avatar = excluded.avatar`).bind(slug, name, avatar, now, account).run();
   if (meta.changes === 0) throw new Refused(ACCESS_NEEDED, EXPIRED);

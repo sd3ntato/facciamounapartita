@@ -9,6 +9,12 @@ CREATE TABLE profiles (
   busy INTEGER NOT NULL
 ) STRICT;
 
+CREATE TABLE passwords (
+  account TEXT PRIMARY KEY REFERENCES accounts (id) ON DELETE CASCADE,
+  salt TEXT NOT NULL,
+  seal TEXT NOT NULL
+) STRICT;
+
 CREATE TABLE friendships (
   asker TEXT NOT NULL REFERENCES profiles (account) ON DELETE CASCADE,
   asked TEXT NOT NULL REFERENCES profiles (account) ON DELETE CASCADE,

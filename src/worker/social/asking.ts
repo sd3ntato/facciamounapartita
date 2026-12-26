@@ -35,7 +35,7 @@ export async function callingAccount(request: Request, env: Env, reading: boolea
 }
 
 export function signed({ account }: Ask): string {
-  if (account === null) throw new Refused(ACCESS_NEEDED, 'prima accedi con Google');
+  if (account === null) throw new Refused(ACCESS_NEEDED, 'prima accedi');
   return account;
 }
 

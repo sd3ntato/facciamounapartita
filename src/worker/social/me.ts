@@ -29,8 +29,9 @@ function presenceOf({ seen, busy }: FriendRow, now: number): Presence {
 export async function me(ask: Ask): Promise<Me> {
   const { db, now, body } = ask;
   const account = signed(ask);
-  const profile = await memberOf(ask);
-  if (profile === null) return { profile: null, friends: [], asking: [], asked: [], blocked: [], invites: [], matches: [], unread: 0 };
+  const [profile, lock] = await Promise.all([memberOf(ask), db.prepare('SELECT 1 FROM passwords WHERE account = ?').bind(account).first()]);
+  const locked = lock !== null;
+  if (profile === null) return { profile: null, friends: [], asking: [], asked: [], blocked: [], invites: [], matches: [], unread: 0, locked };
   const busy = body.playing === 'yes' ? 1 : 0;
   if (profile.seen < now - FRESH || profile.busy !== busy) await db.prepare('UPDATE profiles SET seen = ?, busy = ? WHERE account = ?').bind(now, busy, account).run();
   await tidyCups(ask);
@@ -56,5 +57,6 @@ export async function me(ask: Ask): Promise<Me> {
     invites: invites.results.map(({ game, code, ...host }) => ({ host, game, code })),
     matches: matches.results,
     unread,
+    locked,
   };
 }
