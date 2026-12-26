@@ -26,7 +26,8 @@ export const SOCIAL_PAGES: readonly SocialPage[] = [
     body: `<h1>bacheca</h1>
 ${strangers('Per scrivere')}
 <form id="writing" data-member hidden><textarea id="words" rows="2" placeholder="chi gioca stasera?" aria-label="messaggio" required></textarea><button>pubblica</button></form>
-<p id="empty" class="grey" hidden>ancora nessun messaggio</p>
+<p id="empty" class="grey" hidden>nessun messaggio</p>
+<p id="alone" hidden><a href="/bacheca">tutta la bacheca</a></p>
 <ul id="posts" class="rows"></ul>
 <p><button id="older" type="button" hidden>più vecchi</button></p>`,
   },
@@ -51,7 +52,7 @@ ${strangers('Per scrivere')}
 <ul id="next" class="rows"></ul>
 <h2>organizzane uno</h2>
 ${strangers('Per organizzare o iscriverti')}
-<form id="organise" data-member hidden><label>nome <input id="title" type="text" minlength="3" maxlength="40" placeholder="coppa del venerdì" required></label><label>gioco <select id="game"></select></label><label>quando <input id="starts" type="datetime-local" required></label><button>crea il torneo</button></form>
+<form id="organise" data-member hidden><label>nome <input id="title" type="text" minlength="3" maxlength="40" placeholder="coppa del venerdì" required></label><label>gioco <select id="game"></select></label><label>quando <input id="starts" type="datetime-local" required></label><label><input id="playing" type="checkbox" checked> partecipo anch’io</label><button>crea il torneo</button></form>
 <section id="past" hidden><h2>finiti</h2><ul id="ended" class="rows"></ul></section>`,
   },
   {
@@ -82,6 +83,15 @@ ${strangers('Per avere un profilo').replace(/<p id="nameless".*/u, '<p id="namel
 <p id="goodbye" hidden></p>`,
   },
   {
+    file: 'notifiche', script: 'notices', link: null, found: false,
+    title: 'Notifiche',
+    description: 'Amicizie, risposte, inviti e tornei che ti riguardano.',
+    body: `<h1>notifiche</h1>
+${strangers('Per ricevere notifiche')}
+<div data-member hidden><p id="empty" class="grey" hidden>ancora niente: qui trovi amicizie, risposte, inviti e tornei</p>
+<ul id="notices" class="rows"></ul></div>`,
+  },
+  {
     file: 'giocatori', script: 'player', link: null, found: false,
     title: 'Giocatore',
     description: 'Partite giocate, vinte e posto in classifica.',
@@ -106,10 +116,8 @@ ${strangers('Per partecipare')}
   },
 ];
 
-const MARKED: Readonly<Record<string, string>> = { amici: 'to-friends', bacheca: 'to-wall-page' };
-
 function links(current: string): string {
-  return SOCIAL_PAGES.flatMap(({ file, link }) => (link === null ? [] : [`<a${MARKED[file] === undefined ? '' : ` id="${MARKED[file]}"`} href="/${file}"${file === current ? ' aria-current="page"' : ''}>${link}</a>`])).join('');
+  return SOCIAL_PAGES.flatMap(({ file, link }) => (link === null ? [] : [`<a href="/${file}"${file === current ? ' aria-current="page"' : ''}>${link}</a>`])).join('');
 }
 
 export async function socialPages(): Promise<{ readonly file: string; readonly html: string }[]> {

@@ -6,8 +6,7 @@ CREATE TABLE profiles (
   role TEXT NOT NULL CHECK (role IN ('player', 'moderator', 'muted')),
   at INTEGER NOT NULL,
   seen INTEGER NOT NULL,
-  busy INTEGER NOT NULL,
-  read INTEGER NOT NULL
+  busy INTEGER NOT NULL
 ) STRICT;
 
 CREATE TABLE friendships (
@@ -69,7 +68,8 @@ CREATE TABLE cups (
   game TEXT NOT NULL,
   starts INTEGER NOT NULL,
   state TEXT NOT NULL CHECK (state IN ('open', 'playing', 'over', 'void')),
-  champion TEXT REFERENCES profiles (account) ON DELETE SET NULL
+  champion TEXT REFERENCES profiles (account) ON DELETE SET NULL,
+  warned INTEGER NOT NULL
 ) STRICT;
 
 CREATE INDEX cups_by_start ON cups (state, starts);
@@ -110,7 +110,8 @@ CREATE TABLE posts (
   game TEXT,
   cup TEXT REFERENCES cups (id) ON DELETE SET NULL,
   code TEXT,
-  text TEXT NOT NULL
+  text TEXT NOT NULL,
+  cleared INTEGER NOT NULL
 ) STRICT;
 
 CREATE INDEX posts_by_parent ON posts (parent, id);
@@ -136,9 +137,29 @@ CREATE INDEX reports_by_account ON reports (account);
 
 CREATE TABLE complaints (
   account TEXT NOT NULL REFERENCES profiles (account) ON DELETE CASCADE,
-  kind TEXT NOT NULL CHECK (kind IN ('player', 'cup')),
-  target TEXT NOT NULL,
-  name TEXT NOT NULL,
+  player TEXT REFERENCES profiles (account) ON DELETE CASCADE,
+  cup TEXT REFERENCES cups (id) ON DELETE CASCADE,
   at INTEGER NOT NULL,
-  PRIMARY KEY (account, kind, target)
+  UNIQUE (account, player),
+  UNIQUE (account, cup)
 ) STRICT;
+
+CREATE INDEX complaints_by_player ON complaints (player);
+CREATE INDEX complaints_by_cup ON complaints (cup);
+
+CREATE TABLE notices (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  account TEXT NOT NULL REFERENCES profiles (account) ON DELETE CASCADE,
+  at INTEGER NOT NULL,
+  kind TEXT NOT NULL,
+  who TEXT REFERENCES profiles (account) ON DELETE CASCADE,
+  post INTEGER REFERENCES posts (id) ON DELETE CASCADE,
+  cup TEXT REFERENCES cups (id) ON DELETE CASCADE,
+  game TEXT,
+  read INTEGER NOT NULL
+) STRICT;
+
+CREATE INDEX notices_by_account ON notices (account, read);
+CREATE INDEX notices_by_who ON notices (who);
+CREATE INDEX notices_by_post ON notices (post);
+CREATE INDEX notices_by_cup ON notices (cup);

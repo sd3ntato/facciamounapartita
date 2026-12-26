@@ -19,10 +19,9 @@ export interface Member {
   readonly role: 'player' | 'moderator' | 'muted';
   readonly seen: number;
   readonly busy: number;
-  readonly read: number;
 }
 
-const MEMBER = 'SELECT account, name, avatar, role, seen, busy, read FROM profiles';
+const MEMBER = 'SELECT account, name, avatar, role, seen, busy FROM profiles';
 
 export async function callingAccount(request: Request, env: Env, reading: boolean): Promise<string | null> {
   if (!request.headers.has('Authorization')) return null;
@@ -54,5 +53,11 @@ export async function member(ask: Ask): Promise<Member> {
 export async function memberCalled(db: D1Database, slug: unknown): Promise<Member> {
   const found = typeof slug === 'string' && validSlug(slug) ? await db.prepare(`${MEMBER} WHERE slug = ?`).bind(slug).first<Member>() : null;
   if (found === null) throw new Refused(404, 'giocatore non trovato');
+  return found;
+}
+
+export async function moderator(ask: Ask): Promise<Member> {
+  const found = await member(ask);
+  if (found.role !== 'moderator') throw new Refused(403, 'solo per chi modera');
   return found;
 }

@@ -43,7 +43,7 @@ const starts = element('starts', HTMLInputElement);
 starts.min = localTime(Date.now());
 starts.value = localTime(Math.ceil((Date.now() + 24 * HOUR) / HOUR) * HOUR);
 onSubmit('organise', async () => {
-  const id = await write('new-cup', { title: element('title', HTMLInputElement).value.trim(), game: element('game', HTMLSelectElement).value, starts: new Date(starts.value).getTime() }, words);
+  const id = await write('new-cup', { title: element('title', HTMLInputElement).value.trim(), game: element('game', HTMLSelectElement).value, starts: new Date(starts.value).getTime(), playing: element('playing', HTMLInputElement).checked }, words);
   location.assign(`/torneo/${id}`);
 });
 openSocial(load);

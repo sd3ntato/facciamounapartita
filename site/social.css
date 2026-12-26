@@ -12,6 +12,8 @@
 #picks [aria-pressed=true]{border-color:#111;background:#111;color:#fff}
 .person{display:inline-flex;align-items:center;gap:8px;min-width:0;font-weight:500;text-decoration:none}
 .person:hover{text-decoration:underline}
+.notice{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere;text-decoration:none}
+.fresh .notice{font-weight:500}
 .portrait{flex:none;width:22px;height:32px;border-radius:3px;object-fit:cover;box-shadow:0 1px 3px rgb(0 0 0/.18)}
 .online{color:#2a7d3f}
 #said:empty,.head:empty,.foot:empty,#won-cups:empty,#duels:empty,#bond:empty,#acts:empty,#host:empty{display:none}

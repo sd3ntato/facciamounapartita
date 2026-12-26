@@ -1,9 +1,10 @@
 import { DurableObject } from 'cloudflare:workers';
 import type { Guest } from '../game/gathering.ts';
-import type { Size } from '../game/room.ts';
+import type { RoomCup, Size } from '../game/room.ts';
 import { type Board, show } from './board.ts';
 import { Budget, MESSAGES, TALKS } from './budget.ts';
 import type { Env } from './env.ts';
+import { type Holding, holding } from './holding.ts';
 import { receive } from './inbox.ts';
 import { emptyRoom, load } from './keeping.ts';
 import type { Kind } from './kind.ts';
@@ -22,8 +23,12 @@ export abstract class GameTable<G, P, T> extends DurableObject<Env> {
     void ctx.blockConcurrencyWhile(async () => { this.board.room = kind.mended(await load(ctx.storage)); });
   }
 
-  gather(guests: readonly Guest[], size: Size, cup: string | null): Promise<string[]> {
+  gather(guests: readonly Guest[], size: Size, cup: RoomCup | null): Promise<string[]> {
     return this.inTurn(() => gather(this.board, guests, size, cup));
+  }
+
+  holding(): Promise<Holding> {
+    return this.inTurn(() => holding(this.board));
   }
 
   override fetch(request: Request): Response {

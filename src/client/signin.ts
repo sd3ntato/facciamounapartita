@@ -18,7 +18,7 @@ async function render(): Promise<void> {
   show('signout', grant !== null);
   show('mine', grant !== null);
   element('who', HTMLSpanElement).textContent = '';
-  await refreshMe();
+  await refreshMe().catch((error: unknown) => { console.error(error); });
   if (grant === null || greeting === null) return;
   if (!stillSaved(grant)) return render();
   const words = await greeting(grant);

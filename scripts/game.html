@@ -27,7 +27,7 @@
 {{styles}}
 </head>
 <body>
-<p id="account" class="quiet small"><button id="signin" type="button">accedi con Google</button><span id="gsi" hidden></span><span id="who"></span> <a id="mine" href="/profilo" hidden>profilo</a> <button id="signout" type="button" class="link" hidden>esci</button></p>
+<p id="account" class="quiet small"><button id="signin" type="button">accedi con Google</button><span id="gsi" hidden></span><span id="who"></span> <a id="bell" href="/notifiche" title="notifiche" aria-label="notifiche" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 1.5h-15ZM10 21h4"/></svg><span id="unread"></span></a> <a id="mine" href="/profilo" hidden>profilo</a> <button id="signout" type="button" class="link" hidden>esci</button></p>
 <section id="seek" hidden><span id="spinner" aria-hidden="true"></span><p id="sought" role="status"></p><p id="practice" class="quiet" role="status"></p><button id="accept" type="button" hidden>gioca</button><button id="unseek" type="button" class="link"></button><button id="swap" type="button" hidden>gioca</button><button id="stay" type="button" class="link" hidden></button></section>
 <nav id="aside" hidden><button id="help" class="icon" type="button" title="aiuto" aria-label="aiuto" aria-controls="guide" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 9a3.5 3.5 0 1 1 5.2 3c-1.1.6-1.7 1.3-1.7 2.7M12 18v.1"/></svg></button><button id="chat" class="icon" type="button" title="parla" aria-label="parla" aria-controls="talk" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 4v-4H6a2 2 0 0 1-2-2Z"/></svg></button></nav>
 <section id="guide" class="panel" hidden><ul>{{guide}}</ul><p class="small quiet"><a href="/{{game}}/regole" target="_blank">tutte le regole</a></p><form id="feedback"><label for="opinion">lascia un feedback</label><textarea id="opinion" rows="3" maxlength="1000" placeholder="qualcosa non va? hai un’idea?" required></textarea><p class="foot"><button id="tell">invia</button><span class="quiet small">è anonimo: se vuoi una risposta, lascia un contatto</span></p><p id="thanks" class="small" role="status"></p></form></section>
@@ -55,6 +55,7 @@
 <p><button id="bot" type="button" hidden>aggiungi un bot</button> <button id="start" type="button" hidden>inizia la partita</button></p>
 </main>
 <main id="game" hidden data-drop="table">
+<a id="in-cup" class="quiet small" hidden></a>
 <ol id="across" class="seats"></ol>
 <ol id="left" class="seats"></ol>
 <ol id="right" class="seats"></ol>

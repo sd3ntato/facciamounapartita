@@ -16,10 +16,15 @@ let older: number | null = null;
 let moderator = false;
 let loading = 0;
 
+function thread(): Readonly<Record<string, string>> {
+  const [, id] = /^#m(\d+)$/u.exec(location.hash) ?? [];
+  return id === undefined ? {} : { thread: id };
+}
+
 async function load(): Promise<void> {
   loading += 1;
   const asked = loading;
-  const found = await read('wall', {}, wallOf);
+  const found = await read('wall', thread(), wallOf);
   if (asked !== loading) return;
   const last = found.older;
   const kept = last === null ? [] : threads.filter(({ id }) => id < last);
@@ -135,20 +140,23 @@ function paint(): void {
   element('posts', HTMLElement).replaceChildren(...threads.map(threadOf));
   show('empty', threads.length === 0);
   show('older', older !== null);
+  show('alone', 'thread' in thread());
 }
 
 const field = element('words', HTMLTextAreaElement);
 field.maxLength = LONGEST_POST;
 field.value = draft?.text ?? '';
+addEventListener('hashchange', () => { location.reload(); });
+field.addEventListener('input', () => { if (field.value.trim() === '') draft = null; });
 element('older', HTMLButtonElement).addEventListener('click', () => { attempt(element('older', HTMLButtonElement), loadOlder); });
 onSubmit('writing', async () => {
   await write('post', { text: field.value, parent: null, game: draft?.game ?? null, cup: draft?.cup ?? null, code: draft?.code ?? null }, nothing);
-  forgetDraft();
   draft = null;
   field.value = '';
   await load();
 });
 openSocial(known => {
+  if ((known?.profile ?? null) !== null) forgetDraft();
   const now = JSON.stringify([known?.profile, known?.blocked]);
   if (now === reader && threads.length > 0) return;
   reader = now;

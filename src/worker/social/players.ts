@@ -3,7 +3,7 @@ import { GAMES } from '../../game/kin.ts';
 import type { GameName } from '../../game/rules.ts';
 import { type Duels, type Player, RANKED, type Rated } from '../../social.ts';
 import { recordsOf } from '../accounts.ts';
-import { type Ask, memberCalled } from './asking.ts';
+import { type Ask, memberCalled, memberOf } from './asking.ts';
 import { bondBetween } from './friends.ts';
 
 const RATED = 'SELECT p.account, p.name, p.avatar, r.game, r.rating, r.played, RANK() OVER (PARTITION BY r.game ORDER BY r.rating DESC) AS place FROM ratings r JOIN profiles p ON p.account = r.account';
@@ -19,7 +19,8 @@ async function duelsBetween(db: D1Database, own: string | null, other: string): 
   return found;
 }
 
-export async function player({ db, account, body }: Ask): Promise<Player> {
+export async function player(ask: Ask): Promise<Player> {
+  const { db, account, body } = ask;
   const found = await memberCalled(db, body.slug);
   const [bond, cups, duels, careers, ratings] = await Promise.all([
     bondBetween(db, account, found.account),
@@ -33,7 +34,7 @@ export async function player({ db, account, body }: Ask): Promise<Player> {
     const rated = ratings.results.find(({ game }) => game === career.game);
     return { ...career, rating: rated?.rating ?? null, place: rated?.place ?? null };
   });
-  return { name: found.name, avatar: found.avatar, bond, cups, duels, standings };
+  return { name: found.name, avatar: found.avatar, bond, cups, duels, arbiter: (await memberOf(ask))?.role === 'moderator', standings };
 }
 
 export async function ranking({ db, account, body }: Ask): Promise<Rated[]> {

@@ -1,7 +1,7 @@
 import { TITLES } from '../../game/kin.ts';
 import type { GameName } from '../../game/rules.ts';
 import { type Me, POLLING, slugOf } from '../../social.ts';
-import { make } from '../dom.ts';
+import { element, make } from '../dom.ts';
 import { tableCode } from '../link.ts';
 import { savedGrant } from '../memory.ts';
 import { callBack } from '../title.ts';
@@ -13,15 +13,15 @@ interface Call {
   readonly game: GameName;
   readonly code: string;
   readonly text: string;
-  readonly refuse: () => Promise<unknown>;
+  readonly answer: (coming: boolean) => Promise<unknown>;
 }
 
 const refused = new Set<string>();
 
 function callsOf({ matches, invites }: Me): Call[] {
   return [
-    ...matches.map(({ game, code, title, against }): Call => ({ game, code, text: `${title}: tocca a te contro ${against}`, refuse: () => Promise.resolve() })),
-    ...invites.map(({ game, code, host }): Call => ({ game, code, text: `${host.name} ti invita a ${TITLES[game].toLowerCase()}`, refuse: () => write('answered', { slug: slugOf(host.name) }, nothing) })),
+    ...matches.map(({ game, code, title, against }): Call => ({ game, code, text: `${title}: tocca a te contro ${against}`, answer: () => Promise.resolve() })),
+    ...invites.map(({ game, code, host }): Call => ({ game, code, text: `${host.name} ti invita a ${TITLES[game].toLowerCase()}`, answer: coming => write('answered', { slug: slugOf(host.name), coming }, nothing) })),
   ].filter(({ code }) => code !== tableCode() && !refused.has(code));
 }
 
@@ -50,15 +50,15 @@ function render(known: Me | null): void {
   box.id = 'calling';
   box.dataset.code = call.code;
   box.setAttribute('role', 'status');
-  const away = (): void => {
+  const away = (coming: boolean): void => {
     refused.add(call.code);
-    call.refuse().catch(failed);
+    call.answer(coming).catch(failed);
     render(me());
   };
   box.append(make('p', '', call.text), pressed('gioca', 'accetta un invito', () => {
-    away();
+    away(true);
     location.assign(`/${call.game}#${call.code}`);
-  }), pressed('non ora', 'rifiuta un invito', away));
+  }), pressed('non ora', 'rifiuta un invito', () => { away(false); }));
   document.body.append(box);
   callBack(call.text);
 }
@@ -67,14 +67,13 @@ function beat(): void {
   if (savedGrant() !== null) refreshMe().catch(failed);
 }
 
-function mark(id: string, name: string, waiting: number): void {
-  const link = document.getElementById(id);
-  if (link !== null) link.textContent = waiting === 0 ? name : `${name} (${String(waiting)})`;
-}
-
 function count(known: Me | null): void {
-  mark('to-friends', 'amici', known?.asking.length ?? 0);
-  mark('to-wall-page', 'bacheca', known?.answers ?? 0);
+  const bell = element('bell', HTMLAnchorElement);
+  const unread = known?.unread ?? 0;
+  bell.hidden = (known?.profile ?? null) === null;
+  bell.classList.toggle('ringing', unread > 0);
+  bell.ariaLabel = unread === 0 ? 'notifiche' : `notifiche, ${String(unread)} da leggere`;
+  element('unread', HTMLSpanElement).textContent = unread === 0 ? '' : String(unread);
 }
 
 export function startPulse(): void {

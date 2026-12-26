@@ -17,6 +17,8 @@ export const INVITE_LASTS = 10 * MINUTE;
 export const CHECK_IN = 5 * MINUTE;
 export const WALKOVER = 10 * MINUTE;
 export const GONE = 5 * MINUTE;
+export const CUP_SOON = 30 * MINUTE;
+export const SHORTEST_TITLE = 3;
 export const TABLE_WAITS = 30 * MINUTE;
 export const DUELS_A_DAY = 5;
 
@@ -24,7 +26,7 @@ const FRENCH = ['S', 'H', 'D', 'C'].flatMap(suit => ['A', 'K', 'Q', 'J'].map(ran
 const NEAPOLITAN = ['D', 'C', 'S', 'B'].flatMap(suit => ['1', '10', '9', '8'].map(rank => `napoletane/${suit}${rank}`));
 export const AVATARS: readonly string[] = [...NEAPOLITAN, ...FRENCH, 'cards/Joker1', 'cards/Joker2'];
 
-const LINK = /https?:|www\.|\w\.[a-z]{2,}\/|\w\.(?:com|it|net|org|eu|ru|xyz|gg|me|io|tv|app|site|online|shop|info|biz|link)\b/iu;
+const LINK = /https?:|www\.|\w\.[a-z]{2,}\/|\w\.(?:com|it|net|org|eu|ru|xyz|gg|site|shop|info|biz)\b/iu;
 const INVISIBLE = /(?!\u200D)[\p{Cc}\p{Cf}]/gu;
 
 export function hasLink(text: string): boolean {
@@ -79,7 +81,7 @@ export interface Me {
   readonly blocked: readonly Person[];
   readonly invites: readonly Invite[];
   readonly matches: readonly Match[];
-  readonly answers: number;
+  readonly unread: number;
 }
 
 export interface Standing {
@@ -102,6 +104,7 @@ export interface Player extends Person {
   readonly bond: Bond;
   readonly cups: number;
   readonly duels: Duels;
+  readonly arbiter: boolean;
   readonly standings: readonly Standing[];
 }
 
@@ -134,6 +137,22 @@ export interface Wall {
   readonly threads: readonly Thread[];
   readonly older: number | null;
   readonly moderator: boolean;
+}
+
+export const NOTICE_KINDS = ['asked', 'accepted', 'replied', 'liked', 'invited', 'declined', 'soon', 'turn', 'over', 'void'] as const;
+export type NoticeKind = (typeof NOTICE_KINDS)[number];
+
+export interface Notice {
+  readonly at: number;
+  readonly kind: NoticeKind;
+  readonly who: Person | null;
+  readonly game: GameName | null;
+  readonly cup: string | null;
+  readonly title: string | null;
+  readonly starts: number | null;
+  readonly thread: number | null;
+  readonly text: string | null;
+  readonly fresh: boolean;
 }
 
 export const CUP_STATES = ['open', 'playing', 'over', 'void'] as const;

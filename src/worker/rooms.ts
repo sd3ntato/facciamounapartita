@@ -1,11 +1,13 @@
 import type { Guest } from '../game/gathering.ts';
 import { GAMES } from '../game/kin.ts';
-import type { Size } from '../game/room.ts';
+import type { RoomCup, Size } from '../game/room.ts';
 import type { GameName } from '../game/rules.ts';
 import type { Env } from './env.ts';
+import type { Holding } from './holding.ts';
 
 interface Gathering extends Fetcher {
-  readonly gather: (guests: readonly Guest[], size: Size, cup: string | null) => Promise<string[]>;
+  readonly holding: () => Promise<Holding>;
+  readonly gather: (guests: readonly Guest[], size: Size, cup: RoomCup | null) => Promise<string[]>;
 }
 
 interface Rooms {

@@ -6,7 +6,7 @@ import { read, write } from './asking.ts';
 import { refreshMe } from './me.ts';
 import { openSocial } from './opening.ts';
 import { button, certain, linked, portrait, quiet, reporting } from './parts.ts';
-import { nothing, playerOf } from './shapes.ts';
+import { nothing, playerOf, words } from './shapes.ts';
 
 const slug = decodeURIComponent(location.pathname.split('/')[2] ?? '');
 
@@ -22,6 +22,10 @@ function bond(path: 'friend' | 'block', wanted: boolean): () => Promise<void> {
   };
 }
 
+async function rename(): Promise<void> {
+  location.replace(`/giocatori/${await write('rename', { slug }, words)}`);
+}
+
 function acts(known: Bond): HTMLElement[] {
   const block = quiet(certain('blocca', 'blocca', bond('block', true)));
   const report = reporting('player', { slug });
@@ -35,7 +39,7 @@ function acts(known: Bond): HTMLElement[] {
   }
 }
 
-function paint({ name, avatar, bond: known, cups, duels: { won, lost }, standings }: Player, own: Person | null): void {
+function paint({ name, avatar, bond: known, cups, duels: { won, lost }, arbiter, standings }: Player, own: Person | null): void {
   element('named', HTMLHeadingElement).textContent = name;
   element('face', HTMLElement).replaceChildren(portrait(avatar));
   element('won-cups', HTMLParagraphElement).textContent = cups === 0 ? '' : cups === 1 ? 'un torneo vinto' : `${String(cups)} tornei vinti`;
@@ -45,7 +49,7 @@ function paint({ name, avatar, bond: known, cups, duels: { won, lost }, standing
   const body = element('standings', HTMLTableElement).tBodies[0];
   if (body === undefined) throw new Error('the standings have no body');
   body.replaceChildren(...standings.map(rowOf));
-  element('bond', HTMLElement).replaceChildren(...own === null ? [] : acts(known));
+  element('bond', HTMLElement).replaceChildren(...own === null ? [] : acts(known), ...arbiter ? [quiet(certain('togli il nome', 'togli il nome', rename))] : []);
 }
 
 async function load(member: boolean): Promise<void> {

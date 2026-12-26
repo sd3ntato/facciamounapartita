@@ -21,7 +21,7 @@ function absent(view: AnyView | null): number[] {
 
 function message(view: AnyView, gone: readonly number[]): string {
   const names = view.seats.filter((_, index) => gone.includes(index)).map(seat => seat.name);
-  if (view.cup !== null) return `${listed(names)} ha lasciato il tavolo: se dopo dieci minuti non è tornato, passi tu dalla pagina del torneo.`;
+  if (view.cup !== null) return `${listed(names)} ha lasciato il tavolo: se non torna, dopo dieci minuti passi tu dalla pagina del torneo.`;
   return names.length === 1
     ? `${listed(names)} ha lasciato il tavolo: la partita aspetta che torni.`
     : `${listed(names)} hanno lasciato il tavolo: la partita aspetta che tornino.`;

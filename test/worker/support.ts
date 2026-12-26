@@ -2,6 +2,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { getPlatformProxy } from 'wrangler';
 import type { Env } from '../../src/worker/env.ts';
+import type { Holding } from '../../src/worker/holding.ts';
 import type { Ask } from '../../src/worker/social/asking.ts';
 import { saveProfile } from '../../src/worker/social/profiles.ts';
 import { AVATARS } from '../../src/social.ts';
@@ -13,6 +14,7 @@ export const NOON = Date.UTC(2027, 0, 10, 12);
 export interface World {
   readonly db: D1Database;
   readonly gathered: readonly string[][];
+  readonly await: (name: string | null, since: number) => void;
   readonly ask: (account: string | null, now: number, body: Readonly<Record<string, unknown>>) => Ask;
   readonly close: () => Promise<void>;
 }
@@ -28,12 +30,13 @@ export async function world(): Promise<World> {
   const { env: { DB: db }, dispose } = await getPlatformProxy<Pick<Env, 'DB'>>({ configPath: CONFIG, persist: false });
   await migrated(db);
   const gathered: string[][] = [];
-  const tables = { getByName: () => ({ gather: (guests: readonly { readonly name: string }[]) => {
+  let held: Holding = { account: null, since: 0 };
+  const tables = { getByName: () => ({ holding: () => Promise.resolve(held), gather: (guests: readonly { readonly name: string }[]) => {
     gathered.push(guests.map(({ name }) => name));
     return Promise.resolve([]);
   } }) };
   const env = { DB: db, SCOPA_TABLES: tables, BRISCOLA_TABLES: tables } as unknown as Env;
-  return { db, gathered, ask: (account, now, body) => ({ env, db, now, account, body }), close: dispose };
+  return { db, gathered, await: (name, since) => { held = { account: name === null ? null : `google-${name}`, since }; }, ask: (account, now, body) => ({ env, db, now, account, body }), close: dispose };
 }
 
 export async function people({ db, ask }: World, names: readonly string[]): Promise<void> {

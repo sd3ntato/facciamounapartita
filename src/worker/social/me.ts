@@ -30,11 +30,11 @@ export async function me(ask: Ask): Promise<Me> {
   const { db, now, body } = ask;
   const account = signed(ask);
   const profile = await memberOf(ask);
-  if (profile === null) return { profile: null, friends: [], asking: [], asked: [], blocked: [], invites: [], matches: [], answers: 0 };
+  if (profile === null) return { profile: null, friends: [], asking: [], asked: [], blocked: [], invites: [], matches: [], unread: 0 };
   const busy = body.playing === 'yes' ? 1 : 0;
   if (profile.seen < now - FRESH || profile.busy !== busy) await db.prepare('UPDATE profiles SET seen = ?, busy = ? WHERE account = ?').bind(now, busy, account).run();
   await tidyCups(ask);
-  const [bonds, blocked, invites, matches, answers] = await Promise.all([
+  const [bonds, blocked, invites, matches, unread] = await Promise.all([
     db.prepare(`SELECT p.name, p.avatar, p.seen, p.busy, f.accepted, f.asker = ?1 AS mine FROM friendships f
       JOIN profiles p ON p.account = CASE f.asker WHEN ?1 THEN f.asked ELSE f.asker END
       WHERE f.asker = ?1 OR f.asked = ?1 ORDER BY p.slug`).bind(account).all<FriendRow>(),
@@ -43,9 +43,9 @@ export async function me(ask: Ask): Promise<Me> {
     db.prepare(`SELECT c.id AS cup, c.title, c.game, t.code, p.name AS against FROM ties t JOIN cups c ON c.id = t.cup
       JOIN profiles p ON p.account = CASE t.one WHEN ?1 THEN t.other ELSE t.one END
       WHERE (t.one = ?1 OR t.other = ?1) AND t.done = 0 AND c.state = 'playing' ORDER BY t.at`).bind(account).all<Match>(),
-    db.prepare('SELECT COUNT(*) AS answers FROM posts r JOIN posts p ON p.id = r.parent WHERE p.account = ?1 AND r.account <> ?1 AND r.at > ?2').bind(account, profile.read).first<number>('answers'),
+    db.prepare('SELECT COUNT(*) AS unread FROM notices WHERE account = ? AND read = 0').bind(account).first<number>('unread'),
   ]);
-  if (answers === null) throw new Error('the database did not count the answers');
+  if (unread === null) throw new Error('the database did not count the notices');
   const pending = bonds.results.filter(({ accepted }) => accepted === 0);
   return {
     profile: personOf(profile),
@@ -55,6 +55,6 @@ export async function me(ask: Ask): Promise<Me> {
     blocked: blocked.results,
     invites: invites.results.map(({ game, code, ...host }) => ({ host, game, code })),
     matches: matches.results,
-    answers,
+    unread,
   };
 }

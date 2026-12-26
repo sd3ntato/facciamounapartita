@@ -38,7 +38,7 @@ export async function read(): Promise<Rows> {
     `SELECT id, at, game, text FROM feedback ORDER BY id DESC LIMIT ${String(LATEST_FEEDBACK)}`,
     'SELECT count(*) AS accounts, (SELECT count(*) FROM profiles) AS profiles FROM accounts',
     TAPS,
-    'SELECT p.at, a.name, p.text, count(*) AS reports FROM reports r JOIN posts p ON p.id = r.post JOIN profiles a ON a.account = p.account GROUP BY p.id UNION ALL SELECT max(at), kind, name, count(*) FROM complaints GROUP BY kind, target ORDER BY reports DESC',
+    'SELECT p.at, a.name, p.text, count(*) AS reports FROM reports r JOIN posts p ON p.id = r.post AND p.cleared = 0 JOIN profiles a ON a.account = p.account GROUP BY p.id UNION ALL SELECT max(c.at), CASE WHEN c.cup IS NULL THEN \'giocatore\' ELSE \'torneo\' END, COALESCE(a.name, t.title), count(*) FROM complaints c LEFT JOIN profiles a ON a.account = c.player LEFT JOIN cups t ON t.id = c.cup GROUP BY c.player, c.cup ORDER BY reports DESC',
   ]);
   if (fresh === undefined || plays === undefined || feedback === undefined || enrolled === undefined || taps === undefined || reported === undefined) throw new Error('the database did not answer every question');
   events = [...events, ...fresh as EventRow[]].filter(row => row.day >= since || lasts(row));

@@ -43,7 +43,8 @@ function claiming({ one, other, done, at }: Tie): HTMLElement[] {
   if (done || own === null || ![one, other].includes(own)) return [];
   const match = me()?.matches.find(({ cup }) => cup === id);
   const play = match === undefined ? [] : [linked('gioca', `/${match.game}#${match.code}`)];
-  return Date.now() < at + WALKOVER ? play : [...play, quiet(button('non si presenta', 'non si presenta', change('claim', {})))];
+  const retire = quiet(certain('mi ritiro', 'mi ritiro', change('retire', {})));
+  return Date.now() < at + WALKOVER ? [...play, retire, make('span', 'grey small', `se non arriva, dalle ${hourOf(at + WALKOVER)} puoi passare tu`)] : [...play, retire, quiet(button('non gioca: passo io', 'passo io', change('claim', {})))];
 }
 
 function tieRow(tie: Tie, yours: boolean): HTMLLIElement {
@@ -66,7 +67,7 @@ function bracket({ ties, arbiter, state }: Cup): HTMLElement[] {
 function status({ state, starts, champion }: Cup): string {
   switch (state) {
     case 'open': return `Collegati al sito tra le ${hourOf(starts - CHECK_IN)} e le ${hourOf(starts + CHECK_IN)}: il tabellone si fa con chi c’è. Quando tocca a te compare un avviso su qualsiasi pagina.`;
-    case 'playing': return 'Si sta giocando. Se dopo dieci minuti l’avversario non c’è, qui trovi come passare.';
+    case 'playing': return 'Si sta giocando. Se dopo dieci minuti l’avversario non gioca, da qui passi tu.';
     case 'over': return champion === null ? 'Finito.' : `Ha vinto ${champion}.`;
     case 'void': return 'Questo torneo non si è fatto.';
   }
@@ -86,6 +87,11 @@ function saveDate({ title, starts }: Cup): void {
   setTimeout(() => { URL.revokeObjectURL(link.href); }, KEPT);
 }
 
+function plays({ ties }: Cup): boolean {
+  const own = me()?.profile?.name ?? null;
+  return own !== null && ties.some(({ one, other }) => one === own || other === own);
+}
+
 function acts(cup: Cup): HTMLElement[] {
   const member = (me()?.profile ?? null) !== null;
   const open = cup.state === 'open';
@@ -102,7 +108,7 @@ function acts(cup: Cup): HTMLElement[] {
   if (open) made.push(button('calendario', 'torneo in calendario', () => { saveDate(cup); }));
   if (cup.state === 'over' && cup.champion !== null && cup.champion === me()?.profile?.name) made.push(button('dillo in bacheca', 'vittoria in bacheca', async () => { if (await publish({ text: `Ho vinto il torneo ${cup.title}!`, game: null, cup: id, code: null })) say('pubblicato in bacheca'); }));
   if (member && !cup.yours) made.push(reporting('cup', { cup: id }));
-  if (cup.arbiter && (open || cup.state === 'playing')) made.push(quiet(certain('annulla il torneo', 'annulla il torneo', change('cancel', {}))));
+  if (cup.arbiter && (open || (cup.state === 'playing' && !plays(cup)))) made.push(quiet(certain('annulla il torneo', 'annulla il torneo', change('cancel', {}))));
   return made;
 }
 

@@ -24,6 +24,11 @@ export function watchMe(watcher: Watcher): void {
   watchers.push(watcher);
 }
 
+function atPlay(): boolean {
+  const { view } = store;
+  return view !== null && view.you !== null && view.table !== null && view.table.phase !== 'over';
+}
+
 export async function refreshMe(): Promise<void> {
   latest += 1;
   const asked = latest;
@@ -32,7 +37,7 @@ export async function refreshMe(): Promise<void> {
     return;
   }
   try {
-    const found = await read('me', store.view?.you != null && store.view.table !== null ? { playing: 'yes' } : {}, meOf);
+    const found = await read('me', atPlay() ? { playing: 'yes' } : {}, meOf);
     if (asked === latest) learn(found);
   } catch (error) {
     if (!(error instanceof Rejection) || error.status !== ACCESS_NEEDED) throw error;

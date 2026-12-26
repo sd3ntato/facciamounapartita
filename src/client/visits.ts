@@ -29,7 +29,8 @@ const failures = new Set<string>();
 const PLAYERS = '/giocatori/';
 
 function nameless(path: string): string {
-  return path.startsWith(PLAYERS) ? PLAYERS.slice(0, -1) : path;
+  const [plain = ''] = path.split('#');
+  return plain.startsWith(PLAYERS) ? PLAYERS.slice(0, -1) : plain;
 }
 
 function page(): string {
@@ -116,7 +117,8 @@ function clicked({ target }: MouseEvent): void {
   if (!(target instanceof Element) || target.closest('#table, #hand, #phrases, #bubbles, #draft, #options, .side') !== null) return;
   const pressed = target.closest<HTMLElement>('a, button');
   if (pressed === null) return;
-  const label = pressed.dataset.label ?? pressed.getAttribute('id') ?? nameless(pressed.getAttribute('href') ?? pressed.textContent);
+  const href = pressed.getAttribute('href');
+  const label = pressed.dataset.label ?? pressed.getAttribute('id') ?? (href === null ? pressed.textContent : nameless(href));
   tell('click', label);
 }
 

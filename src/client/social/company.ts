@@ -47,7 +47,7 @@ function calling(code: string): HTMLButtonElement[] {
 
 function waitingFor(view: AnyView): HTMLButtonElement[] {
   const code = tableCode();
-  if (view.table !== null || view.you === null || view.seats.length >= view.size || code === null) return [];
+  if (view.table !== null || view.cup !== null || view.you === null || view.seats.length >= view.size || code === null) return [];
   const free = (me()?.friends ?? []).filter(({ name, presence }) => presence === 'online' && !invited.has(`${code} ${name}`) && view.seats.every(({ profile }) => profile !== name));
   return [...free.map(({ name }) => offer(`invita ${name}`, `${name}: invito mandato`, 'invita un amico', async () => {
     await write('invite', { slug: slugOf(name), game: page().game, code }, nothing);
@@ -75,6 +75,13 @@ function metAt(view: AnyView): HTMLElement[] {
 export function renderCompany(): void {
   const { view } = store;
   if (view === null) return;
+  const { cup } = view;
+  show('in-cup', cup !== null);
+  if (cup !== null) {
+    const link = element('in-cup', HTMLAnchorElement);
+    link.textContent = cup.title;
+    link.href = `/torneo/${cup.id}`;
+  }
   fill('inviting', waitingFor(view));
   fill('met', metAt(view));
 }

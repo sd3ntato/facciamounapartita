@@ -5,14 +5,15 @@ import { GAMES } from '../../game/kin.ts';
 import { CUP_ID, hasLink, HIDING_REPORTS, LONGEST_POST, type Post, POSTS_PER_PAGE, TABLE_WAITS, tidied, type Wall } from '../../social.ts';
 import { Refused } from '../requests.ts';
 import { key } from '../seating.ts';
-import { type Ask, type Member, member, memberOf } from './asking.ts';
+import { type Ask, member, memberOf, moderator } from './asking.ts';
+import { notice } from './notices.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
 const POSTS_A_DAY = 30;
 const VISIBLE = /[\p{L}\p{N}\p{P}\p{S}]/u;
 const MOST_REPLIES = 100;
 const NEWEST = Number.MAX_SAFE_INTEGER;
-const REPORTS = '(SELECT COUNT(*) FROM reports WHERE post = p.id)';
+const REPORTS = '(SELECT COUNT(*) FROM reports WHERE post = p.id AND p.cleared = 0)';
 const POSTS = `SELECT p.id, p.parent, p.at, p.game, p.cup, p.code, p.text, a.name, a.avatar, COALESCE(p.account = ?1, 0) AS yours,
   (SELECT COUNT(*) FROM likes WHERE post = p.id) AS likes, EXISTS (SELECT 1 FROM likes WHERE post = p.id AND account = ?1) AS liked, ${REPORTS} AS reports
   FROM posts p JOIN profiles a ON a.account = p.account
@@ -26,16 +27,16 @@ interface Row extends Omit<Post, 'author' | 'yours' | 'liked'> {
   readonly liked: number;
 }
 
-function shown({ id, at, text: written, game, cup, code, likes, reports, name, avatar, yours, liked }: Row, moderator: boolean, now: number): Post {
-  return { id, author: { name, avatar }, yours: yours === 1, at, text: written, game, cup, code: at > now - TABLE_WAITS ? code : null, likes, liked: liked === 1, reports: moderator ? reports : 0 };
+function shown({ id, at, text: written, game, cup, code, likes, reports, name, avatar, yours, liked }: Row, judge: boolean, now: number): Post {
+  return { id, author: { name, avatar }, yours: yours === 1, at, text: written, game, cup, code: at > now - TABLE_WAITS ? code : null, likes, liked: liked === 1, reports: judge ? reports : 0 };
 }
 
 function idIn(value: unknown): number {
   return below(value, NEWEST);
 }
 
-function beforeIn(value: unknown): number {
-  if (value === undefined) return NEWEST;
+function numberIn<N extends number | null>(value: unknown, missing: N): number | N {
+  if (value === undefined) return missing;
   if (typeof value !== 'string' || !/^\d{1,15}$/u.test(value)) throw invalid();
   return Number(value);
 }
@@ -43,15 +44,15 @@ function beforeIn(value: unknown): number {
 export async function wall(ask: Ask): Promise<Wall> {
   const { db, now, account, body } = ask;
   const reader = await memberOf(ask);
-  const moderator = reader?.role === 'moderator';
-  if (reader !== null && body.before === undefined) await db.prepare('UPDATE profiles SET read = ? WHERE account = ?').bind(now, reader.account).run();
-  const { results } = await db.prepare(`${POSTS} AND p.parent IS NULL AND p.id < ?3 ORDER BY p.id DESC LIMIT ${String(POSTS_PER_PAGE + 1)}`).bind(account, moderator ? 1 : 0, beforeIn(body.before)).all<Row>();
+  const judge = reader?.role === 'moderator';
+  const only = numberIn(body.thread, null);
+  const { results } = await db.prepare(`${POSTS} AND p.parent IS NULL AND p.id < ?3 AND (?4 IS NULL OR p.id = ?4) ORDER BY p.id DESC LIMIT ${String(POSTS_PER_PAGE + 1)}`).bind(account, judge ? 1 : 0, numberIn(body.before, NEWEST), only).all<Row>();
   const page = results.slice(0, POSTS_PER_PAGE);
-  const replies = await db.prepare(`${POSTS} AND p.parent IN (SELECT value FROM json_each(?3)) ORDER BY p.id`).bind(account, moderator ? 1 : 0, JSON.stringify(page.map(({ id }) => id))).all<Row>();
+  const replies = await db.prepare(`${POSTS} AND p.parent IN (SELECT value FROM json_each(?3)) ORDER BY p.id`).bind(account, judge ? 1 : 0, JSON.stringify(page.map(({ id }) => id))).all<Row>();
   return {
-    threads: page.map(row => ({ ...shown(row, moderator, now), replies: replies.results.filter(({ parent }) => parent === row.id).map(reply => shown(reply, moderator, now)) })),
+    threads: page.map(row => ({ ...shown(row, judge, now), replies: replies.results.filter(({ parent }) => parent === row.id).map(reply => shown(reply, judge, now)) })),
     older: results.length > page.length ? page.at(-1)?.id ?? null : null,
-    moderator,
+    moderator: judge,
   };
 }
 
@@ -71,6 +72,11 @@ async function visible(db: D1Database, own: string, id: number): Promise<number 
   return found.parent;
 }
 
+async function tellAuthor({ db, now }: Ask, of: number, kind: 'replied' | 'liked', who: string, about: number | null): Promise<void> {
+  const author = await db.prepare('SELECT account FROM posts WHERE id = ?').bind(of).first<string>('account');
+  if (author !== null) await notice(db, now, { account: author, kind, who, post: about, cup: null, game: null }).run();
+}
+
 export async function post(ask: Ask): Promise<null> {
   const { db, now, body } = ask;
   const written = writtenIn(body.text);
@@ -87,7 +93,8 @@ export async function post(ask: Ask): Promise<null> {
     const replies = await db.prepare('SELECT COUNT(*) AS replies FROM posts WHERE parent = ?').bind(parent).first<number>('replies');
     refuse(replies !== null && replies >= MOST_REPLIES, 'qui ci sono già troppe risposte');
   }
-  await db.prepare('INSERT INTO posts (account, parent, at, game, cup, code, text) VALUES (?, ?, ?, ?, (SELECT id FROM cups WHERE id = ?), ?, ?)').bind(account, parent, now, game, cup, game === null ? null : code, written).run();
+  const id = await db.prepare('INSERT INTO posts (account, parent, at, game, cup, code, text, cleared) VALUES (?, ?, ?, ?, (SELECT id FROM cups WHERE id = ?), ?, ?, 0) RETURNING id').bind(account, parent, now, game, cup, game === null ? null : code, written).first<number>('id');
+  if (parent !== null) await tellAuthor(ask, parent, 'replied', account, id);
   return null;
 }
 
@@ -98,6 +105,7 @@ export async function like(ask: Ask): Promise<null> {
   if (flag(body.wanted)) {
     await visible(db, account, id);
     await db.prepare('INSERT OR IGNORE INTO likes (post, account) VALUES (?, ?)').bind(id, account).run();
+    await tellAuthor(ask, id, 'liked', account, id);
   } else await db.prepare('DELETE FROM likes WHERE post = ? AND account = ?').bind(id, account).run();
   return null;
 }
@@ -111,15 +119,9 @@ export async function report(ask: Ask): Promise<null> {
   return null;
 }
 
-async function moderator(ask: Ask): Promise<Member> {
-  const found = await member(ask);
-  if (found.role !== 'moderator') throw new Refused(403, 'solo per chi modera');
-  return found;
-}
-
 export async function absolve(ask: Ask): Promise<null> {
   await moderator(ask);
-  await ask.db.prepare('DELETE FROM reports WHERE post = ?').bind(idIn(ask.body.post)).run();
+  await ask.db.prepare('UPDATE posts SET cleared = 1 WHERE id = ?').bind(idIn(ask.body.post)).run();
   return null;
 }
 

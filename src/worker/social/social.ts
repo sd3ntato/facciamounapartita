@@ -4,17 +4,18 @@ import type { Env } from '../env.ts';
 import { bodyOf } from '../requests.ts';
 import { type Ask, callingAccount } from './asking.ts';
 import { complain } from './complaints.ts';
-import { award, cancel, claim, createCup, cup, cups, enter } from './cups.ts';
+import { award, cancel, claim, createCup, cup, cups, enter, retire } from './cups.ts';
 import { answered, befriend, block, invite } from './friends.ts';
 import { me } from './me.ts';
+import { notices } from './notices.ts';
 import { player, ranking } from './players.ts';
-import { deleteAccount, saveProfile } from './profiles.ts';
+import { deleteAccount, rename, saveProfile } from './profiles.ts';
 import { absolve, like, post, remove, report, wall } from './wall.ts';
 
 type Action = (ask: Ask) => Promise<unknown>;
 
-const READS: Readonly<Record<string, Action>> = { me, player, ranking, wall, cups, cup };
-const WRITES: Readonly<Record<string, Action>> = { profile: saveProfile, delete: deleteAccount, friend: befriend, block, invite, answered, like, report, absolve, remove, complain, enter, cancel, award, claim };
+const READS: Readonly<Record<string, Action>> = { me, notices, player, ranking, wall, cups, cup };
+const WRITES: Readonly<Record<string, Action>> = { profile: saveProfile, delete: deleteAccount, friend: befriend, block, invite, answered, like, report, absolve, remove, complain, rename, retire, enter, cancel, award, claim };
 const TOLD: Readonly<Record<string, Action>> = { post, 'new-cup': createCup };
 
 export interface Social {

@@ -23,11 +23,16 @@ export interface Daily {
   shuffles: number;
 }
 
+export interface RoomCup {
+  readonly id: string;
+  readonly title: string;
+}
+
 export interface Room<Game> {
   size: Size;
   quick: boolean;
   daily: Daily | null;
-  cup: string | null;
+  readonly cup: RoomCup | null;
   past: number;
   seats: Seat[];
   game: Game | null;

@@ -19,7 +19,7 @@ export function renderCup({ cup }: AnyView, decided: boolean): void {
   show('next', cup === null || !decided);
   show('to-cup', cup !== null && decided);
   if (cup === null) return;
-  element('to-cup', HTMLAnchorElement).href = `/torneo/${cup}`;
+  element('to-cup', HTMLAnchorElement).href = `/torneo/${cup.id}`;
   if (!decided) element('rematch', HTMLParagraphElement).textContent ||= 'pari: rigiocate, passa chi vince';
 }
 

@@ -8,25 +8,31 @@ import { altered } from './costs.ts';
 import { conclude, tellRanking } from './daily.ts';
 import { remember } from './rewinding.ts';
 import { identify } from './sessions.ts';
-import { settle } from './settling.ts';
+import { reportCup, settle } from './settling.ts';
 import { seatOf } from './wire.ts';
 
-async function recognise(db: D1Database, draft: Room<unknown>, seat: number, account: string | null): Promise<void> {
-  if (account === null) return;
-  const profile = await db.prepare('SELECT name FROM profiles WHERE account = ?').bind(account).first<string>('name');
-  draft.seats[seat] = { ...entry(draft.seats, seat, 'seat'), profile };
+async function recognise(db: D1Database, draft: Room<unknown>, seat: number): Promise<void> {
+  const held = entry(draft.seats, seat, 'seat');
+  if (held.account === null) return;
+  try {
+    const profile = await db.prepare('SELECT name FROM profiles WHERE account = ?').bind(held.account).first<string>('name');
+    draft.seats[seat] = { ...held, profile };
+  } catch (error) {
+    console.error(error);
+  }
 }
 
 export async function seat<G, P, T>(board: Board<G, P, T>, socket: WebSocket, order: Seating, address: string): Promise<void> {
   const account = await identify(board.env.SESSION_SECRET, order);
   const draft = structuredClone(board.room);
   const seated = sit(draft, seatOf(socket, board.room), order, account, index => board.sockets.holds(board.room, index, null));
-  if (seated !== null) await recognise(board.env.DB, draft, seated, account);
+  if (seated !== null) await recognise(board.env.DB, draft, seated);
   const changed = altered(board.room, draft);
   if (changed) await charge(board, draft, address);
   if (seated !== null || order.type === 'resume') board.sockets.seat(socket, seated === null ? null : secretOf(draft, seated));
   if (seated !== null) await tellRanking(board);
   if (changed || seated !== null) show(board, null);
+  if (seated !== null) await reportCup(board);
 }
 
 export async function play<G, P, T>(board: Board<G, P, T>, socket: WebSocket, move: Move<P>, address: string): Promise<void> {

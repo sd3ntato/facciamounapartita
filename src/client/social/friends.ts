@@ -46,7 +46,7 @@ function friendLine(friend: Friend, own: string): HTMLLIElement {
     paint(me());
   });
   invite.ariaExpanded = String(inviting === name);
-  const row = line(friend, make('span', presence === 'online' ? 'online small' : 'grey small', SHOWN[presence]), invite, quiet(certain('togli', 'togli un amico', change('friend', name, false))));
+  const row = line(friend, make('span', presence === 'online' ? 'online small' : 'grey small', SHOWN[presence]), ...presence === 'online' ? [invite] : [], quiet(certain('togli', 'togli un amico', change('friend', name, false))));
   if (inviting === name) row.append(games(name, own));
   return row;
 }

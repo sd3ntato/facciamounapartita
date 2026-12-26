@@ -9,8 +9,9 @@ export async function complain(ask: Ask): Promise<null> {
   const { db, now, body } = ask;
   const kind = oneOf(body.kind, KINDS);
   const { account } = await member(ask);
-  const [target, name] = kind === 'cup' ? await cupIn(ask).then(({ id, title }) => [id, title]) : await memberCalled(db, body.slug).then(found => [found.account, found.name]);
-  if (target === account) throw new GameError('questo sei tu');
-  await db.prepare('INSERT OR IGNORE INTO complaints (account, kind, target, name, at) VALUES (?, ?, ?, ?, ?)').bind(account, kind, target, name, now).run();
+  const cup = kind === 'cup' ? (await cupIn(ask)).id : null;
+  const player = kind === 'player' ? (await memberCalled(db, body.slug)).account : null;
+  if (player === account) throw new GameError('questo sei tu');
+  await db.prepare('INSERT OR IGNORE INTO complaints (account, player, cup, at) VALUES (?, ?, ?, ?)').bind(account, player, cup, now).run();
   return null;
 }

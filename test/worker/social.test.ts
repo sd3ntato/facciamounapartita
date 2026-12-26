@@ -3,11 +3,13 @@ import test from 'node:test';
 import { AVATARS, CHECK_IN, HIDING_REPORTS, WALKOVER } from '../../src/social.ts';
 import { Refused } from '../../src/worker/requests.ts';
 import { decide } from '../../src/worker/social/bracket.ts';
-import { award, claim, createCup, cup, cups, enter } from '../../src/worker/social/cups.ts';
-import { befriend, block, invite } from '../../src/worker/social/friends.ts';
+import { award, claim, createCup, cup, cups, enter, retire } from '../../src/worker/social/cups.ts';
+import { answered, befriend, block, invite } from '../../src/worker/social/friends.ts';
+import { complain } from '../../src/worker/social/complaints.ts';
 import { me } from '../../src/worker/social/me.ts';
+import { notices } from '../../src/worker/social/notices.ts';
 import { player, ranking } from '../../src/worker/social/players.ts';
-import { deleteAccount, saveProfile } from '../../src/worker/social/profiles.ts';
+import { deleteAccount, rename, saveProfile } from '../../src/worker/social/profiles.ts';
 import { absolve, like, post, remove, report, wall } from '../../src/worker/social/wall.ts';
 import { NOON, people, type World, world } from './support.ts';
 
@@ -78,10 +80,12 @@ test('the wall is read by everyone, without what was blocked or reported', async
     await post(as('Anna', said('chi gioca\n stasera?', null)));
     await post(as('Bea', said('io', 1)));
     await assert.rejects(post(as('Ciro', said('anch’io', 2))), says('si risponde solo al primo messaggio'));
-    assert.equal((await me(ask('google-Anna', NOON, {}))).answers, 0);
-    await db.prepare('UPDATE posts SET at = at + 1 WHERE id = 2').run();
-    assert.equal((await me(as('Anna', {}))).answers, 1);
+    assert.equal((await me(ask('google-Anna', NOON, {}))).unread, 1);
     await like(as('Bea', { post: 1, wanted: true }));
+    await like(as('Bea', { post: 1, wanted: false }));
+    await like(as('Bea', { post: 1, wanted: true }));
+    assert.deepEqual((await notices(as('Anna', {}))).map(({ kind, who, thread, fresh }) => [kind, who?.name, thread, fresh]), [['liked', 'Bea', 1, true], ['replied', 'Bea', 1, true]]);
+    assert.equal((await me(as('Anna', {}))).unread, 0);
     const [thread] = (await wall(ask(null, NOON, {}))).threads;
     assert.deepEqual([thread?.text, thread?.likes, thread?.liked, thread?.replies.map(({ text }) => text)], ['chi gioca stasera?', 1, false, ['io']]);
     await block(as('Ciro', { slug: 'bea', wanted: true }));
@@ -101,7 +105,7 @@ test('the wall is read by everyone, without what was blocked or reported', async
 
 test('older posts come in pages', async () => {
   await during(['Anna'], async ({ ask, db }) => {
-    await db.batch(Array.from({ length: 25 }, (_, index) => db.prepare("INSERT INTO posts (account, at, text) VALUES ('google-Anna', ?, ?)").bind(NOON, `n ${String(index)}`)));
+    await db.batch(Array.from({ length: 25 }, (_, index) => db.prepare("INSERT INTO posts (account, at, text, cleared) VALUES ('google-Anna', ?, ?, 0)").bind(NOON, `n ${String(index)}`)));
     const first = await wall(ask(null, NOON, {}));
     const second = await wall(ask(null, NOON, { before: String(first.older) }));
     assert.deepEqual([first.threads.length, second.threads.length, second.older], [20, 5, null]);
@@ -125,8 +129,8 @@ test('a tournament pairs who is there, takes the results from the tables and cro
   await during(['Anna', 'Bea', 'Ciro', 'Dina'], async here => {
     const { ask, db, gathered } = here;
     const starts = NOON + HOUR;
-    await assert.rejects(createCup(ask('google-Anna', NOON, { title: 'Coppa', game: 'scopa', starts: NOON })), says('scegli un’ora più avanti'));
-    const id = await createCup(ask('google-Anna', NOON, { title: 'Coppa di Natale', game: 'scopa', starts }));
+    await assert.rejects(createCup(ask('google-Anna', NOON, { title: 'Coppa', game: 'scopa', starts: NOON, playing: true })), says('scegli un’ora più avanti'));
+    const id = await createCup(ask('google-Anna', NOON, { title: 'Coppa di Natale', game: 'scopa', starts, playing: true }));
     for (const name of ['Bea', 'Ciro', 'Dina']) await enter(ask(`google-${name}`, NOON, { cup: id, wanted: true }));
     for (const name of ['Anna', 'Bea', 'Ciro']) await me(ask(`google-${name}`, starts, {}));
     assert.equal((await cup(ask(null, starts, { id, cup: id }))).state, 'open');
@@ -142,11 +146,22 @@ test('a tournament pairs who is there, takes the results from the tables and cro
     assert.equal(final.length, 2);
     const [winner = '', loser = ''] = final;
     await assert.rejects(claim(ask(`google-${winner}`, late, { cup: id })), says('aspetta ancora qualche minuto'));
-    await claim(ask(`google-${winner}`, late + WALKOVER, { cup: id }));
+    const waited = late + WALKOVER;
+    const claiming = () => claim(ask(`google-${winner}`, waited, { cup: id }));
+    here.await(null, late);
+    await assert.rejects(claiming(), says('al tavolo si aspettano tutti e due'));
+    here.await(winner, late);
+    await assert.rejects(claiming(), says('al tavolo tocca a te'));
+    here.await(loser, waited - 1000);
+    await assert.rejects(claiming(), says('ha giocato da poco: aspetta ancora qualche minuto'));
+    here.await(loser, late);
+    await claiming();
     const ended = await cup(ask(null, late + WALKOVER, { cup: id }));
     assert.deepEqual([ended.state, ended.champion], ['over', winner]);
     await db.prepare("UPDATE profiles SET role = 'moderator' WHERE slug = 'dina'").run();
     await assert.rejects(award(ask('google-Dina', late, { cup: id, winner: loser.toLowerCase(), loser: winner.toLowerCase() })), says('questa partita è già decisa'));
+    const told = async (name: string) => (await notices(ask(`google-${name}`, late, {}))).map(({ kind }) => kind);
+    assert.deepEqual([(await told(winner)).slice(0, 2), await told('Dina')], [['over', 'turn'], ['over', 'soon']]);
     assert.equal((await player(ask(null, late, { slug: winner.toLowerCase() }))).cups, 1);
   });
 });
@@ -154,7 +169,7 @@ test('a tournament pairs who is there, takes the results from the tables and cro
 test('a tournament whose players vanish comes to an end by itself', async () => {
   await during(['Anna', 'Bea', 'Ciro'], async ({ ask, db }) => {
     const starts = NOON + HOUR;
-    const id = await createCup(ask('google-Anna', NOON, { title: 'Coppa', game: 'scopa', starts }));
+    const id = await createCup(ask('google-Anna', NOON, { title: 'Coppa', game: 'scopa', starts, playing: true }));
     for (const name of ['Bea', 'Ciro']) await enter(ask(`google-${name}`, NOON, { cup: id, wanted: true }));
     await db.prepare('UPDATE profiles SET seen = ?').bind(starts).run();
     const begun = await cup(ask(null, starts + CHECK_IN, { cup: id }));
@@ -167,7 +182,7 @@ test('a tournament whose players vanish comes to an end by itself', async () => 
 
 test('a tournament nobody comes to is called off', async () => {
   await during(['Anna', 'Bea'], async ({ ask }) => {
-    const id = await createCup(ask('google-Anna', NOON, { title: 'Coppa vuota', game: 'briscola', starts: NOON + HOUR }));
+    const id = await createCup(ask('google-Anna', NOON, { title: 'Coppa vuota', game: 'briscola', starts: NOON + HOUR, playing: true }));
     await enter(ask('google-Bea', NOON, { cup: id, wanted: true }));
     assert.deepEqual((await cups(ask(null, NOON, {}))).map(({ entrants }) => entrants), [2]);
     assert.equal((await cup(ask(null, NOON + HOUR + CHECK_IN, { cup: id }))).state, 'void');
@@ -178,7 +193,7 @@ test('a tournament nobody comes to is called off', async () => {
 test('deleting the account takes everything away and lets the opponent through', async () => {
   await during(['Anna', 'Bea'], async ({ ask, db }) => {
     const starts = NOON + HOUR;
-    const id = await createCup(ask('google-Anna', NOON, { title: 'Coppa', game: 'scopa', starts }));
+    const id = await createCup(ask('google-Anna', NOON, { title: 'Coppa', game: 'scopa', starts, playing: true }));
     await enter(ask('google-Bea', NOON, { cup: id, wanted: true }));
     await post(ask('google-Anna', NOON, { text: 'ciao', parent: null, game: null, cup: id, code: null }));
     for (const name of ['Anna', 'Bea']) await me(ask(`google-${name}`, starts, {}));
@@ -188,5 +203,47 @@ test('deleting the account takes everything away and lets the opponent through',
     assert.deepEqual([left.state, left.champion, left.host], ['over', 'Bea', null]);
     assert.equal(await db.prepare('SELECT COUNT(*) AS posts FROM posts').first('posts'), 0);
     await assert.rejects(me(ask(null, NOON, {})), Refused);
+  });
+});
+
+test('who retires lets the opponent through, and an organiser may stay out', async () => {
+  await during(['Anna', 'Bea', 'Ciro'], async ({ ask }) => {
+    const starts = NOON + HOUR;
+    const id = await createCup(ask('google-Anna', NOON, { title: 'Coppa 25/12', game: 'scopa', starts, playing: false }));
+    for (const name of ['Bea', 'Ciro']) await enter(ask(`google-${name}`, NOON, { cup: id, wanted: true }));
+    for (const name of ['Anna', 'Bea', 'Ciro']) await me(ask(`google-${name}`, starts, {}));
+    const late = starts + CHECK_IN;
+    assert.equal((await cup(ask(null, late, { cup: id }))).ties.length, 1);
+    await assert.rejects(retire(ask('google-Anna', late, { cup: id })), says('non hai partite da giocare'));
+    await retire(ask('google-Bea', late, { cup: id }));
+    assert.equal((await cup(ask(null, late, { cup: id }))).champion, 'Ciro');
+  });
+});
+
+test('friendships and invites leave a notice for whoever they concern', async () => {
+  await during(['Anna', 'Bea'], async ({ ask }) => {
+    const as = (name: string, body: Readonly<Record<string, unknown>>) => ask(`google-${name}`, NOON, body);
+    const told = async (name: string) => (await notices(as(name, {}))).map(({ kind }) => kind);
+    await befriend(as('Anna', { slug: 'bea', wanted: true }));
+    assert.deepEqual(await told('Bea'), ['asked']);
+    await befriend(as('Bea', { slug: 'anna', wanted: true }));
+    await invite(as('Anna', { slug: 'bea', game: 'scopa', code: CODE }));
+    assert.equal((await told('Bea'))[0], 'invited');
+    await answered(as('Bea', { slug: 'anna', coming: false }));
+    assert.deepEqual(await told('Anna'), ['declined', 'accepted']);
+    await block(as('Bea', { slug: 'anna', wanted: true }));
+    assert.ok(!(await told('Bea')).includes('asked'));
+  });
+});
+
+test('a moderator can take a name away, and a deleted account leaves no report behind', async () => {
+  await during(['Anna', 'Bea', 'Ciro'], async ({ ask, db }) => {
+    await complain(ask('google-Bea', NOON, { kind: 'player', slug: 'anna' }));
+    await assert.rejects(rename(ask('google-Bea', NOON, { slug: 'anna' })), Refused);
+    await db.prepare("UPDATE profiles SET role = 'moderator' WHERE slug = 'ciro'").run();
+    const slug = await rename(ask('google-Ciro', NOON, { slug: 'anna' }));
+    assert.match((await player(ask(null, NOON, { slug }))).name, /^Giocatore \d{4}$/u);
+    await deleteAccount(ask('google-Anna', NOON, {}));
+    assert.equal(await db.prepare('SELECT COUNT(*) AS left FROM complaints').first('left'), 0);
   });
 });

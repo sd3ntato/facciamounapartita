@@ -9,7 +9,7 @@ import { openSocial } from './opening.ts';
 import { certain, onSubmit, playerPath, portrait, quiet, say } from './parts.ts';
 import { nothing, profileOf } from './shapes.ts';
 
-let filled = false;
+let filled = '';
 
 function choice(avatar: string, index: number): HTMLLabelElement {
   const label = make('label', '', '');
@@ -51,10 +51,14 @@ openSocial(known => {
   element('profile', HTMLFormElement).hidden = known === null;
   element('goodbye', HTMLElement).hidden = known === null;
   const profile = known?.profile ?? null;
-  if (profile === null) return;
+  if (profile === null) {
+    if (filled !== '') field.value = '';
+    filled = '';
+    return;
+  }
   element('public', HTMLAnchorElement).href = playerPath(profile.name);
-  if (filled) return;
-  filled = true;
+  if (filled === profile.name) return;
+  filled = profile.name;
   field.value = profile.name;
   for (const radio of document.querySelectorAll<HTMLInputElement>('#avatars input')) radio.checked = radio.value === profile.avatar;
 });
