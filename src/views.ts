@@ -10,6 +10,7 @@ export interface SeatView {
   readonly online: boolean;
   readonly bot: boolean;
   readonly covered: boolean;
+  readonly profile: string | null;
 }
 
 export type AnyTable = ScalaTable | BriscolaTable | ScopaTable | BurracoTable | TressetteTable;
@@ -19,6 +20,7 @@ export interface View<Table> {
   readonly size: Size;
   readonly quick: boolean;
   readonly daily: string | null;
+  readonly cup: string | null;
   readonly past: number | null;
   readonly seats: readonly SeatView[];
   readonly table: Table | null;

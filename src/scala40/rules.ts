@@ -7,6 +7,7 @@ import { newGame, nextHand, rematch } from './deal.ts';
 import { undo } from './draw.ts';
 import type { Play } from './moves.ts';
 import { perform } from './perform.ts';
+import { winner } from './score.ts';
 import type { Game } from './state.ts';
 import { type TableView, tableView } from './table.ts';
 import { tally } from './tally.ts';
@@ -27,5 +28,9 @@ export const SCALA40: Rules<Game, Play, TableView> = {
   table: tableView,
   scores: game => game.players.map(({ score }) => score),
   fewest: true,
+  winners: game => {
+    const champion = winner(game);
+    return champion === null ? [] : [champion];
+  },
   tally,
 };

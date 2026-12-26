@@ -1,18 +1,27 @@
 import { apply, secretOf, sit } from '../game/command.ts';
 import { cover as coverSeats } from '../game/covering.ts';
+import { entry } from '../game/errors.ts';
+import type { Room } from '../game/room.ts';
 import type { Move, Seating } from '../protocol.ts';
-import { count } from './accounts.ts';
 import { type Board, charge, hold, show } from './board.ts';
 import { altered } from './costs.ts';
 import { conclude, tellRanking } from './daily.ts';
 import { remember } from './rewinding.ts';
 import { identify } from './sessions.ts';
+import { settle } from './settling.ts';
 import { seatOf } from './wire.ts';
+
+async function recognise(db: D1Database, draft: Room<unknown>, seat: number, account: string | null): Promise<void> {
+  if (account === null) return;
+  const profile = await db.prepare('SELECT name FROM profiles WHERE account = ?').bind(account).first<string>('name');
+  draft.seats[seat] = { ...entry(draft.seats, seat, 'seat'), profile };
+}
 
 export async function seat<G, P, T>(board: Board<G, P, T>, socket: WebSocket, order: Seating, address: string): Promise<void> {
   const account = await identify(board.env.SESSION_SECRET, order);
   const draft = structuredClone(board.room);
   const seated = sit(draft, seatOf(socket, board.room), order, account, index => board.sockets.holds(board.room, index, null));
+  if (seated !== null) await recognise(board.env.DB, draft, seated, account);
   const changed = altered(board.room, draft);
   if (changed) await charge(board, draft, address);
   if (seated !== null || order.type === 'resume') board.sockets.seat(socket, seated === null ? null : secretOf(draft, seated));
@@ -30,7 +39,7 @@ export async function play<G, P, T>(board: Board<G, P, T>, socket: WebSocket, mo
   else if (board.unsaved || altered(before, draft)) await charge(board, draft, address);
   await conclude(board, before);
   show(board, null);
-  await count(board, before);
+  await settle(board, before);
 }
 
 export async function cover<G, P, T>(board: Board<G, P, T>, socket: WebSocket, address: string): Promise<void> {

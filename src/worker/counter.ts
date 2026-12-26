@@ -1,8 +1,8 @@
-import { GameError } from '../game/errors.ts';
 import { COUNTER } from '../visiting.ts';
+import { failure } from './replying.ts';
 import type { Env } from './env.ts';
 import { played } from './plays.ts';
-import { bodyOf, Refused } from './requests.ts';
+import { bodyOf } from './requests.ts';
 import { dayOf, happening, isRobot } from './visits.ts';
 
 const OURS = 'nostro=1';
@@ -25,9 +25,7 @@ async function counted(request: Request, store: (body: unknown, at: number) => P
   try {
     await store(await bodyOf(request), Date.now());
   } catch (error) {
-    if (error instanceof Refused) return new Response(error.message, { status: error.status });
-    if (error instanceof GameError) return new Response(error.message, { status: 400 });
-    throw error;
+    return failure(error, 400);
   }
   return new Response(null, { status: 204 });
 }

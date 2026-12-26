@@ -11,6 +11,10 @@ import { type TableView, tableView } from './table.ts';
 
 const REST = 2000;
 
+function winners(game: Game): readonly number[] {
+  return winnersOf({ outcome: outcome(game) });
+}
+
 export const BRISCOLA: Rules<Game, Play, TableView> = {
   ...COMMON,
   begin: (seats, _, shuffle) => newGame(seats, shuffle),
@@ -27,5 +31,6 @@ export const BRISCOLA: Rules<Game, Play, TableView> = {
   table: tableView,
   scores: scoresOf,
   fewest: false,
-  tally: tallyOver(game => winnersOf({ outcome: outcome(game) })),
+  winners,
+  tally: tallyOver(winners),
 };

@@ -2,6 +2,7 @@ export interface Seat {
   readonly name: string;
   readonly token: string;
   readonly account: string | null;
+  readonly profile: string | null;
   readonly bot: boolean;
   readonly covered: boolean;
 }
@@ -26,6 +27,7 @@ export interface Room<Game> {
   size: Size;
   quick: boolean;
   daily: Daily | null;
+  cup: string | null;
   past: number;
   seats: Seat[];
   game: Game | null;

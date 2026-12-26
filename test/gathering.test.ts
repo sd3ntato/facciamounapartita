@@ -19,7 +19,7 @@ test('an account is never matched against itself', () => {
 });
 
 test('a gathered table starts at once, with the same names made different', () => {
-  const room = gathered(SCALA40, [{ name: 'Anna', account: null }, { name: 'anna', account: 'google-anna' }], 2);
+  const room = gathered(SCALA40, [{ name: 'Anna', account: null }, { name: 'anna', account: 'google-anna' }], 2, null);
   assert.deepEqual(room.seats.map(seat => [seat.name, seat.account]), [['Anna', null], ['anna 2', 'google-anna']]);
   assert.equal(room.size, 2);
   assert.equal(room.game?.phase, 'draw');
@@ -28,7 +28,7 @@ test('a gathered table starts at once, with the same names made different', () =
 test('two people looking for a table of four meet at once, each beside a bot', () => {
   const pair = [ticket('Anna', 4, 1, null), ticket('Bea', 4, 2, null)];
   assert.deepEqual(companions(pair, 4)?.map(one => one.name), ['Anna', 'Bea']);
-  const room = gathered(SCALA40, pair, 4);
+  const room = gathered(SCALA40, pair, 4, null);
   assert.deepEqual(room.seats.map(seat => [seat.name, seat.bot]), [['Anna', false], ['Bea', false], ['Bot', true], ['Bot 2', true]]);
 });
 
@@ -38,7 +38,7 @@ test('whoever already has an offer is not offered to others', () => {
 });
 
 test('a long name made different still fits', () => {
-  const twins = gathered(SCALA40, [{ name: 'Abcdefghijklmnop', account: null }, { name: 'Abcdefghijklmnop', account: null }], 2);
+  const twins = gathered(SCALA40, [{ name: 'Abcdefghijklmnop', account: null }, { name: 'Abcdefghijklmnop', account: null }], 2, null);
   assert.deepEqual(twins.seats.map(seat => [seat.name, validName(seat.name)]), [['Abcdefghijklmnop', true], ['Abcdefghijklmn 2', true]]);
 });
 

@@ -4,7 +4,7 @@ import { asked, awaited, rematch } from '../src/client/rematch.ts';
 import type { AnyView } from '../src/views.ts';
 
 function table(you: number | null, offline: readonly string[] = []): AnyView {
-  return { you, size: 4, quick: false, daily: null, past: 0, seats: ['Anna', 'Bea', 'Ciro', 'Dina'].map(name => ({ name, online: !offline.includes(name), bot: false, covered: false })), table: null };
+  return { you, size: 4, quick: false, daily: null, cup: null, past: 0, seats: ['Anna', 'Bea', 'Ciro', 'Dina'].map(name => ({ name, online: !offline.includes(name), bot: false, covered: false, profile: null })), table: null };
 }
 
 test('the result tells who asked for a rematch and who is missing', () => {
@@ -27,6 +27,6 @@ test('who left is not waited for, and the way back to the lobby is told', () => 
   assert.equal(rematch(table(0, ['Dina']), [0, 1, 2]), 'qualcuno è uscito: premi di nuovo rivincita per tornare in sala');
   assert.equal(rematch(table(null, ['Dina']), [0, 1, 2]), '');
   const whole = table(0);
-  const covered: AnyView = { ...whole, seats: whole.seats.map((seat, index) => (index === 3 ? { ...seat, bot: true, covered: true } : seat)) };
+  const covered: AnyView = { ...whole, seats: whole.seats.map((seat, index) => (index === 3 ? { ...seat, bot: true, covered: true, profile: null } : seat)) };
   assert.deepEqual([rematch(covered, [0]), awaited(covered, [0])], [warning, ['Bea', 'Ciro']]);
 });

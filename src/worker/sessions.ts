@@ -12,7 +12,7 @@ const ALGORITHM = 'HS256';
 const LIFETIME = 30 * 24 * 60 * 60;
 const MIN_SECRET = 32;
 const GOOGLE_REFUSED = 'accesso con Google non valido';
-const EXPIRED = 'accesso scaduto, rientra con Google';
+export const EXPIRED = 'accesso scaduto, rientra con Google';
 
 export interface Identity {
   readonly account: string;

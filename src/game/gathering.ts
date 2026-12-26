@@ -45,8 +45,8 @@ export function companions<T extends Ticket>(tickets: readonly T[], size: Size):
   return chosen.length >= MIN_PLAYERS ? chosen.slice(0, size) : null;
 }
 
-export function gathered<G, P, T>(rules: Rules<G, P, T>, guests: readonly Guest[], size: Size): Room<G> {
-  const room: Room<G> = { size, quick: true, daily: null, past: 0, seats: [], game: null };
+export function gathered<G, P, T>(rules: Rules<G, P, T>, guests: readonly Guest[], size: Size, cup: string | null): Room<G> {
+  const room: Room<G> = { size, quick: true, daily: null, cup, past: 0, seats: [], game: null };
   for (const guest of guests) admit(room, freeName(room, guest.name), guest.account, false);
   while (room.seats.length < size) addBot(room);
   start(rules, room);

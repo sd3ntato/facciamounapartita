@@ -1,4 +1,4 @@
-import { record } from './fields.ts';
+import { record } from '../fields.ts';
 import { parsed } from './parse.ts';
 import { jwt } from './seating.ts';
 

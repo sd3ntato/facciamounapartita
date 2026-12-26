@@ -16,9 +16,9 @@ export async function woken<G, P, T>(board: Board<G, P, T>): Promise<void> {
   board.sockets.closeAll();
 }
 
-export async function gather<G, P, T>(board: Board<G, P, T>, guests: readonly Guest[], size: Size): Promise<string[]> {
+export async function gather<G, P, T>(board: Board<G, P, T>, guests: readonly Guest[], size: Size, cup: string | null): Promise<string[]> {
   if (board.room.seats.length > 0) throw new Error('a gathered table is already taken');
-  const room = gathered(board.kind.rules, guests, size);
+  const room = gathered(board.kind.rules, guests, size, cup);
   await keep(board, room);
   return room.seats.map(seat => seat.token);
 }

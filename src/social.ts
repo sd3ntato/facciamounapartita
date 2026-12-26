@@ -1,0 +1,143 @@
+import type { GameName } from './game/rules.ts';
+
+export const SOCIAL = '/api/social/';
+export const LONGEST_POST = 280;
+export const LONGEST_TITLE = 40;
+export const HIDING_REPORTS = 3;
+export const POSTS_PER_PAGE = 20;
+export const RANKED = 50;
+export const CUP_ID = /^[0-9a-f]{8}$/u;
+export const ACCESS_NEEDED = 401;
+export const PROFILE_NEEDED = 403;
+
+const MINUTE = 60_000;
+export const POLLING = 20_000;
+export const ONLINE = 2 * MINUTE;
+export const INVITE_LASTS = 10 * MINUTE;
+export const CHECK_IN = 5 * MINUTE;
+export const WALKOVER = 10 * MINUTE;
+
+const FRENCH = ['S', 'H', 'D', 'C'].flatMap(suit => ['A', 'K', 'Q', 'J'].map(rank => `cards/${rank}${suit}`));
+const NEAPOLITAN = ['D', 'C', 'S', 'B'].flatMap(suit => ['1', '10', '9', '8'].map(rank => `napoletane/${suit}${rank}`));
+export const AVATARS: readonly string[] = [...NEAPOLITAN, ...FRENCH, 'cards/Joker1', 'cards/Joker2'];
+
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
+
+export function slugOf(name: string): string {
+  return name.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[ _'-]+/gu, '-');
+}
+
+export function validSlug(slug: string): boolean {
+  return SLUG.test(slug);
+}
+
+export interface Person {
+  readonly name: string;
+  readonly avatar: string;
+}
+
+export interface Friend extends Person {
+  readonly online: boolean;
+}
+
+export interface Invite {
+  readonly host: Person;
+  readonly game: GameName;
+  readonly code: string;
+}
+
+export interface Match {
+  readonly cup: string;
+  readonly title: string;
+  readonly game: GameName;
+  readonly code: string;
+  readonly against: string;
+}
+
+export interface Me {
+  readonly profile: Person | null;
+  readonly friends: readonly Friend[];
+  readonly asking: readonly Person[];
+  readonly asked: readonly Person[];
+  readonly blocked: readonly Person[];
+  readonly invites: readonly Invite[];
+  readonly matches: readonly Match[];
+}
+
+export interface Standing {
+  readonly game: GameName;
+  readonly played: number;
+  readonly won: number;
+  readonly rating: number | null;
+  readonly place: number | null;
+}
+
+export const BONDS = ['none', 'self', 'friend', 'asked', 'asking', 'blocked'] as const;
+export type Bond = (typeof BONDS)[number];
+
+export interface Player extends Person {
+  readonly bond: Bond;
+  readonly cups: number;
+  readonly standings: readonly Standing[];
+}
+
+export interface Rated extends Person {
+  readonly place: number;
+  readonly rating: number;
+  readonly played: number;
+  readonly yours: boolean;
+}
+
+export interface Post {
+  readonly id: number;
+  readonly author: Person;
+  readonly yours: boolean;
+  readonly at: number;
+  readonly text: string;
+  readonly game: GameName | null;
+  readonly cup: string | null;
+  readonly likes: number;
+  readonly liked: boolean;
+  readonly reports: number;
+}
+
+export interface Thread extends Post {
+  readonly replies: readonly Post[];
+}
+
+export interface Wall {
+  readonly threads: readonly Thread[];
+  readonly older: number | null;
+  readonly moderator: boolean;
+}
+
+export const CUP_STATES = ['open', 'playing', 'over', 'void'] as const;
+export type CupState = (typeof CUP_STATES)[number];
+
+export interface CupLine {
+  readonly id: string;
+  readonly title: string;
+  readonly game: GameName;
+  readonly starts: number;
+  readonly state: CupState;
+  readonly entrants: number;
+  readonly champion: string | null;
+}
+
+export interface Tie {
+  readonly round: number;
+  readonly slot: number;
+  readonly one: string | null;
+  readonly other: string | null;
+  readonly winner: string | null;
+  readonly done: boolean;
+  readonly at: number;
+}
+
+export interface Cup extends CupLine {
+  readonly host: Person | null;
+  readonly people: readonly Person[];
+  readonly ties: readonly Tie[];
+  readonly entered: boolean;
+  readonly yours: boolean;
+}

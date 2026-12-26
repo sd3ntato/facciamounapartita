@@ -1,0 +1,37 @@
+import type { Guest } from '../game/gathering.ts';
+import { GAMES } from '../game/kin.ts';
+import type { Size } from '../game/room.ts';
+import type { GameName } from '../game/rules.ts';
+import type { Env } from './env.ts';
+
+interface Gathering extends Fetcher {
+  readonly gather: (guests: readonly Guest[], size: Size, cup: string | null) => Promise<string[]>;
+}
+
+interface Rooms {
+  readonly table: (code: string) => Gathering;
+  readonly queue: () => Fetcher;
+}
+
+const QUEUE = 'queue';
+
+export function roomsOf(env: Env, game: GameName): Rooms {
+  switch (game) {
+    case 'scala40': return { table: code => env.TABLES.getByName(code), queue: () => env.QUEUE.getByName(QUEUE) };
+    case 'briscola': return { table: code => env.BRISCOLA_TABLES.getByName(code), queue: () => env.BRISCOLA_QUEUE.getByName(QUEUE) };
+    case 'scopa': return { table: code => env.SCOPA_TABLES.getByName(code), queue: () => env.SCOPA_QUEUE.getByName(QUEUE) };
+    case 'burraco': return { table: code => env.BURRACO_TABLES.getByName(code), queue: () => env.BURRACO_QUEUE.getByName(QUEUE) };
+    case 'tressette': return { table: code => env.TRESSETTE_TABLES.getByName(code), queue: () => env.TRESSETTE_QUEUE.getByName(QUEUE) };
+  }
+}
+
+export interface RoomPath {
+  readonly game: GameName;
+  readonly rest: string;
+}
+
+export function roomPath(path: string): RoomPath {
+  const [first = '', ...others] = path.split('/');
+  const game = GAMES.find(known => known !== 'scala40' && known === first);
+  return game === undefined ? { game: 'scala40', rest: path } : { game, rest: others.join('/') };
+}

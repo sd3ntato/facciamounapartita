@@ -22,8 +22,8 @@ export abstract class GameTable<G, P, T> extends DurableObject<Env> {
     void ctx.blockConcurrencyWhile(async () => { this.board.room = kind.mended(await load(ctx.storage)); });
   }
 
-  gather(guests: readonly Guest[], size: Size): Promise<string[]> {
-    return this.inTurn(() => gather(this.board, guests, size));
+  gather(guests: readonly Guest[], size: Size, cup: string | null): Promise<string[]> {
+    return this.inTurn(() => gather(this.board, guests, size, cup));
   }
 
   override fetch(request: Request): Response {

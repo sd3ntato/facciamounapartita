@@ -3,5 +3,6 @@
   "compilerOptions": {
     "types": ["node"]
   },
-  "include": ["scripts", "test", "src/game", "src/scala40", "src/briscola", "src/scopa", "src/burraco", "src/tressette", "src/solitaire", "src/protocol.ts", "src/queueing.ts", "src/views.ts", "src/visiting.ts", "src/pointers.ts", "src/geometry.ts", "src/google.ts"]
+  "exclude": ["test/worker"],
+  "include": ["scripts", "test", "src/game", "src/scala40", "src/briscola", "src/scopa", "src/burraco", "src/tressette", "src/solitaire", "src/fields.ts", "src/social.ts", "src/protocol.ts", "src/queueing.ts", "src/views.ts", "src/visiting.ts", "src/pointers.ts", "src/geometry.ts", "src/google.ts"]
 }

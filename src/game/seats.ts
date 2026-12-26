@@ -11,7 +11,7 @@ function elsewhere(room: Room<unknown>, seat: number, account: string): boolean 
 }
 
 export function admit(room: Room<unknown>, name: string, account: string | null, bot: boolean): void {
-  room.seats.push({ name, token: token(), account, bot, covered: false });
+  room.seats.push({ name, token: token(), account, profile: null, bot, covered: false });
 }
 
 export function welcoming(room: Room<unknown>): void {
