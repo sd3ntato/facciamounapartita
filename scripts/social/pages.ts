@@ -38,7 +38,7 @@ ${strangers('Per scrivere')}
     title: 'Classifica dei giochi di carte',
     description: 'La classifica di scala 40, burraco, briscola, scopa e tressette: contano solo le partite tra persone.',
     body: `<h1>classifica</h1>
-<p class="grey">Si parte da 1500 punti. Contano le partite tra persone, quando tutti al tavolo hanno fatto l’accesso: battere chi è più in alto vale di più. Con la stessa persona, in 2, ne contano 5 al giorno.</p>
+<p class="grey">Si parte da 1500 punti. Contano le partite tra persone, quando tutti al tavolo hanno fatto l’accesso: battere chi è più in alto vale di più. Con la stessa persona ne contano 5 al giorno.</p>
 <p id="stranger" hidden></p><p id="nameless" hidden><a href="/profilo">Scegli il tuo nome</a> per comparire qui.</p>
 <p id="picks" class="choices"></p>
 <p id="empty" class="grey" hidden>ancora nessuno: il primo posto è libero</p>
