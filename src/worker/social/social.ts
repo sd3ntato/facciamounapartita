@@ -2,7 +2,7 @@ import { record } from '../../fields.ts';
 import { answer } from '../replying.ts';
 import type { Env } from '../env.ts';
 import { bodyOf, callerOf } from '../requests.ts';
-import { changePassword, enterWith, leaveAll, register, salt } from './access.ts';
+import { changePassword, enterWith, leaveAll, register, renewRecovery, salt } from './access.ts';
 import { type Ask, callingAccount } from './asking.ts';
 import { complain } from './complaints.ts';
 import { award, cancel, claim, createCup, cup, cups, enter, expel, retire } from './cups.ts';
@@ -17,7 +17,7 @@ type Action = (ask: Ask) => Promise<unknown>;
 
 const READS: Readonly<Record<string, Action>> = { me, salt, notices, player, ranking, wall, cups, cup };
 const WRITES: Readonly<Record<string, Action>> = { 'leave-all': leaveAll, profile: saveProfile, delete: deleteAccount, friend: befriend, block, invite, answered, like, report, absolve, remove, complain, mute, rename, retire, enter, expel, cancel, award, claim };
-const TOLD: Readonly<Record<string, Action>> = { post, 'new-cup': createCup, register, 'enter-with': enterWith, password: changePassword };
+const TOLD: Readonly<Record<string, Action>> = { post, 'new-cup': createCup, register, 'enter-with': enterWith, password: changePassword, recovery: renewRecovery };
 
 export interface Social {
   readonly method: 'GET' | 'POST';

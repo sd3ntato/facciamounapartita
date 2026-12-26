@@ -13,7 +13,8 @@ CREATE TABLE profiles (
 CREATE TABLE passwords (
   account TEXT PRIMARY KEY REFERENCES accounts (id) ON DELETE CASCADE,
   salt TEXT NOT NULL,
-  seal TEXT NOT NULL
+  seal TEXT NOT NULL,
+  recovery TEXT NOT NULL
 ) STRICT;
 
 ALTER TABLE accounts ADD COLUMN version INTEGER NOT NULL DEFAULT 0;

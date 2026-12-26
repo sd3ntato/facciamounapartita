@@ -3,14 +3,15 @@ import { TOO_WEAK, weak } from '../../password.ts';
 import { AVATARS } from '../../social.ts';
 import { element, make } from '../dom.ts';
 import { forgetGrant, saveGrant } from '../memory.ts';
-import { write } from './asking.ts';
+import { reason, write } from './asking.ts';
 import { savedDraft } from './drafts.ts';
 import { me, refreshMe } from './me.ts';
 import { openSocial } from './opening.ts';
 import { certain, onSubmit, playerPath, portrait, quiet, say } from './parts.ts';
-import { proven, renew } from './password.ts';
+import { newRecovery, proven, renew } from './password.ts';
 import { nothing, profileOf } from './shapes.ts';
 
+const PASSWORD_FIRST = 'prima scrivi qui sopra la password di adesso';
 let filled = '';
 
 function choice(avatar: string, index: number): HTMLLabelElement {
@@ -43,6 +44,14 @@ onSubmit('profile', async () => {
   if (savedDraft() !== null) location.assign('/bacheca');
   say('salvato');
 });
+element('recover', HTMLButtonElement).addEventListener('click', () => {
+  const { value } = element('current', HTMLInputElement);
+  if (value === '') {
+    say(PASSWORD_FIRST);
+    return;
+  }
+  newRecovery(filled, value).then(code => { say(`il tuo nuovo codice di recupero: ${code}. Quello di prima non vale più`); }).catch((error: unknown) => { say(reason(error)); });
+});
 element('goodbye', HTMLElement).append(quiet(certain('esci da tutti i dispositivi', 'esci ovunque', async () => {
   await write('leave-all', {}, nothing);
   forgetGrant();
@@ -50,7 +59,7 @@ element('goodbye', HTMLElement).append(quiet(certain('esci da tutti i dispositiv
 })), make('br', '', ''), quiet(certain('elimina l’account e tutto quello che hai scritto', 'elimina l’account', async () => {
   const { value } = element('current', HTMLInputElement);
   if (me()?.locked === true && value === '') {
-    say('prima scrivi qui sopra la password di adesso');
+    say(PASSWORD_FIRST);
     return;
   }
   await write('delete', me()?.locked === true ? { proof: await proven(filled, value) } : {}, nothing);

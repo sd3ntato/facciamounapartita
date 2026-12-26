@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { hex, proofOf, weak } from '../../src/password.ts';
+import { hex, proofOf, recoveryCode, recoveryProof, sealed, weak } from '../../src/password.ts';
 import { accountOf } from '../../src/worker/sessions.ts';
 import { Refused } from '../../src/worker/requests.ts';
-import { changePassword, enterWith, leaveAll, register, salt } from '../../src/worker/social/access.ts';
+import { changePassword, enterWith, leaveAll, register, renewRecovery, salt } from '../../src/worker/social/access.ts';
 import { me } from '../../src/worker/social/me.ts';
 import { deleteAccount, saveProfile } from '../../src/worker/social/profiles.ts';
 import { NOON, people, world } from './support.ts';
@@ -18,9 +18,9 @@ test('a name and a password open the account, and nothing else does', async () =
     const visitor = (body: Readonly<Record<string, unknown>>) => ask(null, NOON, body);
     const { env } = visitor({});
     const proof = await proofOf('carte in tavola', SALT);
-    await assert.rejects(register(visitor({ name: 'ànna', salt: SALT, proof })), /questo nome è già preso/u);
+    await assert.rejects(register(visitor({ name: 'ànna', salt: SALT, proof, recovery: SALT })), /questo nome è già preso/u);
     await assert.rejects(register(visitor({ name: 'Bea', salt: SALT, proof: 'carte in tavola' })), /messaggio non valido/u);
-    const { session, name } = await register(visitor({ name: 'Bea', salt: SALT, proof }));
+    const { session, name } = await register(visitor({ name: 'Bea', salt: SALT, proof, recovery: SALT }));
     const account = await accountOf(env, session);
     const known = await me(ask(account, NOON, {}));
     assert.deepEqual([name, known.profile?.name, known.locked, (await me(ask('google-Anna', NOON, {}))).locked], ['Bea', 'Bea', true, false]);
@@ -30,6 +30,11 @@ test('a name and a password open the account, and nothing else does', async () =
     assert.equal(await accountOf(env, (await enterWith(visitor({ name: 'BEA', proof }))).session), account);
     const wrong = await proofOf('carte in tavolo', SALT);
     for (const [called, given] of [['Bea', wrong], ['Anna', proof], ['Nessuno', proof]]) await assert.rejects(enterWith(visitor({ name: called, proof: given })), Refused);
+    const kept = () => db.prepare('SELECT recovery FROM passwords').first<string>('recovery');
+    assert.equal(await kept(), await sealed(SALT));
+    await assert.rejects(renewRecovery(ask(account, NOON, { proof: wrong, recovery: proof })), /la password di adesso non è giusta/u);
+    await renewRecovery(ask(account, NOON, { proof, recovery: proof }));
+    assert.equal(await kept(), await sealed(proof));
     const next = { salt: 'b'.repeat(64), renewed: await proofOf('tutta nuova', 'b'.repeat(64)) };
     await assert.rejects(changePassword(ask(account, NOON, { proof: wrong, ...next })), /la password di adesso non è giusta/u);
     await assert.rejects(changePassword(ask('google-Anna', NOON, { proof, ...next })), /questo account non ha una password/u);
@@ -64,7 +69,7 @@ test('passwords easy to guess are told apart', () => {
 test('one connection makes only so many accounts a day', async () => {
   const here = await world();
   try {
-    const born = (name: string, now: number) => register(here.ask(null, now, { name, salt: SALT, proof: SALT }));
+    const born = (name: string, now: number) => register(here.ask(null, now, { name, salt: SALT, proof: SALT, recovery: SALT }));
     for (let made = 0; made < 10; made++) await born(`Uno${String(made)}`, NOON);
     await assert.rejects(born('Undici', NOON), /riprova domani/u);
     await born('Undici', NOON + 24 * 60 * 60 * 1000);
@@ -72,4 +77,11 @@ test('one connection makes only so many accounts a day', async () => {
   } finally {
     await here.close();
   }
+});
+
+test('a recovery code is read the same however it is typed', async () => {
+  const code = recoveryCode();
+  assert.match(code, /^(?:[A-Z2-9]{4}-){3}[A-Z2-9]{4}$/u);
+  assert.equal(await recoveryProof(code), await recoveryProof(` ${code.toLowerCase().replaceAll('-', ' ')} `));
+  assert.notEqual(await recoveryProof(code), await recoveryProof(recoveryCode()));
 });

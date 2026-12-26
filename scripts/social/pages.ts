@@ -83,7 +83,7 @@ ${strangers('Per avere un profilo').replace(/<p id="nameless".*/u, '<p id="namel
 <fieldset id="avatars" aria-label="carta"></fieldset></form>
 <p data-member hidden><a id="public" href="/profilo">come ti vedono gli altri</a></p>
 <form id="renewing" hidden><h2>password</h2><p class="grey small">Per entrare usi il nome qui sopra e la password: se cambi nome, entri con quello nuovo.</p>
-<label>adesso <input id="current" type="password" autocomplete="current-password" maxlength="128" required></label><label>nuova <input id="renewed" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label><button>cambia password</button></form>
+<label>adesso <input id="current" type="password" autocomplete="current-password" maxlength="128" required></label><label>nuova <input id="renewed" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label><button>cambia password</button> <button id="recover" type="button" class="link grey small">nuovo codice di recupero</button></form>
 <p id="goodbye" hidden></p>`,
   },
   {
@@ -94,11 +94,14 @@ ${strangers('Per avere un profilo').replace(/<p id="nameless".*/u, '<p id="namel
 <p id="stranger" class="grey" hidden>Serve per amici, bacheca, classifica e tornei online. Per giocare no.</p>
 ${NAMELESS}
 <p data-member hidden>Sei già dentro: <a href="/profilo">il tuo profilo</a></p>
+<div id="recovery" hidden><p>Questo è il tuo codice di recupero. Salvalo adesso, non lo mostriamo più: se dimentichi la password serve per riavere l’account.</p>
+<p><strong id="recovery-code"></strong></p>
+<p><button id="kept" type="button">l’ho salvato</button></p></div>
 <div id="entering" hidden>
 <form id="access"><p><label><input id="known" type="radio" name="how" checked> ho un account</label> <label><input id="fresh" type="radio" name="how"> sono nuovo</label></p>
 <label>nome <input id="called" type="text" name="username" maxlength="16" autocomplete="username" required></label><label>password <input id="password" type="password" name="password" minlength="8" maxlength="128" autocomplete="current-password" required></label>
-<p id="promise" class="grey small" hidden>Il nome lo vedono tutti. La password ha almeno 8 caratteri: scrivitela, perché non ti chiediamo una mail per recuperarla.</p>
-<p id="forgotten" class="grey small">Password dimenticata? Scrivici a <a href="mailto:sd3ntato-aim@googlegroups.com">sd3ntato-aim@googlegroups.com</a>.</p>
+<p id="promise" class="grey small" hidden>Il nome lo vedono tutti. La password ha almeno 8 caratteri.</p>
+<p id="forgotten" class="grey small">Password dimenticata? Scrivici nome e codice di recupero a <a href="mailto:sd3ntato-aim@googlegroups.com">sd3ntato-aim@googlegroups.com</a>.</p>
 <button id="go">entra</button></form>
 <p class="grey small">oppure</p>
 <p><span id="with-google"></span><span id="gsi" hidden></span></p>

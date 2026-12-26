@@ -33,12 +33,12 @@ export async function salt({ env, db, body }: Ask): Promise<string> {
 export async function register(ask: Ask): Promise<Grant> {
   const { env, db, now, caller, body } = ask;
   const { name, slug } = await freeName(db, body.name, null);
-  const [grain, proof] = [text(body.salt, SECRET), text(body.proof, SECRET)];
+  const [grain, proof, recovery] = [text(body.salt, SECRET), text(body.proof, SECRET), text(body.recovery, SECRET)];
   await rationed(ask, `account ${caller}`, NEWCOMERS_A_DAY, 'da questa connessione oggi sono già nati tanti account, riprova domani');
   const account = `password-${crypto.randomUUID()}`;
   await db.batch([
     db.prepare('INSERT INTO accounts (id) VALUES (?)').bind(account),
-    db.prepare('INSERT INTO passwords (account, salt, seal) VALUES (?, ?, ?)').bind(account, grain, await sealed(proof)),
+    db.prepare('INSERT INTO passwords (account, salt, seal, recovery) VALUES (?, ?, ?, ?)').bind(account, grain, await sealed(proof), await sealed(recovery)),
     db.prepare("INSERT INTO profiles (account, slug, look, name, avatar, role, at, seen, busy) VALUES (?, ?, ?, ?, ?, 'player', ?, ?, 0)").bind(account, slug, lookOf(slug), name, AVATARS[0], now, now),
   ]);
   return issue({ account, name }, 0, sessionKey(env.SESSION_SECRET));
@@ -77,5 +77,14 @@ export async function changePassword(ask: Ask): Promise<Grant> {
 
 export async function leaveAll(ask: Ask): Promise<null> {
   await closeSessions(ask.db, signed(ask)).run();
+  return null;
+}
+
+export async function renewRecovery(ask: Ask): Promise<null> {
+  const account = signed(ask);
+  const recovery = await sealed(text(ask.body.recovery, SECRET));
+  await insistPassword(ask, account);
+  const { meta } = await ask.db.prepare('UPDATE passwords SET recovery = ? WHERE account = ?').bind(recovery, account).run();
+  refuse(meta.changes === 0, 'questo account non ha una password');
   return null;
 }

@@ -19,6 +19,19 @@ export async function sealed(proof: string): Promise<string> {
   return hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(proof)));
 }
 
+const SIGNS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const GROUPS = 4;
+const GROUP = 4;
+
+export function recoveryCode(): string {
+  const signs = Array.from(crypto.getRandomValues(new Uint8Array(GROUPS * GROUP)), byte => SIGNS.charAt(byte % SIGNS.length)).join('');
+  return Array.from({ length: GROUPS }, (_, index) => signs.slice(index * GROUP, (index + 1) * GROUP)).join('-');
+}
+
+export async function recoveryProof(code: string): Promise<string> {
+  return sealed(code.toUpperCase().replace(/[^A-Z0-9]/gu, ''));
+}
+
 const COMMON = ['password', 'passw0rd', '12345678', '123456789', '1234567890', '87654321', 'qwertyui', 'qwertyuiop', 'qwerty123', 'asdfghjkl', 'abcd1234', 'abc12345', 'password1', 'iloveyou', 'juventus', 'francesco', 'alessandro', 'amoremio', 'ciaociao', 'scala40', 'scopone', 'briscola', 'tressette', 'burraco'];
 
 export function weak(password: string, name: string): boolean {

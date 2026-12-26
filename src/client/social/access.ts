@@ -12,6 +12,7 @@ import { enterAs, registerWith } from './password.ts';
 
 const name = element('called', HTMLInputElement);
 const password = element('password', HTMLInputElement);
+let coded = false;
 
 function leave(): void {
   const from = document.referrer === '' ? null : new URL(document.referrer);
@@ -52,7 +53,16 @@ onSubmit('access', async () => {
     say(TOO_WEAK);
     return;
   }
-  done(await (element('fresh', HTMLInputElement).checked ? registerWith : enterAs)(called, password.value));
+  if (!element('fresh', HTMLInputElement).checked) {
+    done(await enterAs(called, password.value));
+    return;
+  }
+  const { grant, code } = await registerWith(called, password.value);
+  coded = true;
+  signedIn(grant);
+  show('entering', false);
+  element('recovery-code', HTMLElement).textContent = code;
+  show('recovery', true);
 });
 for (const id of ['known', 'fresh']) element(id, HTMLInputElement).addEventListener('change', () => {
   const fresh = element('fresh', HTMLInputElement).checked;
@@ -63,4 +73,5 @@ for (const id of ['known', 'fresh']) element(id, HTMLInputElement).addEventListe
   say('');
 });
 
-openSocial(() => { show('entering', savedGrant() === null); });
+element('kept', HTMLButtonElement).addEventListener('click', leave);
+openSocial(() => { show('entering', savedGrant() === null && !coded); });
