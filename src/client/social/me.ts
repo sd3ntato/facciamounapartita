@@ -1,5 +1,6 @@
 import { ACCESS_NEEDED, type Me } from '../../social.ts';
 import { savedGrant } from '../memory.ts';
+import { store } from '../store.ts';
 import { read, Rejection } from './asking.ts';
 import { meOf } from './shapes.ts';
 
@@ -31,7 +32,7 @@ export async function refreshMe(): Promise<void> {
     return;
   }
   try {
-    const found = await read('me', {}, meOf);
+    const found = await read('me', store.view?.you != null && store.view.table !== null ? { playing: 'yes' } : {}, meOf);
     if (asked === latest) learn(found);
   } catch (error) {
     if (!(error instanceof Rejection) || error.status !== ACCESS_NEEDED) throw error;

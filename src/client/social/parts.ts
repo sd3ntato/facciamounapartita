@@ -1,6 +1,7 @@
 import { type Person, slugOf } from '../../social.ts';
 import { element, make } from '../dom.ts';
-import { reason } from './asking.ts';
+import { reason, write } from './asking.ts';
+import { nothing } from './shapes.ts';
 
 const CERTAIN = 4000;
 
@@ -89,4 +90,11 @@ export function agoOf(at: number, now: number): string {
   if (minutes < 60) return `${String(minutes)} min fa`;
   if (minutes < 24 * 60) return `${String(Math.floor(minutes / 60))} h fa`;
   return new Date(at).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
+}
+
+export function reporting(kind: 'player' | 'cup', target: Readonly<Record<string, string>>): HTMLButtonElement {
+  return quiet(certain('segnala il nome', 'segnala un nome', async () => {
+    await write('complain', { kind, ...target }, nothing);
+    say('segnalato, grazie: ci guardiamo noi');
+  }));
 }

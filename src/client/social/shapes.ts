@@ -1,7 +1,7 @@
 import { flag, list, maybe, oneOf, record } from '../../fields.ts';
 import { GAMES } from '../../game/kin.ts';
 import type { GameName } from '../../game/rules.ts';
-import { BONDS, type Cup, CUP_STATES, type CupLine, type Invite, type Match, type Me, type Person, type Player, type Post, type Rated, type Standing, type Tie, type Wall } from '../../social.ts';
+import { BONDS, type Cup, CUP_STATES, type CupLine, type Invite, type Match, type Me, type Person, type Player, type Post, PRESENCES, type Rated, type Standing, type Tie, type Wall } from '../../social.ts';
 import { count, whole } from '../shapes.ts';
 
 const MOST = 1000;
@@ -46,15 +46,16 @@ export function profileOf(value: unknown): Person {
 }
 
 export function meOf(value: unknown): Me {
-  const { profile, friends, asking, asked, blocked, invites, matches } = record(value);
+  const { profile, friends, asking, asked, blocked, invites, matches, answers } = record(value);
   return {
     profile: maybe(profile, person),
-    friends: listOf(friend => ({ ...person(friend), online: flag(record(friend).online) }))(friends),
+    friends: listOf(friend => ({ ...person(friend), presence: oneOf(record(friend).presence, PRESENCES) }))(friends),
     asking: people(asking),
     asked: people(asked),
     blocked: people(blocked),
     invites: listOf(invite)(invites),
     matches: listOf(match)(matches),
+    answers: count(answers),
   };
 }
 
@@ -65,8 +66,9 @@ function standing(value: unknown): Standing {
 
 
 export function playerOf(value: unknown): Player {
-  const { bond, cups, standings } = record(value);
-  return { ...person(value), bond: oneOf(bond, BONDS), cups: count(cups), standings: listOf(standing)(standings) };
+  const { bond, cups, duels, standings } = record(value);
+  const { won, lost } = record(duels);
+  return { ...person(value), bond: oneOf(bond, BONDS), cups: count(cups), duels: { won: count(won), lost: count(lost) }, standings: listOf(standing)(standings) };
 }
 
 export function rankingOf(value: unknown): Rated[] {
@@ -77,8 +79,8 @@ export function rankingOf(value: unknown): Rated[] {
 }
 
 function post(value: unknown): Post {
-  const { id, author, yours, at, text, game: played, cup, likes, liked, reports } = record(value);
-  return { id: count(id), author: person(author), yours: flag(yours), at: count(at), text: words(text), game: maybe(played, game), cup: maybe(cup, words), likes: count(likes), liked: flag(liked), reports: count(reports) };
+  const { id, author, yours, at, text, game: played, cup, code, likes, liked, reports } = record(value);
+  return { id: count(id), author: person(author), yours: flag(yours), at: count(at), text: words(text), game: maybe(played, game), cup: maybe(cup, words), code: maybe(code, words), likes: count(likes), liked: flag(liked), reports: count(reports) };
 }
 
 export function wallOf(value: unknown): Wall {
@@ -101,6 +103,6 @@ function tie(value: unknown): Tie {
 }
 
 export function cupOf(value: unknown): Cup {
-  const { host, people: entered, ties, entered: own, yours } = record(value);
-  return { ...lineOf(value), host: maybe(host, person), people: people(entered), ties: listOf(tie)(ties), entered: flag(own), yours: flag(yours) };
+  const { host, people: entered, ties, entered: own, yours, arbiter } = record(value);
+  return { ...lineOf(value), host: maybe(host, person), people: people(entered), ties: listOf(tie)(ties), entered: flag(own), yours: flag(yours), arbiter: flag(arbiter) };
 }

@@ -3,6 +3,7 @@ import { answer } from '../replying.ts';
 import type { Env } from '../env.ts';
 import { bodyOf } from '../requests.ts';
 import { type Ask, callingAccount } from './asking.ts';
+import { complain } from './complaints.ts';
 import { award, cancel, claim, createCup, cup, cups, enter } from './cups.ts';
 import { answered, befriend, block, invite } from './friends.ts';
 import { me } from './me.ts';
@@ -13,7 +14,7 @@ import { absolve, like, post, remove, report, wall } from './wall.ts';
 type Action = (ask: Ask) => Promise<unknown>;
 
 const READS: Readonly<Record<string, Action>> = { me, player, ranking, wall, cups, cup };
-const WRITES: Readonly<Record<string, Action>> = { profile: saveProfile, delete: deleteAccount, friend: befriend, block, invite, answered, like, report, absolve, remove, enter, cancel, award, claim };
+const WRITES: Readonly<Record<string, Action>> = { profile: saveProfile, delete: deleteAccount, friend: befriend, block, invite, answered, like, report, absolve, remove, complain, enter, cancel, award, claim };
 const TOLD: Readonly<Record<string, Action>> = { post, 'new-cup': createCup };
 
 export interface Social {
@@ -25,8 +26,9 @@ export interface Social {
 
 function performing(action: Action): Social['handle'] {
   return (request, env) => answer(400, async () => {
-    const account = await callingAccount(request, env);
-    const body = request.method === 'GET' ? Object.fromEntries(new URL(request.url).searchParams) : record(await bodyOf(request));
+    const reading = request.method !== 'POST';
+    const account = await callingAccount(request, env, reading);
+    const body = reading ? Object.fromEntries(new URL(request.url).searchParams) : record(await bodyOf(request));
     return action({ env, db: env.DB, now: Date.now(), account, body });
   });
 }
@@ -37,8 +39,8 @@ function named(actions: Readonly<Record<string, Action>>, name: string): Action 
 
 export function social(name: string, env: Env): Social | null {
   const read = named(READS, name);
-  if (read !== null) return { method: 'GET', guarded: false, limiter: env.VISITS, handle: performing(read) };
+  if (read !== null) return { method: 'GET', guarded: false, limiter: env.COMMUNITY, handle: performing(read) };
   const told = named(TOLD, name);
   const written = told ?? named(WRITES, name);
-  return written === null ? null : { method: 'POST', guarded: true, limiter: told === null ? env.LIMITER : env.OPINIONS, handle: performing(written) };
+  return written === null ? null : { method: 'POST', guarded: true, limiter: told === null ? env.COMMUNITY : env.OPINIONS, handle: performing(written) };
 }

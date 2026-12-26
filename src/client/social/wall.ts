@@ -8,11 +8,12 @@ import { openSocial } from './opening.ts';
 import { agoOf, attempt, button, certain, linked, onSubmit, personLink, quiet, say } from './parts.ts';
 import { nothing, wallOf } from './shapes.ts';
 
-const draft = savedDraft();
+let draft = savedDraft();
+let writer: { readonly id: number; readonly form: HTMLFormElement } | null = null;
+let reader = '';
 let threads: readonly Thread[] = [];
 let older: number | null = null;
 let moderator = false;
-let answering: number | null = null;
 let loading = 0;
 
 async function load(): Promise<void> {
@@ -20,7 +21,11 @@ async function load(): Promise<void> {
   const asked = loading;
   const found = await read('wall', {}, wallOf);
   if (asked !== loading) return;
-  ({ threads, older, moderator } = found);
+  const last = found.older;
+  const kept = last === null ? [] : threads.filter(({ id }) => id < last);
+  if (kept.length === 0) ({ older } = found);
+  threads = [...found.threads, ...kept];
+  ({ moderator } = found);
   paint();
 }
 
@@ -72,7 +77,7 @@ function removal({ id, yours, reports }: Post): HTMLElement[] {
 }
 
 function written(post: Post, replying: HTMLElement[]): HTMLElement {
-  const { author, at, text, game, cup } = post;
+  const { author, at, text, game, cup, code } = post;
   const member = (me()?.profile ?? null) !== null;
   const box = make('article', '', '');
   const head = make('p', 'head', '');
@@ -80,7 +85,7 @@ function written(post: Post, replying: HTMLElement[]): HTMLElement {
   time.dateTime = new Date(at).toISOString();
   head.append(personLink(author), time);
   const foot = make('p', 'foot', '');
-  if (game !== null) foot.append(linked(`gioca a ${TITLES[game].toLowerCase()}`, `/${game}`));
+  if (game !== null) foot.append(code === null ? linked(`gioca a ${TITLES[game].toLowerCase()}`, `/${game}`) : linked('siediti al tavolo', `/${game}#${code}`));
   if (cup !== null) foot.append(linked('vai al torneo', `/torneo/${cup}`));
   foot.append(heart(post, member), ...member ? [...replying, ...removal(post)] : []);
   box.append(head, make('p', 'text', text), foot);
@@ -100,8 +105,8 @@ function answer(id: number): HTMLFormElement {
   form.addEventListener('submit', event => {
     event.preventDefault();
     attempt(send, async () => {
-      await write('post', { text: field.value, parent: id, game: null, cup: null }, nothing);
-      answering = null;
+      await write('post', { text: field.value, parent: id, game: null, cup: null, code: null }, nothing);
+      writer = null;
       await load();
     });
   });
@@ -112,7 +117,7 @@ function threadOf(thread: Thread): HTMLLIElement {
   const { id, replies } = thread;
   const row = make('li', '', '');
   const toggle = quiet(button('rispondi', 'rispondi', () => {
-    answering = answering === id ? null : id;
+    writer = writer?.id === id ? null : { id, form: answer(id) };
     paint();
     document.querySelector<HTMLInputElement>('.answer input')?.focus();
   }));
@@ -122,7 +127,7 @@ function threadOf(thread: Thread): HTMLLIElement {
     under.append(...replies.map(reply => written(reply, [])));
     row.append(under);
   }
-  if (answering === id) row.append(answer(id));
+  if (writer?.id === id) row.append(writer.form);
   return row;
 }
 
@@ -137,9 +142,15 @@ field.maxLength = LONGEST_POST;
 field.value = draft?.text ?? '';
 element('older', HTMLButtonElement).addEventListener('click', () => { attempt(element('older', HTMLButtonElement), loadOlder); });
 onSubmit('writing', async () => {
-  await write('post', { text: field.value, parent: null, game: draft?.game ?? null, cup: draft?.cup ?? null }, nothing);
+  await write('post', { text: field.value, parent: null, game: draft?.game ?? null, cup: draft?.cup ?? null, code: draft?.code ?? null }, nothing);
   forgetDraft();
+  draft = null;
   field.value = '';
   await load();
 });
-openSocial(load);
+openSocial(known => {
+  const now = JSON.stringify([known?.profile, known?.blocked]);
+  if (now === reader && threads.length > 0) return;
+  reader = now;
+  return load();
+});

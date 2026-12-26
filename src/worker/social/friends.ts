@@ -6,6 +6,7 @@ import { key } from '../seating.ts';
 import { type Ask, type Member, member, memberCalled } from './asking.ts';
 
 const MOST_ASKED = 200;
+const MOST_WAITING = 500;
 const FRIENDSHIP = '((asker = ?1 AND asked = ?2) OR (asker = ?2 AND asked = ?1))';
 
 interface Pair {
@@ -40,6 +41,8 @@ export async function befriend(ask: Ask): Promise<null> {
   if (meta.changes > 0) return null;
   const asked = await db.prepare('SELECT COUNT(*) AS asked FROM friendships WHERE asker = ?').bind(own).first<number>('asked');
   refuse(asked !== null && asked >= MOST_ASKED, 'hai già troppi amici');
+  const waiting = await db.prepare('SELECT COUNT(*) AS waiting FROM friendships WHERE asked = ?').bind(other).first<number>('waiting');
+  refuse(waiting !== null && waiting >= MOST_WAITING, 'questo giocatore ha già troppe richieste');
   await db.prepare('INSERT OR IGNORE INTO friendships (asker, asked, accepted, at) VALUES (?, ?, 0, ?)').bind(own, other, now).run();
   return null;
 }

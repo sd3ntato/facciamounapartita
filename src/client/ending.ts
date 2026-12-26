@@ -6,7 +6,7 @@ import { hideBoast, renderBoast } from './boasting.ts';
 import { element, make, show } from './dom.ts';
 import { page } from './page.ts';
 import { renderRanking } from './ranking.ts';
-import { renderNext, renderReplay } from './replay.ts';
+import { renderCup, renderNext, renderReplay } from './replay.ts';
 import { namesOf } from './sides.ts';
 import { store } from './store.ts';
 
@@ -67,6 +67,7 @@ export function renderEnding(view: AnyView, { title, detail }: Headline, final: 
   if (final === null) renderNext('prossima mano');
   else if (challenge) renderNext('altra partita');
   else renderReplay(view, ready);
+  renderCup(view, final !== null && final.winners.length > 0);
   renderRanking(challenge ? store.ranking : null, view.you !== null);
   show('counts', !challenge || store.ranking === null);
   show('acts', view.you !== null);

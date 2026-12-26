@@ -1,7 +1,7 @@
 import { entry } from '../game/errors.ts';
 import type { AnyView } from '../views.ts';
 import { send } from './channel.ts';
-import { element } from './dom.ts';
+import { element, show } from './dom.ts';
 import { listed } from './listing.ts';
 import { page } from './page.ts';
 import { store } from './store.ts';
@@ -21,6 +21,7 @@ function absent(view: AnyView | null): number[] {
 
 function message(view: AnyView, gone: readonly number[]): string {
   const names = view.seats.filter((_, index) => gone.includes(index)).map(seat => seat.name);
+  if (view.cup !== null) return `${listed(names)} ha lasciato il tavolo: se dopo dieci minuti non è tornato, passi tu dalla pagina del torneo.`;
   return names.length === 1
     ? `${listed(names)} ha lasciato il tavolo: la partita aspetta che torni.`
     : `${listed(names)} hanno lasciato il tavolo: la partita aspetta che tornino.`;
@@ -46,6 +47,7 @@ export function noticeAbsence(before: AnyView | null, after: AnyView): void {
     element('absent', HTMLDialogElement).close();
     return;
   }
+  show('absent-bot', after.cup === null);
   element('absent-text', HTMLParagraphElement).textContent = message(after, gone);
   const earlier = absent(before);
   for (const seat of gone) if (!earlier.includes(seat)) remind(seat, GRACE);

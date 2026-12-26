@@ -56,9 +56,9 @@ test('a friendship starts when both want it, and only friends are seen online an
     await befriend(bea({ slug: 'anna', wanted: true }));
     await invite(anna({ slug: 'bea', game: 'scopa', code: CODE }));
     const seen = await me(bea({}));
-    assert.deepEqual(seen.friends.map(({ name, online }) => [name, online]), [['Anna', true]]);
+    assert.deepEqual(seen.friends.map(({ name, presence }) => [name, presence]), [['Anna', 'online']]);
     assert.deepEqual(seen.invites.map(({ host, code }) => [host.name, code]), [['Anna', CODE]]);
-    assert.equal((await me(ask('google-Bea', NOON + HOUR, {}))).friends[0]?.online, false);
+    assert.equal((await me(ask('google-Bea', NOON + HOUR, {}))).friends[0]?.presence, 'away');
     await block(bea({ slug: 'anna', wanted: true }));
     const after = await me(bea({}));
     assert.deepEqual([after.friends, after.invites, after.blocked.map(({ name }) => name)], [[], [], ['Anna']]);
@@ -69,13 +69,18 @@ test('a friendship starts when both want it, and only friends are seen online an
 test('the wall is read by everyone, without what was blocked or reported', async () => {
   await during(['Anna', 'Bea', 'Ciro', 'Dina', 'Elio'], async ({ ask, db }) => {
     const as = (name: string, body: Readonly<Record<string, unknown>>) => ask(`google-${name}`, NOON, body);
-    const said = (text: string, parent: number | null) => ({ text, parent, game: null, cup: null });
+    const said = (text: string, parent: number | null) => ({ text, parent, game: null, cup: null, code: null });
     await assert.rejects(post(ask(null, NOON, said('ciao', null))), Refused);
     await assert.rejects(post(as('Anna', said('guarda www.altro.it', null))), says('in bacheca niente link'));
-    await assert.rejects(post(as('Anna', said('   ', null))), says('scrivi qualcosa'));
+    for (const link of ['vieni su t.me/gruppo', 'pippo.com', 'https://a']) await assert.rejects(post(as('Anna', said(link, null))), says('in bacheca niente link'));
+    for (const empty of ['   ', '\u200B']) await assert.rejects(post(as('Anna', said(empty, null))), says('scrivi qualcosa'));
+    await assert.rejects(post(as('Anna', said('porco dio', null))), says('in bacheca niente parolacce'));
     await post(as('Anna', said('chi gioca\n stasera?', null)));
     await post(as('Bea', said('io', 1)));
     await assert.rejects(post(as('Ciro', said('anch’io', 2))), says('si risponde solo al primo messaggio'));
+    assert.equal((await me(ask('google-Anna', NOON, {}))).answers, 0);
+    await db.prepare('UPDATE posts SET at = at + 1 WHERE id = 2').run();
+    assert.equal((await me(as('Anna', {}))).answers, 1);
     await like(as('Bea', { post: 1, wanted: true }));
     const [thread] = (await wall(ask(null, NOON, {}))).threads;
     assert.deepEqual([thread?.text, thread?.likes, thread?.liked, thread?.replies.map(({ text }) => text)], ['chi gioca stasera?', 1, false, ['io']]);
@@ -140,8 +145,23 @@ test('a tournament pairs who is there, takes the results from the tables and cro
     await claim(ask(`google-${winner}`, late + WALKOVER, { cup: id }));
     const ended = await cup(ask(null, late + WALKOVER, { cup: id }));
     assert.deepEqual([ended.state, ended.champion], ['over', winner]);
-    await assert.rejects(award(ask('google-Anna', late, { cup: id, winner: loser.toLowerCase(), loser: winner.toLowerCase() })), says('questa partita è già decisa'));
+    await db.prepare("UPDATE profiles SET role = 'moderator' WHERE slug = 'dina'").run();
+    await assert.rejects(award(ask('google-Dina', late, { cup: id, winner: loser.toLowerCase(), loser: winner.toLowerCase() })), says('questa partita è già decisa'));
     assert.equal((await player(ask(null, late, { slug: winner.toLowerCase() }))).cups, 1);
+  });
+});
+
+test('a tournament whose players vanish comes to an end by itself', async () => {
+  await during(['Anna', 'Bea', 'Ciro'], async ({ ask, db }) => {
+    const starts = NOON + HOUR;
+    const id = await createCup(ask('google-Anna', NOON, { title: 'Coppa', game: 'scopa', starts }));
+    for (const name of ['Bea', 'Ciro']) await enter(ask(`google-${name}`, NOON, { cup: id, wanted: true }));
+    await db.prepare('UPDATE profiles SET seen = ?').bind(starts).run();
+    const begun = await cup(ask(null, starts + CHECK_IN, { cup: id }));
+    const waiting = begun.ties.find(({ done }) => done)?.winner;
+    assert.equal((await cup(ask(null, starts + 2 * HOUR, { cup: id }))).state, 'playing');
+    const ended = await cup(ask(null, starts + 3 * HOUR, { cup: id }));
+    assert.deepEqual([ended.state, ended.champion], ['over', waiting]);
   });
 });
 
@@ -160,7 +180,7 @@ test('deleting the account takes everything away and lets the opponent through',
     const starts = NOON + HOUR;
     const id = await createCup(ask('google-Anna', NOON, { title: 'Coppa', game: 'scopa', starts }));
     await enter(ask('google-Bea', NOON, { cup: id, wanted: true }));
-    await post(ask('google-Anna', NOON, { text: 'ciao', parent: null, game: null, cup: id }));
+    await post(ask('google-Anna', NOON, { text: 'ciao', parent: null, game: null, cup: id, code: null }));
     for (const name of ['Anna', 'Bea']) await me(ask(`google-${name}`, starts, {}));
     assert.equal((await cup(ask(null, starts + CHECK_IN, { cup: id }))).state, 'playing');
     await deleteAccount(ask('google-Anna', starts + CHECK_IN, {}));

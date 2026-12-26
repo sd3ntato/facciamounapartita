@@ -11,13 +11,14 @@ export interface Draft {
   readonly text: string;
   readonly game: GameName | null;
   readonly cup: string | null;
+  readonly code: string | null;
 }
 
 export function savedDraft(): Draft | null {
   const saved = sessionStorage.getItem(DRAFT_KEY);
   if (saved === null) return null;
-  const { text, game, cup } = record(JSON.parse(saved));
-  return { text: words(text), game: maybe(game, value => oneOf(value, GAMES)), cup: maybe(cup, words) };
+  const { text, game, cup, code } = record(JSON.parse(saved));
+  return { text: words(text), game: maybe(game, value => oneOf(value, GAMES)), cup: maybe(cup, words), code: maybe(code, words) };
 }
 
 export function forgetDraft(): void {

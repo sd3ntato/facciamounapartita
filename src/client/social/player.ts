@@ -5,7 +5,7 @@ import { listRow } from '../ending.ts';
 import { read, write } from './asking.ts';
 import { refreshMe } from './me.ts';
 import { openSocial } from './opening.ts';
-import { button, certain, linked, portrait, quiet } from './parts.ts';
+import { button, certain, linked, portrait, quiet, reporting } from './parts.ts';
 import { nothing, playerOf } from './shapes.ts';
 
 const slug = decodeURIComponent(location.pathname.split('/')[2] ?? '');
@@ -24,20 +24,22 @@ function bond(path: 'friend' | 'block', wanted: boolean): () => Promise<void> {
 
 function acts(known: Bond): HTMLElement[] {
   const block = quiet(certain('blocca', 'blocca', bond('block', true)));
+  const report = reporting('player', { slug });
   switch (known) {
     case 'self': return [linked('modifica il profilo', '/profilo')];
-    case 'none': return [button('aggiungi agli amici', 'aggiungi agli amici', bond('friend', true)), block];
+    case 'none': return [button('aggiungi agli amici', 'aggiungi agli amici', bond('friend', true)), block, report];
     case 'asked': return [make('span', 'grey', 'richiesta mandata'), quiet(button('annulla', 'annulla la richiesta', bond('friend', false)))];
     case 'asking': return [button('accetta l’amicizia', 'accetta un amico', bond('friend', true)), quiet(button('rifiuta', 'rifiuta un amico', bond('friend', false))), block];
     case 'friend': return [make('span', 'grey', 'siete amici'), quiet(certain('togli dagli amici', 'togli un amico', bond('friend', false))), block];
-    case 'blocked': return [make('span', 'grey', 'giocatore bloccato'), quiet(button('sblocca', 'sblocca', bond('block', false)))];
+    case 'blocked': return [make('span', 'grey', 'giocatore bloccato'), quiet(button('sblocca', 'sblocca', bond('block', false))), report];
   }
 }
 
-function paint({ name, avatar, bond: known, cups, standings }: Player, own: Person | null): void {
+function paint({ name, avatar, bond: known, cups, duels: { won, lost }, standings }: Player, own: Person | null): void {
   element('named', HTMLHeadingElement).textContent = name;
   element('face', HTMLElement).replaceChildren(portrait(avatar));
   element('won-cups', HTMLParagraphElement).textContent = cups === 0 ? '' : cups === 1 ? 'un torneo vinto' : `${String(cups)} tornei vinti`;
+  element('duels', HTMLParagraphElement).textContent = won + lost === 0 || known === 'self' ? '' : `tra voi due: tu ${String(won)}, ${name} ${String(lost)}`;
   element('unplayed', HTMLParagraphElement).hidden = standings.length > 0;
   element('standings', HTMLTableElement).hidden = standings.length === 0;
   const body = element('standings', HTMLTableElement).tBodies[0];

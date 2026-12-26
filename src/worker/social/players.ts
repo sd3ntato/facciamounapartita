@@ -1,7 +1,7 @@
 import { oneOf } from '../../fields.ts';
 import { GAMES } from '../../game/kin.ts';
 import type { GameName } from '../../game/rules.ts';
-import { type Player, RANKED, type Rated } from '../../social.ts';
+import { type Duels, type Player, RANKED, type Rated } from '../../social.ts';
 import { recordsOf } from '../accounts.ts';
 import { type Ask, memberCalled } from './asking.ts';
 import { bondBetween } from './friends.ts';
@@ -13,11 +13,18 @@ interface RatedRow extends Omit<Rated, 'yours'> {
   readonly game: GameName;
 }
 
+async function duelsBetween(db: D1Database, own: string | null, other: string): Promise<Duels> {
+  const found = await db.prepare('SELECT COUNT(CASE WHEN winner = ?1 THEN 1 END) AS won, COUNT(CASE WHEN winner = ?2 THEN 1 END) AS lost FROM duels WHERE (one = ?1 AND other = ?2) OR (one = ?2 AND other = ?1)').bind(own, other).first<Duels>();
+  if (found === null) throw new Error('the database did not count the duels');
+  return found;
+}
+
 export async function player({ db, account, body }: Ask): Promise<Player> {
   const found = await memberCalled(db, body.slug);
-  const [bond, cups, careers, ratings] = await Promise.all([
+  const [bond, cups, duels, careers, ratings] = await Promise.all([
     bondBetween(db, account, found.account),
     db.prepare('SELECT COUNT(*) AS won FROM cups WHERE champion = ?').bind(found.account).first<number>('won'),
+    duelsBetween(db, account, found.account),
     recordsOf(db, found.account),
     db.prepare(`WITH rated AS (${RATED}) SELECT * FROM rated WHERE account = ?`).bind(found.account).all<RatedRow>(),
   ]);
@@ -26,7 +33,7 @@ export async function player({ db, account, body }: Ask): Promise<Player> {
     const rated = ratings.results.find(({ game }) => game === career.game);
     return { ...career, rating: rated?.rating ?? null, place: rated?.place ?? null };
   });
-  return { name: found.name, avatar: found.avatar, bond, cups, standings };
+  return { name: found.name, avatar: found.avatar, bond, cups, duels, standings };
 }
 
 export async function ranking({ db, account, body }: Ask): Promise<Rated[]> {

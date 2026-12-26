@@ -20,8 +20,8 @@ export async function saveProfile(ask: Ask): Promise<Person> {
   refuse(!decent(name) || RESERVED.includes(slug), 'serve un altro nome');
   const holder = await db.prepare('SELECT account FROM profiles WHERE slug = ?').bind(slug).first<string>('account');
   refuse(holder !== null && holder !== account, 'questo nome è già preso');
-  const { meta } = await db.prepare(`INSERT INTO profiles (account, slug, name, avatar, role, at, seen) SELECT id, ?, ?, ?, 'player', ?, ? FROM accounts WHERE id = ?
-    ON CONFLICT (account) DO UPDATE SET slug = excluded.slug, name = excluded.name, avatar = excluded.avatar`).bind(slug, name, avatar, now, now, account).run();
+  const { meta } = await db.prepare(`INSERT INTO profiles (account, slug, name, avatar, role, at, seen, busy, read) SELECT id, ?1, ?2, ?3, 'player', ?4, ?4, 0, ?4 FROM accounts WHERE id = ?5
+    ON CONFLICT (account) DO UPDATE SET slug = excluded.slug, name = excluded.name, avatar = excluded.avatar`).bind(slug, name, avatar, now, account).run();
   if (meta.changes === 0) throw new Refused(ACCESS_NEEDED, EXPIRED);
   return { name, avatar };
 }

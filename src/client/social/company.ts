@@ -1,10 +1,13 @@
+import { TITLES } from '../../game/kin.ts';
 import { slugOf } from '../../social.ts';
 import type { AnyView } from '../../views.ts';
 import { element, make, show } from '../dom.ts';
 import { tableCode } from '../link.ts';
 import { page } from '../page.ts';
 import { store } from '../store.ts';
+
 import { reason, write } from './asking.ts';
+import { publish } from './drafts.ts';
 import { me } from './me.ts';
 import { nothing } from './shapes.ts';
 
@@ -33,14 +36,23 @@ function fill(id: string, buttons: readonly HTMLElement[]): void {
   holder.replaceChildren(...buttons);
 }
 
+function calling(code: string): HTMLButtonElement[] {
+  if ((me()?.profile ?? null) === null || invited.has(code)) return [];
+  const game = page().game;
+  return [offer('cerca compagni in bacheca', 'scritto in bacheca', 'cerca compagni in bacheca', async () => {
+    await publish({ text: `C’è posto al mio tavolo di ${TITLES[game].toLowerCase()}: chi viene?`, game, cup: null, code });
+    invited.add(code);
+  })];
+}
+
 function waitingFor(view: AnyView): HTMLButtonElement[] {
   const code = tableCode();
   if (view.table !== null || view.you === null || view.seats.length >= view.size || code === null) return [];
-  const free = (me()?.friends ?? []).filter(({ name, online }) => online && !invited.has(`${code} ${name}`) && view.seats.every(({ profile }) => profile !== name));
-  return free.map(({ name }) => offer(`invita ${name}`, `${name}: invito mandato`, 'invita un amico', async () => {
+  const free = (me()?.friends ?? []).filter(({ name, presence }) => presence === 'online' && !invited.has(`${code} ${name}`) && view.seats.every(({ profile }) => profile !== name));
+  return [...free.map(({ name }) => offer(`invita ${name}`, `${name}: invito mandato`, 'invita un amico', async () => {
     await write('invite', { slug: slugOf(name), game: page().game, code }, nothing);
     invited.add(`${code} ${name}`);
-  }));
+  })), ...calling(code)];
 }
 
 function unknown(name: string): boolean {
@@ -52,9 +64,12 @@ function unknown(name: string): boolean {
 function metAt(view: AnyView): HTMLElement[] {
   if (view.table === null || view.you === null || !page().look(view.table).over) return [];
   const met = view.seats.flatMap(({ profile }) => (profile !== null && unknown(profile) ? [profile] : []));
-  const back = make('a', '', 'torna al torneo');
-  back.href = `/torneo/${view.cup ?? ''}`;
-  return [...view.cup === null ? [] : [back], ...met.map(name => offer(`aggiungi ${name} agli amici`, 'richiesta mandata', 'aggiungi agli amici', () => write('friend', { slug: slugOf(name), wanted: true }, nothing)))];
+  if (me()?.profile === null && view.seats.some(({ bot, covered }, seat) => !bot && !covered && seat !== view.you)) {
+    const naming = make('a', 'small', 'scegli un nome: entri in classifica e trovi gli amici');
+    naming.href = '/profilo';
+    return [naming];
+  }
+  return met.map(name => offer(`aggiungi ${name} agli amici`, 'richiesta mandata', 'aggiungi agli amici', () => write('friend', { slug: slugOf(name), wanted: true }, nothing)));
 }
 
 export function renderCompany(): void {

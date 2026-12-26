@@ -18,15 +18,18 @@ export interface Member {
   readonly avatar: string;
   readonly role: 'player' | 'moderator' | 'muted';
   readonly seen: number;
+  readonly busy: number;
+  readonly read: number;
 }
 
-const MEMBER = 'SELECT account, name, avatar, role, seen FROM profiles';
+const MEMBER = 'SELECT account, name, avatar, role, seen, busy, read FROM profiles';
 
-export async function callingAccount(request: Request, env: Env): Promise<string | null> {
+export async function callingAccount(request: Request, env: Env, reading: boolean): Promise<string | null> {
   if (!request.headers.has('Authorization')) return null;
   try {
     return await accountOf(bearer(request), sessionKey(env.SESSION_SECRET));
   } catch (error) {
+    if (reading && (error instanceof GameError || error instanceof Refused)) return null;
     if (error instanceof GameError) throw new Refused(ACCESS_NEEDED, error.message);
     throw error;
   }

@@ -3,6 +3,7 @@ import { CUP_ID, slugOf, validSlug } from '../social.ts';
 import type { Env } from './env.ts';
 import { cupLine } from './social/cups.ts';
 
+const SITE = 'https://facciamounapartita.it';
 export const PLAYERS = '/giocatori/';
 export const CUP = '/torneo/';
 
@@ -16,7 +17,7 @@ interface Words {
 async function filled(env: Env, origin: string, shell: string, { path, title, heading, description }: Words): Promise<Response> {
   const page = await env.ASSETS.fetch(new URL(shell, origin));
   const content = (text: string) => ({ element: (found: Element) => { found.setAttribute('content', text); } });
-  const address = `${origin}${path}`;
+  const address = `${SITE}${path}`;
   return new HTMLRewriter()
     .on('title', { element: found => { found.setInnerContent(`${title} – Facciamo una partita`); } })
     .on('h1', { element: found => { found.setInnerContent(heading); } })
@@ -24,6 +25,7 @@ async function filled(env: Env, origin: string, shell: string, { path, title, he
     .on('meta[property="og:title"]', content(title))
     .on('meta[property="og:description"]', content(description))
     .on('link[rel=canonical]', { element: found => { found.setAttribute('href', address); } })
+    .on('meta[name=robots]', { element: found => { found.remove(); } })
     .transform(page);
 }
 

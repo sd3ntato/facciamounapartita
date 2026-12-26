@@ -126,6 +126,6 @@ ${games}
 <div class="columns wide">
 <section><h2>in diretta</h2>${listed(shown.feed.map(({ at, device, game, text }) => `<time>${clock(at)}</time> <b>${named(game)}</b> <span>${safe(text)}</span><small>${device}</small>`), 'ancora niente, oggi')}</section>
 <section><h2>feedback</h2>${listed(feedback.map(({ at, game, text }) => `<time>${dayOf(at)} ${clock(at)}</time> <b>${named(game)}</b> <span>${safe(text)}</span>`), 'nessuno, per ora')}</section>
-<section><h2>messaggi segnalati</h2>${listed(reported.map(({ at, name, text, reports }) => `<time>${dayOf(at)} ${clock(at)}</time> <b>${safe(name)}</b> <span>${safe(text)}</span><small>${String(reports)}</small>`), 'nessuno')}</section>
+<section><h2>segnalazioni</h2>${listed(reported.map(({ at, name, text, reports }) => `<time>${dayOf(at)} ${clock(at)}</time> <b>${safe(name)}</b> <span>${safe(text)}</span><small>${String(reports)}</small>`), 'nessuno')}</section>
 </div>`;
 }

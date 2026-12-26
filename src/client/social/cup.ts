@@ -7,11 +7,13 @@ import { read, write } from './asking.ts';
 import { publish } from './drafts.ts';
 import { me, refreshMe } from './me.ts';
 import { openSocial } from './opening.ts';
-import { button, certain, hourOf, linked, personLink, playerPath, quiet, say, whenOf } from './parts.ts';
+import { button, certain, hourOf, linked, personLink, playerPath, quiet, reporting, say, whenOf } from './parts.ts';
 import { cupOf, nothing } from './shapes.ts';
 
 const id = location.pathname.split('/')[2] ?? '';
 const ROUNDS = ['finale', 'semifinali', 'quarti di finale', 'ottavi di finale', 'sedicesimi di finale'];
+const HOUR = 60 * 60 * 1000;
+const KEPT = 3000;
 let shown = '';
 
 function change(path: string, body: Readonly<Record<string, unknown>>): () => Promise<void> {
@@ -31,7 +33,7 @@ function side(name: string | null, { one, other, winner, done }: Tie): HTMLEleme
 
 function judging(tie: Tie, yours: boolean): HTMLElement[] {
   const { one, other, done } = tie;
-  if (!yours || done || one === null || other === null) return [];
+  if (!yours || (me()?.profile?.name !== undefined && [one, other].includes(me()?.profile?.name ?? null)) || done || one === null || other === null) return [];
   const pass = (winner: string, loser: string): HTMLElement => quiet(certain(`passa ${winner}`, 'fai passare', change('award', { winner: slugOf(winner), loser: slugOf(loser) })));
   return [pass(one, other), pass(other, one)];
 }
@@ -50,13 +52,13 @@ function tieRow(tie: Tie, yours: boolean): HTMLLIElement {
   return row;
 }
 
-function bracket({ ties, yours, state }: Cup): HTMLElement[] {
+function bracket({ ties, arbiter, state }: Cup): HTMLElement[] {
   if (ties.length === 0) return [];
   const last = lastRound(ties);
   const rounds = [...new Set(ties.map(({ round }) => round))].sort((one, other) => other - one);
   return rounds.flatMap(round => {
     const list = make('ul', 'ties', '');
-    list.append(...ties.filter(tie => tie.round === round).map(tie => tieRow(tie, yours && state === 'playing')));
+    list.append(...ties.filter(tie => tie.round === round).map(tie => tieRow(tie, arbiter && state === 'playing')));
     return [make('h2', '', ROUNDS[last - round] ?? `turno ${String(round)}`), list];
   });
 }
@@ -64,7 +66,7 @@ function bracket({ ties, yours, state }: Cup): HTMLElement[] {
 function status({ state, starts, champion }: Cup): string {
   switch (state) {
     case 'open': return `Collegati al sito tra le ${hourOf(starts - CHECK_IN)} e le ${hourOf(starts + CHECK_IN)}: il tabellone si fa con chi c’è. Quando tocca a te compare un avviso su qualsiasi pagina.`;
-    case 'playing': return 'Si sta giocando. Se l’avversario non si presenta per dieci minuti, passi tu.';
+    case 'playing': return 'Si sta giocando. Se dopo dieci minuti l’avversario non c’è, qui trovi come passare.';
     case 'over': return champion === null ? 'Finito.' : `Ha vinto ${champion}.`;
     case 'void': return 'Questo torneo non si è fatto.';
   }
@@ -72,6 +74,16 @@ function status({ state, starts, champion }: Cup): string {
 
 function invitation({ title, game, starts }: Cup): string {
   return `${title}, torneo di ${TITLES[game].toLowerCase()}: ${whenOf(starts)}. Chi viene?`;
+}
+
+function saveDate({ title, starts }: Cup): void {
+  const stamp = (at: number): string => new Date(at).toISOString().replace(/[-:]|\.\d+/gu, '');
+  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//facciamounapartita.it//tornei//IT', 'BEGIN:VEVENT', `UID:${id}@facciamounapartita.it`, `DTSTAMP:${stamp(Date.now())}`, `DTSTART:${stamp(starts)}`, `DTEND:${stamp(starts + HOUR)}`, `SUMMARY:${title.replace(/[,;\\]/gu, '\\$&')}`, `URL:${location.href}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:torneo', 'TRIGGER:-PT10M', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'];
+  const link = make('a', '', '');
+  link.href = URL.createObjectURL(new Blob([lines.join('\r\n')], { type: 'text/calendar' }));
+  link.download = 'torneo.ics';
+  link.click();
+  setTimeout(() => { URL.revokeObjectURL(link.href); }, KEPT);
 }
 
 function acts(cup: Cup): HTMLElement[] {
@@ -85,9 +97,12 @@ function acts(cup: Cup): HTMLElement[] {
       await navigator.clipboard.writeText(location.href);
       say('link copiato');
     }));
-    made.push(button('in bacheca', 'torneo in bacheca', async () => { if (await publish({ text: invitation(cup), game: null, cup: id })) say('pubblicato in bacheca'); }));
+    made.push(button('in bacheca', 'torneo in bacheca', async () => { if (await publish({ text: invitation(cup), game: null, cup: id, code: null })) say('pubblicato in bacheca'); }));
   }
-  if (cup.yours && (open || cup.state === 'playing')) made.push(quiet(certain('annulla il torneo', 'annulla il torneo', change('cancel', {}))));
+  if (open) made.push(button('calendario', 'torneo in calendario', () => { saveDate(cup); }));
+  if (cup.state === 'over' && cup.champion !== null && cup.champion === me()?.profile?.name) made.push(button('dillo in bacheca', 'vittoria in bacheca', async () => { if (await publish({ text: `Ho vinto il torneo ${cup.title}!`, game: null, cup: id, code: null })) say('pubblicato in bacheca'); }));
+  if (member && !cup.yours) made.push(reporting('cup', { cup: id }));
+  if (cup.arbiter && (open || cup.state === 'playing')) made.push(quiet(certain('annulla il torneo', 'annulla il torneo', change('cancel', {}))));
   return made;
 }
 

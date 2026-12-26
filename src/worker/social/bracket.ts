@@ -2,6 +2,7 @@ import { finalOf, type Pairing, type Played, upcoming } from '../../game/bracket
 import { present } from '../../game/errors.ts';
 import { token } from '../../game/random.ts';
 import type { GameName } from '../../game/rules.ts';
+import type { CupState } from '../../social.ts';
 import type { Env } from '../env.ts';
 import { roomsOf } from '../rooms.ts';
 
@@ -28,13 +29,13 @@ async function tableFor({ env, db }: Desk, cup: string, game: GameName, one: str
   return code;
 }
 
-export async function pairUp(desk: Desk, cup: string, game: GameName, pairings: readonly Pairing<string>[]): Promise<void> {
+export async function pairUp(desk: Desk, cup: string, game: GameName, pairings: readonly Pairing<string>[], from: CupState): Promise<void> {
   const { db, now } = desk;
   const written = await Promise.all(pairings.map(async ({ round, slot, one, other }) => {
     const code = one === null || other === null ? null : await tableFor(desk, cup, game, one, other);
-    return db.prepare('INSERT OR IGNORE INTO ties (cup, round, slot, one, other, winner, done, code, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(cup, round, slot, one, other, code === null ? one ?? other : null, code === null ? 1 : 0, code, now);
+    return db.prepare(`INSERT OR IGNORE INTO ties (cup, round, slot, one, other, winner, done, code, at) SELECT id, ?, ?, ?, ?, ?, ?, ?, ? FROM cups WHERE id = ? AND state = ?`).bind(round, slot, one, other, code === null ? one ?? other : null, code === null ? 1 : 0, code, now, cup, from);
   }));
-  await db.batch(written);
+  await db.batch([...written, db.prepare("UPDATE cups SET state = 'playing' WHERE id = ? AND state = ?").bind(cup, from)]);
 }
 
 export async function advance(desk: Desk, cup: string, game: GameName): Promise<void> {
@@ -48,7 +49,7 @@ export async function advance(desk: Desk, cup: string, game: GameName): Promise<
       if (final !== null) await db.prepare("UPDATE cups SET state = 'over', champion = ? WHERE id = ? AND state = 'playing'").bind(final.winner, cup).run();
       return;
     }
-    await pairUp(desk, cup, game, next);
+    await pairUp(desk, cup, game, next, 'playing');
   }
 }
 

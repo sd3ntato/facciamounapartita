@@ -15,12 +15,19 @@ function squeezed(text: string): string {
 }
 
 const HIDDEN = ANYWHERE.map(squeezed);
+const MILD = new Set(['cazzo', 'cazzi', 'cazzata', 'minchia', 'culo', 'duce', 'porco', 'tette', 'dio', 'gesu', 'madonna', 'allah'].map(squeezed));
 const WHOLE = new Set(ALONE.map(squeezed));
 
 export function decent(name: string): boolean {
   const words = plain(name).split(/[^\p{L}]+/u);
   const spelled = words.every(({ length }) => length <= SYLLABLE);
   return !(spelled ? [words.join('')] : words).map(squeezed).some(word => WHOLE.has(word) || HIDDEN.some(part => word.includes(part)));
+}
+
+export function civil(text: string): boolean {
+  const words = plain(text).split(/[^\p{L}]+/u).map(squeezed);
+  const pairs = words.slice(1).map((word, index) => `${words[index] ?? ''}${word}`);
+  return !words.some(word => (WHOLE.has(word) && !MILD.has(word)) || HIDDEN.some(part => word.includes(part))) && !pairs.some(pair => WHOLE.has(pair) || HIDDEN.includes(pair));
 }
 
 export function insistDecency(name: string): void {

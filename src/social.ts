@@ -12,14 +12,28 @@ export const PROFILE_NEEDED = 403;
 
 const MINUTE = 60_000;
 export const POLLING = 20_000;
-export const ONLINE = 2 * MINUTE;
+export const ONLINE = 3 * MINUTE;
 export const INVITE_LASTS = 10 * MINUTE;
 export const CHECK_IN = 5 * MINUTE;
 export const WALKOVER = 10 * MINUTE;
+export const GONE = 5 * MINUTE;
+export const TABLE_WAITS = 30 * MINUTE;
+export const DUELS_A_DAY = 5;
 
 const FRENCH = ['S', 'H', 'D', 'C'].flatMap(suit => ['A', 'K', 'Q', 'J'].map(rank => `cards/${rank}${suit}`));
 const NEAPOLITAN = ['D', 'C', 'S', 'B'].flatMap(suit => ['1', '10', '9', '8'].map(rank => `napoletane/${suit}${rank}`));
 export const AVATARS: readonly string[] = [...NEAPOLITAN, ...FRENCH, 'cards/Joker1', 'cards/Joker2'];
+
+const LINK = /https?:|www\.|\w\.[a-z]{2,}\/|\w\.(?:com|it|net|org|eu|ru|xyz|gg|me|io|tv|app|site|online|shop|info|biz|link)\b/iu;
+const INVISIBLE = /(?!\u200D)[\p{Cc}\p{Cf}]/gu;
+
+export function hasLink(text: string): boolean {
+  return LINK.test(text);
+}
+
+export function tidied(text: string): string {
+  return text.replace(/\s+/gu, ' ').replace(INVISIBLE, '').trim();
+}
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 
@@ -36,8 +50,11 @@ export interface Person {
   readonly avatar: string;
 }
 
+export const PRESENCES = ['online', 'playing', 'away'] as const;
+export type Presence = (typeof PRESENCES)[number];
+
 export interface Friend extends Person {
-  readonly online: boolean;
+  readonly presence: Presence;
 }
 
 export interface Invite {
@@ -62,6 +79,7 @@ export interface Me {
   readonly blocked: readonly Person[];
   readonly invites: readonly Invite[];
   readonly matches: readonly Match[];
+  readonly answers: number;
 }
 
 export interface Standing {
@@ -75,9 +93,15 @@ export interface Standing {
 export const BONDS = ['none', 'self', 'friend', 'asked', 'asking', 'blocked'] as const;
 export type Bond = (typeof BONDS)[number];
 
+export interface Duels {
+  readonly won: number;
+  readonly lost: number;
+}
+
 export interface Player extends Person {
   readonly bond: Bond;
   readonly cups: number;
+  readonly duels: Duels;
   readonly standings: readonly Standing[];
 }
 
@@ -96,6 +120,7 @@ export interface Post {
   readonly text: string;
   readonly game: GameName | null;
   readonly cup: string | null;
+  readonly code: string | null;
   readonly likes: number;
   readonly liked: boolean;
   readonly reports: number;
@@ -140,4 +165,5 @@ export interface Cup extends CupLine {
   readonly ties: readonly Tie[];
   readonly entered: boolean;
   readonly yours: boolean;
+  readonly arbiter: boolean;
 }

@@ -14,7 +14,7 @@
 .person:hover{text-decoration:underline}
 .portrait{flex:none;width:22px;height:32px;border-radius:3px;object-fit:cover;box-shadow:0 1px 3px rgb(0 0 0/.18)}
 .online{color:#2a7d3f}
-#said:empty,.head:empty,.foot:empty,#won-cups:empty,#bond:empty,#acts:empty,#host:empty{display:none}
+#said:empty,.head:empty,.foot:empty,#won-cups:empty,#duels:empty,#bond:empty,#acts:empty,#host:empty{display:none}
 #writing,#organise{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
 #words{box-sizing:border-box;width:100%;padding:8px 12px;border:1px solid #ddd;border-radius:12px;background:#fff;color:inherit;font:inherit;resize:vertical}
 select{padding:4px 12px;border:1px solid #ddd;border-radius:999px;color:inherit;font:inherit}

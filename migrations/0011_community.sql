@@ -5,7 +5,9 @@ CREATE TABLE profiles (
   avatar TEXT NOT NULL,
   role TEXT NOT NULL CHECK (role IN ('player', 'moderator', 'muted')),
   at INTEGER NOT NULL,
-  seen INTEGER NOT NULL
+  seen INTEGER NOT NULL,
+  busy INTEGER NOT NULL,
+  read INTEGER NOT NULL
 ) STRICT;
 
 CREATE TABLE friendships (
@@ -46,6 +48,19 @@ CREATE TABLE ratings (
 ) STRICT;
 
 CREATE INDEX ratings_by_game ON ratings (game, rating);
+
+CREATE TABLE duels (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  at INTEGER NOT NULL,
+  game TEXT NOT NULL,
+  one TEXT NOT NULL REFERENCES accounts (id) ON DELETE CASCADE,
+  other TEXT NOT NULL REFERENCES accounts (id) ON DELETE CASCADE,
+  winner TEXT REFERENCES accounts (id) ON DELETE CASCADE
+) STRICT;
+
+CREATE INDEX duels_by_pair ON duels (one, other, at);
+CREATE INDEX duels_by_other ON duels (other);
+CREATE INDEX duels_by_winner ON duels (winner);
 
 CREATE TABLE cups (
   id TEXT PRIMARY KEY,
@@ -94,6 +109,7 @@ CREATE TABLE posts (
   at INTEGER NOT NULL,
   game TEXT,
   cup TEXT REFERENCES cups (id) ON DELETE SET NULL,
+  code TEXT,
   text TEXT NOT NULL
 ) STRICT;
 
@@ -117,3 +133,12 @@ CREATE TABLE reports (
 ) STRICT;
 
 CREATE INDEX reports_by_account ON reports (account);
+
+CREATE TABLE complaints (
+  account TEXT NOT NULL REFERENCES profiles (account) ON DELETE CASCADE,
+  kind TEXT NOT NULL CHECK (kind IN ('player', 'cup')),
+  target TEXT NOT NULL,
+  name TEXT NOT NULL,
+  at INTEGER NOT NULL,
+  PRIMARY KEY (account, kind, target)
+) STRICT;

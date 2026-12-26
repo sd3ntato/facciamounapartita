@@ -64,13 +64,17 @@ function render(known: Me | null): void {
 }
 
 function beat(): void {
-  if (!document.hidden && savedGrant() !== null) refreshMe().catch(failed);
+  if (savedGrant() !== null) refreshMe().catch(failed);
+}
+
+function mark(id: string, name: string, waiting: number): void {
+  const link = document.getElementById(id);
+  if (link !== null) link.textContent = waiting === 0 ? name : `${name} (${String(waiting)})`;
 }
 
 function count(known: Me | null): void {
-  const link = document.getElementById('to-friends');
-  const asking = known?.asking.length ?? 0;
-  if (link !== null) link.textContent = asking === 0 ? 'amici' : `amici (${String(asking)})`;
+  mark('to-friends', 'amici', known?.asking.length ?? 0);
+  mark('to-wall-page', 'bacheca', known?.answers ?? 0);
 }
 
 export function startPulse(): void {

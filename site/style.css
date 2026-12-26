@@ -28,6 +28,8 @@ button:disabled{color:#ccc;cursor:default}
 #calling{position:fixed;left:50%;bottom:16px;z-index:12;translate:-50% 0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 10px;box-sizing:border-box;width:max-content;max-width:calc(100vw - 24px);padding:8px 14px;border-radius:18px;background:#111;color:#fff;font-size:13px}
 #calling button{padding:1px 12px;border:0;background:#fff}
 #calling button:last-child{padding:0;background:none;color:#fff;text-decoration:underline}
+body:has(#corner) #calling{bottom:60px}
+body:has(#game:not([hidden])) #calling{top:8px;bottom:auto;max-width:calc(100vw - 180px)}
 #met a{flex-basis:100%;color:inherit}
 :is(#inviting,#met){display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 #sit{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:center}

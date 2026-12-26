@@ -35,7 +35,7 @@ ${strangers('Per scrivere')}
     title: 'Classifica dei giochi di carte',
     description: 'La classifica di scala 40, burraco, briscola, scopa e tressette: contano solo le partite tra persone.',
     body: `<h1>classifica</h1>
-<p class="grey">Si parte da 1500 punti. Contano le partite tra persone, quando tutti al tavolo hanno fatto l’accesso: battere chi è più in alto vale di più.</p>
+<p class="grey">Si parte da 1500 punti. Contano le partite tra persone, quando tutti al tavolo hanno fatto l’accesso: battere chi è più in alto vale di più. Con la stessa persona, in 2, ne contano 5 al giorno.</p>
 <p id="stranger" hidden></p><p id="nameless" hidden><a href="/profilo">Scegli il tuo nome</a> per comparire qui.</p>
 <p id="picks" class="choices"></p>
 <p id="empty" class="grey" hidden>ancora nessuno: il primo posto è libero</p>
@@ -82,17 +82,17 @@ ${strangers('Per avere un profilo').replace(/<p id="nameless".*/u, '<p id="namel
 <p id="goodbye" hidden></p>`,
   },
   {
-    file: 'giocatori', script: 'player', link: null, found: true,
+    file: 'giocatori', script: 'player', link: null, found: false,
     title: 'Giocatore',
     description: 'Partite giocate, vinte e posto in classifica.',
-    body: `<div id="card"><span id="face"></span><div><h1 id="named">giocatore</h1><p id="won-cups" class="grey"></p></div></div>
+    body: `<div id="card"><span id="face"></span><div><h1 id="named">giocatore</h1><p id="won-cups" class="grey"></p><p id="duels" class="grey"></p></div></div>
 <p id="stranger" hidden></p><p id="nameless" hidden></p>
 <p id="bond" class="choices"></p>
 <p id="unplayed" class="grey" hidden>ancora nessuna partita finita</p>
 <table id="standings" hidden><thead><tr><th></th><th>giocate</th><th>vinte</th><th>punti</th><th>posto</th></tr></thead><tbody></tbody></table>`,
   },
   {
-    file: 'torneo', script: 'cup', link: null, found: true,
+    file: 'torneo', script: 'cup', link: null, found: false,
     title: 'Torneo online',
     description: 'Un torneo online su Facciamo una partita.',
     body: `<h1 id="named">torneo</h1>
@@ -106,8 +106,10 @@ ${strangers('Per partecipare')}
   },
 ];
 
+const MARKED: Readonly<Record<string, string>> = { amici: 'to-friends', bacheca: 'to-wall-page' };
+
 function links(current: string): string {
-  return SOCIAL_PAGES.flatMap(({ file, link }) => (link === null ? [] : [`<a${file === 'amici' ? ' id="to-friends"' : ''} href="/${file}"${file === current ? ' aria-current="page"' : ''}>${link}</a>`])).join('');
+  return SOCIAL_PAGES.flatMap(({ file, link }) => (link === null ? [] : [`<a${MARKED[file] === undefined ? '' : ` id="${MARKED[file]}"`} href="/${file}"${file === current ? ' aria-current="page"' : ''}>${link}</a>`])).join('');
 }
 
 export async function socialPages(): Promise<{ readonly file: string; readonly html: string }[]> {

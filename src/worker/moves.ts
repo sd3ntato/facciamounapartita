@@ -1,6 +1,6 @@
 import { apply, secretOf, sit } from '../game/command.ts';
 import { cover as coverSeats } from '../game/covering.ts';
-import { entry } from '../game/errors.ts';
+import { entry, refuse } from '../game/errors.ts';
 import type { Room } from '../game/room.ts';
 import type { Move, Seating } from '../protocol.ts';
 import { type Board, charge, hold, show } from './board.ts';
@@ -43,6 +43,7 @@ export async function play<G, P, T>(board: Board<G, P, T>, socket: WebSocket, mo
 }
 
 export async function cover<G, P, T>(board: Board<G, P, T>, socket: WebSocket, address: string): Promise<void> {
+  refuse(board.room.cup !== null, 'in un torneo non gioca il bot');
   const draft = structuredClone(board.room);
   coverSeats(board.kind.rules, draft, seatOf(socket, draft), index => board.sockets.holds(draft, index, null));
   if (altered(board.room, draft)) await charge(board, draft, address);

@@ -1,5 +1,5 @@
 import type { AnyView } from '../views.ts';
-import { element } from './dom.ts';
+import { element, show } from './dom.ts';
 import { listed } from './listing.ts';
 import { asked, awaited, rematch } from './rematch.ts';
 import { sound } from './sounds.ts';
@@ -13,6 +13,14 @@ function call(calling: boolean): void {
     callBack('rivincita?');
   }
   called = calling;
+}
+
+export function renderCup({ cup }: AnyView, decided: boolean): void {
+  show('next', cup === null || !decided);
+  show('to-cup', cup !== null && decided);
+  if (cup === null) return;
+  element('to-cup', HTMLAnchorElement).href = `/torneo/${cup}`;
+  if (!decided) element('rematch', HTMLParagraphElement).textContent ||= 'pari: rigiocate, passa chi vince';
 }
 
 export function renderReplay(view: AnyView, ready: readonly number[]): void {

@@ -78,7 +78,7 @@ function picture(): Promise<File> {
 }
 
 async function sendToWall(): Promise<void> {
-  if (await publish({ text: current().text, game: page().game, cup: null })) answer('to-wall', 'fatto');
+  if (await publish({ text: current().text, game: page().game, cup: null, code: null })) answer('to-wall', 'fatto');
 }
 
 async function copy(id: string): Promise<void> {
