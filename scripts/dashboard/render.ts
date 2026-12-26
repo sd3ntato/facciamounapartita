@@ -91,10 +91,10 @@ function pick(game: Game | null, chosen: Game | null): string {
   return `<button type="button" data-game="${game ?? ''}" aria-pressed="${String(game === chosen)}">${game === null ? 'tutti' : named(game)}</button>`;
 }
 
-export function renderFigures(shown: Summary, { accounts }: Pick<Rows, 'accounts'>, game: Game | null): string {
+export function renderFigures(shown: Summary, { accounts, profiles }: Pick<Rows, 'accounts' | 'profiles'>, game: Game | null): string {
   return `<section id="figures"><p class="picks">${[null, ...GAMES].map(one => pick(one, game)).join('')}</p>
 <div class="columns kpi">${compared('persone', PEOPLE, shown)}${compared('partite', PLAYED, shown)}</div>
-<p class="quiet">${shown.since === null ? '' : `totale dal ${shown.since}, `}account Google in tutto: ${String(accounts)}</p></section>`;
+<p class="quiet">${shown.since === null ? '' : `totale dal ${shown.since}, `}account Google in tutto: ${String(accounts)}, con un profilo: ${String(profiles)}</p></section>`;
 }
 
 export function renderPlayed(games: readonly GameTotals[]): string {
@@ -113,7 +113,7 @@ function tapping(taps: readonly TapRow[]): string {
   return `<table><thead><tr><th></th>${['partite', 'toccano una carta', 'ne toccano più d’una', 'poi toccano il tavolo o gli scarti', 'non trascinano mai'].map(title => `<th>${title}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 
-export function render(shown: Summary, { feedback, taps }: Pick<Rows, 'feedback' | 'taps'>, figures: string, trend: string, games: string): string {
+export function render(shown: Summary, { feedback, taps, reported }: Pick<Rows, 'feedback' | 'taps' | 'reported'>, figures: string, trend: string, games: string): string {
   return `<header><h1>facciamo una partita</h1><p class="quiet">aggiornato alle ${clock(shown.at)}</p></header>
 ${now(shown.active)}
 ${figures}
@@ -126,5 +126,6 @@ ${games}
 <div class="columns wide">
 <section><h2>in diretta</h2>${listed(shown.feed.map(({ at, device, game, text }) => `<time>${clock(at)}</time> <b>${named(game)}</b> <span>${safe(text)}</span><small>${device}</small>`), 'ancora niente, oggi')}</section>
 <section><h2>feedback</h2>${listed(feedback.map(({ at, game, text }) => `<time>${dayOf(at)} ${clock(at)}</time> <b>${named(game)}</b> <span>${safe(text)}</span>`), 'nessuno, per ora')}</section>
+<section><h2>messaggi segnalati</h2>${listed(reported.map(({ at, name, text, reports }) => `<time>${dayOf(at)} ${clock(at)}</time> <b>${safe(name)}</b> <span>${safe(text)}</span><small>${String(reports)}</small>`), 'nessuno')}</section>
 </div>`;
 }

@@ -19,6 +19,17 @@ button:disabled{color:#ccc;cursor:default}
 #gsi.pending{position:absolute;opacity:0;pointer-events:none}
 .link{padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline}
 .quiet a{color:inherit}
+.grey{color:#767676}
+#community{display:flex;flex-wrap:wrap;gap:4px 16px}
+#community a{color:#555;text-decoration:none}
+#community a:hover{text-decoration:underline}
+#community [aria-current]{color:#111;font-weight:500}
+.hub #community{justify-content:center}
+#calling{position:fixed;left:50%;bottom:16px;z-index:12;translate:-50% 0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 10px;box-sizing:border-box;width:max-content;max-width:calc(100vw - 24px);padding:8px 14px;border-radius:18px;background:#111;color:#fff;font-size:13px}
+#calling button{padding:1px 12px;border:0;background:#fff}
+#calling button:last-child{padding:0;background:none;color:#fff;text-decoration:underline}
+#met a{flex-basis:100%;color:inherit}
+:is(#inviting,#met){display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 #sit{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:center}
 #sit .small{flex-basis:100%}
 .page{max-width:560px;gap:6px;padding-bottom:96px}

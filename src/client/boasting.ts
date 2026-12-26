@@ -1,7 +1,9 @@
 import type { Boast } from './boast.ts';
 import { element, show } from './dom.ts';
 import { postcard, SQUARE, STORY } from './postcard.ts';
+import { page } from './page.ts';
 import { handed, shares } from './sending.ts';
+import { publish } from './social/drafts.ts';
 
 const DONE = 3000;
 const PROBE = new File([''], 'prova.jpg', { type: 'image/jpeg' });
@@ -75,6 +77,10 @@ function picture(): Promise<File> {
   return card;
 }
 
+async function sendToWall(): Promise<void> {
+  if (await publish({ text: current().text, game: page().game, cup: null })) answer('to-wall', 'fatto');
+}
+
 async function copy(id: string): Promise<void> {
   await navigator.clipboard.writeText(message(current()));
   answer(id, 'copiato');
@@ -112,6 +118,7 @@ export function wireBoasting(): void {
     if (element('ways', HTMLElement).hidden) unfold();
     else fold();
   });
+  on('to-wall', sendToWall);
   on('to-message', sendMessage);
   on('to-story', sendStory);
   on('to-copy', () => copy('to-copy'));

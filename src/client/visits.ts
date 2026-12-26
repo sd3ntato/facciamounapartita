@@ -26,8 +26,14 @@ let away = false;
 let place = '';
 const failures = new Set<string>();
 
+const PLAYERS = '/giocatori/';
+
+function nameless(path: string): string {
+  return path.startsWith(PLAYERS) ? PLAYERS.slice(0, -1) : path;
+}
+
 function page(): string {
-  return `${location.pathname}${tableCode() === null ? '' : '#'}`;
+  return `${nameless(location.pathname)}${tableCode() === null ? '' : '#'}`;
 }
 
 export function carriedOver(): boolean {
@@ -95,7 +101,7 @@ function arrive(): void {
     return;
   }
   const from = new URL(document.referrer);
-  if (from.origin === location.origin) begin(view, 0, 'moved', from.pathname);
+  if (from.origin === location.origin) begin(view, 0, 'moved', nameless(from.pathname));
   else begin(view, 0, 'entered', from.hostname);
 }
 
@@ -108,9 +114,9 @@ function pause(): void {
 
 function clicked({ target }: MouseEvent): void {
   if (!(target instanceof Element) || target.closest('#table, #hand, #phrases, #bubbles, #draft, #options, .side') !== null) return;
-  const pressed = target.closest('a, button');
+  const pressed = target.closest<HTMLElement>('a, button');
   if (pressed === null) return;
-  const label = pressed.getAttribute('id') ?? pressed.getAttribute('href') ?? pressed.textContent;
+  const label = pressed.dataset.label ?? pressed.getAttribute('id') ?? nameless(pressed.getAttribute('href') ?? pressed.textContent);
   tell('click', label);
 }
 
@@ -146,7 +152,7 @@ function watch(): void {
 export function wireVisits(): void {
   watch();
   const before = carried();
-  if (before !== null) begin(before.view, before.seconds, 'moved', location.pathname);
+  if (before !== null) begin(before.view, before.seconds, 'moved', nameless(location.pathname));
   else if (document.hidden) document.addEventListener('visibilitychange', arrive, { once: true });
   else arrive();
 }

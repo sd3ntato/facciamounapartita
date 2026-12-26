@@ -21,8 +21,11 @@ import { wireCursor } from './sharing.ts';
 import { wireAccount } from './signin.ts';
 import { wireSound } from './sounds.ts';
 import { changed, onChange } from './store.ts';
+import { watchMe } from './social/me.ts';
+import { renderCompany } from './social/company.ts';
+import { startPulse } from './social/pulse.ts';
 import { wireStudy } from './studying.ts';
-import { tallied } from './tallied.ts';
+import { knownAs, tallied } from './tallied.ts';
 import { renderTalk, wireTalk } from './talking.ts';
 import { wireUndo } from './undoing.ts';
 import { carryVisit, wireVisits } from './visits.ts';
@@ -30,7 +33,7 @@ import { carryVisit, wireVisits } from './visits.ts';
 async function greeting(grant: Grant): Promise<string | null> {
   const stats = await statsWith(grant);
   if (stats === null) return null;
-  if (stillSaved(grant)) for (const id of ['name', 'player']) element(id, HTMLInputElement).value ||= grant.name ?? '';
+  if (stillSaved(grant)) for (const id of ['name', 'player']) element(id, HTMLInputElement).value ||= knownAs(grant) ?? '';
   return tallied(grant, stats);
 }
 
@@ -47,6 +50,7 @@ export function openPage(page: Page): void {
   onChange(paint);
   onChange(replay);
   onChange(renderTalk);
+  onChange(renderCompany);
   wire();
   wireGestures();
   wireDrag();
@@ -61,6 +65,8 @@ export function openPage(page: Page): void {
   wireHint();
   wireUndo();
   element('name', HTMLInputElement).value = savedName() ?? '';
+  watchMe(changed);
+  startPulse();
   wireAccount(greeting);
   const code = tableCode();
   if (code !== null) {

@@ -4,6 +4,7 @@ import { signIn, signOut } from './account.ts';
 import { element, show } from './dom.ts';
 import { drawn, loadGoogle } from './gsi.ts';
 import { savedGrant, stillSaved } from './memory.ts';
+import { refreshMe } from './social/me.ts';
 
 type Greeting = (grant: Grant) => Promise<string | null>;
 
@@ -15,8 +16,11 @@ async function render(): Promise<void> {
   show('signin', grant === null && !loaded);
   show('gsi', grant === null && loaded);
   show('signout', grant !== null);
+  show('mine', grant !== null);
   element('who', HTMLSpanElement).textContent = '';
+  await refreshMe();
   if (grant === null || greeting === null) return;
+  if (!stillSaved(grant)) return render();
   const words = await greeting(grant);
   if (words === null) return render();
   if (stillSaved(grant)) element('who', HTMLSpanElement).textContent = words;

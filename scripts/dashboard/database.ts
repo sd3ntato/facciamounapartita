@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { dayOf, daysBefore } from './days.ts';
-import type { EventRow, FeedbackRow, PlayRow, Rows, TapRow } from './rows.ts';
+import type { EventRow, FeedbackRow, PlayRow, ReportRow, Rows, TapRow } from './rows.ts';
 import { SHARED } from './summary.ts';
 
 const run = promisify(execFile);
@@ -32,14 +32,15 @@ export async function read(): Promise<Rows> {
   const today = dayOf(Date.now());
   const since = daysBefore(today, 1);
   const last = events.at(-1);
-  const [fresh, plays, feedback, enrolled, taps] = await query([
+  const [fresh, plays, feedback, enrolled, taps, reported] = await query([
     `SELECT id, at, day, view, page, device, kind, detail, value FROM events WHERE ${last === undefined ? `(day >= '${since}' OR kind IN (${quoted(LASTING)}) OR (kind = 'click' AND detail IN (${quoted(SHARED)})))` : `id > ${String(last.id)}`} ORDER BY id`,
     `SELECT id, at, view, page, device, ${PLAYED}, json_extract(data, '$.score') AS score FROM plays WHERE rowid > (SELECT max(rowid) FROM plays) - ${String(LATEST_PLAYS)}`,
     `SELECT id, at, game, text FROM feedback ORDER BY id DESC LIMIT ${String(LATEST_FEEDBACK)}`,
-    'SELECT count(*) AS accounts FROM accounts',
+    'SELECT count(*) AS accounts, (SELECT count(*) FROM profiles) AS profiles FROM accounts',
     TAPS,
+    'SELECT p.at, a.name, p.text, count(*) AS reports FROM reports r JOIN posts p ON p.id = r.post JOIN profiles a ON a.account = p.account GROUP BY p.id ORDER BY reports DESC, p.id DESC',
   ]);
-  if (fresh === undefined || plays === undefined || feedback === undefined || enrolled === undefined || taps === undefined) throw new Error('the database did not answer every question');
+  if (fresh === undefined || plays === undefined || feedback === undefined || enrolled === undefined || taps === undefined || reported === undefined) throw new Error('the database did not answer every question');
   events = [...events, ...fresh as EventRow[]].filter(row => row.day >= since || lasts(row));
-  return { events, plays: plays as PlayRow[], feedback: feedback as FeedbackRow[], taps: taps as TapRow[], accounts: (enrolled as [Pick<Rows, 'accounts'>])[0].accounts };
+  return { events, plays: plays as PlayRow[], feedback: feedback as FeedbackRow[], taps: taps as TapRow[], reported: reported as ReportRow[], ...(enrolled as [Pick<Rows, 'accounts' | 'profiles'>])[0] };
 }

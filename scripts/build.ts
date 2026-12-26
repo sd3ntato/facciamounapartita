@@ -2,16 +2,18 @@ import { build } from 'esbuild';
 import { cp, mkdir, rm, writeFile } from 'node:fs/promises';
 import { POINTER_COLORS, pointerFile, pointerSvg } from '../src/pointers.ts';
 import { gamePages } from './pages.ts';
+import { SOCIAL_PAGES, socialPages } from './social/pages.ts';
 import { tournamentsPage } from './tournaments/page.ts';
 
 await rm('dist', { recursive: true, force: true });
 await cp('site', 'dist', { recursive: true });
 await mkdir('dist/pointers');
-await Promise.all((await gamePages()).map(({ file, html }) => writeFile(`dist/${file}`, html)));
+await mkdir('dist/tornei');
+await Promise.all([...await gamePages(), ...await socialPages()].map(({ file, html }) => writeFile(`dist/${file}`, html)));
 await writeFile('dist/tornei.html', await tournamentsPage());
 await Promise.all(POINTER_COLORS.map(async (color, seat) => { await writeFile(`dist/${pointerFile(seat)}`, pointerSvg(color)); }));
 await build({
-  entryPoints: { scala40: 'src/client/scala40/main.ts', briscola: 'src/client/briscola/main.ts', scopa: 'src/client/scopa/main.ts', burraco: 'src/client/burraco/main.ts', tressette: 'src/client/tressette/main.ts', hub: 'src/client/hub.ts', pages: 'src/client/pages.ts', 'burraco-scorekeeper': 'src/client/scorekeeper/burraco.ts', 'scala40-scorekeeper': 'src/client/scorekeeper/scala40.ts', primiera: 'src/client/primiera.ts', tornei: 'src/client/tornei.ts', solitaire: 'src/client/solitaire/main.ts' },
+  entryPoints: { ...Object.fromEntries(SOCIAL_PAGES.map(({ script }) => [script, `src/client/social/${script}.ts`])), scala40: 'src/client/scala40/main.ts', briscola: 'src/client/briscola/main.ts', scopa: 'src/client/scopa/main.ts', burraco: 'src/client/burraco/main.ts', tressette: 'src/client/tressette/main.ts', hub: 'src/client/hub.ts', pages: 'src/client/pages.ts', 'burraco-scorekeeper': 'src/client/scorekeeper/burraco.ts', 'scala40-scorekeeper': 'src/client/scorekeeper/scala40.ts', primiera: 'src/client/primiera.ts', tornei: 'src/client/tornei.ts', solitaire: 'src/client/solitaire/main.ts' },
   outdir: 'dist',
   bundle: true,
   minify: true,

@@ -1,0 +1,119 @@
+import { readFile } from 'node:fs/promises';
+import { filled } from '../template.ts';
+
+interface SocialPage {
+  readonly file: string;
+  readonly script: string;
+  readonly link: string | null;
+  readonly title: string;
+  readonly description: string;
+  readonly found: boolean;
+  readonly body: string;
+}
+
+const TEMPLATE = new URL('page.html', import.meta.url);
+
+function strangers(why: string): string {
+  return `<p id="stranger" class="grey" hidden>${why} accedi con Google, in alto a destra. Per giocare non serve.</p>
+<p id="nameless" hidden><a href="/profilo">Scegli il tuo nome</a>: è l’ultimo passo.</p>`;
+}
+
+export const SOCIAL_PAGES: readonly SocialPage[] = [
+  {
+    file: 'bacheca', script: 'wall', link: 'bacheca', found: true,
+    title: 'Bacheca',
+    description: 'La bacheca di chi gioca a scala 40, burraco, briscola, scopa e tressette online: risultati, sfide e chi cerca una partita.',
+    body: `<h1>bacheca</h1>
+${strangers('Per scrivere')}
+<form id="writing" data-member hidden><textarea id="words" rows="2" placeholder="chi gioca stasera?" aria-label="messaggio" required></textarea><button>pubblica</button></form>
+<p id="empty" class="grey" hidden>ancora nessun messaggio</p>
+<ul id="posts" class="rows"></ul>
+<p><button id="older" type="button" hidden>più vecchi</button></p>`,
+  },
+  {
+    file: 'classifica', script: 'ranking', link: 'classifica', found: true,
+    title: 'Classifica dei giochi di carte',
+    description: 'La classifica di scala 40, burraco, briscola, scopa e tressette: contano solo le partite tra persone.',
+    body: `<h1>classifica</h1>
+<p class="grey">Si parte da 1500 punti. Contano le partite tra persone, quando tutti al tavolo hanno fatto l’accesso: battere chi è più in alto vale di più.</p>
+<p id="stranger" hidden></p><p id="nameless" hidden><a href="/profilo">Scegli il tuo nome</a> per comparire qui.</p>
+<p id="picks" class="choices"></p>
+<p id="empty" class="grey" hidden>ancora nessuno: il primo posto è libero</p>
+<table id="ranked" hidden><thead><tr><th></th><th>nome</th><th>punti</th><th>partite</th></tr></thead><tbody></tbody></table>`,
+  },
+  {
+    file: 'tornei/online', script: 'cups', link: 'tornei online', found: true,
+    title: 'Tornei online di scala 40, burraco, briscola, scopa e tressette',
+    description: 'Tornei online gratis di scala 40, burraco, briscola, scopa e tressette: iscriviti o organizza il tuo, a eliminazione diretta.',
+    body: `<h1>tornei online</h1>
+<p class="grey">In 2 per tavolo, a eliminazione diretta. Quelli dal vivo sono <a href="/tornei">qui</a>.</p>
+<p id="empty" class="grey" hidden>nessun torneo in programma</p>
+<ul id="next" class="rows"></ul>
+<h2>organizzane uno</h2>
+${strangers('Per organizzare o iscriverti')}
+<form id="organise" data-member hidden><label>nome <input id="title" type="text" minlength="3" maxlength="40" placeholder="coppa del venerdì" required></label><label>gioco <select id="game"></select></label><label>quando <input id="starts" type="datetime-local" required></label><button>crea il torneo</button></form>
+<section id="past" hidden><h2>finiti</h2><ul id="ended" class="rows"></ul></section>`,
+  },
+  {
+    file: 'amici', script: 'friends', link: 'amici', found: false,
+    title: 'Amici',
+    description: 'I tuoi amici su Facciamo una partita: chi è online e chi invitare.',
+    body: `<h1>amici</h1>
+${strangers('Per avere una lista di amici')}
+<div data-member hidden>
+<section id="asking" hidden><h2>vogliono essere tuoi amici</h2><ul class="rows"></ul></section>
+<p id="alone" class="grey">Aggiungi qualcuno per nome, dalla sua pagina o a fine partita: quando accetta lo trovi qui, vedi se è online e lo inviti a giocare.</p>
+<section id="friends" hidden><ul class="rows"></ul></section>
+<form id="adding"><input id="added" type="text" maxlength="16" placeholder="il suo nome" aria-label="nome" autocomplete="off" required> <button>aggiungi</button></form>
+<section id="asked" hidden><h2>richieste mandate</h2><ul class="rows"></ul></section>
+<section id="blocked" hidden><h2>bloccati</h2><ul class="rows"></ul></section>
+</div>`,
+  },
+  {
+    file: 'profilo', script: 'profile', link: null, found: false,
+    title: 'Il tuo profilo',
+    description: 'Scegli il nome e la carta con cui ti vedono gli altri.',
+    body: `<h1>il tuo profilo</h1>
+${strangers('Per avere un profilo').replace(/<p id="nameless".*/u, '<p id="nameless" hidden>Scegli un nome e una carta.</p>')}
+<form id="profile" hidden><p class="grey small">Sono pubblici, insieme alle partite giocate e vinte e al posto in classifica. Il nome di Google non lo vede nessuno.</p>
+<p><input id="called" type="text" maxlength="16" placeholder="il tuo nome" aria-label="nome" autocomplete="nickname" required> <button>salva</button></p>
+<fieldset id="avatars" aria-label="carta"></fieldset></form>
+<p data-member hidden><a id="public" href="/profilo">come ti vedono gli altri</a></p>
+<p id="goodbye" hidden></p>`,
+  },
+  {
+    file: 'giocatori', script: 'player', link: null, found: true,
+    title: 'Giocatore',
+    description: 'Partite giocate, vinte e posto in classifica.',
+    body: `<div id="card"><span id="face"></span><div><h1 id="named">giocatore</h1><p id="won-cups" class="grey"></p></div></div>
+<p id="stranger" hidden></p><p id="nameless" hidden></p>
+<p id="bond" class="choices"></p>
+<p id="unplayed" class="grey" hidden>ancora nessuna partita finita</p>
+<table id="standings" hidden><thead><tr><th></th><th>giocate</th><th>vinte</th><th>punti</th><th>posto</th></tr></thead><tbody></tbody></table>`,
+  },
+  {
+    file: 'torneo', script: 'cup', link: null, found: true,
+    title: 'Torneo online',
+    description: 'Un torneo online su Facciamo una partita.',
+    body: `<h1 id="named">torneo</h1>
+<p id="when"></p>
+<p id="host" class="grey"></p>
+<p id="status" class="grey"></p>
+${strangers('Per partecipare')}
+<p id="acts" class="choices"></p>
+<div id="bracket"></div>
+<section id="entrants" hidden><h2 id="many"></h2><ul id="people" class="rows"></ul></section>`,
+  },
+];
+
+function links(current: string): string {
+  return SOCIAL_PAGES.flatMap(({ file, link }) => (link === null ? [] : [`<a${file === 'amici' ? ' id="to-friends"' : ''} href="/${file}"${file === current ? ' aria-current="page"' : ''}>${link}</a>`])).join('');
+}
+
+export async function socialPages(): Promise<{ readonly file: string; readonly html: string }[]> {
+  const template = await readFile(TEMPLATE, 'utf8');
+  return SOCIAL_PAGES.map(({ file, script, title, description, found, body }) => ({
+    file: `${file}.html`,
+    html: filled(template, { title, description, body, script, path: file, links: links(file), robots: found ? '' : '<meta name="robots" content="noindex">\n' }),
+  }));
+}

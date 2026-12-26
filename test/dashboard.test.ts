@@ -47,7 +47,7 @@ test('the games are counted over today, yesterday, everything or the days chosen
 });
 
 test('what people write is never read as page code', () => {
-  const html = render(summarise({ events: [], plays: [PLAY] }, NOON, null), { feedback: [{ id: 1, at: NOON, game: 'scopa', text: '<img src=x onerror=alert(1)>' }], taps: [{ game: 'burraco', device: 'telefono', plays: 9, picked: 4, several: 2, aimed: 1, still: 0 }] }, '', '', '');
+  const html = render(summarise({ events: [], plays: [PLAY] }, NOON, null), { feedback: [{ id: 1, at: NOON, game: 'scopa', text: '<img src=x onerror=alert(1)>' }], taps: [{ game: 'burraco', device: 'telefono', plays: 9, picked: 4, several: 2, aimed: 1, still: 0 }], reported: [{ at: 0, name: 'Anna', text: '<script>', reports: 1 }] }, '', '', '');
   assert.ok(html.includes('<th>Burraco, telefono</th><td>9</td><td>4</td><td>2</td><td>1</td><td>0</td>'));
   assert.ok(!html.includes('<img') && !html.includes('<small><b>'));
 });
@@ -65,7 +65,7 @@ test('the time played is the longest told by each visit at a table', () => {
   const told = (rows: readonly (readonly [string, string, number])[]): EventRow[] => rows.map(([view, page, value], id) => ({ id, at: NOON, day: '2026-12-23', view, page, device: 'telefono', kind: 'seconds', detail: '', value }));
   const shown = summarise({ events: told([['a', '/scopa#', 60], ['a', '/scopa#', 3700], ['b', '/briscola#', 200], ['c', '/scopa', 900]]), plays: [] }, NOON, null);
   assert.equal(shown.today.played, 3900);
-  assert.ok(renderFigures(shown, { accounts: 0 }, null).includes('<th>tempo di gioco</th><td>1 h 05</td><td>0 s</td><td>1 h 05</td>'));
+  assert.ok(renderFigures(shown, { accounts: 0, profiles: 1 }, null).includes('<th>tempo di gioco</th><td>1 h 05</td><td>0 s</td><td>1 h 05</td>'));
 });
 
 test('only who is still looking counts as looking for an opponent', () => {
