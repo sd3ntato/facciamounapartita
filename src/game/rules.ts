@@ -28,6 +28,7 @@ export interface Rules<Game, Play, Table> {
   readonly decide: (table: Table, seat: number, people: readonly number[]) => Play;
   readonly table: (game: Game, seat: number | null) => Table;
   readonly scores: (game: Game) => readonly number[];
+  readonly winners: (game: Game) => readonly number[];
   readonly fewest: boolean;
   readonly tally: (before: Room<Game>, after: Room<Game>) => Tally[];
 }

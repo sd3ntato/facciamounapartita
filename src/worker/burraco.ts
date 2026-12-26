@@ -1,3 +1,4 @@
+import { below } from '../fields.ts';
 import type { Play } from '../burraco/moves.ts';
 import { BURRACO_RULES } from '../burraco/rules.ts';
 import type { Game } from '../burraco/state.ts';
@@ -6,7 +7,7 @@ import { invalid } from '../game/errors.ts';
 import { DECK } from '../game/french.ts';
 import { fleeting } from '../game/laid.ts';
 import type { Room } from '../game/room.ts';
-import { below, frenchCards } from './fields.ts';
+import { frenchCards } from './fields.ts';
 import type { Kind } from './kind.ts';
 import { laying, MAX_MELDS } from './laying.ts';
 

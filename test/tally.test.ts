@@ -6,8 +6,8 @@ import { card, HEARTS, playingGame, type Room, seated, tally } from './support.t
 function room(scores: number[]): Room {
   const players = scores.map(score => ({ ...seated([card(13, HEARTS)], true), score }));
   return {
-    size: 4, quick: false, daily: null, past: 0,
-    seats: [{ name: 'Anna', token: 'a', account: 'google-anna', bot: false, covered: false }, { name: 'Bea', token: 'b', account: null, bot: false, covered: false }, { name: 'Ciro', token: 'c', account: 'google-ciro', bot: false, covered: false }],
+    size: 4, quick: false, daily: null, cup: null, past: 0,
+    seats: [{ name: 'Anna', token: 'a', account: 'google-anna', bot: false, covered: false, profile: null }, { name: 'Bea', token: 'b', account: null, bot: false, covered: false, profile: null }, { name: 'Ciro', token: 'c', account: 'google-ciro', bot: false, covered: false, profile: null }],
     game: playingGame(players, [], []),
   };
 }

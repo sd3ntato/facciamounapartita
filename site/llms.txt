@@ -32,6 +32,10 @@ Si gioca con gli amici mandando il link, contro il computer o con chi cerca una 
 
 Due mazzi con quattro jolly, undici carte a testa e due pozzetti. Si pesca una carta o si prendono tutti gli scarti. Jolly e pinelle (i 2) sostituiscono qualsiasi carta, uno per combinazione. Per chiudere servono il pozzetto, un burraco di almeno sette carte e uno scarto finale. Burraco pulito 200, sporco 100, chiusura 100, pozzetto non preso 100 in meno. Si arriva a 2005 punti, o si gioca una mano sola.
 
+## Community
+
+Chi vuole accede, con nome e password o con Google, e sceglie un nome: ha un profilo con le partite giocate e vinte, una lista di amici da invitare, una bacheca pubblica, una classifica a punti per ogni gioco (solo partite tra persone) e tornei online a eliminazione diretta che chiunque può organizzare. Per giocare non serve.
+
 ## Link
 
 - [Tutti i giochi](https://facciamounapartita.it/)
@@ -57,3 +61,6 @@ Due mazzi con quattro jolly, undici carte a testa e due pozzetti. Si pesca una c
 - [Tornei di burraco, briscola e scala 40 dal vivo in Italia](https://facciamounapartita.it/tornei)
 - [Privacy](https://facciamounapartita.it/privacy)
 - [Codice](https://github.com/sd3ntato/facciamounapartita)
+- [Bacheca](https://facciamounapartita.it/bacheca)
+- [Classifica](https://facciamounapartita.it/classifica)
+- [Tornei online](https://facciamounapartita.it/tornei/online)

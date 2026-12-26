@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' https://accounts.google.com/gsi/style; connect-src 'self' https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>{{title}} – Facciamo una partita</title>
+<meta name="description" content="{{description}}">
+{{robots}}<link rel="canonical" href="https://facciamounapartita.it/{{path}}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:site_name" content="Facciamo una partita">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:image" content="https://facciamounapartita.it/previews/home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Carte da gioco a ventaglio e la scritta facciamo una partita">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/favicon.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/icons/touch.png">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/social.css">
+</head>
+<body>
+<a id="others" class="small" href="/">← giochi</a>
+<p id="account" class="quiet small"><a id="signin" href="/accedi">accedi</a><span id="who"></span> <a id="bell" href="/notifiche" title="notifiche" aria-label="notifiche" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 1.5h-15ZM10 21h4"/></svg><span id="unread"></span></a> <a id="mine" href="/profilo" hidden>profilo</a> <button id="signout" type="button" class="link" hidden>esci</button></p>
+<main class="page">
+<nav id="community" aria-label="community">{{links}}</nav>
+{{body}}
+<p id="said" class="small" role="status"></p>
+<p class="grey small"><a href="/privacy">privacy</a></p>
+</main>
+<script type="module" src="/{{script}}.js"></script>
+</body>
+</html>

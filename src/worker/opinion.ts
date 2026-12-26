@@ -1,7 +1,7 @@
+import { oneOf, record } from '../fields.ts';
 import { type Feedback, LONGEST_FEEDBACK, type Topic } from '../feedback.ts';
 import { invalid } from '../game/errors.ts';
 import { DEVICES } from '../visiting.ts';
-import { oneOf, record } from './fields.ts';
 
 const TOPICS: readonly Topic[] = ['scala40', 'briscola', 'scopa', 'burraco', 'tressette', 'tornei'];
 const WRITTEN = /^[^\p{Cc}]*$/u;

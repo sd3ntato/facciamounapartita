@@ -1,11 +1,16 @@
 import type { Grant, Stats } from '../protocol.ts';
+import { me } from './social/me.ts';
 
 function counted(count: number, one: string, many: string): string {
   return `${String(count)} ${count === 1 ? one : many}`;
 }
 
+export function knownAs(grant: Grant): string | null {
+  return me()?.profile?.name ?? grant.name;
+}
+
 export function titleOf(grant: Grant): string {
-  return grant.name ?? 'il tuo account';
+  return knownAs(grant) ?? 'il tuo account';
 }
 
 export function tallied(grant: Grant, stats: Stats): string {

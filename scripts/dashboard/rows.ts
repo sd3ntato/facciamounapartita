@@ -31,6 +31,13 @@ export interface FeedbackRow {
   readonly text: string;
 }
 
+export interface ReportRow {
+  readonly at: number;
+  readonly name: string;
+  readonly text: string;
+  readonly reports: number;
+}
+
 export interface TapRow {
   readonly game: string;
   readonly device: Device;
@@ -46,5 +53,7 @@ export interface Rows {
   readonly plays: readonly PlayRow[];
   readonly feedback: readonly FeedbackRow[];
   readonly taps: readonly TapRow[];
+  readonly reported: readonly ReportRow[];
   readonly accounts: number;
+  readonly profiles: number;
 }

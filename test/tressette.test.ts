@@ -172,13 +172,13 @@ test('the view hides the other hands and the stock, and shows what everybody saw
 });
 
 test('a room plays hand after hand, a bot covers who left and the wins are counted once', () => {
-  const room: Room<Game> = { size: 2, quick: false, daily: null, past: 0, seats: [], game: null };
+  const room: Room<Game> = { size: 2, quick: false, daily: null, cup: null, past: 0, seats: [], game: null };
   for (const name of ['Anna', 'Bea']) sit(room, null, { type: 'join', name, session: null }, null, () => true);
   room.seats = room.seats.map((seat, index) => ({ ...seat, account: `google-${String(index)}` }));
   apply(TRESSETTE, room, 0, { type: 'start' }, () => true);
   cover(TRESSETTE, room, 1, seat => seat !== 0);
   assert.equal(botTurn(TRESSETTE, room), 0);
-  const scored = { ...structuredClone(room), game: playedOut(newGame(2, false, shuffled), [bot, bot]) };
+  const scored = { ...structuredClone(room), game: playedOut(newGame(2, false, repeated('una mano')), [bot, bot]) };
   assert.deepEqual([scored.game.phase, TRESSETTE.tally(room, scored)], ['scored', []]);
   apply(TRESSETTE, scored, 0, { type: 'next' }, () => true);
   assert.deepEqual([scored.game.phase, scored.game.turn], ['play', 1]);

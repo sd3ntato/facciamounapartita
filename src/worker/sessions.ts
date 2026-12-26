@@ -3,6 +3,7 @@ import { GameError } from '../game/errors.ts';
 import { GOOGLE_CLIENT_ID } from '../google.ts';
 import type { Challenge, Grant, Seating } from '../protocol.ts';
 import type { Enqueue, Watch } from '../queueing.ts';
+import type { Env } from './env.ts';
 import { checked } from './verified.ts';
 
 const GOOGLE_KEYS = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'));
@@ -12,7 +13,7 @@ const ALGORITHM = 'HS256';
 const LIFETIME = 30 * 24 * 60 * 60;
 const MIN_SECRET = 32;
 const GOOGLE_REFUSED = 'accesso con Google non valido';
-const EXPIRED = 'accesso scaduto, rientra con Google';
+export const EXPIRED = 'accesso scaduto, rientra';
 
 export interface Identity {
   readonly account: string;
@@ -30,24 +31,56 @@ export async function fromGoogle(credential: string): Promise<Identity> {
   return { account: payload.sub, name: typeof payload.given_name === 'string' ? payload.given_name : null };
 }
 
-export async function issue(identity: Identity, key: Uint8Array): Promise<Grant> {
-  const expires = Math.floor(Date.now() / 1000) + LIFETIME;
-  const session = await new SignJWT().setProtectedHeader({ alg: ALGORITHM }).setIssuer(ISSUER).setSubject(identity.account).setIssuedAt().setExpirationTime(expires).sign(key);
-  return { session, expires, name: identity.name };
+interface Claim {
+  readonly account: string;
+  readonly version: number;
 }
 
-export async function identify(secret: string | undefined, order: Seating | Challenge | Enqueue | Watch): Promise<string | null> {
+type Keeper = Pick<Env, 'DB' | 'SESSION_SECRET'>;
+
+export async function issue({ account, name }: Identity, version: number, key: Uint8Array): Promise<Grant> {
+  const expires = Math.floor(Date.now() / 1000) + LIFETIME;
+  const session = await new SignJWT({ version }).setProtectedHeader({ alg: ALGORITHM }).setIssuer(ISSUER).setSubject(account).setIssuedAt().setExpirationTime(expires).sign(key);
+  return { session, expires, name };
+}
+
+export async function claimOf(session: string, key: Uint8Array): Promise<Claim> {
+  const { payload } = await checked(jwtVerify(session, key, { issuer: ISSUER, algorithms: [ALGORITHM] }), EXPIRED);
+  const { sub: account, version = 0 } = payload;
+  if (typeof account !== 'string' || typeof version !== 'number') throw new GameError(EXPIRED);
+  return { account, version };
+}
+
+export async function versionOf(db: D1Database, account: string): Promise<number | null> {
+  return db.prepare('SELECT version FROM accounts WHERE id = ?').bind(account).first<number>('version');
+}
+
+export function closeSessions(db: D1Database, account: string): D1PreparedStatement {
+  return db.prepare('UPDATE accounts SET version = version + 1 WHERE id = ? RETURNING version').bind(account);
+}
+
+export async function accountOf({ DB, SESSION_SECRET }: Keeper, session: string): Promise<string> {
+  const { account, version } = await claimOf(session, sessionKey(SESSION_SECRET));
+  if (await versionOf(DB, account) !== version) throw new GameError(EXPIRED);
+  return account;
+}
+
+async function seatedAccount({ DB, SESSION_SECRET }: Keeper, session: string): Promise<string> {
+  const { account, version } = await claimOf(session, sessionKey(SESSION_SECRET));
+  const current = await versionOf(DB, account).catch((error: unknown) => {
+    console.error(error);
+    return version;
+  });
+  if (current !== version) throw new GameError(EXPIRED);
+  return account;
+}
+
+export async function identify(env: Keeper, order: Seating | Challenge | Enqueue | Watch): Promise<string | null> {
   if (order.session === null) return null;
   try {
-    return await accountOf(order.session, sessionKey(secret));
+    return await seatedAccount(env, order.session);
   } catch (error) {
     if (error instanceof GameError && order.type === 'resume' && order.token !== null) return null;
     throw error;
   }
-}
-
-export async function accountOf(session: string, key: Uint8Array): Promise<string> {
-  const { payload } = await checked(jwtVerify(session, key, { issuer: ISSUER, algorithms: [ALGORITHM] }), EXPIRED);
-  if (typeof payload.sub !== 'string') throw new GameError(EXPIRED);
-  return payload.sub;
 }

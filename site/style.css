@@ -15,10 +15,26 @@ button:disabled{color:#ccc;cursor:default}
 #account{position:fixed;top:12px;right:16px;max-width:calc(100vw - 144px);margin:0;display:flex;gap:8px;align-items:center}
 .hub #account{position:absolute}
 .hub #home{padding-top:56px}
-#signin{padding:0 10px}
-#gsi.pending{position:absolute;opacity:0;pointer-events:none}
 .link{padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline}
 .quiet a{color:inherit}
+.grey{color:#767676}
+#community{display:flex;flex-wrap:wrap;gap:4px 16px}
+#community a{color:#555;text-decoration:none}
+#community a:hover{text-decoration:underline}
+#next-cup a{color:inherit}
+#community [aria-current]{color:#111;font-weight:500}
+.hub #community{justify-content:center}
+#calling{position:fixed;left:50%;bottom:16px;z-index:12;translate:-50% 0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 10px;box-sizing:border-box;width:max-content;max-width:calc(100vw - 24px);padding:8px 14px;border-radius:18px;background:#111;color:#fff;font-size:13px}
+#calling button{padding:1px 12px;border:0;background:#fff}
+#calling button:last-child{padding:0;background:none;color:#fff;text-decoration:underline}
+#bell{display:inline-flex;align-items:center;gap:3px;color:#555;text-decoration:none}
+#bell svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#bell.ringing{color:#111;font-weight:600}
+#in-cup{position:fixed;top:12px;left:14px;z-index:5;max-width:30vw;overflow:hidden;color:#767676;white-space:nowrap;text-overflow:ellipsis}
+body:has(#corner) #calling{bottom:60px}
+body:has(#game:not([hidden])) #calling{top:8px;bottom:auto;max-width:calc(100vw - 180px)}
+#met a{flex-basis:100%;color:inherit}
+:is(#inviting,#met){display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 #sit{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:center}
 #sit .small{flex-basis:100%}
 .page{max-width:560px;gap:6px;padding-bottom:96px}

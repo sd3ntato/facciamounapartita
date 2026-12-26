@@ -1,35 +1,27 @@
-import { GameError } from '../game/errors.ts';
 import type { GameName } from '../game/rules.ts';
 import type { Grant, Stats } from '../protocol.ts';
 import type { Today } from '../ranking.ts';
 import { enrol, statsOf } from './accounts.ts';
+import { answer } from './replying.ts';
 import { todayOf } from './daily.ts';
 import type { Env } from './env.ts';
-import { bearer, credentialOf, Refused } from './requests.ts';
-import { accountOf, fromGoogle, issue, sessionKey } from './sessions.ts';
-
-async function answer(work: () => Promise<Grant | Stats | Today>): Promise<Response> {
-  try {
-    return Response.json(await work(), { headers: { 'Cache-Control': 'no-store' } });
-  } catch (error) {
-    if (error instanceof Refused) return new Response(error.message, { status: error.status });
-    if (error instanceof GameError) return new Response(error.message, { status: 401 });
-    throw error;
-  }
-}
+import { bearer, credentialOf } from './requests.ts';
+import { accountOf, fromGoogle, issue, sessionKey, versionOf } from './sessions.ts';
 
 export function openSession(request: Request, env: Env): Promise<Response> {
-  return answer(async () => {
+  return answer<Grant>(401, async () => {
     const identity = await fromGoogle(await credentialOf(request));
     await enrol(env.DB, identity.account);
-    return issue(identity, sessionKey(env.SESSION_SECRET));
+    const version = await versionOf(env.DB, identity.account);
+    if (version === null) throw new Error('a new account was not kept');
+    return issue(identity, version, sessionKey(env.SESSION_SECRET));
   });
 }
 
 export function myStats(request: Request, env: Env, game: GameName): Promise<Response> {
-  return answer(async () => statsOf(env.DB, game, await accountOf(bearer(request), sessionKey(env.SESSION_SECRET))));
+  return answer<Stats>(401, async () => statsOf(env.DB, game, await accountOf(env, bearer(request))));
 }
 
 export function daily(request: Request, env: Env, game: GameName): Promise<Response> {
-  return answer(() => todayOf(request, env, game));
+  return answer<Today>(401, () => todayOf(request, env, game));
 }

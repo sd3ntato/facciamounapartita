@@ -1,7 +1,8 @@
+import { flag, record } from '../fields.ts';
 import { invalid } from '../game/errors.ts';
 import type { Inbound } from '../protocol.ts';
 import type { QueueOrder } from '../queueing.ts';
-import { flag, pointer, record, size, talk } from './fields.ts';
+import { pointer, size, talk } from './fields.ts';
 import { key, name, secret, session } from './seating.ts';
 
 const BARE = ['bot', 'cover', 'leave', 'start', 'next', 'rewind'] as const;

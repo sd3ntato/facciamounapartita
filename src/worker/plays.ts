@@ -1,8 +1,8 @@
+import { below, list, oneOf, record, text } from '../fields.ts';
 import { COUNTS, MOST_ATTEMPTS, MOST_REASONS, type Play, type Totals, ZONES } from '../studying.ts';
 import { DEVICES } from '../visiting.ts';
 import { invalid } from '../game/errors.ts';
-import { below, list, oneOf, record } from './fields.ts';
-import { DETAIL, LONGEST, PAGE, text, VIEW } from './visits.ts';
+import { DETAIL, LONGEST, PAGE, VIEW } from './visits.ts';
 
 function totals<Name extends string>(value: unknown, names: readonly Name[]): Totals<Name> {
   const given = record(value);

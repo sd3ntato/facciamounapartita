@@ -26,5 +26,6 @@ export const BURRACO_RULES: Rules<Game, Play, TableView> = {
   table: tableView,
   scores: scoresOf,
   fewest: false,
+  winners: winnersOf,
   tally: tallyOver<Game>(winnersOf),
 };

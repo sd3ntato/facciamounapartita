@@ -1,7 +1,10 @@
+import { present } from '../game/errors.ts';
+import { GAMES } from '../game/kin.ts';
 import type { Room } from '../game/room.ts';
 import type { GameName, Tally } from '../game/rules.ts';
 import type { Stats } from '../protocol.ts';
 import type { Board } from './board.ts';
+import { EXPIRED } from './sessions.ts';
 
 interface Columns {
   readonly played: string;
@@ -24,14 +27,28 @@ function written(db: D1Database, game: GameName, tally: Tally): D1PreparedStatem
 }
 
 export async function enrol(db: D1Database, account: string): Promise<void> {
-  await db.prepare('INSERT OR IGNORE INTO accounts (id) VALUES (?)').bind(account).run();
+  await db.prepare('INSERT OR IGNORE INTO accounts (id, version) VALUES (?, ?)').bind(account, Date.now()).run();
 }
 
 export async function statsOf(db: D1Database, game: GameName, account: string): Promise<Stats> {
   const { played, won, closed } = COLUMNS[game];
   const row = await db.prepare(`SELECT ${played} AS played, ${won} AS won, ${closed ?? 'NULL'} AS closed FROM accounts WHERE id = ?`).bind(account).first<Stats>();
-  if (row === null) throw new Error('a signed account has no row');
-  return { played: row.played, won: row.won, closed: row.closed };
+  return present(row, EXPIRED);
+}
+
+export interface Career {
+  readonly game: GameName;
+  readonly played: number;
+  readonly won: number;
+}
+
+export async function recordsOf(db: D1Database, account: string): Promise<Career[]> {
+  const row = await db.prepare('SELECT * FROM accounts WHERE id = ?').bind(account).first<Readonly<Record<string, number>>>();
+  if (row === null) throw new Error('a profile has no account');
+  return GAMES.map(game => {
+    const { played, won } = COLUMNS[game];
+    return { game, played: row[played] ?? 0, won: row[won] ?? 0 };
+  });
 }
 
 export async function count<G, P, T>({ env, kind, room }: Board<G, P, T>, before: Room<G>): Promise<void> {

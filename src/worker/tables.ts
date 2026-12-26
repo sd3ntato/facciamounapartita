@@ -56,30 +56,30 @@ export class TressetteTable extends GameTable<TressetteGame, TressettePlay, Tres
 
 export class Queue extends WaitingRoom {
   protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
-    return this.env.TABLES.getByName(code).gather(guests, size);
+    return this.env.TABLES.getByName(code).gather(guests, size, null);
   }
 }
 
 export class BriscolaQueue extends WaitingRoom {
   protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
-    return this.env.BRISCOLA_TABLES.getByName(code).gather(guests, size);
+    return this.env.BRISCOLA_TABLES.getByName(code).gather(guests, size, null);
   }
 }
 
 export class ScopaQueue extends WaitingRoom {
   protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
-    return this.env.SCOPA_TABLES.getByName(code).gather(guests, size);
+    return this.env.SCOPA_TABLES.getByName(code).gather(guests, size, null);
   }
 }
 
 export class BurracoQueue extends WaitingRoom {
   protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
-    return this.env.BURRACO_TABLES.getByName(code).gather(guests, size);
+    return this.env.BURRACO_TABLES.getByName(code).gather(guests, size, null);
   }
 }
 
 export class TressetteQueue extends WaitingRoom {
   protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
-    return this.env.TRESSETTE_TABLES.getByName(code).gather(guests, size);
+    return this.env.TRESSETTE_TABLES.getByName(code).gather(guests, size, null);
   }
 }

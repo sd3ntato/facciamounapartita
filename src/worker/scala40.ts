@@ -1,3 +1,4 @@
+import { below } from '../fields.ts';
 import { DECK } from '../game/french.ts';
 import { invalid } from '../game/errors.ts';
 import type { Room } from '../game/room.ts';
@@ -7,7 +8,7 @@ import type { Play } from '../scala40/moves.ts';
 import { SCALA40 } from '../scala40/rules.ts';
 import type { Game } from '../scala40/state.ts';
 import type { TableView } from '../scala40/table.ts';
-import { below, frenchCards } from './fields.ts';
+import { frenchCards } from './fields.ts';
 import type { Kind } from './kind.ts';
 import { laying, MAX_MELDS } from './laying.ts';
 

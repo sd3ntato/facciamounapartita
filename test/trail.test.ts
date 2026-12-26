@@ -6,7 +6,7 @@ import { follow, undone, wentBack } from '../src/client/trail.ts';
 
 function seen(past: number, turn: number, trick: readonly Thrown[], taker: number | null): AnyView {
   return {
-    you: 0, size: 2, quick: false, daily: null, past, seats: [],
+    you: 0, size: 2, quick: false, daily: null, cup: null, past, seats: [],
     table: { game: 'briscola', phase: taker === null ? 'play' : 'taken', turn, players: [], hand: [], stock: 30, trump: 1, trick, taker, outcome: null, ready: [] },
   };
 }

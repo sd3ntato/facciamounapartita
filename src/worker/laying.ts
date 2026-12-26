@@ -1,5 +1,6 @@
+import { below, flag, list, record } from '../fields.ts';
 import type { Draft, Laying } from '../game/laid.ts';
-import { below, flag, frenchCards, list, place, record } from './fields.ts';
+import { frenchCards, place } from './fields.ts';
 
 const MAX_KEY = 1_000_000;
 export const MAX_MELDS = 200;

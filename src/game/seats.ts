@@ -11,7 +11,7 @@ function elsewhere(room: Room<unknown>, seat: number, account: string): boolean 
 }
 
 export function admit(room: Room<unknown>, name: string, account: string | null, bot: boolean): void {
-  room.seats.push({ name, token: token(), account, bot, covered: false });
+  room.seats.push({ name, token: token(), account, profile: null, bot, covered: false });
 }
 
 export function welcoming(room: Room<unknown>): void {
@@ -58,7 +58,7 @@ export function join(room: Room<unknown>, name: string, account: string | null, 
 
 export function claim(room: Room<unknown>, seat: number, account: string | null): number {
   const held = entry(room.seats, seat, 'seat');
-  if (account === null) return seat;
+  if (account === null || (room.game !== null && held.account !== null)) return seat;
   refuse(elsewhere(room, seat, account), 'il tuo account è già seduto a questo tavolo');
   room.seats[seat] = { ...held, account };
   return seat;

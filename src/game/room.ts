@@ -2,6 +2,7 @@ export interface Seat {
   readonly name: string;
   readonly token: string;
   readonly account: string | null;
+  readonly profile: string | null;
   readonly bot: boolean;
   readonly covered: boolean;
 }
@@ -22,10 +23,17 @@ export interface Daily {
   shuffles: number;
 }
 
+export interface RoomCup {
+  readonly id: string;
+  readonly title: string;
+  readonly closed: boolean;
+}
+
 export interface Room<Game> {
   size: Size;
   quick: boolean;
   daily: Daily | null;
+  cup: RoomCup | null;
   past: number;
   seats: Seat[];
   game: Game | null;

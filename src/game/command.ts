@@ -45,18 +45,20 @@ function next<G, P, T>(rules: Rules<G, P, T>, room: Room<G>, seat: number, held:
   }
   refuse(room.daily !== null, 'la sfida del giorno si gioca una volta sola');
   const agreed = rules.agree(game, seat);
-  if (room.seats.some((other, index) => !automatic(other) && held(index) && !rules.agreed(agreed, index))) {
+  if (room.seats.some((other, index) => !automatic(other) && (room.cup !== null || held(index)) && !rules.agreed(agreed, index))) {
     room.game = agreed;
     return;
   }
   const seats = room.seats.length;
   room.game = null;
-  vacate(room, held);
+  if (room.cup === null) vacate(room, held);
   if (room.seats.length === seats) room.game = rules.again(game, shuffleOf(room));
 }
 
 export function apply<G, P, T>(rules: Rules<G, P, T>, draft: Room<G>, seat: number | null, move: Move<P>, held: Held): void {
   const mover = present(seat, 'prima siediti al tavolo');
+  refuse(draft.cup !== null && move.type !== 'play' && move.type !== 'next', 'in un torneo il tavolo non si cambia');
+  refuse(draft.cup?.closed === true, 'la partita è già decisa');
   switch (move.type) {
     case 'bot': addBot(draft); return;
     case 'leave': unseat(draft, mover); return;
