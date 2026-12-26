@@ -23,7 +23,7 @@ async function recognise(db: D1Database, draft: Room<unknown>, seat: number): Pr
 }
 
 export async function seat<G, P, T>(board: Board<G, P, T>, socket: WebSocket, order: Seating, address: string): Promise<void> {
-  const account = await identify(board.env.SESSION_SECRET, order);
+  const account = await identify(board.env, order);
   const draft = structuredClone(board.room);
   const seated = sit(draft, seatOf(socket, board.room), order, account, index => board.sockets.holds(board.room, index, null));
   if (seated !== null) await recognise(board.env.DB, draft, seated);

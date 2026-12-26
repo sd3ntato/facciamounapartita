@@ -19,6 +19,7 @@ const FARTHEST = 60 * DAY;
 const TOO_LATE = 60 * MINUTE;
 const MOST_OPEN = 3;
 const SHOWN_OVER = 10;
+const SHOWN_NEXT = 50;
 const AT_ONCE = 5;
 const STALE = 2 * 60 * MINUTE;
 const LINES = 'SELECT c.id, c.title, c.game, c.starts, c.state, p.name AS champion, (SELECT COUNT(*) FROM entrants WHERE cup = c.id) AS entrants FROM cups c LEFT JOIN profiles p ON p.account = c.champion';
@@ -103,7 +104,7 @@ export async function tidyCups(desk: Desk): Promise<void> {
 
 export async function cups(ask: Ask): Promise<CupLine[]> {
   await tidyCups(ask);
-  const { results } = await ask.db.prepare(`SELECT * FROM (${LINES} WHERE c.state IN ('open', 'playing') ORDER BY c.starts)
+  const { results } = await ask.db.prepare(`SELECT * FROM (${LINES} WHERE c.state IN ('open', 'playing') ORDER BY c.starts LIMIT ${String(SHOWN_NEXT)})
     UNION ALL SELECT * FROM (${LINES} WHERE c.state = 'over' ORDER BY c.starts DESC LIMIT ${String(SHOWN_OVER)})`).all<CupLine>();
   return results;
 }

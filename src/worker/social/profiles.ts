@@ -6,11 +6,18 @@ import { ACCESS_NEEDED, AVATARS, type Person, slugOf, validSlug } from '../../so
 import { Refused } from '../requests.ts';
 import { name as nameIn } from '../seating.ts';
 import { EXPIRED } from '../sessions.ts';
-import { type Ask, memberCalled, moderator, signed } from './asking.ts';
+import { type Ask, memberCalled, memberOf, moderator, signed } from './asking.ts';
 import { cupIn, withdraw } from './cups.ts';
+import { insistPassword } from './locks.ts';
 import { notice } from './notices.ts';
 
-const RESERVED = ['admin', 'amministratore', 'amministrazione', 'moderatore', 'moderatrice', 'staff', 'bot', 'ospite', 'facciamounapartita', 'facciamopartita'];
+const RESERVED = ['admin', 'amministrat', 'moderator', 'moderatric', 'staff', 'assistenza', 'supporto', 'facciamounapartita', 'facciamopartita'];
+const TAKEN = ['bot', 'ospite'];
+
+function official(slug: string): boolean {
+  const bare = slug.replace(/[-\d]/gu, '');
+  return TAKEN.includes(bare) || RESERVED.some(part => bare.includes(part));
+}
 
 interface Named {
   readonly name: string;
@@ -21,7 +28,7 @@ export async function freeName(db: D1Database, given: unknown, account: string |
   const name = nameIn(given);
   const slug = slugOf(name);
   refuse(!validSlug(slug), 'nel nome usa solo lettere e numeri');
-  refuse(!decent(name) || RESERVED.includes(slug.replace(/[-\d]/gu, '')), 'serve un altro nome');
+  refuse(!decent(name) || official(slug), 'serve un altro nome');
   refuse(await db.prepare('SELECT 1 FROM barred WHERE slug = ?').bind(slug).first() !== null, 'serve un altro nome');
   const holder = await db.prepare('SELECT account FROM profiles WHERE slug = ?').bind(slug).first<string>('account');
   refuse(holder !== null && holder !== account, 'questo nome è già preso');
@@ -33,6 +40,8 @@ export async function saveProfile(ask: Ask): Promise<Person> {
   const account = signed(ask);
   const avatar = oneOf(body.avatar, AVATARS);
   const { name, slug } = await freeName(db, body.name, account);
+  const own = await memberOf(ask);
+  refuse(own?.role === 'muted' && slugOf(own.name) !== slug, 'non puoi cambiare nome');
   const { meta } = await db.prepare(`INSERT INTO profiles (account, slug, name, avatar, role, at, seen, busy) SELECT id, ?1, ?2, ?3, CASE WHEN EXISTS (SELECT 1 FROM silenced WHERE mark = ?6) THEN 'muted' ELSE 'player' END, ?4, ?4, 0 FROM accounts WHERE id = ?5
     ON CONFLICT (account) DO UPDATE SET slug = excluded.slug, name = excluded.name, avatar = excluded.avatar`).bind(slug, name, avatar, now, account, await sealed(account)).run();
   if (meta.changes === 0) throw new Refused(ACCESS_NEEDED, EXPIRED);
@@ -41,10 +50,12 @@ export async function saveProfile(ask: Ask): Promise<Person> {
 
 export async function deleteAccount(ask: Ask): Promise<null> {
   const account = signed(ask);
+  await insistPassword(ask, account);
   await withdraw(ask, account);
   const { db } = ask;
   await db.batch([
     db.prepare("INSERT OR IGNORE INTO silenced (mark) SELECT ? FROM profiles WHERE account = ? AND role = 'muted'").bind(await sealed(account), account),
+    db.prepare("INSERT OR IGNORE INTO barred (slug) SELECT slug FROM profiles WHERE account = ? AND role = 'muted'").bind(account),
     db.prepare('DELETE FROM accounts WHERE id = ?').bind(account),
   ]);
   return null;

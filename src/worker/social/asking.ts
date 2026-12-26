@@ -2,13 +2,14 @@ import { GameError } from '../../game/errors.ts';
 import { ACCESS_NEEDED, PROFILE_NEEDED, validSlug } from '../../social.ts';
 import type { Env } from '../env.ts';
 import { bearer, Refused } from '../requests.ts';
-import { accountOf, sessionKey } from '../sessions.ts';
+import { accountOf } from '../sessions.ts';
 
 export interface Ask {
   readonly env: Env;
   readonly db: D1Database;
   readonly now: number;
   readonly account: string | null;
+  readonly caller: string;
   readonly body: Readonly<Record<string, unknown>>;
 }
 
@@ -26,7 +27,7 @@ const MEMBER = 'SELECT account, name, avatar, role, seen, busy FROM profiles';
 export async function callingAccount(request: Request, env: Env, reading: boolean): Promise<string | null> {
   if (!request.headers.has('Authorization')) return null;
   try {
-    return await accountOf(bearer(request), sessionKey(env.SESSION_SECRET));
+    return await accountOf(env, bearer(request));
   } catch (error) {
     if (reading && (error instanceof GameError || error instanceof Refused)) return null;
     if (error instanceof GameError) throw new Refused(ACCESS_NEEDED, error.message);

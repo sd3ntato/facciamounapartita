@@ -21,6 +21,7 @@ button:disabled{color:#ccc;cursor:default}
 #community{display:flex;flex-wrap:wrap;gap:4px 16px}
 #community a{color:#555;text-decoration:none}
 #community a:hover{text-decoration:underline}
+#next-cup a{color:inherit}
 #community [aria-current]{color:#111;font-weight:500}
 .hub #community{justify-content:center}
 #calling{position:fixed;left:50%;bottom:16px;z-index:12;translate:-50% 0;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 10px;box-sizing:border-box;width:max-content;max-width:calc(100vw - 24px);padding:8px 14px;border-radius:18px;background:#111;color:#fff;font-size:13px}

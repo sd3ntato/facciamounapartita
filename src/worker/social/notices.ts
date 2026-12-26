@@ -1,9 +1,11 @@
 import type { GameName } from '../../game/rules.ts';
-import type { Notice, NoticeKind, Person } from '../../social.ts';
+import { HIDING_REPORTS, type Notice, type NoticeKind, type Person } from '../../social.ts';
 import { type Ask, member } from './asking.ts';
 
+const DAY = 24 * 60 * 60 * 1000;
+export const HIDDEN = `(SELECT COUNT(*) FROM reports r JOIN profiles j ON j.account = r.account WHERE r.post = p.id AND p.cleared = 0 AND j.at <= r.at - ${String(DAY)}) >= ${String(HIDING_REPORTS)}`;
 const SHOWN = 50;
-const KEPT = 60 * 24 * 60 * 60 * 1000;
+const KEPT = 60 * DAY;
 
 interface Told {
   readonly account: string;
@@ -42,7 +44,7 @@ export async function notices(ask: Ask): Promise<Notice[]> {
   const { account } = await member(ask);
   const { results } = await db.prepare(`SELECT n.id, n.at, n.kind, n.who, n.game, n.read, COALESCE(a.name, '') AS name, COALESCE(a.avatar, '') AS avatar, n.cup, c.title, c.starts, COALESCE(p.parent, p.id) AS thread, p.text
     FROM notices n LEFT JOIN profiles a ON a.account = n.who LEFT JOIN cups c ON c.id = n.cup LEFT JOIN posts p ON p.id = n.post
-    WHERE n.account = ? ORDER BY n.id DESC LIMIT ${String(SHOWN)}`).bind(account).all<Row>();
+    WHERE n.account = ? AND (p.id IS NULL OR NOT ${HIDDEN}) ORDER BY n.id DESC LIMIT ${String(SHOWN)}`).bind(account).all<Row>();
   await db.batch([
     db.prepare('UPDATE notices SET read = 1 WHERE account = ? AND read = 0 AND id <= ?').bind(account, results[0]?.id ?? 0),
     db.prepare('DELETE FROM notices WHERE at < ?').bind(now - KEPT),

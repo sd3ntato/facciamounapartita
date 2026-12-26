@@ -9,6 +9,7 @@ import { notice } from './notices.ts';
 
 const MOST_ASKED = 200;
 const MOST_WAITING = 500;
+const FRIENDLY = "kind IN ('asked', 'accepted', 'invited', 'declined')";
 const FRIENDSHIP = '((asker = ?1 AND asked = ?2) OR (asker = ?2 AND asked = ?1))';
 
 interface Pair {
@@ -22,10 +23,10 @@ async function pairIn(ask: Ask): Promise<Pair> {
   return { own, other };
 }
 
-function forgotten(db: D1Database, { own, other }: Pair): D1PreparedStatement[] {
+function forgotten(db: D1Database, { own, other }: Pair, kinds: string): D1PreparedStatement[] {
   return [
     db.prepare(`DELETE FROM friendships WHERE ${FRIENDSHIP}`).bind(own.account, other.account),
-    db.prepare("DELETE FROM notices WHERE ((account = ?1 AND who = ?2) OR (account = ?2 AND who = ?1))").bind(own.account, other.account),
+    db.prepare(`DELETE FROM notices WHERE ${kinds} AND ((account = ?1 AND who = ?2) OR (account = ?2 AND who = ?1))`).bind(own.account, other.account),
     db.prepare('DELETE FROM invites WHERE (host = ?1 AND guest = ?2) OR (host = ?2 AND guest = ?1)').bind(own.account, other.account),
   ];
 }
@@ -35,7 +36,7 @@ export async function befriend(ask: Ask): Promise<null> {
   const pair = await pairIn(ask);
   const [own, other] = [pair.own.account, pair.other.account];
   if (!flag(body.wanted)) {
-    await db.batch(forgotten(db, pair));
+    await db.batch(forgotten(db, pair, FRIENDLY));
     return null;
   }
   const blocked = await db.prepare('SELECT 1 FROM blocks WHERE (blocker = ?1 AND blocked = ?2) OR (blocker = ?2 AND blocked = ?1)').bind(own, other).first();
@@ -58,7 +59,7 @@ export async function block(ask: Ask): Promise<null> {
   const { db, body } = ask;
   const pair = await pairIn(ask);
   const [own, other] = [pair.own.account, pair.other.account];
-  if (flag(body.wanted)) await db.batch([...forgotten(db, pair), db.prepare('INSERT OR IGNORE INTO blocks (blocker, blocked) VALUES (?, ?)').bind(own, other)]);
+  if (flag(body.wanted)) await db.batch([...forgotten(db, pair, "kind != 'turn'"), db.prepare('INSERT OR IGNORE INTO blocks (blocker, blocked) VALUES (?, ?)').bind(own, other)]);
   else await db.prepare('DELETE FROM blocks WHERE blocker = ? AND blocked = ?').bind(own, other).run();
   return null;
 }

@@ -5,7 +5,7 @@ import type { GameName } from '../game/rules.ts';
 import { better, type Side, verdict } from '../game/verdict.ts';
 import { DUELS_A_DAY } from '../social.ts';
 import { count } from './accounts.ts';
-import type { Board } from './board.ts';
+import { type Board, signedAtStart } from './board.ts';
 import type { Env } from './env.ts';
 import { decide } from './social/bracket.ts';
 
@@ -20,20 +20,19 @@ function accountsAt({ seats }: Room<unknown>): string[] {
   return seats.flatMap(({ account, bot }) => (account === null || bot ? [] : [account]));
 }
 
-async function duel({ DB }: Env, game: GameName, accounts: readonly string[], sides: readonly Side[]): Promise<boolean> {
-  const [one, other] = accounts;
-  if (accounts.length !== 2 || one === undefined || other === undefined) return true;
+async function fresh({ DB }: Env, game: GameName, accounts: readonly string[], sides: readonly Side[]): Promise<boolean> {
   const now = Date.now();
-  const today = await DB.prepare('SELECT COUNT(*) AS played FROM duels WHERE ((one = ?1 AND other = ?2) OR (one = ?2 AND other = ?1)) AND at > ?3').bind(one, other, now - DAY).first<number>('played');
-  const score = better(entry(sides, 0, 'side'), entry(sides, 1, 'side'), sides);
-  const winner = score === 1 ? one : score === 0 ? other : null;
-  await DB.prepare('INSERT INTO duels (at, game, one, other, winner) SELECT ?1, ?2, ?3, ?4, ?5 WHERE (SELECT COUNT(*) FROM accounts WHERE id IN (?3, ?4)) = 2').bind(now, game, one, other, winner).run();
-  return today !== null && today < DUELS_A_DAY;
+  const pairs = accounts.flatMap((one, index) => accounts.slice(index + 1).map(other => ({ one, other })));
+  const score = accounts.length === 2 ? better(entry(sides, 0, 'side'), entry(sides, 1, 'side'), sides) : null;
+  const winner = score === 1 ? accounts[0] : score === 0 ? accounts[1] : null;
+  const before = await DB.batch<{ readonly played: number }>(pairs.map(({ one, other }) => DB.prepare('SELECT COUNT(*) AS played FROM duels WHERE ((one = ?1 AND other = ?2) OR (one = ?2 AND other = ?1)) AND at > ?3').bind(one, other, now - DAY)));
+  await DB.batch(pairs.map(({ one, other }) => DB.prepare('INSERT INTO duels (at, game, one, other, seats, winner) SELECT ?1, ?2, ?3, ?4, ?5, ?6 WHERE (SELECT COUNT(*) FROM accounts WHERE id IN (?3, ?4)) = 2').bind(now, game, one, other, accounts.length, winner ?? null)));
+  return before.every(({ results: [row] }) => row !== undefined && row.played < DUELS_A_DAY);
 }
 
 async function rate<G, P, T>({ env, kind, room }: Board<G, P, T>, game: G, accounts: readonly string[]): Promise<void> {
   const sides = verdict(kind.name, room.seats, kind.rules.winners(game));
-  if (!await duel(env, kind.name, accounts, sides)) return;
+  if (!await fresh(env, kind.name, accounts, sides)) return;
   const { DB } = env;
   const { results } = await DB.prepare('SELECT account, rating FROM ratings WHERE game = ? AND account IN (SELECT value FROM json_each(?))').bind(kind.name, JSON.stringify(accounts)).all<Rating>();
   const ratings = accounts.map(account => results.find(found => found.account === account)?.rating ?? START);
@@ -63,7 +62,7 @@ export async function settle<G, P, T>(board: Board<G, P, T>, before: Room<G>): P
   if (game === null || !rules.over(game) || before.game === null || rules.over(before.game)) return;
   const accounts = accountsAt(room);
   await reportCup(board);
-  if (accounts.length < room.seats.length) return;
+  if (accounts.length < room.seats.length || !await signedAtStart(board, accounts)) return;
   try {
     await rate(board, game, accounts);
   } catch (error) {

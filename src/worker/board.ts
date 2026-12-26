@@ -17,8 +17,31 @@ export interface Board<G, P, T> {
   readonly env: Env;
 }
 
+const SIGNED = 'signed';
+const PASSED = 'passed';
+
+export function awaited<G, P, T>({ rules }: Kind<G, P, T>, { game, seats }: Room<G>): (number | null)[] {
+  if (game === null) return [];
+  return rules.over(game) ? seats.flatMap((_, seat) => (rules.agreed(game, seat) ? [] : [seat])) : [rules.turn(game)];
+}
+
+async function note<G, P, T>({ kind, storage, room }: Board<G, P, T>, draft: Room<G>): Promise<void> {
+  const begun = draft.game !== null && !kind.rules.over(draft.game) && (room.game === null || kind.rules.over(room.game));
+  if (begun) await storage.put(SIGNED, draft.seats.map(({ account }) => account));
+  if (draft.cup !== null && (begun || String(awaited(kind, draft)) !== String(awaited(kind, room)))) await storage.put(PASSED, Date.now());
+}
+
+export async function signedAtStart<G, P, T>({ storage }: Board<G, P, T>, accounts: readonly string[]): Promise<boolean> {
+  return String(await storage.get<(string | null)[]>(SIGNED)) === String(accounts);
+}
+
+export async function passedAt<G, P, T>({ storage }: Board<G, P, T>): Promise<number> {
+  return await storage.get<number>(PASSED) ?? 0;
+}
+
 export async function keep<G, P, T>(board: Board<G, P, T>, draft: Room<G>): Promise<void> {
   await save(board.kind.rules, board.storage, draft);
+  await note(board, draft);
   board.room = draft;
   board.unsaved = false;
 }

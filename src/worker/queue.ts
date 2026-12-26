@@ -53,7 +53,7 @@ export abstract class WaitingRoom extends DurableObject<Env> {
   }
 
   private async lookOut(socket: WebSocket, order: Watch): Promise<void> {
-    const account = await identify(this.env.SESSION_SECRET, order);
+    const account = await identify(this.env, order);
     refuse(ticketOf(socket) !== null, 'stai già cercando');
     watch(socket, { size: order.size, device: order.device, account, told: false });
   }
@@ -62,7 +62,7 @@ export abstract class WaitingRoom extends DurableObject<Env> {
     refuse(ticketOf(socket) !== null, 'stai già cercando');
     const address = addressOf(this.ctx, socket);
     await afford(this.env, address);
-    const account = await identify(this.env.SESSION_SECRET, order);
+    const account = await identify(this.env, order);
     refuse(ticketOf(socket) !== null, 'stai già cercando');
     refuse(this.ctx.getWebSockets(address).filter(other => ticketOf(other) !== null).length >= PER_ADDRESS, 'da questa connessione state già cercando in tanti, riprova tra poco');
     const now = Date.now();

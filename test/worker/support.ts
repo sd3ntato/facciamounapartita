@@ -37,8 +37,8 @@ export async function world(): Promise<World> {
     gathered.push(guests.map(({ name }) => name));
     return Promise.resolve([]);
   } }) };
-  const env = { DB: db, SESSION_SECRET: 'a secret long enough for the tests', LIMITER: { limit: () => Promise.resolve({ success: true }) }, SCOPA_TABLES: tables, BRISCOLA_TABLES: tables } as unknown as Env;
-  return { db, gathered, concluded, await: (name, since) => { held = { account: name === null ? null : `google-${name}`, since }; }, ask: (account, now, body) => ({ env, db, now, account, body }), close: dispose };
+  const env = { DB: db, SESSION_SECRET: 'a secret long enough for the tests', COMMUNITY: { limit: () => Promise.resolve({ success: true }) }, SCOPA_TABLES: tables, BRISCOLA_TABLES: tables } as unknown as Env;
+  return { db, gathered, concluded, await: (name, since) => { held = { account: name === null ? null : `google-${name}`, since }; }, ask: (account, now, body) => ({ env, db, now, account, caller: '203.0.113.7', body }), close: dispose };
 }
 
 export async function people({ db, ask }: World, names: readonly string[]): Promise<void> {

@@ -1,8 +1,8 @@
 import { record } from '../../fields.ts';
 import { answer } from '../replying.ts';
 import type { Env } from '../env.ts';
-import { bodyOf } from '../requests.ts';
-import { changePassword, enterWith, register, salt } from './access.ts';
+import { bodyOf, callerOf } from '../requests.ts';
+import { changePassword, enterWith, leaveAll, register, salt } from './access.ts';
 import { type Ask, callingAccount } from './asking.ts';
 import { complain } from './complaints.ts';
 import { award, cancel, claim, createCup, cup, cups, enter, retire } from './cups.ts';
@@ -16,7 +16,7 @@ import { absolve, like, post, remove, report, wall } from './wall.ts';
 type Action = (ask: Ask) => Promise<unknown>;
 
 const READS: Readonly<Record<string, Action>> = { me, salt, notices, player, ranking, wall, cups, cup };
-const WRITES: Readonly<Record<string, Action>> = { profile: saveProfile, delete: deleteAccount, friend: befriend, block, invite, answered, like, report, absolve, remove, complain, mute, rename, retire, enter, cancel, award, claim };
+const WRITES: Readonly<Record<string, Action>> = { 'leave-all': leaveAll, profile: saveProfile, delete: deleteAccount, friend: befriend, block, invite, answered, like, report, absolve, remove, complain, mute, rename, retire, enter, cancel, award, claim };
 const TOLD: Readonly<Record<string, Action>> = { post, 'new-cup': createCup, register, 'enter-with': enterWith, password: changePassword };
 
 export interface Social {
@@ -31,7 +31,7 @@ function performing(action: Action): Social['handle'] {
     const reading = request.method !== 'POST';
     const account = await callingAccount(request, env, reading);
     const body = reading ? Object.fromEntries(new URL(request.url).searchParams) : record(await bodyOf(request));
-    return action({ env, db: env.DB, now: Date.now(), account, body });
+    return action({ env, db: env.DB, now: Date.now(), account, caller: callerOf(request), body });
   });
 }
 

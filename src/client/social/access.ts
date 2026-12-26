@@ -1,5 +1,6 @@
 import { NAME_RULE, validName } from '../../game/naming.ts';
 import type { Grant } from '../../protocol.ts';
+import { TOO_WEAK, weak } from '../../password.ts';
 import { GOOGLE_CLIENT_ID } from '../../google.ts';
 import { signedIn, signIn } from '../account.ts';
 import { element, show } from '../dom.ts';
@@ -47,6 +48,10 @@ onSubmit('access', async () => {
   const called = name.value.trim();
   name.setCustomValidity(validName(called) ? '' : NAME_RULE);
   if (!name.reportValidity()) return;
+  if (element('fresh', HTMLInputElement).checked && weak(password.value, called)) {
+    say(TOO_WEAK);
+    return;
+  }
   done(await (element('fresh', HTMLInputElement).checked ? registerWith : enterAs)(called, password.value));
 });
 for (const id of ['known', 'fresh']) element(id, HTMLInputElement).addEventListener('change', () => {

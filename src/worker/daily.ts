@@ -38,7 +38,7 @@ async function seedOf(db: D1Database, game: GameName, now: number): Promise<stri
 
 export async function challenge<G, P, T>(board: Board<G, P, T>, socket: WebSocket, order: Challenge, address: string): Promise<void> {
   refuse(board.room.seats.length > 0, 'questo tavolo è già occupato');
-  const account = await identify(board.env.SESSION_SECRET, order);
+  const account = await identify(board.env, order);
   await afford(board.env, address);
   const now = Date.now();
   const daily = { id: token(), day: dayOf(now), seed: await seedOf(board.env.DB, board.kind.name, now), shuffles: 0 };

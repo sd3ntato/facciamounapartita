@@ -90,7 +90,11 @@ test('the wall is read by everyone, without what was blocked or reported', async
     assert.deepEqual([thread?.text, thread?.likes, thread?.liked, thread?.replies.map(({ text }) => text)], ['chi gioca stasera?', 1, false, ['io']]);
     await block(as('Ciro', { slug: 'bea', wanted: true }));
     assert.deepEqual((await wall(as('Ciro', {}))).threads[0]?.replies, []);
-    for (const name of ['Bea', 'Ciro', 'Dina'].slice(0, HIDING_REPORTS)) await report(as(name, { post: 1 }));
+    const reporting = async (now: number) => { for (const name of ['Bea', 'Ciro', 'Dina'].slice(0, HIDING_REPORTS)) await report(ask(`google-${name}`, now, { post: 1 })); };
+    await reporting(NOON);
+    assert.equal((await wall(ask(null, NOON, {}))).threads.length, 1);
+    await db.prepare('DELETE FROM reports').run();
+    await reporting(NOON + 24 * HOUR);
     assert.deepEqual((await wall(ask(null, NOON, {}))).threads, []);
     await assert.rejects(absolve(as('Elio', { post: 1 })), Refused);
     await db.prepare("UPDATE profiles SET role = 'moderator' WHERE slug = 'elio'").run();
@@ -233,6 +237,8 @@ test('friendships and invites leave a notice for whoever they concern', async ()
     assert.equal((await told('Bea'))[0], 'invited');
     await answered(as('Bea', { slug: 'anna', coming: false }));
     assert.deepEqual(await told('Anna'), ['declined', 'accepted']);
+    await befriend(as('Bea', { slug: 'anna', wanted: false }));
+    assert.deepEqual(await told('Anna'), []);
     await block(as('Bea', { slug: 'anna', wanted: true }));
     assert.deepEqual([await told('Anna'), await told('Bea')], [[], []]);
   });
@@ -292,14 +298,16 @@ test('who was silenced stays silent after deleting the account, and a name taken
     await mute(as('Ciro', { slug: 'anna', wanted: true }));
     await deleteAccount(as('Anna', {}));
     await db.prepare("INSERT INTO accounts (id) VALUES ('google-Anna')").run();
-    await saveProfile(as('Anna', { name: 'Anna', avatar: AVATARS[0] }));
+    await assert.rejects(saveProfile(as('Anna', { name: 'Anna', avatar: AVATARS[0] })), says('serve un altro nome'));
+    await saveProfile(as('Anna', { name: 'Annina', avatar: AVATARS[0] }));
+    await assert.rejects(saveProfile(as('Anna', { name: 'Gina', avatar: AVATARS[0] })), says('non puoi cambiare nome'));
     const role = () => db.prepare("SELECT role FROM profiles WHERE account = 'google-Anna'").first('role');
     assert.equal(await role(), 'muted');
-    await mute(as('Ciro', { slug: 'anna', wanted: false }));
+    await mute(as('Ciro', { slug: 'annina', wanted: false }));
     assert.equal(await role(), 'player');
     await rename(as('Ciro', { slug: 'bea' }));
     assert.deepEqual((await notices(as('Bea', {}))).map(({ kind }) => kind), ['renamed']);
-    for (const name of ['Bea', 'Admin 1', 'Staff-1']) await assert.rejects(saveProfile(as('Bea', { name, avatar: AVATARS[0] })), says('serve un altro nome'));
+    for (const name of ['Bea', 'Admin 1', 'Staff-1', 'Moderatori', 'Assistenza']) await assert.rejects(saveProfile(as('Bea', { name, avatar: AVATARS[0] })), says('serve un altro nome'));
   });
 });
 

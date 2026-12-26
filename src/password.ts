@@ -1,6 +1,7 @@
 export const SHORTEST_PASSWORD = 8;
 export const LONGEST_PASSWORD = 128;
 export const SECRET = /^[0-9a-f]{64}$/u;
+export const TOO_WEAK = 'password troppo facile da indovinare, scegline un’altra';
 const ROUNDS = 600_000;
 const BITS = 256;
 
@@ -16,4 +17,11 @@ export async function proofOf(password: string, salt: string): Promise<string> {
 
 export async function sealed(proof: string): Promise<string> {
   return hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(proof)));
+}
+
+const COMMON = ['password', 'passw0rd', '12345678', '123456789', '1234567890', '87654321', 'qwertyui', 'qwertyuiop', 'qwerty123', 'asdfghjkl', 'abcd1234', 'abc12345', 'password1', 'iloveyou', 'juventus', 'francesco', 'alessandro', 'amoremio', 'ciaociao', 'scala40', 'scopone', 'briscola', 'tressette', 'burraco'];
+
+export function weak(password: string, name: string): boolean {
+  const plain = password.toLowerCase();
+  return COMMON.includes(plain) || COMMON.includes(plain.replace(/[\d!.]+$/u, '')) || new Set(plain).size < 4 || plain.includes(name.toLowerCase());
 }

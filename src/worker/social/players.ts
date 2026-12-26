@@ -14,7 +14,7 @@ interface RatedRow extends Omit<Rated, 'yours'> {
 }
 
 async function duelsBetween(db: D1Database, own: string | null, other: string): Promise<Duels> {
-  const found = await db.prepare('SELECT COUNT(CASE WHEN winner = ?1 THEN 1 END) AS won, COUNT(CASE WHEN winner = ?2 THEN 1 END) AS lost FROM duels WHERE (one = ?1 AND other = ?2) OR (one = ?2 AND other = ?1)').bind(own, other).first<Duels>();
+  const found = await db.prepare('SELECT COUNT(CASE WHEN winner = ?1 THEN 1 END) AS won, COUNT(CASE WHEN winner = ?2 THEN 1 END) AS lost FROM duels WHERE seats = 2 AND ((one = ?1 AND other = ?2) OR (one = ?2 AND other = ?1))').bind(own, other).first<Duels>();
   if (found === null) throw new Error('the database did not count the duels');
   return found;
 }

@@ -1,13 +1,14 @@
 import { NAME_RULE, validName } from '../../game/naming.ts';
+import { TOO_WEAK, weak } from '../../password.ts';
 import { AVATARS } from '../../social.ts';
 import { element, make } from '../dom.ts';
-import { forgetGrant } from '../memory.ts';
+import { forgetGrant, saveGrant } from '../memory.ts';
 import { write } from './asking.ts';
 import { savedDraft } from './drafts.ts';
-import { refreshMe } from './me.ts';
+import { me, refreshMe } from './me.ts';
 import { openSocial } from './opening.ts';
 import { certain, onSubmit, playerPath, portrait, quiet, say } from './parts.ts';
-import { renew } from './password.ts';
+import { proven, renew } from './password.ts';
 import { nothing, profileOf } from './shapes.ts';
 
 let filled = '';
@@ -42,18 +43,31 @@ onSubmit('profile', async () => {
   if (savedDraft() !== null) location.assign('/bacheca');
   say('salvato');
 });
-element('goodbye', HTMLElement).append(quiet(certain('elimina l’account e tutto quello che hai scritto', 'elimina l’account', async () => {
-  await write('delete', {}, nothing);
+element('goodbye', HTMLElement).append(quiet(certain('esci da tutti i dispositivi', 'esci ovunque', async () => {
+  await write('leave-all', {}, nothing);
+  forgetGrant();
+  location.assign('/');
+})), make('br', '', ''), quiet(certain('elimina l’account e tutto quello che hai scritto', 'elimina l’account', async () => {
+  const { value } = element('current', HTMLInputElement);
+  if (me()?.locked === true && value === '') {
+    say('prima scrivi qui sopra la password di adesso');
+    return;
+  }
+  await write('delete', me()?.locked === true ? { proof: await proven(filled, value) } : {}, nothing);
   forgetGrant();
   location.assign('/');
 })));
 
 onSubmit('renewing', async () => {
   const [current, renewed] = [element('current', HTMLInputElement), element('renewed', HTMLInputElement)];
-  await renew(filled, current.value, renewed.value);
+  if (weak(renewed.value, filled)) {
+    say(TOO_WEAK);
+    return;
+  }
+  saveGrant(await renew(filled, current.value, renewed.value));
   current.value = '';
   renewed.value = '';
-  say('password cambiata');
+  say('password cambiata: sugli altri dispositivi devi rientrare');
 });
 
 openSocial(known => {

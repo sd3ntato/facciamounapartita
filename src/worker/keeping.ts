@@ -31,12 +31,6 @@ export async function schedule<G, P, T>(rules: Rules<G, P, T>, storage: DurableO
   await storage.setAlarm(wait === null ? Date.now() + IDLE : Math.min(due, Date.now() + wait));
 }
 
-export async function lastSaved<G, P, T>(rules: Rules<G, P, T>, storage: DurableObjectStorage, room: Room<G>): Promise<number> {
-  const alarm = await storage.getAlarm();
-  if (alarm === null) return 0;
-  return pause(rules, room) === null ? alarm - IDLE : Date.now();
-}
-
 export async function save<G, P, T>(rules: Rules<G, P, T>, storage: DurableObjectStorage, room: Room<G>): Promise<void> {
   await storage.put(KEY, room);
   await schedule(rules, storage, room);

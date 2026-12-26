@@ -2,11 +2,11 @@ import { below, flag, maybe, oneOf, text } from '../../fields.ts';
 import { civil } from '../../game/decency.ts';
 import { invalid, refuse } from '../../game/errors.ts';
 import { GAMES } from '../../game/kin.ts';
-import { CUP_ID, hasLink, HIDING_REPORTS, LONGEST_POST, type Post, POSTS_PER_PAGE, TABLE_WAITS, tidied, type Wall } from '../../social.ts';
+import { CUP_ID, hasLink, LONGEST_POST, type Post, POSTS_PER_PAGE, TABLE_WAITS, tidied, type Wall } from '../../social.ts';
 import { Refused } from '../requests.ts';
 import { key } from '../seating.ts';
 import { type Ask, member, memberOf, moderator } from './asking.ts';
-import { notice } from './notices.ts';
+import { HIDDEN, notice } from './notices.ts';
 
 const DAY = 24 * 60 * 60 * 1000;
 const POSTS_A_DAY = 30;
@@ -17,7 +17,7 @@ const REPORTS = '(SELECT COUNT(*) FROM reports WHERE post = p.id AND p.cleared =
 const POSTS = `SELECT p.id, p.parent, p.at, p.game, p.cup, p.code, p.text, a.name, a.avatar, COALESCE(p.account = ?1, 0) AS yours,
   (SELECT COUNT(*) FROM likes WHERE post = p.id) AS likes, EXISTS (SELECT 1 FROM likes WHERE post = p.id AND account = ?1) AS liked, ${REPORTS} AS reports
   FROM posts p JOIN profiles a ON a.account = p.account
-  WHERE NOT EXISTS (SELECT 1 FROM blocks WHERE (blocker = ?1 AND blocked = p.account) OR (blocked = ?1 AND blocker = p.account)) AND (?2 OR ${REPORTS} < ${String(HIDING_REPORTS)})`;
+  WHERE NOT EXISTS (SELECT 1 FROM blocks WHERE (blocker = ?1 AND blocked = p.account) OR (blocked = ?1 AND blocker = p.account)) AND (?2 OR NOT ${HIDDEN})`;
 
 interface Row extends Omit<Post, 'author' | 'yours' | 'liked'> {
   readonly parent: number | null;
