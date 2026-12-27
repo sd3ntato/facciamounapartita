@@ -48,11 +48,19 @@ export interface TapRow {
   readonly still: number;
 }
 
+export interface PrimerRow {
+  readonly arm: 'shown' | 'hidden';
+  readonly plays: number;
+  readonly stuck: number;
+  readonly ended: number;
+}
+
 export interface Rows {
   readonly events: readonly EventRow[];
   readonly plays: readonly PlayRow[];
   readonly feedback: readonly FeedbackRow[];
   readonly taps: readonly TapRow[];
+  readonly primers: readonly PrimerRow[];
   readonly reported: readonly ReportRow[];
   readonly accounts: number;
   readonly profiles: number;

@@ -1,4 +1,5 @@
 import { advise } from '../../scala40/advise.ts';
+import { KING } from '../../game/french.ts';
 import { makeMeld } from '../../scala40/combine.ts';
 import { LIMIT } from '../../scala40/score.ts';
 import { send } from '../channel.ts';
@@ -24,6 +25,13 @@ openPage({
   game: 'scala40',
   paired: false,
   lengths: { quick: 'si gioca una mano sola', full: `a ${String(LIMIT)} punti si è fuori` },
+  lesson: {
+    held: [{ rank: KING, suit: 0 }, { rank: KING, suit: 1 }, { rank: KING, suit: 2 }],
+    drawn: { rank: KING, suit: 3 },
+    kept: { rank: 5, suit: 1 },
+    discard: { rank: 7, suit: 3 },
+    captions: ['tocca il mazzo per pescare', 'trascina sul tavolo tris e scale: la prima volta servono 40 punti', 'trascina una carta sul pozzo e il turno è finito'],
+  },
   picture,
   weight,
   ...laidInput(welcomed, act, makeMeld),

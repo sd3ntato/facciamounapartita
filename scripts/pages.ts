@@ -29,7 +29,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     tagline: 'il gioco di carte, online, gratis e senza pubblicità: due mazzi, quattro jolly, si apre con 40 punti e a 101 si è fuori',
     deck: 'french',
     cards: ['QS', 'KS', 'Joker1'],
-    styles: ['laid.css'],
+    styles: ['laid.css', 'primer.css'],
     paired: false,
     full: '101 punti',
     guide: [
@@ -48,7 +48,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     tagline: 'il gioco di carte, online, gratis e senza pubblicità: due mazzi, jolly e pinelle, un pozzetto a testa, e per chiudere serve un burraco',
     deck: 'french',
     cards: ['KC', 'AC', '2C'],
-    styles: ['laid.css', 'burraco.css'],
+    styles: ['laid.css', 'burraco.css', 'primer.css'],
     paired: true,
     full: '2005 punti',
     guide: [

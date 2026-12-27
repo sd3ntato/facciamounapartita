@@ -38,6 +38,7 @@ openPage({
   game: GAME,
   paired: true,
   lengths: { quick: 'si gioca una mano sola', full: `si arriva a ${String(TARGET)} punti` },
+  lesson: null,
   picture,
   weight,
   ...throwInput(canThrow, follow),

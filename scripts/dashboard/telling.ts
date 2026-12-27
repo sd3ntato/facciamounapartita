@@ -26,6 +26,11 @@ const SWAPS = new Map([
   ['taken', 'passa all’altro gioco'],
   ['refused', 'preferisce il suo gioco'],
 ]);
+const PRIMED = new Map([
+  ['shown', 'è alla prima partita e vede come si gioca'],
+  ['hidden', 'è alla prima partita e non vede come si gioca'],
+  ['skipped', 'salta come si gioca'],
+]);
 const RETURNED = new Map([
   ['yesterday', 'era già passato ieri'],
   ['week', 'era già passato in settimana'],
@@ -58,6 +63,7 @@ export function told({ kind, detail }: Pick<EventRow, 'kind' | 'detail'>): strin
     case 'over': return `partita ${detail}`;
     case 'offered': return 'riceve una proposta';
     case 'swap': return SWAPS.get(detail) ?? null;
+    case 'primer': return PRIMED.get(detail) ?? null;
     case 'found': return 'trova un avversario!';
     case 'installed': return 'installa il sito';
     case 'signed': return 'accede';

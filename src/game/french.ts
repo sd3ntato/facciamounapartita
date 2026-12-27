@@ -42,6 +42,12 @@ export function card(id: number): Card {
   return found;
 }
 
+export function idOf({ rank, suit }: Pick<Plain, 'rank' | 'suit'>): number {
+  const found = PLAINS.find(plain => plain.rank === rank && plain.suit === suit);
+  if (found === undefined) throw new Error(`there is no ${String(rank)} of suit ${String(suit)}`);
+  return found.id;
+}
+
 export function isPlain(candidate: Card): candidate is Plain {
   return candidate.kind === 'plain';
 }
