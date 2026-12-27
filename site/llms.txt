@@ -57,6 +57,8 @@ Chi vuole accede, con nome e password o con Google, e sceglie un nome: ha un pro
 - [Segnapunti per il burraco](https://facciamounapartita.it/burraco/segnapunti)
 - [Segnapunti per la Scala 40](https://facciamounapartita.it/scala40/segnapunti)
 - [Calcolo della primiera](https://facciamounapartita.it/scopa/primiera)
+- [Asso piglia tutto, le regole](https://facciamounapartita.it/scopa/asso-piglia-tutto)
+- [Quanto valgono le carte napoletane](https://facciamounapartita.it/carte-napoletane)
 - [Solitario di Napoleone con le carte napoletane](https://facciamounapartita.it/solitario)
 - [Tornei di burraco, briscola e scala 40 dal vivo in Italia](https://facciamounapartita.it/tornei)
 - [Privacy](https://facciamounapartita.it/privacy)
