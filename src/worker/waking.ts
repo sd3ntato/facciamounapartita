@@ -1,6 +1,7 @@
 import { botTurn } from '../game/bots.ts';
 import { gathered, type Guest } from '../game/gathering.ts';
 import type { RoomCup, Size } from '../game/room.ts';
+import { file } from './archive.ts';
 import { type Board, keep, show } from './board.ts';
 import { emptyRoom } from './keeping.ts';
 import { playBot, proceed } from './robot.ts';
@@ -11,6 +12,7 @@ export async function woken<G, P, T>(board: Board<G, P, T>): Promise<void> {
   const seat = botTurn(rules, board.room);
   if (seat !== null) return playBot(board, seat);
   if (await board.storage.getAlarm() !== null) return;
+  await file(board);
   await board.storage.deleteAll();
   board.room = emptyRoom();
   board.sockets.closeAll();

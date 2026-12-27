@@ -9,22 +9,22 @@ function names(room: Room): string[] {
 
 test('bots take free seats until the game starts and can be sent away', () => {
   const room = filled(['Anna', 'Bot']);
-  assert.throws(() => { apply(room, null, { type: 'bot' }); }, /prima siediti/);
+  assert.throws(() => { apply(room, null, { type: 'bot', level: 'easy' }); }, /prima siediti/);
   for (const expected of ['Bot 2', 'Bot 3']) {
-    apply(room, 0, { type: 'bot' });
+    apply(room, 0, { type: 'bot', level: 'easy' });
     assert.equal(names(room).at(-1), expected);
   }
-  assert.throws(() => { apply(room, 0, { type: 'bot' }); }, /il tavolo è pieno/);
+  assert.throws(() => { apply(room, 0, { type: 'bot', level: 'easy' }); }, /il tavolo è pieno/);
   for (const name of ['Bot', 'Bot 2', 'Bot 2']) apply(room, 0, { type: 'dismiss', name });
   assert.deepEqual(names(room), ['Anna', 'Bot', 'Bot 3']);
   apply(room, 0, { type: 'start' });
-  assert.throws(() => { apply(room, 0, { type: 'bot' }); }, /già iniziata/);
+  assert.throws(() => { apply(room, 0, { type: 'bot', level: 'easy' }); }, /già iniziata/);
   assert.throws(() => { apply(room, 0, { type: 'dismiss', name: 'Bot 3' }); }, /già iniziata/);
 });
 
 test('bots are always at the table, but leave it when the last person does', () => {
   const room = filled(['Anna', 'Bea']);
-  apply(room, 0, { type: 'bot' });
+  apply(room, 0, { type: 'bot', level: 'easy' });
   assert.deepEqual(view(room, 0, new Set([0])).seats.map(seat => seat.online), [true, false, true]);
   vacate(room, index => index === 0);
   assert.deepEqual(names(room), ['Anna', 'Bot']);
@@ -34,7 +34,7 @@ test('bots are always at the table, but leave it when the last person does', () 
 
 test('the turn is a bot’s only while its seat has to draw or play', () => {
   const room = filled(['Anna']);
-  apply(room, 0, { type: 'bot' });
+  apply(room, 0, { type: 'bot', level: 'easy' });
   assert.equal(botTurn(room), null);
   apply(room, 0, { type: 'start' });
   assert.ok(room.game);

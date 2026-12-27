@@ -23,6 +23,7 @@ export const BURRACO_RULES: Rules<Game, Play, TableView> = {
   proceed: same,
   relinquish: game => ({ ...game, draft: [] }),
   decide,
+  ponder: null,
   table: tableView,
   scores: scoresOf,
   fewest: false,

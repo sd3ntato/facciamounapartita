@@ -25,6 +25,7 @@ openPage({
   game: 'scala40',
   paired: false,
   lengths: { quick: 'si gioca una mano sola', full: `a ${String(LIMIT)} punti si è fuori` },
+  leveled: false,
   lesson: {
     held: [{ rank: KING, suit: 0 }, { rank: KING, suit: 1 }, { rank: KING, suit: 2 }],
     drawn: { rank: KING, suit: 3 },

@@ -1,4 +1,5 @@
 import { PILES, type Pointer } from '../pointers.ts';
+import { accompanied } from './alone.ts';
 import { area, landing } from './area.ts';
 import { LIVE_EVERY, offer } from './channel.ts';
 import { element } from './dom.ts';
@@ -32,7 +33,7 @@ function point(event: PointerEvent): Pointer {
 }
 
 function share(event: PointerEvent, now: boolean): void {
-  const seated = store.view !== null && store.view.you !== null && store.view.table !== null;
+  const seated = store.view !== null && store.view.you !== null && store.view.table !== null && accompanied(store.view);
   if (!seated || area().clientWidth === 0 || (!now && event.timeStamp - sent < LIVE_EVERY)) return;
   sent = event.timeStamp;
   offer(point(event));

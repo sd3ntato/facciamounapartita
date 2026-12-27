@@ -1,6 +1,7 @@
 import { below } from '../fields.ts';
 import { DECK } from '../game/french.ts';
 import { invalid } from '../game/errors.ts';
+import { token } from '../game/random.ts';
 import type { Room } from '../game/room.ts';
 import { fleeting } from '../game/laid.ts';
 import { HAND } from '../scala40/deal.ts';
@@ -28,7 +29,7 @@ export function parse(body: Record<string, unknown>): Play {
 
 function whole(game: Game): Game {
   const taken = game.taken === null ? null : { ...game.taken, before: whole(game.taken.before) };
-  return Object.assign({ ready: [], quick: false }, game, { places: Object.values(game.places), taken });
+  return Object.assign({ ready: [], quick: false, seed: token() }, game, { places: Object.values(game.places), taken });
 }
 
 function mended(room: Room<Game>): Room<Game> {

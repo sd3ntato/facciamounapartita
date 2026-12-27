@@ -1,4 +1,5 @@
 import { token } from '../game/random.ts';
+import type { Level } from '../game/level.ts';
 import { type Size, sizeOf } from '../game/room.ts';
 import { element, show } from './dom.ts';
 import { startTable } from './entering.ts';
@@ -20,6 +21,10 @@ function step(shown: 'modes' | 'sizes'): void {
   show('daily', shown === 'modes');
 }
 
+function levelChosen(): Level {
+  return page().leveled && element('medium', HTMLInputElement).checked ? 'medium' : 'easy';
+}
+
 function choose(size: Size): void {
   const name = mode === 'ai' ? ownName() : chosenName('player');
   if (name === null) return;
@@ -29,7 +34,7 @@ function choose(size: Size): void {
     return;
   }
   const code = token();
-  savePlan(code, { name, size, quick: page().lengths !== null && element('quick', HTMLInputElement).checked, bots: mode === 'ai' ? size - 1 : 0 });
+  savePlan(code, { name, size, quick: page().lengths !== null && element('quick', HTMLInputElement).checked, bots: mode === 'ai' ? size - 1 : 0, level: levelChosen() });
   startTable(code);
 }
 
@@ -44,6 +49,7 @@ export function wireHome(): void {
         show('lengths', chosen !== 'search');
         show('brisk', chosen === 'search');
       }
+      if (page().leveled) show('levels', chosen === 'ai');
       step('sizes');
     });
   element('back', HTMLButtonElement).addEventListener('click', () => { step('modes'); });

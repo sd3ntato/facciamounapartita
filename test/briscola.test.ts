@@ -28,7 +28,7 @@ function game(hands: number[][], stock: number[], trump: number): Game {
 }
 
 function room(names: string[]): Room<Game> {
-  const made: Room<Game> = { size: 4, quick: false, daily: null, cup: null, past: 0, seats: [], game: null };
+  const made: Room<Game> = { size: 4, quick: false, daily: null, cup: null, past: 0, seats: [], game: null, recording: null };
   for (const name of names) sit(made, null, { type: 'join', name, session: null }, null, () => true);
   return made;
 }
@@ -172,7 +172,7 @@ test('a rematch starts at once from the next player, or from the lobby when some
 
 test('a rematch waits for the people at the table, not for bots or who left', () => {
   const table = room(['Anna', 'Bea', 'Ciro']);
-  apply(BRISCOLA, table, 0, { type: 'bot' }, () => true);
+  apply(BRISCOLA, table, 0, { type: 'bot', level: 'easy' }, () => true);
   table.game = finished([[1], [2], [3], [4]]);
   apply(BRISCOLA, table, 0, { type: 'next' }, seat => seat < 2);
   assert.equal(table.game.phase, 'over');

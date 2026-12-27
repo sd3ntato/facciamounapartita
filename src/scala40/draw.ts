@@ -1,6 +1,6 @@
 import { present } from '../game/errors.ts';
 import { lifted } from '../game/laid.ts';
-import { shuffled } from '../game/random.ts';
+import { shuffledAs } from '../game/random.ts';
 import { settle } from './score.ts';
 import type { Game } from './state.ts';
 import { drawing, playing } from './turns.ts';
@@ -8,7 +8,7 @@ import { drawing, playing } from './turns.ts';
 function refill(game: Game): void {
   if (game.stock.length > 0) return;
   const top = game.discard.pop();
-  game.stock = shuffled(game.discard);
+  game.stock = shuffledAs(game.discard, `${game.seed} ${game.discard.join()}`);
   game.discard = top === undefined ? [] : [top];
 }
 

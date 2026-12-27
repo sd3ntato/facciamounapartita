@@ -68,6 +68,10 @@ The Scopa bot (`src/scopa/decide.ts`) weighs what each card would take against w
 
 The Tressette bot (`src/tressette/decide.ts`) weighs every card it may play by the points at stake and how likely the rivals are to hold a higher one, remembering the cards already taken.
 
+Briscola, Scopa and Tressette also have a medium bot (`src/game/foresight.ts`): it deals the cards it cannot see at random many times, plays each of its options a few rounds ahead with the easy bot in every seat, and keeps the one that gains the most. How many deals and rounds is set by game in `foresee.ts`, small enough to take a few milliseconds a move.
+
+Every hand is kept in the `hands` table, without names: the cards dealt, every move with its time, and the moves taken back (`src/game/recording.ts`). The start and the moves are enough to play it again (`src/game/replaying.ts`), which is also how a move is taken back.
+
 The Burraco bot (`src/burraco/decide.ts`) values a table by the cards laid and how close each meld is to a burraco. It takes the discard pile when that gives a better table, saves its wild cards until somebody threatens to close, and avoids discards the rivals can use.
 
 In Briscola and Tressette a full trick stays on the table for a moment before the server collects it, so that everybody sees who takes it.

@@ -13,6 +13,7 @@ interface GamePage {
   readonly styles: readonly string[];
   readonly paired: boolean;
   readonly full: string | null;
+  readonly leveled: boolean;
   readonly table: string;
   readonly guide: readonly string[];
 }
@@ -32,6 +33,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     styles: ['laid.css', 'primer.css'],
     paired: false,
     full: '101 punti',
+    leveled: false,
     guide: [
       'pesca dal mazzo, oppure prendi la carta in cima al pozzo: quella va usata subito',
       'trascina le carte sul tavolo per fare scale dello stesso seme o tris: si calano quando scarti, e toccandole tornano in mano',
@@ -51,6 +53,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     styles: ['laid.css', 'burraco.css', 'primer.css'],
     paired: true,
     full: '2005 punti',
+    leveled: false,
     guide: [
       'pesca dal mazzo, oppure prendi tutti gli scarti',
       'trascina le carte sul tavolo per fare scale dello stesso seme o gruppi uguali: si calano quando scarti, e toccandole tornano in mano',
@@ -71,6 +74,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     styles: ['neapolitan.css', 'trick.css', 'briscola.css'],
     paired: true,
     full: null,
+    leveled: true,
     guide: [
       'tocca una carta per giocarla: puoi giocare quella che vuoi',
       'la briscola batte tutto, altrimenti vince la più alta del seme giocato per primo',
@@ -90,6 +94,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     styles: ['neapolitan.css', 'scopa.css'],
     paired: true,
     full: '11 punti',
+    leveled: true,
     guide: [
       'tocca una carta per giocarla: prende quella uguale, o più carte che sommate fanno il suo valore',
       'fante 8, cavallo 9, re 10',
@@ -111,6 +116,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     styles: ['neapolitan.css', 'trick.css', 'tressette.css'],
     paired: true,
     full: '21 punti',
+    leveled: true,
     guide: [
       'tocca una carta per giocarla: se hai il seme giocato per primo devi rispondere, e prende la più alta di quel seme',
       'l’ordine è 3, 2, asso, re, cavallo, fante, poi 7, 6, 5, 4',
@@ -127,6 +133,8 @@ function lengths(full: string): string {
   return `<p id="lengths" class="switch"><label><input type="radio" name="length" checked><span>${full}</span></label><label><input id="quick" type="radio" name="length"><span>una mano</span></label></p><p id="brisk" class="quiet small" hidden>con chi cerca si gioca una mano, poi c’è la rivincita</p>`;
 }
 
+const LEVELS = '<p id="levels" class="switch"><label><input type="radio" name="level" checked><span>facile</span></label><label><input id="medium" type="radio" name="level"><span>medio</span></label></p>';
+
 function parts(game: GameName, page: GamePage): Readonly<Record<string, string>> {
   const { folder, size } = DECKS[page.deck];
   return {
@@ -140,6 +148,7 @@ function parts(game: GameName, page: GamePage): Readonly<Record<string, string>>
     styles: [...SHARED_STYLES, ...page.styles].map(file => `<link rel="stylesheet" href="${file}">`).join('\n'),
     fan: `<span class="fan" aria-hidden="true">${page.cards.map(card => `<img src="/${folder}/${card}.webp" alt="" ${size}>`).join('')}</span>`,
     lengths: page.full === null ? '' : lengths(page.full),
+    levels: page.leveled ? LEVELS : '',
     pairs: page.paired ? '<p class="quiet small">in 4 si gioca a coppie</p>' : '',
     team: `${page.paired ? '<p id="pairs" class="quiet"></p>\n' : ''}${page.full === null ? '' : '<p id="length" class="quiet"></p>\n'}`,
     table: page.table,

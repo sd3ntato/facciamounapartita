@@ -1,4 +1,5 @@
 import { beats, strength, worth } from './cards.ts';
+import { best } from '../game/best.ts';
 import { card } from '../game/neapolitan.ts';
 import { allied } from '../game/pairing.ts';
 import { rivalsAfter } from '../game/trick.ts';
@@ -26,17 +27,17 @@ function lasting(id: number, table: TableView, rivals: number): number {
 
 function value(id: number, table: TableView, seat: number): number {
   const seats = table.players.length;
-  const best = holder(table.trick, table.trump);
-  const leads = best === null || beats(id, best.card, card(table.trump).suit);
-  const winning = leads ? id : best.card;
-  const ours = leads || allied(seat, best.seat, seats);
+  const held = holder(table.trick, table.trump);
+  const leads = held === null || beats(id, held.card, card(table.trump).suit);
+  const winning = leads ? id : held.card;
+  const ours = leads || allied(seat, held.seat, seats);
   const stake = table.trick.reduce((total, thrown) => total + worth(thrown.card), worth(id));
   const chance = ours ? lasting(winning, table, rivalsAfter(table.trick, seat, seats)) : 0;
   return (2 * chance - 1) * stake - kept(id, table);
 }
 
 export function decide(table: TableView, seat: number): Play {
-  const [first, ...others] = [...table.hand ?? []].sort((a, b) => strength(a) - strength(b));
-  if (first === undefined) throw new Error('a bot cannot play without its hand');
-  return { type: 'throw', card: others.reduce((best, id) => (value(id, table, seat) > value(best, table, seat) ? id : best), first) };
+  const chosen = best([...table.hand ?? []].sort((a, b) => strength(a) - strength(b)), id => value(id, table, seat));
+  if (chosen === null) throw new Error('a bot cannot play without its hand');
+  return { type: 'throw', card: chosen };
 }

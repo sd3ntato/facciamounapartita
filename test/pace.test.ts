@@ -6,7 +6,7 @@ import { apply, filled, type Room } from './support.ts';
 
 function table(turn: number, out: number | null): Room {
   const room = filled(['Anna']);
-  for (let bots = 0; bots < 3; bots += 1) apply(room, 0, { type: 'bot' });
+  for (let bots = 0; bots < 3; bots += 1) apply(room, 0, { type: 'bot', level: 'easy' });
   apply(room, 0, { type: 'start' });
   assert.ok(room.game);
   room.game.turn = turn;

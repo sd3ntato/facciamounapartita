@@ -1,7 +1,8 @@
 import { TITLES } from '../../src/game/kin.ts';
 import { clock, dayOf } from './days.ts';
 import type { Presence } from './presence.ts';
-import type { PlayRow, PrimerRow, Rows, TapRow } from './rows.ts';
+import type { Hander } from '../../src/game/recording.ts';
+import type { HandRow, PlayRow, PrimerRow, Rows, TapRow } from './rows.ts';
 import { type Figures, type Game, GAMES, gameOf, type GameTotals, type Summary, type Trend } from './summary.ts';
 import { CLOSEST, slotLabel, type Span, tickEvery, tickLabel, WIDEST } from './zoom.ts';
 
@@ -121,7 +122,21 @@ function priming(primers: readonly PrimerRow[]): string {
   return `<table><thead><tr><th></th>${['prime partite', 'lasciano entro una mossa', 'finiscono'].map(title => `<th>${title}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 
-export function render(shown: Summary, { feedback, taps, primers, reported }: Pick<Rows, 'feedback' | 'taps' | 'primers' | 'reported'>, figures: string, trend: string, games: string): string {
+const LEVEL_NAMES: Readonly<Record<Hander, string>> = { easy: 'facile', medium: 'medio', person: 'persone' };
+
+function rivals(hands: readonly HandRow[]): string {
+  if (hands.length === 0) return '<p class="quiet">ancora nessuna mano salvata</p>';
+  const kinds = [...new Set(hands.map(({ game, bots }) => `${game} ${bots}`))].sort();
+  const rows = kinds.map(kind => {
+    const ours = hands.filter(({ game, bots }) => `${game} ${bots}` === kind);
+    const [{ game, bots }] = ours as [HandRow];
+    const count = (test: (hand: HandRow) => boolean): string => `<td>${String(ours.filter(test).length)}</td>`;
+    return `<tr><th>${named(game)}, ${LEVEL_NAMES[bots]}</th>${count(() => true)}${count(({ ended }) => ended === 0)}${count(({ won }) => won === 1)}${count(({ won }) => won === 0)}</tr>`;
+  });
+  return `<table><thead><tr><th></th>${['mani', 'lasciate a metà (si sa dopo una settimana)', 'partite vinte dalle persone', 'vinte dai bot'].map(title => `<th>${title}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+}
+
+export function render(shown: Summary, { feedback, hands, taps, primers, reported }: Pick<Rows, 'feedback' | 'hands' | 'taps' | 'primers' | 'reported'>, figures: string, trend: string, games: string): string {
   return `<header><h1>facciamo una partita</h1><p class="quiet">aggiornato alle ${clock(shown.at)}</p></header>
 ${now(shown.active)}
 ${figures}
@@ -130,7 +145,8 @@ ${trend}
 ${games}
 <section class="kpi" id="sources"><h2>da dove arrivano</h2>${byDay('', shown.sources.map(({ name, today, yesterday, ever }) => `<tr><th>${safe(name)}</th>${[today, yesterday, ever].map(count => `<td>${String(count)}</td>`).join('')}</tr>`))}</section>
 </div>
-<section><h2>toccare o trascinare</h2>${tapping(taps)}</section>
+<section><h2>persone contro bot</h2>${rivals(hands)}</section>
+<section><h2>toccare o trascinare, ultimi 30 giorni</h2>${tapping(taps)}</section>
 <section><h2>come si gioca, alla prima partita</h2>${priming(primers)}</section>
 <div class="columns wide">
 <section><h2>in diretta</h2>${listed(shown.feed.map(({ at, device, game, text }) => `<time>${clock(at)}</time> <b>${named(game)}</b> <span>${safe(text)}</span><small>${device}</small>`), 'ancora niente, oggi')}</section>

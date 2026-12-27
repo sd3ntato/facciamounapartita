@@ -13,7 +13,7 @@ export function gameChoices(friend: string, own: string): HTMLElement {
   choices.append(...GAMES.map(game => button(TITLES[game].toLowerCase(), `invita a ${game}`, async () => {
     const code = token();
     await write('invite', { slug: slugOf(friend), game, code }, nothing);
-    savePlan(code, { name: own, size: 2, quick: false, bots: 0 });
+    savePlan(code, { name: own, size: 2, quick: false, bots: 0, level: 'easy' });
     tell('opened', 'invite 2');
     location.assign(`/${game}#${code}`);
   })));

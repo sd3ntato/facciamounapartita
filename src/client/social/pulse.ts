@@ -16,6 +16,7 @@ interface Call {
   readonly answer: (coming: boolean) => Promise<unknown>;
 }
 
+const HIDDEN = 60_000;
 const refused = new Set<string>();
 
 function callsOf({ matches, invites }: Me): Call[] {
@@ -63,8 +64,16 @@ function render(known: Me | null): void {
   callBack(call.text);
 }
 
+let asked = 0;
+
 function beat(): void {
-  if (savedGrant() !== null) refreshMe().catch(failed);
+  if (savedGrant() === null) return;
+  asked = Date.now();
+  refreshMe().catch(failed);
+}
+
+function beatSlowlyWhenHidden(): void {
+  if (!document.hidden || Date.now() - asked >= HIDDEN) beat();
 }
 
 function count(known: Me | null): void {
@@ -79,6 +88,6 @@ function count(known: Me | null): void {
 export function startPulse(): void {
   watchMe(count);
   watchMe(render);
-  setInterval(beat, POLLING);
+  setInterval(beatSlowlyWhenHidden, POLLING);
   document.addEventListener('visibilitychange', beat);
 }

@@ -1,4 +1,5 @@
 import { entry, refuse } from './errors.ts';
+import type { Level } from './level.ts';
 import { token } from './random.ts';
 import { type Held, MAX_SEATS, type Room, type Size } from './room.ts';
 
@@ -10,8 +11,8 @@ function elsewhere(room: Room<unknown>, seat: number, account: string): boolean 
   return room.seats.some((other, index) => index !== seat && other.account === account);
 }
 
-export function admit(room: Room<unknown>, name: string, account: string | null, bot: boolean): void {
-  room.seats.push({ name, token: token(), account, profile: null, bot, covered: false });
+export function admit(room: Room<unknown>, name: string, account: string | null, level: Level | null): void {
+  room.seats.push({ name, token: token(), account, profile: null, bot: level !== null, level, covered: false });
 }
 
 export function welcoming(room: Room<unknown>): void {
@@ -52,7 +53,7 @@ export function join(room: Room<unknown>, name: string, account: string | null, 
   }
   welcoming(room);
   refuse(namesake >= 0, 'quel nome è già al tavolo');
-  admit(room, name, account, false);
+  admit(room, name, account, null);
   return room.seats.length - 1;
 }
 

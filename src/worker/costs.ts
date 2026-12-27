@@ -3,7 +3,7 @@ import type { Room } from '../game/room.ts';
 import type { Env } from './env.ts';
 
 export function altered(before: Room<unknown>, after: Room<unknown>): boolean {
-  return JSON.stringify(before) !== JSON.stringify(after);
+  return JSON.stringify({ ...before, recording: null }) !== JSON.stringify({ ...after, recording: null });
 }
 
 export async function affordable(env: Env, address: string): Promise<boolean> {

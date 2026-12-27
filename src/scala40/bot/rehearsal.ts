@@ -15,6 +15,7 @@ function imagined(table: TableView, seat: number): Game {
   return {
     players,
     quick: table.quick,
+    seed: '',
     dealer: seat,
     turn: seat,
     phase: 'draw',

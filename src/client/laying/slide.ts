@@ -1,9 +1,10 @@
 import type { Place } from '../../geometry.ts';
+import { accompanied } from '../alone.ts';
 import { LIVE_EVERY } from '../channel.ts';
 import { THRESHOLD } from '../drag.ts';
 import { begin, holding } from '../gesture.ts';
 import { follow, restored, type Slide } from './sliding.ts';
-import { changed } from '../store.ts';
+import { changed, store } from '../store.ts';
 
 const origins = new Map<string, Place>();
 
@@ -25,7 +26,7 @@ function move(event: PointerEvent): void {
   if (active === null || !holding(event) || !stirred(active, event)) return;
   const at = follow(active, event, true);
   if (at === null) slide = null;
-  if (at === null || event.timeStamp - active.sent < LIVE_EVERY) return;
+  if (at === null || store.view === null || !accompanied(store.view) || event.timeStamp - active.sent < LIVE_EVERY) return;
   active.sent = event.timeStamp;
   active.send(at, true);
 }
