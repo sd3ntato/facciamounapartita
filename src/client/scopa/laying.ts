@@ -6,7 +6,7 @@ import { measured } from '../landing.ts';
 import { FLIGHT, launch } from '../motion.ts';
 import { sound } from '../sounds.ts';
 import { changed, mine, shownTable } from '../store.ts';
-import { tableOf } from '../tables.ts';
+import { scopaTable } from './tables.ts';
 
 interface Laid {
   readonly card: number;
@@ -42,7 +42,7 @@ export function keepLaid(table: TableView | null, you: number | null): void {
 export function playable(): TableView | null {
   const shown = shownTable();
   if (shown === null || !mine() || laying.laid !== null) return null;
-  const table = tableOf('scopa', shown);
+  const table = scopaTable(shown);
   return table.phase === 'play' ? table : null;
 }
 
@@ -67,7 +67,7 @@ export function play(card: number, from: DOMRect): void {
     changed();
     return;
   }
-  const options = takes(table.lying, card);
+  const options = takes(table.lying, card, table.game);
   const under = beneath(from);
   const aimed = options.filter(option => under !== null && option.includes(under));
   const [only, ...others] = aimed.length === 1 ? aimed : options;

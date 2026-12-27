@@ -1,4 +1,4 @@
-import { leadersOf, together } from '../game/pairing.ts';
+import { allied, leadersOf, together } from '../game/pairing.ts';
 import { worth } from './cards.ts';
 import type { Game } from './state.ts';
 
@@ -14,5 +14,5 @@ export function scoresOf(game: Game): number[] {
 export function outcome(game: Game): Outcome | null {
   if (game.phase !== 'over') return null;
   const points = scoresOf(game);
-  return { points, winners: leadersOf(points) };
+  return { points, winners: leadersOf(points, allied) };
 }

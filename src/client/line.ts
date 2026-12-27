@@ -4,6 +4,7 @@ import { keepBeating } from './beating.ts';
 import { queueUrl } from './link.ts';
 
 const RETRY = 3000;
+const LONGEST = 48_000;
 
 export interface Line {
   readonly send: (order: QueueOrder) => void;
@@ -14,6 +15,7 @@ export type Heard = QueueMessage | { readonly type: 'lost' };
 
 export function callQueue(game: GameName, order: () => QueueOrder, hear: (heard: Heard) => void): Line {
   let ended = false;
+  let wait = RETRY;
   const open = (): WebSocket => {
     let gone = false;
     const opened = new WebSocket(queueUrl(game));
@@ -22,9 +24,11 @@ export function callQueue(game: GameName, order: () => QueueOrder, hear: (heard:
       gone = true;
       opened.close();
       hear({ type: 'lost' });
-      setTimeout(() => { if (!ended) socket = open(); }, RETRY);
+      setTimeout(() => { if (!ended) socket = open(); }, wait);
+      wait = Math.min(wait * 2, LONGEST);
     };
     opened.addEventListener('open', () => {
+      wait = RETRY;
       keepBeating(opened, lost);
       opened.send(JSON.stringify(order()));
     });

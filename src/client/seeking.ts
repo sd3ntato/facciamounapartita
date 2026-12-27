@@ -1,4 +1,4 @@
-import { TITLES } from '../game/kin.ts';
+import { atGame, TITLES } from '../game/kin.ts';
 import { token } from '../game/random.ts';
 import type { Size } from '../game/room.ts';
 import type { GameName } from '../game/rules.ts';
@@ -84,7 +84,7 @@ function render(news: News, game: GameName): void {
   const kin = news.type === 'waiting' ? proposed() : null;
   const choosing = kin !== null;
   show('spinner', !failed);
-  say(kin === null ? text : `c’è qualcuno a ${TITLES[kin]}`);
+  say(kin === null ? text : `c’è qualcuno ${atGame(TITLES[kin])}`);
   showSwap(game, choosing);
   show('unseek', !choosing);
   element('unseek', HTMLButtonElement).textContent = offered ? 'resto qui' : failed ? 'chiudi' : 'smetti';

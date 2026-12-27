@@ -1,4 +1,4 @@
-import { kinOf, TITLES } from '../game/kin.ts';
+import { atGame, kinOf, TITLES } from '../game/kin.ts';
 import type { Size } from '../game/room.ts';
 import type { GameName } from '../game/rules.ts';
 import { device } from './device.ts';
@@ -48,7 +48,7 @@ export function proposed(): GameName | null {
 }
 
 export function showSwap(game: GameName, shown: boolean): void {
-  element('stay', HTMLButtonElement).textContent = `voglio giocare a ${TITLES[game]}`;
+  element('stay', HTMLButtonElement).textContent = `voglio giocare ${atGame(TITLES[game])}`;
   element('seek', HTMLElement).classList.toggle('choosing', shown);
   for (const id of ['swap', 'stay']) show(id, shown);
 }

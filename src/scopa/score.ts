@@ -1,5 +1,5 @@
 import { card } from '../game/neapolitan.ts';
-import { leadersOf, sidesOf } from '../game/pairing.ts';
+import { allied, leadersOf, sidesOf } from '../game/pairing.ts';
 import type { Count, Game, Player } from './state.ts';
 
 export const TARGET = 11;
@@ -33,7 +33,7 @@ function ahead(values: readonly (number | null)[], side: number): number {
 }
 
 export function countsOf(players: readonly Player[]): Count[] {
-  const sides = sidesOf(players.length);
+  const sides = sidesOf(players.length, allied);
   const piles = sides.map(seats => seats.flatMap(seat => players[seat]?.won ?? []));
   const sweeps = sides.map(seats => seats.flatMap(seat => players[seat]?.swept ?? []).length);
   const cards = piles.map(pile => pile.length);
@@ -62,7 +62,7 @@ export function settle(game: Game): void {
   const counts = countsOf(game.players);
   game.players.forEach((player, seat) => { player.score += counts[seat]?.points ?? 0; });
   const scores = game.players.map(({ score }) => score);
-  const leaders = game.quick || Math.max(...scores) >= TARGET ? leadersOf(scores) : [];
+  const leaders = game.quick || Math.max(...scores) >= TARGET ? leadersOf(scores, allied) : [];
   game.outcome = { counts, winners: leaders };
   game.phase = game.quick || leaders.length > 0 ? 'over' : 'scored';
 }

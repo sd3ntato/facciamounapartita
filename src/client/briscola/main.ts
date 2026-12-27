@@ -20,7 +20,6 @@ const GAME = 'briscola';
 
 openPage({
   game: GAME,
-  paired: true,
   lengths: null,
   leveled: true,
   lesson: null,

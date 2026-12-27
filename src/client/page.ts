@@ -32,7 +32,6 @@ export interface Lengths {
 
 export interface Page {
   readonly game: GameName;
-  readonly paired: boolean;
   readonly lengths: Lengths | null;
   readonly leveled: boolean;
   readonly lesson: Lesson | null;

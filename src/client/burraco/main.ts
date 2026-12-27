@@ -23,7 +23,6 @@ wireLaid(turnSpread);
 wireSpread();
 openPage({
   game: 'burraco',
-  paired: true,
   lengths: { quick: 'si gioca una mano sola', full: `si arriva a ${String(TARGET)} punti` },
   leveled: false,
   lesson: {

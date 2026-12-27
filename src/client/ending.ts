@@ -1,5 +1,5 @@
 import { entry } from '../game/errors.ts';
-import { sidesOf } from '../game/pairing.ts';
+import { bondOf, sidesOf } from '../game/pairing.ts';
 import type { AnyView } from '../views.ts';
 import { boastOf, challengeBoast, type Final } from './boast.ts';
 import { hideBoast, renderBoast } from './boasting.ts';
@@ -52,7 +52,7 @@ export function renderRows(rows: readonly HTMLTableRowElement[], layout: Layout)
 }
 
 export function renderCounts(view: AnyView, lines: (firsts: readonly number[]) => HTMLTableRowElement[]): void {
-  const sides = ownFirst(sidesOf(view.seats.length), seats => seats.some(seat => seat === view.you));
+  const sides = ownFirst(sidesOf(view.seats.length, bondOf(page().game)), seats => seats.some(seat => seat === view.you));
   renderRows([row('', sides.map(seats => namesOf(view, seats))), ...lines(sides.map(seats => entry(seats, 0, 'side')))], sides.length === 2 ? 'facing' : 'columns');
 }
 
@@ -79,5 +79,5 @@ export function renderEnding(view: AnyView, { title, detail }: Headline, final: 
   show('boast', final !== null && (!challenge || store.ranking !== null));
   if (final === null || view.you === null || (challenge && store.ranking === null)) hideBoast();
   else if (challenge && store.ranking !== null) renderBoast(challengeBoast(page().game, store.ranking));
-  else renderBoast(boastOf(page().game, view.you, page().paired && sidesOf(view.seats.length).length < view.seats.length, final));
+  else renderBoast(boastOf(page().game, view.you, sidesOf(view.seats.length, bondOf(page().game)).length < view.seats.length, final));
 }

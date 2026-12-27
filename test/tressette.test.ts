@@ -32,12 +32,12 @@ function game(hands: number[][], stock: number[], quick: boolean): Game {
 }
 
 function toss(current: Game, seat: number, id: number): Game {
-  return perform(current, seat, { type: 'throw', card: id });
+  return perform(current, seat, { type: 'throw', card: id }, 'tressette');
 }
 
 type Chooser = (current: Game, seat: number) => number;
 
-const bot: Chooser = (current, seat) => decide(tableView(current, seat), seat).card;
+const bot: Chooser = (current, seat) => decide(tableView(current, seat, 'tressette'), seat).card;
 const careless = (mixed: Shuffle): Chooser => (current, seat) => {
   const options = playable(entry(current.players, seat, 'player').hand, ledIn(current.trick));
   return entry(mixed(options), 0, 'card');
@@ -46,7 +46,7 @@ const careless = (mixed: Shuffle): Chooser => (current, seat) => {
 function playedOut(start: Game, choosers: readonly Chooser[]): Game {
   let current = start;
   while (current.phase === 'play' || current.phase === 'taken') {
-    current = current.phase === 'taken' ? collect(current) : toss(current, current.turn, entry(choosers, current.turn, 'chooser')(current, current.turn));
+    current = current.phase === 'taken' ? collect(current, 'tressette') : toss(current, current.turn, entry(choosers, current.turn, 'chooser')(current, current.turn));
   }
   return current;
 }
@@ -75,10 +75,10 @@ test('the suit led must be followed, and who has none plays anything', () => {
   assert.throws(() => toss(structuredClone(start), 1, card(7, COPPE)), /non è nella tua mano/);
   assert.throws(() => toss(structuredClone(start), 0, card(5, COPPE)), /non è il tuo turno/);
   toss(start, 1, card(6, COPPE));
-  collect(start);
+  collect(start, 'tressette');
   toss(start, 1, card(3, SPADE));
   toss(start, 0, card(5, COPPE));
-  assert.equal(tableView(start, 0).taker, 1);
+  assert.equal(tableView(start, 0, 'tressette').taker, 1);
 });
 
 test('three or four alike and ace, two and three of a suit are called, also with a shared card', () => {
@@ -96,7 +96,7 @@ test('calls count for the whole pair at the first card, and only then', () => {
   toss(start, 0, card(3, COPPE));
   assert.deepEqual([start.calls.map(({ seat }) => seat), start.players.map(({ called, score }) => [called, score])], [[0], [[3, 3], [0, 0], [3, 3], [0, 0]]]);
   for (const [seat, id] of [[1, card(4, COPPE)], [2, card(5, COPPE)], [3, card(6, COPPE)]] as const) toss(start, seat, id);
-  collect(start);
+  collect(start, 'tressette');
   toss(start, 0, card(2, COPPE));
   assert.deepEqual([start.calls, start.players[0]?.called], [[], 3]);
 });
@@ -105,7 +105,7 @@ test('with two players both draw after a trick, the taker first, and a drawn car
   const start = game([[card(3, COPPE), card(1, SPADE), card(2, SPADE)], [card(4, COPPE), card(5, COPPE), card(6, COPPE)]], [card(7, DENARI), card(3, SPADE)], true);
   toss(start, 0, card(3, COPPE));
   toss(start, 1, card(4, COPPE));
-  collect(start);
+  collect(start, 'tressette');
   assert.deepEqual(start.drawn, [{ seat: 0, card: card(3, SPADE) }, { seat: 1, card: card(7, DENARI) }]);
   assert.deepEqual([start.calls, start.players.map(({ called }) => called)], [[{ seat: 0, call: { kind: 'napoletana', suit: SPADE, points: 3 } }], [3, 0]]);
 });
@@ -114,14 +114,14 @@ test('a call is told once in words, and the card another player drew stays shown
   const start = game([[card(3, COPPE), card(1, SPADE), card(2, SPADE)], [card(4, COPPE), card(5, COPPE), card(6, COPPE)]], [card(7, DENARI), card(3, SPADE)], true);
   toss(start, 0, card(3, COPPE));
   toss(start, 1, card(4, COPPE));
-  const before = structuredClone(tableView(start, 1));
-  collect(start);
-  const after = structuredClone(tableView(start, 1));
+  const before = structuredClone(tableView(start, 1, 'tressette'));
+  collect(start, 'tressette');
+  const after = structuredClone(tableView(start, 1, 'tressette'));
   assert.deepEqual([newCalls(before, after).map(({ call }) => described(call)), newCalls(after, after), newCalls(null, after)], [['napoletana a spade'], [], []]);
   assert.deepEqual(callsIn([card(3, DENARI), card(3, COPPE), card(3, SPADE)]).map(described), ['tre tre senza bastoni']);
   assert.deepEqual([shownDraws(after, 1), shownDraws(after, 0)], [[{ seat: 0, card: card(3, SPADE) }], [{ seat: 1, card: card(7, DENARI) }]]);
   toss(start, 0, card(3, SPADE));
-  assert.deepEqual(shownDraws(tableView(start, 1), 1), []);
+  assert.deepEqual(shownDraws(tableView(start, 1, 'tressette'), 1), []);
 });
 
 test('thirds are dropped, the last trick is a point and the winner needs 21 alone ahead', () => {
@@ -131,7 +131,7 @@ test('thirds are dropped, the last trick is a point and the winner needs 21 alon
     const done = game(scores.map(() => []), [], quick);
     done.players.forEach((player, seat) => { player.score = entry(scores, seat, 'score'); });
     entry(done.players, 0, 'player').won = [card(1, 0), card(3, 0), card(10, 0)];
-    settle(done, 1);
+    settle(done, 1, 'tressette');
     return done;
   };
   const played = ended([0, 0], false);
@@ -165,8 +165,8 @@ test('the bot scores more than who plays at random, alone and in pairs', () => {
 
 test('the view hides the other hands and the stock, and shows what everybody saw', () => {
   const start = newGame(2, false, shuffled);
-  const seen = tableView(start, 0);
-  assert.deepEqual([seen.hand?.length, seen.stock, tableView(start, null).hand], [10, 20, null]);
+  const seen = tableView(start, 0, 'tressette');
+  assert.deepEqual([seen.hand?.length, seen.stock, tableView(start, null, 'tressette').hand], [10, 20, null]);
   assert.deepEqual(Object.keys(seen).sort(), ['calls', 'drawn', 'game', 'gone', 'hand', 'outcome', 'phase', 'players', 'quick', 'ready', 'stock', 'taker', 'trick', 'turn']);
   assert.deepEqual(Object.keys(seen.players[1] ?? {}).sort(), ['called', 'cards', 'score', 'tricks']);
 });
@@ -184,6 +184,6 @@ test('a room plays hand after hand, a bot covers who left and the wins are count
   assert.deepEqual([scored.game.phase, scored.game.turn], ['play', 1]);
   const won = game([[], []], [], false);
   entry(won.players, 1, 'player').score = 21;
-  settle(won, 1);
+  settle(won, 1, 'tressette');
   assert.deepEqual(TRESSETTE.tally(room, { ...room, game: won }).map(({ won: wins }) => wins), [0, 1]);
 });

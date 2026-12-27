@@ -2,7 +2,7 @@ import { below, oneOf, record, text } from '../fields.ts';
 import { DEVICES, type Happening, KINDS, LONGEST_DETAIL } from '../visiting.ts';
 
 export const VIEW = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/u;
-export const PAGE = /^\/[a-z0-9/]{0,40}#?$/u;
+export const PAGE = /^\/[a-z0-9/-]{0,40}#?$/u;
 export const DETAIL = new RegExp(`^\\P{Cc}{0,${String(LONGEST_DETAIL)}}$`, 'u');
 const ROBOT = /bot|crawl|spider|headless|lighthouse|preview/iu;
 export const LONGEST = 86_401;

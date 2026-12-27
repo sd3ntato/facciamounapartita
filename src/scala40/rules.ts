@@ -1,4 +1,5 @@
 import { COMMON, same } from '../game/common.ts';
+import { lowestWins } from '../game/kin.ts';
 import type { Rules } from '../game/rules.ts';
 import { laidTurn } from '../game/laid.ts';
 import { entry } from '../game/errors.ts';
@@ -28,7 +29,7 @@ export const SCALA40: Rules<Game, Play, TableView> = {
   ponder: null,
   table: tableView,
   scores: game => game.players.map(({ score }) => score),
-  fewest: true,
+  fewest: lowestWins('scala40'),
   winners: game => {
     const champion = winner(game);
     return champion === null ? [] : [champion];

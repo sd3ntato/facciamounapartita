@@ -4,7 +4,7 @@ import type { TableOf } from '../tables.ts';
 export type TrickTable = TableOf<'briscola' | 'tressette'>;
 
 export function trickTable(table: AnyTable): TrickTable {
-  if (table.game !== 'briscola' && table.game !== 'tressette') throw new Error(`${table.game} is not played in tricks`);
+  if (!('trick' in table)) throw new Error(`${table.game} is not played in tricks`);
   return table;
 }
 

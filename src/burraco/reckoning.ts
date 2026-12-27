@@ -1,5 +1,5 @@
 import type { Ledger } from '../game/ledger.ts';
-import { leadersOf } from '../game/pairing.ts';
+import { allied, leadersOf } from '../game/pairing.ts';
 import { CLEAN, CLOSING, DIRTY, POTLESS, TARGET } from './score.ts';
 
 export const HALF = 150;
@@ -46,5 +46,5 @@ export function totalsOf(rounds: readonly Round[]): number[] {
 
 export function winnerOf(rounds: readonly Round[]): number | null {
   const totals = totalsOf(rounds);
-  return Math.max(...totals) >= TARGET ? leadersOf(totals)[0] ?? null : null;
+  return Math.max(...totals) >= TARGET ? leadersOf(totals, allied)[0] ?? null : null;
 }

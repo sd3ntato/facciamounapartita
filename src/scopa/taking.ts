@@ -1,4 +1,7 @@
 import { card } from '../game/neapolitan.ts';
+import type { ScopaName } from './state.ts';
+
+export const ACE = 1;
 
 function sums(lying: readonly number[], total: number): number[][] {
   if (total === 0) return [[]];
@@ -8,10 +11,12 @@ function sums(lying: readonly number[], total: number): number[][] {
   });
 }
 
-export function takes(lying: readonly number[], id: number): number[][] {
+export function takes(lying: readonly number[], id: number, name: ScopaName): number[][] {
   const { rank } = card(id);
   const same = lying.filter(other => card(other).rank === rank);
-  return same.length > 0 ? same.map(other => [other]) : sums(lying, rank);
+  if (same.length > 0) return same.map(other => [other]);
+  if (name === 'asso-piglia-tutto' && rank === ACE) return lying.length === 0 ? [] : [[...lying]];
+  return sums(lying, rank);
 }
 
 export function matching(options: readonly (readonly number[])[], chosen: readonly number[]): boolean {

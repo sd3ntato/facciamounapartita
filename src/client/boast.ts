@@ -1,6 +1,6 @@
-import { TITLES } from '../game/kin.ts';
+import { atGame, lowestWins, TITLES } from '../game/kin.ts';
 import { entry } from '../game/errors.ts';
-import { allied } from '../game/pairing.ts';
+import { bondOf } from '../game/pairing.ts';
 import type { Ranking } from '../ranking.ts';
 import type { GameName } from '../game/rules.ts';
 
@@ -32,18 +32,23 @@ function capital(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-function against(you: number, points: readonly number[]): readonly [number, number] {
-  return [entry(points, you, 'points'), Math.max(...points.filter((_, seat) => !allied(you, seat, points.length)))];
+function top(points: readonly number[], game: GameName): number {
+  return lowestWins(game) ? Math.min(...points) : Math.max(...points);
 }
 
-export function leading(points: readonly number[]): readonly number[] {
-  const most = Math.max(...points);
-  return points.flatMap((own, seat) => own === most ? [seat] : []);
+function against(you: number, points: readonly number[], winners: readonly number[], game: GameName): readonly [number, number] {
+  const level = winners.includes(you) ? winners : [];
+  return [entry(points, you, 'points'), top(points.filter((_, seat) => !level.includes(seat) && !bondOf(game)(you, seat, points.length)), game)];
 }
 
-function wordsFor(you: number, { winners, points }: Final): Words {
+export function leading(points: readonly number[], game: GameName): readonly number[] {
+  const best = top(points, game);
+  return points.flatMap((own, seat) => own === best ? [seat] : []);
+}
+
+function wordsFor(you: number, { winners, points }: Final, game: GameName): Words {
   if (winners.length > 0) return winners.includes(you) ? WON : LOST;
-  return points === null || leading(points).includes(you) ? DRAWN : LOST;
+  return points === null || leading(points, game).includes(you) ? DRAWN : LOST;
 }
 
 function between([own, other]: readonly [number, number]): string {
@@ -57,17 +62,18 @@ function dateOf(day: string): string {
 export function challengeBoast(game: GameName, { day, own, other, place, players }: Ranking): Boast {
   const line = `sfida del ${dateOf(day)}`;
   const among = players === 1 ? '' : `, ${String(place)}° su ${String(players)}`;
-  return { text: `${capital(line)} a ${TITLES[game].toLowerCase()}: ${String(own)} a ${String(other)}${among}. Con le stesse carte sai fare di meglio?`, line, big: between([own, other]), dare: 'sai fare di meglio?' };
+  return { text: `${capital(line)} ${atGame(TITLES[game].toLowerCase())}: ${String(own)} a ${String(other)}${among}. Con le stesse carte sai fare di meglio?`, line, big: between([own, other]), dare: 'sai fare di meglio?' };
 }
 
 export function boastOf(game: GameName, you: number, paired: boolean, final: Final): Boast {
   const { points } = final;
-  const words = wordsFor(you, final);
+  const words = wordsFor(you, final, game);
   const title = TITLES[game].toLowerCase();
+  const played = atGame(title);
   const done = paired ? words.paired : words.alone;
   const dare = paired ? words.dares : words.dare;
-  if (points === null) return { text: `${capital(`${done} a ${title}${words.end}`)} ${capital(dare)}`, line: `${done} a`, big: title, dare };
-  const score = against(you, points);
-  const result = words === DRAWN ? `${done} a ${title}, ${score.join(' a ')}` : `${done} ${score.join(' a ')} a ${title}`;
-  return { text: `${capital(`${result}${words.end}`)} ${capital(dare)}`, line: `${done} a ${title}`, big: between(score), dare };
+  if (points === null) return { text: `${capital(`${done} ${played}${words.end}`)} ${capital(dare)}`, line: `${done} a`, big: title, dare };
+  const score = against(you, points, final.winners, game);
+  const result = words === DRAWN ? `${done} ${played}, ${score.join(' a ')}` : `${done} ${score.join(' a ')} ${played}`;
+  return { text: `${capital(`${result}${words.end}`)} ${capital(dare)}`, line: `${done} ${played}`, big: between(score), dare };
 }

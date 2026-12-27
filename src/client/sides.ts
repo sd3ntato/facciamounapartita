@@ -1,7 +1,9 @@
+import { bondOf } from '../game/pairing.ts';
 import type { AnyView } from '../views.ts';
 import { type Final, leading } from './boast.ts';
 import type { Headline } from './ending.ts';
 import { listed } from './listing.ts';
+import { page } from './page.ts';
 import { seatName } from './seat.ts';
 
 export function namesOf(view: AnyView, seats: readonly number[]): string {
@@ -9,7 +11,7 @@ export function namesOf(view: AnyView, seats: readonly number[]): string {
 }
 
 function draw(view: AnyView, points: readonly number[]): string {
-  const leaders = leading(points);
+  const leaders = leading(points, page().game);
   return leaders.length === points.length ? 'pari' : `pari tra ${namesOf(view, leaders)}`;
 }
 
@@ -19,10 +21,15 @@ export function closedBy(view: AnyView, closer: number): string {
 
 export function victory(view: AnyView, { winners, points }: Final): string {
   if (winners.length === 0) return points === null ? 'pari' : draw(view, points);
-  if (winners.some(seat => seat === view.you)) return winners.length === 1 ? 'hai vinto!' : 'avete vinto!';
+  const { you } = view;
+  if (you !== null && winners.includes(you)) {
+    const beside = winners.filter(seat => !bondOf(page().game)(you, seat, view.seats.length));
+    if (beside.length > 0) return `hai vinto con ${namesOf(view, beside)}`;
+    return winners.length === 1 ? 'hai vinto!' : 'avete vinto!';
+  }
   return `${winners.length === 1 ? 'ha' : 'hanno'} vinto ${namesOf(view, winners)}`;
 }
 
-export function handOver(target: number): Headline {
-  return { title: 'mano finita', detail: `si arriva a ${String(target)}` };
+export function handOver(detail: string): Headline {
+  return { title: 'mano finita', detail };
 }

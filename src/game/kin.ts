@@ -1,18 +1,31 @@
 import type { GameName } from './rules.ts';
 
-export const TITLES: Readonly<Record<GameName, string>> = { scala40: 'Scala 40', burraco: 'Burraco', briscola: 'Briscola', scopa: 'Scopa', tressette: 'Tressette' };
+export const TITLES: Readonly<Record<GameName, string>> = { scala40: 'Scala 40', briscola: 'Briscola', scopa: 'Scopa', burraco: 'Burraco', tressette: 'Tressette', 'asso-piglia-tutto': 'Asso piglia tutto', 'tressette-a-perdere': 'Tressette a perdere' };
 
 export const GAMES = Object.keys(TITLES) as readonly GameName[];
 
-const FAMILIES: readonly (readonly GameName[])[] = [['scala40', 'burraco'], ['briscola', 'scopa', 'tressette']];
+const LOWEST: readonly GameName[] = ['scala40', 'tressette-a-perdere'];
+const FAMILIES: readonly (readonly GameName[])[] = [['scala40', 'burraco'], ['briscola', 'scopa', 'tressette', 'asso-piglia-tutto', 'tressette-a-perdere']];
+const TWINS: readonly (readonly GameName[])[] = [['scopa', 'asso-piglia-tutto'], ['tressette', 'tressette-a-perdere']];
+
+export function lowestWins(game: GameName): boolean {
+  return LOWEST.includes(game);
+}
+
+export function atGame(title: string): string {
+  return `${/^a/iu.test(title) ? 'ad' : 'a'} ${title}`;
+}
+
+function besideIn(groups: readonly (readonly GameName[])[], game: GameName): GameName[] {
+  return groups.filter(group => group.includes(game)).flatMap(group => group.filter(other => other !== game));
+}
 
 export function kinOf(game: GameName): GameName[] {
-  return FAMILIES.filter(family => family.includes(game)).flatMap(family => family.filter(other => other !== game));
+  return besideIn(FAMILIES, game);
 }
 
 export function othersThan(game: GameName): GameName[] {
-  const kin = kinOf(game);
-  return [...kin, ...GAMES.filter(other => other !== game && !kin.includes(other))];
+  return [...new Set([...besideIn(TWINS, game), ...kinOf(game), ...GAMES.filter(other => other !== game)])];
 }
 
 export function isGame(name: string): name is GameName {

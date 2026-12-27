@@ -16,3 +16,10 @@ test('scala 40 counts penalties, so its result has no score, and a score below z
   assert.equal(boastOf('burraco', 0, false, { winners: [0], points: [2100, -50] }).big, '2100 a -50');
   assert.equal(boastOf('burraco', 0, false, { winners: [0], points: [2100, 900] }).big, '2100 – 900');
 });
+
+test('where the fewest points win, the rival is the one with the fewest', () => {
+  assert.equal(boastOf('tressette-a-perdere', 0, false, { winners: [0], points: [4, 21, 9, 12] }).text, 'Ho vinto 4 a 9 a tressette a perdere! Prova a battermi');
+  assert.equal(boastOf('tressette-a-perdere', 2, false, { winners: [3], points: [3, 5, 3, 0] }).text, 'Ho perso 3 a 0 a tressette a perdere. Vendicami tu');
+  assert.equal(boastOf('tressette-a-perdere', 0, false, { winners: [0, 1], points: [1, 1, 3, 6] }).text, 'Ho vinto 1 a 3 a tressette a perdere! Prova a battermi');
+  assert.equal(boastOf('asso-piglia-tutto', 0, false, { winners: [0], points: [11, 8] }).text, 'Ho vinto 11 a 8 ad asso piglia tutto! Prova a battermi');
+});

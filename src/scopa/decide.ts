@@ -2,8 +2,9 @@ import { best } from '../game/best.ts';
 import { card } from '../game/neapolitan.ts';
 import type { Play } from './moves.ts';
 import { COINS, prime, SETTEBELLO } from './score.ts';
+import type { ScopaName } from './state.ts';
 import type { TableView } from './table.ts';
-import { takes } from './taking.ts';
+import { ACE, takes } from './taking.ts';
 
 const COPIES = 4;
 const HIGHEST = 10;
@@ -36,7 +37,8 @@ function risk(table: TableView, rest: readonly number[], hand: readonly number[]
   if (rest.length === 0) return 0;
   const sum = total(rest, id => card(id).rank);
   const swept = sum > HIGHEST ? 0 : SWEEP * held(sum, table, rest, hand, take);
-  return swept + EXPOSED * total(rest, worth) + (rest.includes(SETTEBELLO) ? SETTEBELLO_LEFT : 0);
+  const grabbed = table.game === 'scopa' || rest.some(id => card(id).rank === ACE) ? 0 : held(ACE, table, rest, hand, take) * (SWEEP + (1 - EXPOSED) * total(rest, worth));
+  return swept + grabbed + EXPOSED * total(rest, worth) + (rest.includes(SETTEBELLO) ? SETTEBELLO_LEFT : 0);
 }
 
 function value(table: TableView, { card: id, take }: Play): number {
@@ -48,15 +50,15 @@ function value(table: TableView, { card: id, take }: Play): number {
   return total(taken, worth) + sweep - risk(table, rest, hand, taken);
 }
 
-export function optionsOf(hand: readonly number[], lying: readonly number[]): Play[] {
+export function optionsOf(hand: readonly number[], lying: readonly number[], name: ScopaName): Play[] {
   return hand.flatMap(id => {
-    const found = takes(lying, id);
+    const found = takes(lying, id, name);
     return (found.length === 0 ? [[]] : found).map((take): Play => ({ type: 'lay', card: id, take }));
   });
 }
 
 export function decide(table: TableView): Play {
-  const chosen = best(optionsOf(table.hand ?? [], table.lying), play => value(table, play));
+  const chosen = best(optionsOf(table.hand ?? [], table.lying, table.game), play => value(table, play));
   if (chosen === null) throw new Error('a bot cannot play without its hand');
   return chosen;
 }

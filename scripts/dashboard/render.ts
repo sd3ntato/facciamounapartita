@@ -1,9 +1,10 @@
-import { TITLES } from '../../src/game/kin.ts';
+import { GAMES, TITLES } from '../../src/game/kin.ts';
 import { clock, dayOf, longDay } from './days.ts';
 import type { Presence } from './presence.ts';
 import type { Hander } from '../../src/game/recording.ts';
 import type { ElsewhereRow, HandRow, PlayRow, PrimerRow, Rows, TapRow } from './rows.ts';
-import { type Figures, type Game, GAMES, gameOf, type GameTotals, type Summary, type Trend } from './summary.ts';
+import type { GameName } from '../../src/game/rules.ts';
+import { type Figures, gameOf, type GameTotals, type Summary, type Trend } from './summary.ts';
 import { CLOSEST, slotLabel, type Span, tickEvery, tickLabel, WIDEST } from './zoom.ts';
 
 const NAMES = new Map([...Object.entries(TITLES), ['', 'pagina iniziale'], ['tornei', 'Tornei']]);
@@ -88,11 +89,11 @@ function now(active: readonly Presence[]): string {
   return `<section id="now" data-active="${String(active.length)}"><div><h2>attivi adesso</h2><strong>${String(active.length)}</strong><p>${String(plays.length)} in partita, ${String(active.length - plays.length)} sul sito</p><p>${String(active.filter(({ seeking }) => seeking).length)} in cerca di un avversario</p></div>${listed(plays.map(playing), 'nessuno sta giocando')}</section>`;
 }
 
-function pick(game: Game | null, chosen: Game | null): string {
+function pick(game: GameName | null, chosen: GameName | null): string {
   return `<button type="button" data-game="${game ?? ''}" aria-pressed="${String(game === chosen)}">${game === null ? 'tutti' : named(game)}</button>`;
 }
 
-export function renderFigures(shown: Summary, { accounts, profiles }: Pick<Rows, 'accounts' | 'profiles'>, game: Game | null): string {
+export function renderFigures(shown: Summary, { accounts, profiles }: Pick<Rows, 'accounts' | 'profiles'>, game: GameName | null): string {
   return `<section id="figures"><p class="picks">${[null, ...GAMES].map(one => pick(one, game)).join('')}</p>
 <div class="columns kpi">${compared('persone', PEOPLE, shown)}${compared('partite', PLAYED, shown)}</div>
 <p class="quiet">${shown.since === null ? '' : `I totali partono dal ${longDay(shown.since)}. `}Account creati finora: ${String(accounts)}. Con un profilo pubblico, cioè nome e carta scelti: ${String(profiles)}.</p></section>`;

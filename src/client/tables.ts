@@ -1,7 +1,9 @@
 import type { GameName } from '../game/rules.ts';
 import type { AnyTable, AnyView, View } from '../views.ts';
 
-export type TableOf<G extends GameName> = Extract<AnyTable, { game: G }>;
+type Playing<T extends AnyTable, G extends GameName> = T extends AnyTable ? (G extends T['game'] ? T : never) : never;
+
+export type TableOf<G extends GameName> = Playing<AnyTable, G>;
 
 function belongs<G extends GameName>(table: AnyTable, game: G): table is TableOf<G> {
   return table.game === game;

@@ -23,7 +23,6 @@ import { welcomed } from './welcomed.ts';
 wireLaid(() => { send({ type: 'take' }); });
 openPage({
   game: 'scala40',
-  paired: false,
   lengths: { quick: 'si gioca una mano sola', full: `a ${String(LIMIT)} punti si è fuori` },
   leveled: false,
   lesson: {

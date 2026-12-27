@@ -19,15 +19,17 @@ const steps = new Map<number, Step>();
 export function onTable(table: AnyTable): number[] {
   switch (table.game) {
     case 'briscola':
-    case 'tressette': return table.trick.map(({ card }) => card);
-    case 'scopa': return [...table.lying];
+    case 'tressette':
+    case 'tressette-a-perdere': return table.trick.map(({ card }) => card);
+    case 'scopa':
+    case 'asso-piglia-tutto': return [...table.lying];
     case 'burraco': return [...[...table.melds, ...table.draft].flatMap(({ cards }) => cards), ...table.pile];
     case 'scala40': return [...[...table.melds, ...table.draft].flatMap(({ cards }) => cards), ...[table.beneath, table.discard].filter(card => card !== null)];
   }
 }
 
 function takingOf(table: AnyTable): Taking | null {
-  if (table.game === 'scopa') return table.take;
+  if (table.game === 'scopa' || table.game === 'asso-piglia-tutto') return table.take;
   return 'taker' in table && table.taker !== null ? { seat: table.taker, cards: onTable(table) } : null;
 }
 

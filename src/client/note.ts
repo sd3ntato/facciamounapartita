@@ -7,7 +7,7 @@ import { listed } from './listing.ts';
 import { page } from './page.ts';
 import { store } from './store.ts';
 
-const EVEN: readonly GameName[] = ['burraco', 'tressette'];
+const EVEN: readonly GameName[] = ['burraco', 'tressette', 'tressette-a-perdere'];
 
 export function startable(view: AnyView): boolean {
   return view.seats.length >= 2 && (!EVEN.includes(page().game) || view.seats.length % 2 === 0);

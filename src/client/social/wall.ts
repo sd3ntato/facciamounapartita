@@ -1,4 +1,4 @@
-import { TITLES } from '../../game/kin.ts';
+import { atGame, TITLES } from '../../game/kin.ts';
 import { LONGEST_POST, OFFICIAL, PICTURES, type Post, type Thread } from '../../social.ts';
 import { element, make, show } from '../dom.ts';
 import { read, write } from './asking.ts';
@@ -104,7 +104,7 @@ function written(post: Post, replying: HTMLElement[]): HTMLElement {
   time.dateTime = new Date(at).toISOString();
   head.append(personLink(author), time);
   const foot = make('p', 'foot', '');
-  if (game !== null) foot.append(code === null ? linked(`gioca a ${TITLES[game].toLowerCase()}`, `/${game}`) : linked('siediti al tavolo', `/${game}#${code}`));
+  if (game !== null) foot.append(code === null ? linked(`gioca ${atGame(TITLES[game].toLowerCase())}`, `/${game}`) : linked('siediti al tavolo', `/${game}#${code}`));
   if (cup !== null) foot.append(linked('vai al torneo', `/torneo/${cup}`));
   foot.append(heart(post, member), ...member ? [...replying, ...removal(post)] : []);
   box.append(head, make('p', 'text', text), ...pictures.length === 0 ? [] : [shots(pictures)], foot);

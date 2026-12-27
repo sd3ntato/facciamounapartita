@@ -26,6 +26,14 @@ Detto anche tresette. Si gioca con gli amici mandando il link, contro il compute
 
 Mazzo da 40 carte, dieci in mano, nessuna briscola. Bisogna rispondere al seme, e prende la carta più alta: 3, 2, asso, re, cavallo, fante, 7, 6, 5, 4. L'asso vale un punto, 3, 2 e figure un terzo, l'ultima presa un punto. Accusi: napoletana e tre uguali 3 punti, quattro uguali 4. In 2 si pesca dopo ogni presa mostrando la carta. Si arriva a 21 punti, o si gioca una mano sola.
 
+## Asso piglia tutto
+
+La scopa con una regola in più: l'asso prende tutte le carte in tavola, ed è scopa. Se in tavola c'è già un asso prende solo quello, a tavola vuota resta lì. Il resto è uguale alla scopa: in 2, o in 4 a coppie, fino a 11 o una mano sola.
+
+## Tressette a perdere
+
+Detto anche traversone o ciapanò. Stesse carte e stesse prese del tressette, senza accusi, ma vince chi fa meno punti. Ogni mano vale 11 punti, e quelli che avanzano vanno a chi fa l'ultima presa. Chi li prende tutti fa cappotto: 0 a lui e 11 agli altri. In 2, o in 4 ognuno per sé. Quando qualcuno arriva a 21 si finisce, o si gioca una mano sola.
+
 ## Burraco
 
 Si gioca con gli amici mandando il link, contro il computer o con chi cerca una partita. In 2, o in 4 a coppie. Il codice è pubblico su GitHub.
@@ -57,9 +65,13 @@ Chi vuole accede, con Google o con username e password, e sceglie un nome: ha un
 - [Segnapunti per il burraco](https://facciamounapartita.it/burraco/segnapunti)
 - [Segnapunti per la Scala 40](https://facciamounapartita.it/scala40/segnapunti)
 - [Calcolo della primiera](https://facciamounapartita.it/scopa/primiera)
-- [Asso piglia tutto, le regole](https://facciamounapartita.it/scopa/asso-piglia-tutto)
+- [Gioca ad Asso piglia tutto](https://facciamounapartita.it/asso-piglia-tutto)
+- [Regole di Asso piglia tutto](https://facciamounapartita.it/asso-piglia-tutto/regole)
+- [Gioca a Tressette a perdere](https://facciamounapartita.it/tressette-a-perdere)
+- [Regole del Tressette a perdere](https://facciamounapartita.it/tressette-a-perdere/regole)
 - [Quanto valgono le carte napoletane](https://facciamounapartita.it/carte-napoletane)
 - [Solitario di Napoleone con le carte napoletane](https://facciamounapartita.it/solitario)
+- [Solitario piramide con le carte napoletane](https://facciamounapartita.it/solitario/piramide)
 - [Tornei di burraco, briscola e scala 40 dal vivo in Italia](https://facciamounapartita.it/tornei)
 - [Privacy](https://facciamounapartita.it/privacy)
 - [Codice](https://github.com/sd3ntato/facciamounapartita)
