@@ -3,7 +3,7 @@ import { deviceKind } from './device.ts';
 import { element } from './dom.ts';
 
 function say(text: string): void {
-  element('thanks', HTMLParagraphElement).textContent = text;
+  element('thanks', HTMLElement).textContent = text;
 }
 
 async function sendFeedback(game: Topic, text: string): Promise<void> {

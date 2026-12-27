@@ -10,6 +10,8 @@ import { openSocial } from './opening.ts';
 import { certain, onSubmit, playerPath, portrait, quiet, say } from './parts.ts';
 import { newRecovery, proven, renew } from './password.ts';
 import { nothing, profileOf } from './shapes.ts';
+import { saveTheme, savedTheme } from '../theme.ts';
+import { THEMES } from '../../visiting.ts';
 
 const PASSWORD_FIRST = 'prima scrivi qui sopra la password di adesso';
 let filled = '';
@@ -44,6 +46,10 @@ onSubmit('profile', async () => {
   if (savedDraft() !== null) location.assign('/bacheca');
   say('salvato');
 });
+for (const radio of document.querySelectorAll<HTMLInputElement>('#themes input')) {
+  radio.checked = radio.value === (savedTheme() ?? '');
+  radio.addEventListener('change', () => { saveTheme(THEMES.find(theme => theme === radio.value) ?? null); });
+}
 element('recover', HTMLButtonElement).addEventListener('click', () => {
   const { value } = element('current', HTMLInputElement);
   if (value === '') {

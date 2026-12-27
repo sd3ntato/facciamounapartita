@@ -27,8 +27,8 @@ export const SOCIAL_PAGES: readonly SocialPage[] = [
     description: 'La bacheca di chi gioca a scala 40, burraco, briscola, scopa e tressette online: risultati, sfide e chi cerca una partita.',
     body: `<h1>bacheca</h1>
 ${strangers('Per scrivere')}
-<form id="writing" data-member hidden><textarea id="words" rows="2" placeholder="chi gioca stasera?" aria-label="messaggio" required></textarea><input id="files" type="file" accept="image/*" multiple aria-label="immagini" hidden><button>pubblica</button></form>
-<p id="empty" class="grey" hidden>nessun messaggio</p>
+<form id="writing" class="composer" data-member hidden><textarea id="words" rows="2" placeholder="chi gioca stasera?" aria-label="messaggio" required></textarea><p><label id="picking" class="icon" title="immagini" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2ZM4 16l4.5-4.5L16 19M14 13l2-2 4 4M14.5 8v.1"/></svg><input id="files" type="file" accept="image/*" multiple aria-label="immagini"></label><span id="picked" class="grey small"></span><button class="solid">pubblica</button></p></form>
+<p id="empty" class="grey" hidden>ancora nessun messaggio</p>
 <p id="alone" hidden><a href="/bacheca">tutta la bacheca</a></p>
 <ul id="posts" class="rows"></ul>
 <p><button id="older" type="button" hidden>più vecchi</button></p>`,
@@ -54,7 +54,7 @@ ${strangers('Per scrivere')}
 <ul id="next" class="rows"></ul>
 <h2>organizzane uno</h2>
 ${strangers('Per organizzare o iscriverti')}
-<form id="organise" data-member hidden><label>nome <input id="title" type="text" minlength="3" maxlength="40" placeholder="coppa del venerdì" required></label><label>gioco <select id="game"></select></label><label>quando <input id="starts" type="datetime-local" required></label><label><input id="playing" type="checkbox" checked> partecipo anch’io</label><button>crea il torneo</button></form>
+<form id="organise" class="fields" data-member hidden><label><span class="grey small">nome</span><input id="title" type="text" minlength="3" maxlength="40" placeholder="coppa del venerdì" required></label><label><span class="grey small">gioco</span><select id="game"></select></label><label><span class="grey small">quando</span><input id="starts" type="datetime-local" required></label><label class="ticked"><input id="playing" type="checkbox" checked> partecipo anch’io</label><button class="solid">crea il torneo</button></form>
 <section id="past" hidden><h2>finiti</h2><ul id="ended" class="rows"></ul></section>`,
   },
   {
@@ -67,7 +67,7 @@ ${strangers('Per avere una lista di amici')}
 <section id="asking" hidden><h2>vogliono essere tuoi amici</h2><ul class="rows"></ul></section>
 <p id="alone" class="grey">Aggiungi qualcuno per nome, dalla sua pagina o a fine partita: quando accetta lo trovi qui, vedi se è online e lo inviti a giocare.</p>
 <section id="friends" hidden><ul class="rows"></ul></section>
-<form id="adding"><input id="added" type="text" maxlength="16" placeholder="il suo nome" aria-label="nome" autocomplete="off" required> <button>aggiungi</button></form>
+<form id="adding" class="joined"><input id="added" type="text" maxlength="16" placeholder="il suo nome" aria-label="nome" autocomplete="off" required> <button class="solid">aggiungi</button></form>
 <section id="asked" hidden><h2>richieste mandate</h2><ul class="rows"></ul></section>
 <section id="blocked" hidden><h2>bloccati</h2><ul class="rows"></ul></section>
 </div>`,
@@ -79,11 +79,12 @@ ${strangers('Per avere una lista di amici')}
     body: `<h1>il tuo profilo</h1>
 ${strangers('Per avere un profilo').replace(/<p id="nameless".*/u, '<p id="nameless" hidden>Scegli un nome e una carta.</p>')}
 <form id="profile" hidden><p class="grey small">Sono pubblici, insieme alle partite giocate e vinte e al posto in classifica. Se entri con Google, il tuo nome di Google non lo vede nessuno.</p>
-<p><input id="called" type="text" maxlength="16" placeholder="il tuo nome" aria-label="nome" autocomplete="nickname" required> <button>salva</button></p>
+<p class="joined"><input id="called" type="text" maxlength="16" placeholder="il tuo nome" aria-label="nome" autocomplete="nickname" required><button class="solid">salva</button></p>
 <fieldset id="avatars" aria-label="carta"></fieldset></form>
 <p data-member hidden><a id="public" href="/profilo">come ti vedono gli altri</a></p>
-<form id="renewing" hidden><h2>password</h2><p class="grey small">Per entrare usi il nome qui sopra e la password: se cambi nome, entri con quello nuovo.</p>
-<label>adesso <input id="current" type="password" autocomplete="current-password" maxlength="128" required></label><label>nuova <input id="renewed" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label><button>cambia password</button> <button id="recover" type="button" class="link grey small">nuovo codice di recupero</button></form>
+<section><h2>tema</h2><p id="themes" class="switch" role="radiogroup" aria-label="tema"><label><input type="radio" name="theme" value="" checked><span>automatico</span></label><label><input type="radio" name="theme" value="light"><span>chiaro</span></label><label><input type="radio" name="theme" value="dark"><span>scuro</span></label></p></section>
+<form id="renewing" class="fields" hidden><h2>password</h2><p class="grey small">Per entrare usi il nome qui sopra e la password: se cambi nome, entri con quello nuovo.</p>
+<label><span class="grey small">adesso</span><input id="current" type="password" autocomplete="current-password" maxlength="128" required></label><label><span class="grey small">nuova</span><input id="renewed" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label><button class="solid">cambia password</button><button id="recover" type="button" class="link grey small">nuovo codice di recupero</button></form>
 <p id="goodbye" hidden></p>`,
   },
   {
@@ -96,12 +97,12 @@ ${NAMELESS}
 <p data-member hidden>Sei già dentro: <a href="/profilo">il tuo profilo</a></p>
 <div id="recovery" hidden><p>Questo è il tuo codice di recupero. Salvalo adesso, non lo mostriamo più: se dimentichi la password serve per riavere l’account.</p>
 <p><strong id="recovery-code"></strong></p>
-<p><button id="kept" type="button">l’ho salvato</button></p></div>
+<p><button id="kept" type="button" class="solid">l’ho salvato</button></p></div>
 <div id="entering" hidden>
-<form id="access"><p id="how"><label><input id="known" type="radio" name="how" checked><span>ho un account</span></label><label><input id="fresh" type="radio" name="how"><span>sono nuovo</span></label></p>
+<form id="access" class="fields"><p id="how" class="switch"><label><input id="known" type="radio" name="how" checked><span>ho un account</span></label><label><input id="fresh" type="radio" name="how"><span>sono nuovo</span></label></p>
 <label><span class="grey small">nome</span><input id="called" type="text" name="username" maxlength="21" autocomplete="username" required></label><label><span class="grey small">password</span><input id="password" type="password" name="password" minlength="8" maxlength="128" autocomplete="current-password" required></label>
 <p id="promise" class="grey small" hidden>Il nome lo vedono tutti. La password ha almeno 8 caratteri.</p>
-<button id="go">entra</button>
+<button id="go" class="solid">entra</button>
 <p id="forgotten" class="grey small">Password dimenticata? Scrivici nome e codice di recupero a <a href="mailto:sd3ntato-aim@googlegroups.com">sd3ntato-aim@googlegroups.com</a>.</p></form>
 <p id="either" class="grey small">oppure</p>
 <p id="google"><span id="with-google"></span><span id="gsi" hidden></span></p>

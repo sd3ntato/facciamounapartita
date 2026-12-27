@@ -53,9 +53,10 @@ test('what people write is never read as page code', () => {
 });
 
 test('who comes back from another day is counted apart from who is new or was here today', () => {
-  const rows = events([[1500, 'y', 'familiar', 'week'], [9, 'a', 'familiar', 'new'], [8, 'b', 'familiar', 'today'], [7, 'c', 'familiar', 'yesterday'], [6, 'd', 'familiar', 'longer'], [5, 'a', 'signed', '']]);
+  const rows = events([[1500, 'y', 'familiar', 'week'], [9, 'a', 'familiar', 'new'], [8, 'b', 'familiar', 'today'], [7, 'c', 'familiar', 'yesterday'], [6, 'd', 'familiar', 'longer'], [5, 'a', 'signed', ''], [9, 'a', 'theme', 'dark'], [8, 'b', 'theme', 'light']]);
   const { today, yesterday } = summarise({ events: rows, plays: [] }, NOON, null);
   assert.deepEqual([today.fresh, today.back, today.signed, yesterday.fresh, yesterday.back], [1, 2, 1, 0, 1]);
+  assert.deepEqual([today.dark, yesterday.dark], [1, null]);
   const { ever, since } = summarise({ events: rows, plays: [] }, NOON, null);
   assert.deepEqual([ever.fresh, ever.back, since], [1, 3, '2026-12-22']);
   assert.equal(summarise({ events: [], plays: [] }, NOON, null).today.back, null);

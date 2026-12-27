@@ -112,14 +112,14 @@ function written(post: Post, replying: HTMLElement[]): HTMLElement {
 }
 
 function answer(id: number): HTMLFormElement {
-  const form = make('form', 'answer', '');
+  const form = make('form', 'answer joined', '');
   const field = make('input', '', '');
   field.type = 'text';
   field.maxLength = LONGEST_POST;
   field.placeholder = 'rispondi…';
   field.ariaLabel = 'risposta';
   field.required = true;
-  const send = make('button', '', 'invia');
+  const send = make('button', 'solid', 'invia');
   form.append(field, send);
   form.addEventListener('submit', event => {
     event.preventDefault();
@@ -159,6 +159,13 @@ function paint(): void {
 
 const field = element('words', HTMLTextAreaElement);
 const files = element('files', HTMLInputElement);
+
+function countPicked(): void {
+  const picked = files.files?.length ?? 0;
+  element('picked', HTMLElement).textContent = picked === 0 ? '' : picked === 1 ? '1 immagine' : `${String(picked)} immagini`;
+}
+
+files.addEventListener('change', countPicked);
 field.maxLength = LONGEST_POST;
 field.value = draft?.text ?? '';
 addEventListener('hashchange', () => { location.reload(); });
@@ -175,10 +182,11 @@ onSubmit('writing', async () => {
   }
   field.value = '';
   files.value = '';
+  countPicked();
   await load();
 });
 openSocial(known => {
-  show('files', known?.profile?.name === OFFICIAL);
+  show('picking', known?.profile?.name === OFFICIAL);
   if ((known?.profile ?? null) !== null) forgetDraft();
   const now = JSON.stringify([known?.profile, known?.blocked]);
   if (now === reader && threads.length > 0) return;

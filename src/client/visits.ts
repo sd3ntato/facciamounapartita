@@ -3,6 +3,7 @@ import { COUNTER, type Device, type Happening, type Kind, LONGEST_DETAIL } from 
 import { deviceKind } from './device.ts';
 import { tableCode } from './link.ts';
 import { lastDay, saveDay } from './memory.ts';
+import { shownTheme } from './theme.ts';
 
 const IDLE = 30_000;
 const SECOND = 1000;
@@ -75,7 +76,9 @@ function begin(view: string, seconds: number, kind: Kind, detail: string): void 
   const last = lastDay();
   const today = new Date().toLocaleDateString('sv-SE');
   saveDay(today);
-  if (kind === 'entered') tell('familiar', returning(last, today));
+  if (kind !== 'entered') return;
+  tell('familiar', returning(last, today));
+  tell('theme', shownTheme());
 }
 
 function carried(): Visit | null {

@@ -380,7 +380,8 @@ test('only the account of the site puts pictures on the wall, and they go away w
     await assert.rejects(saveProfile(ask('google-Anna', NOON, { name: 'Facciamouna', avatar: AVATARS[0] })), says('serve un altro nome'));
     await post(ask('google-Anna', NOON, plain));
     await assert.rejects(attach(ask('google-Anna', NOON, {}), picture), says('le immagini le mette solo il sito'));
-    await post(site(plain));
+    await assert.rejects(post(ask('google-Anna', NOON, { ...plain, text: OFFICIAL })), says('in bacheca niente link'));
+    await post(site({ ...plain, text: `benvenuti su ${OFFICIAL}` }));
     await assert.rejects(attach(site({}), Uint8Array.from([1, 2, 3])), says('questa immagine non si legge'));
     for (let sent = 0; sent < MOST_PICTURES; sent += 1) await attach(site({}), picture);
     await assert.rejects(attach(site({}), picture), says(`al massimo ${String(MOST_PICTURES)} immagini`));
