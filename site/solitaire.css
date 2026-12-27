@@ -4,7 +4,7 @@
 #table{display:grid;grid-template-columns:calc(var(--w)*3) var(--w) calc(var(--w)*3);gap:6px calc(var(--w)*.1);user-select:none;-webkit-user-select:none}
 #table>*{display:flex;height:calc(var(--w)*1.613);border-radius:6px}
 #table .left{flex-direction:row-reverse}
-#table img{display:block;width:var(--w);height:auto;aspect-ratio:300/484;border-radius:6%/3.7%;box-shadow:0 1px 3px rgb(0 0 0/.2);pointer-events:none}
+#table img{filter:var(--shade);display:block;width:var(--w);height:auto;aspect-ratio:300/484;border-radius:6%/3.7%;box-shadow:0 1px 3px rgb(0 0 0/.2);pointer-events:none}
 #table .card{--step:min(calc(var(--w)*.5),calc(var(--w)*2/var(--gaps)));position:relative;flex:none;width:var(--w);padding:0;border:0;border-radius:6%/3.7%;touch-action:none}
 #table .card:disabled{touch-action:auto}
 #table .right .card+.card{margin-left:calc(var(--step) - var(--w))}
