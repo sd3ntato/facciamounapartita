@@ -1,5 +1,5 @@
 import type { Grant } from '../protocol.ts';
-import { signOut } from './account.ts';
+import { renewSession, signOut } from './account.ts';
 import { element, show } from './dom.ts';
 import { savedGrant, saveLeft, stillSaved } from './memory.ts';
 import { refreshMe } from './social/me.ts';
@@ -33,6 +33,7 @@ export function refreshAccount(): void {
 
 export function wireAccount(greet: Greeting): void {
   greeting = greet;
+  renewSession().catch((error: unknown) => { console.error(error); });
   element('signin', HTMLAnchorElement).addEventListener('click', ({ currentTarget }) => {
     if (currentTarget instanceof HTMLAnchorElement && currentTarget.pathname !== location.pathname) saveLeft(`${location.pathname}${location.hash}`);
   });

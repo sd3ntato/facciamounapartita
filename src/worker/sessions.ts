@@ -1,7 +1,7 @@
 import { createRemoteJWKSet, jwtVerify, SignJWT } from 'jose';
 import { GameError } from '../game/errors.ts';
 import { GOOGLE_CLIENT_ID } from '../google.ts';
-import type { Challenge, Grant, Seating } from '../protocol.ts';
+import { type Challenge, type Grant, type Seating, SESSION_DAYS } from '../protocol.ts';
 import type { Enqueue, Watch } from '../queueing.ts';
 import type { Env } from './env.ts';
 import { checked } from './verified.ts';
@@ -10,7 +10,7 @@ const GOOGLE_KEYS = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth
 const GOOGLE_ISSUERS = ['https://accounts.google.com', 'accounts.google.com'];
 const ISSUER = 'scala40';
 const ALGORITHM = 'HS256';
-const LIFETIME = 30 * 24 * 60 * 60;
+const LIFETIME = SESSION_DAYS * 24 * 60 * 60;
 const MIN_SECRET = 32;
 const GOOGLE_REFUSED = 'accesso con Google non valido';
 export const EXPIRED = 'accesso scaduto, rientra';
@@ -59,10 +59,19 @@ export function closeSessions(db: D1Database, account: string): D1PreparedStatem
   return db.prepare('UPDATE accounts SET version = version + 1 WHERE id = ? RETURNING version').bind(account);
 }
 
-export async function accountOf({ DB, SESSION_SECRET }: Keeper, session: string): Promise<string> {
-  const { account, version } = await claimOf(session, sessionKey(SESSION_SECRET));
-  if (await versionOf(DB, account) !== version) throw new GameError(EXPIRED);
-  return account;
+async function validClaim({ DB, SESSION_SECRET }: Keeper, session: string): Promise<Claim> {
+  const claim = await claimOf(session, sessionKey(SESSION_SECRET));
+  if (await versionOf(DB, claim.account) !== claim.version) throw new GameError(EXPIRED);
+  return claim;
+}
+
+export async function accountOf(env: Keeper, session: string): Promise<string> {
+  return (await validClaim(env, session)).account;
+}
+
+export async function renewed(env: Keeper, session: string): Promise<Grant> {
+  const { account, version } = await validClaim(env, session);
+  return issue({ account, name: null }, version, sessionKey(env.SESSION_SECRET));
 }
 
 async function seatedAccount({ DB, SESSION_SECRET }: Keeper, session: string): Promise<string> {

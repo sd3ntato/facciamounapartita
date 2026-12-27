@@ -70,6 +70,10 @@ export type Message<Table> =
 export const MAX_MESSAGE = 2048;
 export const CLOSED_FOR_ROOM = 4001;
 
+export const SESSION = '/api/session';
+export const RENEWAL = `${SESSION}/renew`;
+export const SESSION_DAYS = 30;
+
 export interface Grant {
   readonly session: string;
   readonly expires: number;
