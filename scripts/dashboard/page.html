@@ -2,59 +2,61 @@
 <html lang="it">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="dark">
 <link rel="icon" href="data:,">
 <title>traffico</title>
 <style>
+html{color-scheme:dark;--ground:#212121;--sheet:#2c2c2c;--ink:#ececec;--dim:#a4a4a4;--edge:#474747;--line:#383838;--bar:#7fb39b;--lit:#a9d3bf;--wrong:#f2887f}
 *{box-sizing:border-box;margin:0;padding:0}
-body{max-width:1100px;margin:auto;padding:32px 24px 64px;background:#fafafa;color:#111;font:14px/1.45 -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+body{max-width:1100px;margin:auto;padding:32px 24px 64px;background:var(--ground);color:var(--ink);font:14px/1.45 -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 header{display:flex;justify-content:space-between;align-items:baseline}
 h1{font-size:20px}
-h2,figcaption{color:#666;font-size:13px;font-weight:400}
+h2,figcaption{color:var(--dim);font-size:13px;font-weight:400}
 h2{margin-bottom:8px}
-.quiet,small,time,td+td{color:#767676}
+.quiet,small,time,td+td{color:var(--dim)}
 small{font-size:12px}
 #now{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px 32px;margin-top:28px}
 #now strong{display:block;font-size:96px;line-height:1}
-#now p{color:#767676}
+#now p{color:var(--dim)}
 .zoom{display:flex;align-items:center;gap:8px;margin-bottom:16px}
-.zoom h2{flex:1;margin:0;color:#111;font-weight:600}
-button{touch-action:manipulation;user-select:none;width:32px;height:32px;border:1px solid #ddd;border-radius:8px;background:#fff;color:inherit;font-size:18px;line-height:1;cursor:pointer}
-button:hover{border-color:#999}
+.zoom h2{flex:1;margin:0;color:var(--ink);font-weight:600}
+button{touch-action:manipulation;user-select:none;width:32px;height:32px;border:1px solid var(--edge);border-radius:8px;background:var(--sheet);color:inherit;font-size:18px;line-height:1;cursor:pointer}
+button:hover{border-color:var(--dim)}
 button:disabled{opacity:.35;cursor:default}
 figure{margin-bottom:24px}
 #strip{overflow-x:auto;overscroll-behavior-x:contain}
 figure{width:max-content}
 figcaption{position:sticky;left:0;width:max-content}
 svg{display:block;margin-top:4px}
-.bar{fill:#4d8069}
+.bar{fill:var(--bar)}
 .hit{fill:transparent}
-g:hover .hit{fill:#0000000a}
-g:hover .bar{fill:#2f5a47}
-line{stroke:#ddd}
-text{fill:#767676;font-size:11px}
-.value,.when{fill:#111;pointer-events:none}
+g:hover .hit{fill:#ffffff12}
+g:hover .bar{fill:var(--lit)}
+line{stroke:var(--edge)}
+text{fill:var(--dim);font-size:11px}
+.value,.when{fill:var(--ink);pointer-events:none}
 .when{visibility:hidden}
 g:hover .when{visibility:visible}
 svg:has(g:hover) .tick{visibility:hidden}
 .picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:36px}
 .picks button{width:auto;padding:0 12px;font-size:13px}
-.picks [aria-pressed=true]{border-color:#111;background:#111;color:#fff}
+.picks [aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--ground)}
 #games .picks{margin:0 0 12px}
-#period{margin-bottom:12px;color:#767676}
-#period input{padding:4px 8px;border:1px solid #ddd;border-radius:8px;background:#fff;color:#111;font:inherit;font-size:13px}
+#period{margin-bottom:12px;color:var(--dim)}
+#period input{padding:4px 8px;border:1px solid var(--edge);border-radius:8px;background:var(--sheet);color:var(--ink);font:inherit;font-size:13px}
 .picks+.columns{margin-top:20px}
 .columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:32px;margin-top:36px}
+main>section:not([id]){margin-top:36px}
 .wide{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
 ul{list-style:none}
-li{padding:5px 0;border-bottom:1px solid #eee;overflow-wrap:anywhere}
+li{padding:5px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 li small{margin-left:.5em}
 table{width:100%;border-collapse:collapse}
 th{font-weight:400;text-align:left}
-thead th{color:#767676;font-size:12px}
+thead th{color:var(--dim);font-size:12px}
 thead th+th,td{text-align:right}
-tbody :is(th,td){padding:5px 0;border-bottom:1px solid #eee}
-#wrong,.kpi .wrong td:nth-child(2){color:#b3261e}
+tbody :is(th,td){padding:5px 0;border-bottom:1px solid var(--line)}
+#wrong,.kpi .wrong td:nth-child(2){color:var(--wrong)}
 .kpi{align-items:start}
 .kpi+p{margin:8px 0 36px;font-size:12px}
 .kpi td{white-space:nowrap}

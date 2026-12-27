@@ -1,5 +1,5 @@
 import { TITLES } from '../../src/game/kin.ts';
-import { clock, dayOf } from './days.ts';
+import { clock, dayOf, longDay } from './days.ts';
 import type { Presence } from './presence.ts';
 import type { Hander } from '../../src/game/recording.ts';
 import type { ElsewhereRow, HandRow, PlayRow, PrimerRow, Rows, TapRow } from './rows.ts';
@@ -25,7 +25,7 @@ function named(game: string): string {
 
 type Pair = readonly [string, keyof Figures];
 
-const PEOPLE: readonly Pair[] = [['visite', 'visits'], ['da telefono', 'phones'], ['da computer', 'computers'], ['da tablet', 'tablets'], ['nuovi', 'fresh'], ['tornati da un altro giorno', 'back'], ['col tema scuro', 'dark'], ['accessi', 'signed'], ['dai tornei a un gioco', 'trained'], ['condivisioni', 'shared']];
+const PEOPLE: readonly Pair[] = [['visite', 'visits'], ['da telefono', 'phones'], ['da computer', 'computers'], ['da tablet', 'tablets'], ['nuovi', 'fresh'], ['tornati da un altro giorno', 'back'], ['col tema scuro', 'dark'], ['accessi', 'signed'], ['dai tornei a un gioco', 'trained'], ['hanno condiviso il sito o una partita', 'shared']];
 const PLAYED: readonly Pair[] = [['partite iniziate', 'started'], ['mani finite', 'hands'], ['partite finite', 'over'], ['tempo di gioco', 'played'], ['cercano un avversario', 'searched'], ['lo trovano', 'found'], ['errori', 'errors']];
 
 function length(seconds: number): string {
@@ -95,7 +95,7 @@ function pick(game: Game | null, chosen: Game | null): string {
 export function renderFigures(shown: Summary, { accounts, profiles }: Pick<Rows, 'accounts' | 'profiles'>, game: Game | null): string {
   return `<section id="figures"><p class="picks">${[null, ...GAMES].map(one => pick(one, game)).join('')}</p>
 <div class="columns kpi">${compared('persone', PEOPLE, shown)}${compared('partite', PLAYED, shown)}</div>
-<p class="quiet">${shown.since === null ? '' : `totale dal ${shown.since}, `}account in tutto: ${String(accounts)}, con un profilo: ${String(profiles)}</p></section>`;
+<p class="quiet">${shown.since === null ? '' : `I totali partono dal ${longDay(shown.since)}. `}Account creati finora: ${String(accounts)}. Con un profilo pubblico, cioè nome e carta scelti: ${String(profiles)}.</p></section>`;
 }
 
 export function renderPlayed(games: readonly GameTotals[]): string {

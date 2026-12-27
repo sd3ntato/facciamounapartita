@@ -1,6 +1,5 @@
-import { GOOGLE_CLIENT_ID } from '../../google.ts';
+import { GOOGLE_CLIENT_ID, GOOGLE_DOOR } from '../../google.ts';
 
-const DOOR = 'https://accounts.google.com/o/oauth2/v2/auth';
 
 export interface Trip {
   readonly state: string;
@@ -20,7 +19,7 @@ function nonceOf(credential: string): unknown {
 }
 
 export function doorOf(back: string, { state, nonce }: Trip): string {
-  return `${DOOR}?${new URLSearchParams({ client_id: GOOGLE_CLIENT_ID, redirect_uri: back, response_type: 'id_token', scope: 'openid profile', prompt: 'select_account', state, nonce }).toString()}`;
+  return `${GOOGLE_DOOR}?${new URLSearchParams({ client_id: GOOGLE_CLIENT_ID, redirect_uri: back, response_type: 'id_token', scope: 'openid profile', prompt: 'select_account', state, nonce }).toString()}`;
 }
 
 export function credentialIn(hash: string, trip: Trip | null): string | null {
