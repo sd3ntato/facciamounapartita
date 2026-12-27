@@ -1,16 +1,12 @@
-import { botTurn } from '../game/bots.ts';
 import { gathered, type Guest } from '../game/gathering.ts';
 import type { RoomCup, Size } from '../game/room.ts';
 import { file } from './archive.ts';
 import { type Board, keep, show } from './board.ts';
-import { emptyRoom } from './keeping.ts';
-import { playBot, proceed } from './robot.ts';
+import { clearWhenIdle, emptyRoom } from './keeping.ts';
+import { pauseOf } from './pace.ts';
 
 export async function woken<G, P, T>(board: Board<G, P, T>): Promise<void> {
-  const { rules } = board.kind;
-  if (board.room.game !== null && rules.rest(board.room.game) !== null) return proceed(board);
-  const seat = botTurn(rules, board.room);
-  if (seat !== null) return playBot(board, seat);
+  if (pauseOf(board.kind.rules, board.room) !== null) return clearWhenIdle(board.storage);
   if (await board.storage.getAlarm() !== null) return;
   await file(board);
   await board.storage.deleteAll();

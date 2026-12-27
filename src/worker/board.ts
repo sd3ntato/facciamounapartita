@@ -40,7 +40,7 @@ export async function passedAt<G, P, T>({ storage }: Board<G, P, T>): Promise<nu
 }
 
 export async function keep<G, P, T>(board: Board<G, P, T>, draft: Room<G>): Promise<void> {
-  await save(board.kind.rules, board.storage, draft);
+  await save(board.storage, draft);
   await note(board, draft);
   board.room = draft;
   board.unsaved = false;

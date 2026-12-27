@@ -60,7 +60,7 @@ Looking for a game puts the player in a single queue (`src/worker/queue.ts`) for
 
 Groups a player is building on the table are visible to everyone as soon as a card lands in them, as on a real table; only a card still being carried is shown face down.
 
-The Scala 40 bot (`src/scala40/bot`) plays by rules and sees only what a player in its seat sees: the function that picks its next move takes the same view the browser gets. It opens as soon as it can, takes the top of the pile whenever it can play it, lays everything it can, and otherwise discards the card that costs the least progress. Its moves are made by the table's alarm, one at a time, so a turn survives a restart of the server.
+The Scala 40 bot (`src/scala40/bot`) plays by rules and sees only what a player in its seat sees: the function that picks its next move takes the same view the browser gets. It opens as soon as it can, takes the top of the pile whenever it can play it, lays everything it can, and otherwise discards the card that costs the least progress. Its moves are made one at a time, after a pause kept in memory (`src/worker/turns.ts`): when a table is loaded again, whatever was pending starts again. The table's alarm only clears tables left alone for a week.
 
 The Briscola bot (`src/briscola/decide.ts`) weighs every card by the points at stake, how likely the rivals still to play are to take them, and what a trump is worth keeping. Partners count as one side.
 
