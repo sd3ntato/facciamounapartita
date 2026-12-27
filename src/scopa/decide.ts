@@ -37,7 +37,7 @@ function risk(table: TableView, rest: readonly number[], hand: readonly number[]
   if (rest.length === 0) return 0;
   const sum = total(rest, id => card(id).rank);
   const swept = sum > HIGHEST ? 0 : SWEEP * held(sum, table, rest, hand, take);
-  const grabbed = table.game === 'scopa' || rest.some(id => card(id).rank === ACE) ? 0 : held(ACE, table, rest, hand, take) * (SWEEP + (1 - EXPOSED) * total(rest, worth));
+  const grabbed = table.game !== 'asso-piglia-tutto' || rest.some(id => card(id).rank === ACE) ? 0 : held(ACE, table, rest, hand, take) * (SWEEP + (1 - EXPOSED) * total(rest, worth));
   return swept + grabbed + EXPOSED * total(rest, worth) + (rest.includes(SETTEBELLO) ? SETTEBELLO_LEFT : 0);
 }
 

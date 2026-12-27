@@ -1,6 +1,7 @@
 import { atGame, kinOf, TITLES } from '../game/kin.ts';
 import type { Size } from '../game/room.ts';
 import type { GameName } from '../game/rules.ts';
+import { sizesOf } from '../game/seating.ts';
 import { device } from './device.ts';
 import { element, show } from './dom.ts';
 import { callQueue, type Line } from './line.ts';
@@ -36,7 +37,7 @@ function watch(game: GameName, size: Size, changed: () => void): Line {
 export function watchKin({ game, size }: Quest, changed: () => void): void {
   if (size !== PAIR || loyal()) return;
   told = false;
-  lines = kinOf(game).map(kin => watch(kin, size, changed));
+  lines = kinOf(game).filter(kin => sizesOf(kin).includes(size)).map(kin => watch(kin, size, changed));
 }
 
 export function proposed(): GameName | null {

@@ -3,16 +3,19 @@ import test from 'node:test';
 import { changes } from '../src/game/elo.ts';
 import { entry } from '../src/game/errors.ts';
 import type { Shuffle } from '../src/game/random.ts';
-import type { Seat } from '../src/game/room.ts';
+import { apply } from '../src/game/command.ts';
+import { challenged } from '../src/game/daily.ts';
+import type { Room, Seat } from '../src/game/room.ts';
 import type { Rules } from '../src/game/rules.ts';
+import { DUELS, sizesOf } from '../src/game/seating.ts';
 import { verdict } from '../src/game/verdict.ts';
 import { optionsOf } from '../src/scopa/decide.ts';
-import { ASSO, SCOPA } from '../src/scopa/rules.ts';
+import { ASSO, SCOPA, SCOPONE } from '../src/scopa/rules.ts';
 import type { Game as ScopaGame } from '../src/scopa/state.ts';
 import { takes } from '../src/scopa/taking.ts';
 import { playable } from '../src/tressette/cards.ts';
 import { ledIn } from '../src/tressette/play.ts';
-import { PERDERE } from '../src/tressette/rules.ts';
+import { PERDERE, TRESSETTE } from '../src/tressette/rules.ts';
 import { settle, sweeper } from '../src/tressette/score.ts';
 import type { Game } from '../src/tressette/state.ts';
 import { happening } from '../src/worker/visits.ts';
@@ -100,6 +103,28 @@ test('in four each plays alone, without calls', () => {
   const game = ended(PERDERE, 4, true, repeated('alone'), (now, seat) => PERDERE.decide(PERDERE.table(now, seat), seat, []));
   assert.ok(game.players.every(({ called }) => called === 0));
   assert.equal(game.outcome?.counts.reduce((total, { points }) => total + points, 0), 11);
+});
+
+test('scopone deals every card, leaves the table empty and ends at twenty-one', () => {
+  const start = SCOPONE.begin(4, false, repeated('scopone'));
+  assert.deepEqual([start.players.map(({ hand }) => hand.length), start.lying, start.stock], [[10, 10, 10, 10], [], []]);
+  const game = ended(SCOPONE, 4, false, repeated('scopone'), (now, seat) => SCOPONE.decide(SCOPONE.table(now, seat), seat, []));
+  assert.ok(Math.max(...SCOPONE.scores(game)) >= 21);
+  assert.equal(SCOPONE.winners(game).length, 2);
+  const hand = ended(SCOPONE, 4, true, repeated('one hand'), (now, seat) => SCOPONE.decide(SCOPONE.table(now, seat), seat, []));
+  assert.equal(hand.players.reduce((total, { won }) => total + won.length, 0), 40);
+});
+
+test('a table only starts with the seats its game is played with', () => {
+  const seated = <G>(count: number): Room<G> => ({ size: 4, quick: false, daily: null, cup: null, past: 0, seats: SEATS.slice(0, count), game: null, recording: null });
+  const begin = <G, P, T>(rules: Rules<G, P, T>, count: number) => (): void => { apply(rules, seated(count), 0, { type: 'start' }, () => true); };
+  assert.throws(begin(SCOPONE, 3), /servono almeno 4 giocatori/);
+  assert.throws(begin(TRESSETTE, 3), /si gioca in 2 o in 4/);
+  assert.throws(begin(SCOPA, 1), /servono almeno 2 giocatori/);
+  for (const [start] of [[begin(SCOPONE, 4)], [begin(SCOPA, 3)], [begin(TRESSETTE, 2)]] as const) assert.doesNotThrow(start);
+  assert.throws(() => { apply(SCOPONE, seated(1), 0, { type: 'size', size: 2 }, () => true); }, /servono almeno 4/);
+  assert.deepEqual([sizesOf('scopone-scientifico'), sizesOf('scopa'), DUELS.includes('scopone-scientifico')], [[4], [2, 4], false]);
+  assert.equal(challenged(SCOPONE, { name: 'Anna', account: null }, { id: 'x', day: '2026-12-28', seed: 'a', shuffles: 0 }).seats.length, 4);
 });
 
 test('both easy bots beat who plays at random', () => {

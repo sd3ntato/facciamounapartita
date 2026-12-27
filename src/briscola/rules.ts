@@ -1,6 +1,7 @@
 import { COMMON, same } from '../game/common.ts';
 import { foreseen } from '../game/foresight.ts';
 import type { Rules } from '../game/rules.ts';
+import { seatsOf } from '../game/seating.ts';
 import { tallyOver, winnersOf } from '../game/tally.ts';
 import { newGame, next, rematch } from './deal.ts';
 import { decide } from './decide.ts';
@@ -34,6 +35,7 @@ export const BRISCOLA: Rules<Game, Play, TableView> = {
   table: tableView,
   scores: scoresOf,
   fewest: false,
+  seats: seatsOf('briscola'),
   winners,
   tally: tallyOver(winners),
 };

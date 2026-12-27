@@ -1,4 +1,4 @@
-import type { AssoQueue, AssoTable, BriscolaQueue, BriscolaTable, BurracoQueue, BurracoTable, PerdereQueue, PerdereTable, Queue, ScopaQueue, ScopaTable, Table, TressetteQueue, TressetteTable } from './tables.ts';
+import type { AssoQueue, AssoTable, BriscolaQueue, BriscolaTable, BurracoQueue, BurracoTable, PerdereQueue, PerdereTable, Queue, RaminoQueue, RaminoTable, ScopaQueue, ScopaTable, ScoponeQueue, ScoponeTable, Table, TressetteQueue, TressetteTable } from './tables.ts';
 
 export interface Env {
   readonly TABLES: DurableObjectNamespace<Table>;
@@ -15,6 +15,10 @@ export interface Env {
   readonly ASSO_QUEUE: DurableObjectNamespace<AssoQueue>;
   readonly PERDERE_TABLES: DurableObjectNamespace<PerdereTable>;
   readonly PERDERE_QUEUE: DurableObjectNamespace<PerdereQueue>;
+  readonly SCOPONE_TABLES: DurableObjectNamespace<ScoponeTable>;
+  readonly SCOPONE_QUEUE: DurableObjectNamespace<ScoponeQueue>;
+  readonly RAMINO_TABLES: DurableObjectNamespace<RaminoTable>;
+  readonly RAMINO_QUEUE: DurableObjectNamespace<RaminoQueue>;
   readonly LIMITER: RateLimit;
   readonly MOVES: RateLimit;
   readonly VISITS: RateLimit;

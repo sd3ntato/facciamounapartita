@@ -20,7 +20,14 @@ export function welcoming(room: Room<unknown>): void {
   refuse(room.seats.length >= room.size, 'il tavolo è pieno');
 }
 
-export function resize(room: Room<unknown>, size: Size): void {
+export function fitting(allowed: readonly number[], seats: number): void {
+  const least = Math.min(...allowed);
+  refuse(seats < least, `servono almeno ${String(least)} giocatori`);
+  refuse(!allowed.includes(seats), `si gioca in ${allowed.join(' o in ')}: aspettate il quarto o aggiungete un bot`);
+}
+
+export function resize(room: Room<unknown>, size: Size, allowed: readonly number[]): void {
+  fitting(allowed, size);
   refuse(room.game !== null, 'la partita è già iniziata');
   refuse(room.seats.length > size, 'al tavolo siete già di più');
   room.size = size;

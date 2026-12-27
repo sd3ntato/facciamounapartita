@@ -1,14 +1,14 @@
 import type { TableView } from '../../scala40/table.ts';
 import type { AnyTable, AnyView, View } from '../../views.ts';
 import { shownTable } from '../store.ts';
-import { tableOf, viewOf } from '../tables.ts';
 
 export function ownTable(table: AnyTable): TableView {
-  return tableOf('scala40', table);
+  if (!('beneath' in table)) throw new Error(`a ${table.game} table has no discard pile to draw from`);
+  return table;
 }
 
 export function ownView(view: AnyView): View<TableView> {
-  return viewOf('scala40', view);
+  return { ...view, table: view.table === null ? null : ownTable(view.table) };
 }
 
 export function current(): TableView | null {

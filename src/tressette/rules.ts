@@ -2,6 +2,7 @@ import { COMMON, same } from '../game/common.ts';
 import { foreseen } from '../game/foresight.ts';
 import { lowestWins } from '../game/kin.ts';
 import type { Rules } from '../game/rules.ts';
+import { seatsOf } from '../game/seating.ts';
 import { tallyOver, winnersOf } from '../game/tally.ts';
 import { newGame, nextHand, rematch } from './deal.ts';
 import { decide } from './decide.ts';
@@ -32,6 +33,7 @@ function rulesOf(name: TressetteName): Rules<Game, Play, TableView> {
     table: (game, seat) => tableView(game, seat, name),
     scores: game => game.players.map(({ score }) => score),
     fewest: lowestWins(name),
+    seats: seatsOf(name),
     winners: winnersOf,
     tally: tallyOver<Game>(winnersOf),
   };

@@ -1,7 +1,7 @@
 import type { GameName } from './rules.ts';
 
 const PAIRED = 4;
-const SINGLE: readonly GameName[] = ['scala40', 'tressette-a-perdere'];
+const SINGLE: readonly GameName[] = ['scala40', 'tressette-a-perdere', 'ramino'];
 
 export type Bond = (one: number, other: number, seats: number) => boolean;
 

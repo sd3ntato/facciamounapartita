@@ -1,4 +1,5 @@
 import { token } from '../game/random.ts';
+import { smallest } from '../game/seating.ts';
 import type { Ranking, Today } from '../ranking.ts';
 import type { AnyView } from '../views.ts';
 import { body } from './account.ts';
@@ -68,7 +69,7 @@ async function challenge(): Promise<void> {
     return;
   }
   const code = token();
-  tell('opened', 'daily 2');
+  tell('opened', `daily ${String(smallest(page().game))}`);
   savePlan(code, { name: ownName(), daily: true });
   startTable(code);
 }
@@ -100,7 +101,8 @@ export function challengeOver(): boolean {
 
 export function playAgain(): void {
   const code = token();
-  savePlan(code, { name: ownName(), size: 2, quick: false, bots: 1, level: 'easy' });
+  const size = smallest(page().game);
+  savePlan(code, { name: ownName(), size, quick: false, bots: size - 1, level: 'easy' });
   openTable(page().game, code);
 }
 

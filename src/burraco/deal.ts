@@ -1,5 +1,4 @@
 import { dealtOnce, nextDealer } from '../game/common.ts';
-import { refuse } from '../game/errors.ts';
 import { DECK } from '../game/french.ts';
 import type { Shuffle } from '../game/random.ts';
 import { type Game, SIDES } from './state.ts';
@@ -20,7 +19,6 @@ function untouched(game: Game): boolean {
 }
 
 export function newGame(seats: number, quick: boolean, shuffle: Shuffle): Game {
-  refuse(seats % SIDES !== 0, 'a burraco si gioca in due o in quattro: aspettate il quarto o aggiungete un bot');
   return dealt(seats, Array.from({ length: SIDES }, () => 0), quick, seats - 1, shuffle);
 }
 

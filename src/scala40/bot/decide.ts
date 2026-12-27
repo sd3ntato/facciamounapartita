@@ -9,11 +9,11 @@ import { without } from './split.ts';
 import { type Sides, spots } from '../../game/spots.ts';
 import { bestSwap, type Swap } from './swaps.ts';
 
-function staged(draft: readonly Draft[], groups: readonly Meld[]): boolean {
+export function staged(draft: readonly Draft[], groups: readonly Meld[]): boolean {
   return draft.map(group => group.cards.join()).join(';') === groups.map(meld => meld.cards.join()).join(';');
 }
 
-function staging(table: TableView, groups: readonly Meld[], sides: Sides): Play {
+export function staging(table: TableView, groups: readonly Meld[], sides: Sides): Extract<Play, { readonly type: 'stage' }> {
   const places = spots(table, groups, sides);
   return { type: 'stage', groups: groups.map((meld, key) => ({ key, cards: meld.cards, at: entry(places, key, 'place') })), live: false };
 }

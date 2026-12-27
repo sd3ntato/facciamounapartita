@@ -2,6 +2,7 @@ import { COMMON, same } from '../game/common.ts';
 import { foreseen } from '../game/foresight.ts';
 import { lowestWins } from '../game/kin.ts';
 import type { Rules } from '../game/rules.ts';
+import { seatsOf } from '../game/seating.ts';
 import { tallyOver, winnersOf } from '../game/tally.ts';
 import { newGame, nextHand, rematch } from './deal.ts';
 import { decide } from './decide.ts';
@@ -17,21 +18,22 @@ function rulesOf(name: ScopaName): Rules<Game, Play, TableView> {
   const sight = sightOf(name);
   const rules: Rules<Game, Play, TableView> = {
     ...COMMON,
-    begin: newGame,
+    begin: (seats, quick, shuffle) => newGame(seats, quick, shuffle, name),
     play: (game, seat, move) => perform(game, seat, move, name),
-    next: nextHand,
-    again: rematch,
+    next: (game, shuffle) => nextHand(game, shuffle, name),
+    again: (game, shuffle) => rematch(game, shuffle, name),
     active: () => true,
     turn: game => (game.phase === 'play' ? game.turn : null),
     opening: () => false,
     rest: game => (game.phase === 'taken' ? REST : null),
-    proceed: collect,
+    proceed: game => collect(game, name),
     relinquish: same,
     decide,
     ponder: (game, seat) => foreseen(rules, sight, game, seat),
     table: (game, seat) => tableView(game, seat, name),
     scores: game => game.players.map(({ score }) => score),
     fewest: lowestWins(name),
+    seats: seatsOf(name),
     winners: winnersOf,
     tally: tallyOver<Game>(winnersOf),
   };
@@ -40,3 +42,4 @@ function rulesOf(name: ScopaName): Rules<Game, Play, TableView> {
 
 export const SCOPA = rulesOf('scopa');
 export const ASSO = rulesOf('asso-piglia-tutto');
+export const SCOPONE = rulesOf('scopone-scientifico');

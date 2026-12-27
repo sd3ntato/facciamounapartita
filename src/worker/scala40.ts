@@ -11,19 +11,15 @@ import type { Game } from '../scala40/state.ts';
 import type { TableView } from '../scala40/table.ts';
 import { frenchCards } from './fields.ts';
 import type { Kind } from './kind.ts';
-import { laying, MAX_MELDS } from './laying.ts';
-
-const BARE = ['draw', 'take', 'undo'] as const;
+import { MAX_MELDS } from './laying.ts';
+import { turning } from './ramino.ts';
 
 export function parse(body: Record<string, unknown>): Play {
-  const type = body.type;
-  const bare = BARE.find(known => known === type);
-  if (bare !== undefined) return { type: bare };
-  const laid = laying(body, HAND + 1);
-  if (laid !== null) return laid;
+  const plain = turning(body, HAND);
+  if (plain !== null) return plain;
+  const { type } = body;
   if (type === 'attach') return { type, meld: below(body.meld, MAX_MELDS), cards: frenchCards(body.cards) };
   if (type === 'swap') return { type, meld: below(body.meld, MAX_MELDS), card: below(body.card, DECK.length) };
-  if (type === 'discard') return { type, card: below(body.card, DECK.length) };
   throw invalid();
 }
 

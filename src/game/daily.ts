@@ -4,6 +4,7 @@ import { entry } from './errors.ts';
 import type { Guest } from './gathering.ts';
 import type { Daily, Room } from './room.ts';
 import type { Rules } from './rules.ts';
+import { sizesAmong } from './seating.ts';
 import { admit } from './seats.ts';
 
 export const CHALLENGER = 0;
@@ -16,9 +17,11 @@ export interface Standing {
 }
 
 export function challenged<G, P, T>(rules: Rules<G, P, T>, guest: Guest, daily: Daily): Room<G> {
-  const room: Room<G> = { size: 2, quick: false, daily, cup: null, past: 0, seats: [], game: null, recording: null };
+  const [size] = sizesAmong(rules.seats);
+  if (size === undefined) throw new Error('no table fits this game');
+  const room: Room<G> = { size, quick: false, daily, cup: null, past: 0, seats: [], game: null, recording: null };
   admit(room, guest.name, guest.account, null);
-  addBot(room, 'easy');
+  while (room.seats.length < size) addBot(room, 'easy');
   start(rules, room);
   return room;
 }

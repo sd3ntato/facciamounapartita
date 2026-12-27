@@ -22,14 +22,16 @@ export function onTable(table: AnyTable): number[] {
     case 'tressette':
     case 'tressette-a-perdere': return table.trick.map(({ card }) => card);
     case 'scopa':
-    case 'asso-piglia-tutto': return [...table.lying];
+    case 'asso-piglia-tutto':
+    case 'scopone-scientifico': return [...table.lying];
     case 'burraco': return [...[...table.melds, ...table.draft].flatMap(({ cards }) => cards), ...table.pile];
-    case 'scala40': return [...[...table.melds, ...table.draft].flatMap(({ cards }) => cards), ...[table.beneath, table.discard].filter(card => card !== null)];
+    case 'scala40':
+    case 'ramino': return [...[...table.melds, ...table.draft].flatMap(({ cards }) => cards), ...[table.beneath, table.discard].filter(card => card !== null)];
   }
 }
 
 function takingOf(table: AnyTable): Taking | null {
-  if (table.game === 'scopa' || table.game === 'asso-piglia-tutto') return table.take;
+  if ('take' in table) return table.take;
   return 'taker' in table && table.taker !== null ? { seat: table.taker, cards: onTable(table) } : null;
 }
 

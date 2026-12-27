@@ -11,8 +11,12 @@ function stuck(game: Game): boolean {
 }
 
 export function discard(game: Game, seat: number, id: number): void {
+  refuse(game.taken !== null && playing(game, seat).hand.includes(game.taken.card), 'devi usare la carta presa dal pozzo');
+  finish(game, seat, id);
+}
+
+export function finish(game: Game, seat: number, id: number): void {
   const player = playing(game, seat);
-  refuse(game.taken !== null && player.hand.includes(game.taken.card), 'devi usare la carta presa dal pozzo');
   remove(player, [id]);
   game.discard.push(id);
   if (player.hand.length === 0) {

@@ -18,13 +18,14 @@ function laid(meld: Meld, index: number): HTMLElement {
   return box;
 }
 
-function read(cards: readonly number[]): Reading {
+function read(cards: readonly number[], scored: boolean): Reading {
   const meld = makeMeld(cards);
   if (meld === null) return { cards: cards.map(id => standing(id, null)), caption: cards.length < SHORTEST_MELD ? '' : 'non valida' };
-  return { cards: meld.cards.map((id, at) => standing(id, represented(meld, at))), caption: `${String(meldPoints(meld))} punti` };
+  return { cards: meld.cards.map((id, at) => standing(id, represented(meld, at))), caption: scored ? `${String(meldPoints(meld))} punti` : '' };
 }
 
 export function renderBoard(table: TableView, mine: boolean, seated: boolean): void {
+  const scored = table.game === 'scala40';
   renderPiles(table, mine && table.phase === 'draw');
-  renderLaid(table, mine, seated, { meld: laid, group: read, must: table.taken });
+  renderLaid(table, mine, seated, { meld: laid, group: cards => read(cards, scored), must: scored ? table.taken : null });
 }

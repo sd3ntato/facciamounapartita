@@ -1,4 +1,4 @@
-import type { GameName } from '../game/rules.ts';
+import { seatsOf } from '../game/seating.ts';
 import type { AnyView } from '../views.ts';
 import { element } from './dom.ts';
 import { hint } from './hinting.ts';
@@ -7,10 +7,9 @@ import { listed } from './listing.ts';
 import { page } from './page.ts';
 import { store } from './store.ts';
 
-const EVEN: readonly GameName[] = ['burraco', 'tressette', 'tressette-a-perdere'];
-
 export function startable(view: AnyView): boolean {
-  return view.seats.length >= 2 && (!EVEN.includes(page().game) || view.seats.length % 2 === 0);
+  const seats: readonly number[] = seatsOf(page().game);
+  return seats.includes(view.seats.length);
 }
 
 function missing(view: AnyView): string {
@@ -25,7 +24,7 @@ function describe(view: AnyView | null): string {
   const { length } = view.seats;
   if (view.you === null) return length < view.size ? 'scegli un nome e siediti' : 'il tavolo è pieno';
   if (length < 2) return 'manda il link agli amici e aspettali qui, o aggiungi un bot';
-  if (!startable(view)) return `siete ${String(length)} su ${String(view.size)}: aspettate il quarto, o aggiungete un bot`;
+  if (!startable(view)) return `siete ${String(length)} su ${String(view.size)}: ${view.size - length === 1 ? 'aspettate il quarto, o aggiungete un bot' : 'aspettate gli altri, o aggiungete dei bot'}`;
   const absence = missing(view);
   if (absence !== '') return absence;
   return length < view.size ? `siete ${String(length)} su ${String(view.size)}: aspettate gli altri, o iniziate così` : 'ci siete tutti, inizia la partita';
