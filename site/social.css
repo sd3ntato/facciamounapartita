@@ -2,6 +2,7 @@
 .page{gap:12px;padding-top:56px}
 .page h1{font-size:26px;line-height:1.2;overflow-wrap:anywhere}
 #community{margin-bottom:12px}
+#community:has(~#gate){justify-content:center}
 .page .rows,.page .ties{display:flex;flex-direction:column;padding:0;list-style:none}
 .rows>li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .rows>li>:first-child{flex:1;min-width:0}
