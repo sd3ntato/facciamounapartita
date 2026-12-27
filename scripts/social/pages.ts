@@ -90,7 +90,7 @@ ${strangers('Per avere un profilo').replace(/<p id="nameless".*/u, '<p id="namel
   {
     file: 'accedi', script: 'access', link: null, found: false,
     title: 'Accedi',
-    description: 'Entra con un nome e una password, oppure con Google. Per giocare non serve.',
+    description: 'Entra con Google, oppure con un nome e una password. Per giocare non serve.',
     body: `<div id="gate"><h1>accedi</h1>
 <p id="stranger" class="grey" hidden>Serve per amici, bacheca, classifica e tornei online. Per giocare no.</p>
 ${NAMELESS}
@@ -99,13 +99,13 @@ ${NAMELESS}
 <p><strong id="recovery-code"></strong></p>
 <p><button id="kept" type="button" class="solid">l’ho salvato</button></p></div>
 <div id="entering" hidden>
+<p id="google"><button id="with-google" type="button" data-label="accedi con Google">accedi con Google</button></p>
+<p id="either" class="grey small">oppure</p>
 <form id="access" class="fields"><p id="how" class="switch"><label><input id="known" type="radio" name="how" checked><span>ho un account</span></label><label><input id="fresh" type="radio" name="how"><span>sono nuovo</span></label></p>
 <label><span class="grey small">nome</span><input id="called" type="text" name="username" maxlength="21" autocomplete="username" required></label><label><span class="grey small">password</span><input id="password" type="password" name="password" minlength="8" maxlength="128" autocomplete="current-password" required></label>
 <p id="promise" class="grey small" hidden>Il nome lo vedono tutti. La password ha almeno 8 caratteri.</p>
 <button id="go" class="solid">entra</button>
 <p id="forgotten" class="grey small">Password dimenticata? Scrivici nome e codice di recupero a <a href="mailto:sd3ntato-aim@googlegroups.com">sd3ntato-aim@googlegroups.com</a>.</p></form>
-<p id="either" class="grey small">oppure</p>
-<p id="google"><button id="with-google" type="button" data-label="accedi con Google">accedi con Google</button></p>
 </div></div>`,
   },
   {
