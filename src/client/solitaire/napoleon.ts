@@ -41,7 +41,6 @@ function spotOf(item: Element): number {
 }
 
 function render(now: Table): void {
-  const focused = document.activeElement;
   for (const row of spots()) {
     const spot = spotOf(row);
     if (spot === PILES) continue;
@@ -55,7 +54,6 @@ function render(now: Table): void {
     const top = suit * RANKS + (now.piles[suit] ?? 0) - 1;
     element(`pile-${String(suit)}`, HTMLElement).replaceChildren(drawn(top));
   }
-  if (focused instanceof HTMLButtonElement && focused.isConnected && !focused.disabled) focused.focus({ preventScroll: true });
 }
 
 const match = playing({ name: 'solitaire', cards: DEALT, dealt, laidOut, moved, moveOf, isWon, isStuck, render });

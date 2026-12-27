@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { changes } from '../src/game/elo.ts';
 import { entry } from '../src/game/errors.ts';
 import type { Shuffle } from '../src/game/random.ts';
 import type { Seat } from '../src/game/room.ts';
@@ -18,6 +19,8 @@ import { happening } from '../src/worker/visits.ts';
 import { repeated } from './support.ts';
 
 const [DENARI, COPPE, SPADE, BASTONI] = [0, 1, 2, 3] as const;
+
+const SEATS = Array.from({ length: 4 }, (_, seat): Seat => ({ name: String(seat), token: '', account: null, profile: null, bot: false, level: null, covered: false }));
 
 function card(rank: number, suit: number): number {
   return suit * 10 + rank - 1;
@@ -85,9 +88,15 @@ test('at twenty-one the fewest points win, and a tie at the bottom plays another
   assert.deepEqual([after([20, 5, 5, 0]).phase, after([19, 5, 9, 0]).phase], ['scored', 'scored']);
 });
 
+test('in a single losing hand whoever is level at the bottom wins together, and gains on the others', () => {
+  const game = trickless([[card(1, 0)], [card(1, 1)], [card(1, 2), card(1, 3), card(3, 0), card(3, 1), card(3, 2)], []], [0, 0, 0, 0], true);
+  settle(game, 3, 'tressette-a-perdere');
+  assert.deepEqual([game.outcome?.counts.map(({ points }) => points), game.phase, game.outcome?.winners], [[1, 1, 3, 6], 'over', [0, 1]]);
+  assert.deepEqual(changes(verdict('tressette-a-perdere', SEATS, [0, 1]), SEATS, [1500, 1500, 1500, 1500]), [11, 11, -11, -11]);
+});
+
 test('in four each plays alone, without calls', () => {
-  const seats = Array.from({ length: 4 }, (_, seat): Seat => ({ name: String(seat), token: '', account: null, profile: null, bot: false, level: null, covered: false }));
-  assert.equal(verdict('tressette-a-perdere', seats, [2]).length, 4);
+  assert.equal(verdict('tressette-a-perdere', SEATS, [2]).length, 4);
   const game = ended(PERDERE, 4, true, repeated('alone'), (now, seat) => PERDERE.decide(PERDERE.table(now, seat), seat, []));
   assert.ok(game.players.every(({ called }) => called === 0));
   assert.equal(game.outcome?.counts.reduce((total, { points }) => total + points, 0), 11);

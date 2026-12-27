@@ -1,4 +1,4 @@
-import { allied, bondOf, leadersOf, together } from '../game/pairing.ts';
+import { allied, bondOf, foremost, leadersOf, together } from '../game/pairing.ts';
 import { thirdsIn, WHOLE } from './cards.ts';
 import type { Count, Game, TressetteName } from './state.ts';
 
@@ -29,13 +29,18 @@ export function sweeper(counts: readonly Count[]): number | null {
   return seat >= 0 && counts.every(({ points }, other) => other === seat || points === HAND_POINTS) ? seat : null;
 }
 
+function winnersIn({ quick, players }: Game, losing: boolean, name: TressetteName): number[] {
+  const scores = players.map(({ score }) => score);
+  const ranked = losing ? scores.map(score => -score) : scores;
+  if (quick && losing) return foremost(ranked);
+  return quick || Math.max(...scores) >= TARGET ? leadersOf(ranked, bondOf(name)) : [];
+}
+
 export function settle(game: Game, last: number, name: TressetteName): void {
   const losing = name === 'tressette-a-perdere';
   const counts = losing ? suffered(game, last) : gained(game, last);
   game.players.forEach((player, seat) => { player.score += (counts[seat]?.points ?? 0) - player.called; });
-  const scores = game.players.map(({ score }) => score);
-  const ranked = losing ? scores.map(score => -score) : scores;
-  const winners = game.quick || Math.max(...scores) >= TARGET ? leadersOf(ranked, bondOf(name)) : [];
+  const winners = winnersIn(game, losing, name);
   game.outcome = { counts, winners };
   game.phase = game.quick || winners.length > 0 ? 'over' : 'scored';
 }

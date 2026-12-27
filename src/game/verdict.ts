@@ -20,5 +20,6 @@ export function verdict(game: GameName, seats: readonly Seat[], winners: readonl
 
 export function better(one: Side, other: Side, sides: readonly Side[]): number | null {
   if (one.standing !== other.standing) return one.standing > other.standing ? 1 : 0;
+  if (one.standing === WON) return 0.5;
   return one.standing === LOST && sides.every(({ standing }) => standing !== WON) ? 0.5 : null;
 }

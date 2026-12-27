@@ -30,7 +30,6 @@ export function openScopa(game: ScopaName): void {
 
   openPage({
     game,
-    paired: true,
     lengths: { quick: 'si gioca una mano sola', full: `si arriva a ${String(TARGET)} punti` },
     leveled: true,
     lesson: null,

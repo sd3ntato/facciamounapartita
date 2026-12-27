@@ -1,3 +1,4 @@
+import { paired } from '../game/pairing.ts';
 import { MAX_SEATS } from '../game/room.ts';
 import type { Command } from '../protocol.ts';
 import type { AnyTable, AnyView } from '../views.ts';
@@ -36,7 +37,7 @@ function action(label: string, command: Command): HTMLButtonElement {
 }
 
 function pairable(view: AnyView, seat: number): boolean {
-  return page().paired && view.you !== null && view.seats.length === MAX_SEATS && !['below', 'across'].includes(sideOf(view, seat));
+  return paired(page().game) && view.you !== null && view.seats.length === MAX_SEATS && !['below', 'across'].includes(sideOf(view, seat));
 }
 
 function pairs(view: AnyView): string {
@@ -52,7 +53,7 @@ export function renderWaiting(view: AnyView): void {
     if (pairable(view, index)) item.append(' ', action('in coppia con me', { type: 'partner', name: seat.name }));
     return item;
   }));
-  const { lengths, paired } = page();
+  const { game, lengths } = page();
   if (lengths !== null) element('length', HTMLParagraphElement).textContent = view.quick ? lengths.quick : lengths.full;
-  if (paired) element('pairs', HTMLParagraphElement).textContent = pairs(view);
+  if (paired(game)) element('pairs', HTMLParagraphElement).textContent = pairs(view);
 }

@@ -21,6 +21,12 @@ export interface Playing<Table, Move> {
   readonly play: (move: Move) => void;
 }
 
+function refocus(held: Element | null): void {
+  if (!(held instanceof HTMLButtonElement)) return;
+  const buttons = [held, ...element('table', HTMLElement).querySelectorAll('button'), element('another', HTMLButtonElement)];
+  buttons.find(button => button.isConnected && !button.disabled)?.focus({ preventScroll: true });
+}
+
 export function playing<Table, Move>({ name, cards, dealt, laidOut, moved, moveOf, isWon, isStuck, render }: Solitaire<Table, Move>): Playing<Table, Move> {
   const tableOf = ({ deck, moves }: Match<Move>): Table => moves.reduce(moved, laidOut(deck));
   const fresh = (): Match<Move> => {
@@ -42,11 +48,13 @@ export function playing<Table, Move>({ name, cards, dealt, laidOut, moved, moveO
   let table = tableOf(match);
   const paint = (): void => {
     const won = isWon(table);
+    const held = document.activeElement;
     render(table);
     element('end', HTMLElement).textContent = won ? `hai vinto in ${String(match.moves.length)} mosse` : isStuck(table) ? 'non ci sono più mosse' : '';
     element('undo', HTMLButtonElement).disabled = match.moves.length === 0 || won;
     element('restart', HTMLButtonElement).disabled = match.moves.length === 0;
     show('table', true);
+    refocus(held);
   };
   const change = (next: Match<Move>): void => {
     match = next;

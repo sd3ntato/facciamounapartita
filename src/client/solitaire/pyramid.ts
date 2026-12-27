@@ -29,7 +29,6 @@ function mark(): void {
 }
 
 function render(table: Pyramid): void {
-  const focused = document.activeElement;
   const free = uncovered(table.lying);
   picked = null;
   lying.replaceChildren(...table.lying.flatMap((id, place) => {
@@ -48,7 +47,6 @@ function render(table: Pyramid): void {
   stock.classList.toggle('spent', table.stock.length === 0);
   element('left', HTMLElement).textContent = String(table.stock.length);
   mark();
-  if (focused instanceof HTMLButtonElement && focused.isConnected && !focused.disabled) focused.focus({ preventScroll: true });
 }
 
 const match = playing({ name: 'pyramid', cards: CARDS, dealt, laidOut: raised, moved, moveOf, isWon, isStuck, render });

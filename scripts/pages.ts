@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { othersThan, TITLES } from '../src/game/kin.ts';
+import { paired } from '../src/game/pairing.ts';
 import type { GameName } from '../src/game/rules.ts';
 import { filled } from './template.ts';
 
@@ -11,7 +12,6 @@ interface GamePage {
   readonly deck: 'french' | 'neapolitan';
   readonly cards: readonly [string, string, string];
   readonly styles: readonly string[];
-  readonly paired: boolean;
   readonly full: string | null;
   readonly leveled: boolean;
   readonly table: string;
@@ -36,7 +36,6 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     deck: 'french',
     cards: ['QS', 'KS', 'Joker1'],
     styles: ['laid.css', 'primer.css'],
-    paired: false,
     full: '101 punti',
     leveled: false,
     guide: [
@@ -56,7 +55,6 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     deck: 'french',
     cards: ['KC', 'AC', '2C'],
     styles: ['laid.css', 'burraco.css', 'primer.css'],
-    paired: true,
     full: '2005 punti',
     leveled: false,
     guide: [
@@ -77,7 +75,6 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     deck: 'neapolitan',
     cards: ['B3', 'D1', 'C10'],
     styles: ['neapolitan.css', 'trick.css', 'briscola.css'],
-    paired: true,
     full: null,
     leveled: true,
     guide: [
@@ -97,7 +94,6 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     deck: 'neapolitan',
     cards: ['S7', 'D7', 'C7'],
     styles: ['neapolitan.css', 'scopa.css'],
-    paired: true,
     full: '11 punti',
     leveled: true,
     guide: [
@@ -118,7 +114,6 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     deck: 'neapolitan',
     cards: ['C1', 'C3', 'C2'],
     styles: ['neapolitan.css', 'trick.css', 'tressette.css'],
-    paired: true,
     full: '21 punti',
     leveled: true,
     guide: [
@@ -139,7 +134,6 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     deck: 'neapolitan',
     cards: ['B1', 'D1', 'S1'],
     styles: ['neapolitan.css', 'scopa.css'],
-    paired: true,
     full: '11 punti',
     leveled: true,
     guide: [
@@ -161,7 +155,6 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     deck: 'neapolitan',
     cards: ['S1', 'S3', 'S2'],
     styles: ['neapolitan.css', 'trick.css', 'tressette.css'],
-    paired: false,
     full: '21 punti',
     leveled: true,
     guide: [
@@ -197,8 +190,8 @@ function parts(game: GameName, page: GamePage): Readonly<Record<string, string>>
     fan: `<span class="fan" aria-hidden="true">${page.cards.map(card => `<img src="/${folder}/${card}.webp" alt="" ${size}>`).join('')}</span>`,
     lengths: page.full === null ? '' : lengths(page.full),
     levels: page.leveled ? LEVELS : '',
-    pairs: page.paired ? '<p class="quiet small">in 4 si gioca a coppie</p>' : '',
-    team: `${page.paired ? '<p id="pairs" class="quiet"></p>\n' : ''}${page.full === null ? '' : '<p id="length" class="quiet"></p>\n'}`,
+    pairs: paired(game) ? '<p class="quiet small">in 4 si gioca a coppie</p>' : '',
+    team: `${paired(game) ? '<p id="pairs" class="quiet"></p>\n' : ''}${page.full === null ? '' : '<p id="length" class="quiet"></p>\n'}`,
     table: page.table,
     elsewhere: othersThan(game).slice(0, SUGGESTED).map(other => `<a class="button" href="/${other}" data-label="elsewhere-${other}">${TITLES[other].toLowerCase()}</a>`).join(''),
     guide: page.guide.map(line => `<li>${line}</li>`).join(''),

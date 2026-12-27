@@ -38,7 +38,6 @@ export function openTressette(game: TressetteName): void {
   const losing = game === 'tressette-a-perdere';
   openPage({
     game,
-    paired: !losing,
     lengths: { quick: 'si gioca una mano sola', full: losing ? `a ${String(TARGET)} punti si finisce, vince chi ne ha meno` : `si arriva a ${String(TARGET)} punti` },
     leveled: true,
     lesson: null,

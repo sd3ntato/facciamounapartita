@@ -24,7 +24,7 @@ export const SOCIAL_PAGES: readonly SocialPage[] = [
   {
     file: 'bacheca', script: 'wall', link: 'bacheca', found: true,
     title: 'Bacheca',
-    description: 'La bacheca di chi gioca a scala 40, burraco, briscola, scopa e tressette online: risultati, sfide e chi cerca una partita.',
+    description: 'La bacheca di chi gioca online a scala 40, burraco, briscola, scopa, tressette e altri giochi di carte: risultati, sfide e chi cerca una partita.',
     body: `<h1>bacheca</h1>
 ${strangers('Per scrivere')}
 <form id="writing" class="composer" data-member hidden><textarea id="words" rows="2" placeholder="chi gioca stasera?" aria-label="messaggio" required></textarea><p><label id="picking" class="icon" title="immagini" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2ZM4 16l4.5-4.5L16 19M14 13l2-2 4 4M14.5 8v.1"/></svg><input id="files" type="file" accept="image/*" multiple aria-label="immagini"></label><span id="picked" class="grey small"></span><button class="solid">pubblica</button></p></form>
@@ -36,7 +36,7 @@ ${strangers('Per scrivere')}
   {
     file: 'classifica', script: 'ranking', link: 'classifica', found: true,
     title: 'Classifica dei giochi di carte',
-    description: 'La classifica di scala 40, burraco, briscola, scopa e tressette: contano solo le partite tra persone.',
+    description: 'La classifica di scala 40, burraco, briscola, scopa, tressette e altri giochi di carte: contano solo le partite tra persone.',
     body: `<h1>classifica</h1>
 <p class="grey">Si parte da 1500 punti. Contano le partite tra persone, quando tutti al tavolo hanno fatto l’accesso: battere chi è più in alto vale di più. Con la stessa persona ne contano 5 al giorno.</p>
 <p id="stranger" hidden></p><p id="nameless" hidden><a href="/profilo">Scegli il tuo nome</a> per comparire qui.</p>
@@ -47,7 +47,7 @@ ${strangers('Per scrivere')}
   {
     file: 'tornei/online', script: 'cups', link: 'tornei online', found: true,
     title: 'Tornei online di scala 40, burraco, briscola, scopa e tressette',
-    description: 'Tornei online gratis di scala 40, burraco, briscola, scopa e tressette: iscriviti o organizza il tuo, a eliminazione diretta.',
+    description: 'Tornei online gratis di scala 40, burraco, briscola, scopa, tressette e altri giochi di carte: iscriviti o organizza il tuo, a eliminazione diretta.',
     body: `<h1>tornei online</h1>
 <p class="grey">In 2 per tavolo, a eliminazione diretta. Sul profilo contano le vittorie dai 4 giocatori in su. Quelli dal vivo sono <a href="/tornei">qui</a>.</p>
 <p id="empty" class="grey" hidden>nessun torneo in programma</p>

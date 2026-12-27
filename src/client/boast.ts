@@ -36,8 +36,9 @@ function top(points: readonly number[], game: GameName): number {
   return lowestWins(game) ? Math.min(...points) : Math.max(...points);
 }
 
-function against(you: number, points: readonly number[], game: GameName): readonly [number, number] {
-  return [entry(points, you, 'points'), top(points.filter((_, seat) => !bondOf(game)(you, seat, points.length)), game)];
+function against(you: number, points: readonly number[], winners: readonly number[], game: GameName): readonly [number, number] {
+  const level = winners.includes(you) ? winners : [];
+  return [entry(points, you, 'points'), top(points.filter((_, seat) => !level.includes(seat) && !bondOf(game)(you, seat, points.length)), game)];
 }
 
 export function leading(points: readonly number[], game: GameName): readonly number[] {
@@ -72,7 +73,7 @@ export function boastOf(game: GameName, you: number, paired: boolean, final: Fin
   const done = paired ? words.paired : words.alone;
   const dare = paired ? words.dares : words.dare;
   if (points === null) return { text: `${capital(`${done} ${played}${words.end}`)} ${capital(dare)}`, line: `${done} a`, big: title, dare };
-  const score = against(you, points, game);
+  const score = against(you, points, final.winners, game);
   const result = words === DRAWN ? `${done} ${played}, ${score.join(' a ')}` : `${done} ${score.join(' a ')} ${played}`;
   return { text: `${capital(`${result}${words.end}`)} ${capital(dare)}`, line: `${done} ${played}`, big: between(score), dare };
 }
