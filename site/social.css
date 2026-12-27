@@ -48,10 +48,10 @@ article p{margin:0}
 #recovery{display:flex;flex-direction:column;gap:16px}
 #recovery-code{font-size:18px;font-weight:500}
 .fields{display:flex;flex-direction:column;gap:14px;max-width:360px}
-.fields label{display:flex;flex-direction:column;gap:4px}
+.fields label:not(.switch label){display:flex;flex-direction:column;gap:4px}
 .fields .ticked{flex-direction:row;align-items:center;gap:8px}
 .fields p,.fields h2{margin-bottom:0}
-.fields :is(input:not([type=radio],[type=checkbox]),select,.solid),#kept,#with-google button{box-sizing:border-box;width:100%;padding:9px 16px}
+.fields :is(input:not([type=radio],[type=checkbox]),select,.solid),#kept,#with-google{box-sizing:border-box;width:100%;padding:9px 16px}
 input[type=checkbox]{accent-color:var(--ink)}
 .joined{display:flex;box-sizing:border-box;max-width:360px;margin:0;padding:3px;border:1px solid var(--edge);border-radius:999px;background:var(--sheet)}
 .joined:focus-within{border-color:var(--pale)}
@@ -66,8 +66,6 @@ input[type=checkbox]{accent-color:var(--ink)}
 #gate #either{display:flex;align-items:center;gap:12px;margin:18px 0}
 #either::before,#either::after{content:'';flex:1;border-top:1px solid var(--edge)}
 #google{display:flex;justify-content:center}
-#with-google:not(:empty){width:100%}
-#gsi.pending{position:absolute;opacity:0;pointer-events:none}
 #card .portrait{width:56px;height:82px;border-radius:5px}
 #avatars{display:grid;grid-template-columns:repeat(auto-fill,32px);justify-content:space-between;gap:10px 8px;margin:4px 0 0;padding:0;border:0}
 #avatars .portrait{width:32px;height:47px}

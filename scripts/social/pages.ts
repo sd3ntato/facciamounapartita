@@ -105,7 +105,7 @@ ${NAMELESS}
 <button id="go" class="solid">entra</button>
 <p id="forgotten" class="grey small">Password dimenticata? Scrivici nome e codice di recupero a <a href="mailto:sd3ntato-aim@googlegroups.com">sd3ntato-aim@googlegroups.com</a>.</p></form>
 <p id="either" class="grey small">oppure</p>
-<p id="google"><span id="with-google"></span><span id="gsi" hidden></span></p>
+<p id="google"><button id="with-google" type="button" data-label="accedi con Google">accedi con Google</button></p>
 </div></div>`,
   },
   {

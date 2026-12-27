@@ -2,7 +2,7 @@ import { TITLES } from '../../src/game/kin.ts';
 import { clock, dayOf } from './days.ts';
 import type { Presence } from './presence.ts';
 import type { Hander } from '../../src/game/recording.ts';
-import type { HandRow, PlayRow, PrimerRow, Rows, TapRow } from './rows.ts';
+import type { ElsewhereRow, HandRow, PlayRow, PrimerRow, Rows, TapRow } from './rows.ts';
 import { type Figures, type Game, GAMES, gameOf, type GameTotals, type Summary, type Trend } from './summary.ts';
 import { CLOSEST, slotLabel, type Span, tickEvery, tickLabel, WIDEST } from './zoom.ts';
 
@@ -114,12 +114,18 @@ function tapping(taps: readonly TapRow[]): string {
   return `<table><thead><tr><th></th>${['partite', 'toccano una carta', 'ne toccano più d’una', 'poi toccano il tavolo o gli scarti', 'non trascinano mai'].map(title => `<th>${title}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 
-const ARMS = { shown: 'la vede', hidden: 'non la vede' } as const;
+const ARMS = { shown: 'con', hidden: 'senza' } as const;
 
 function priming(primers: readonly PrimerRow[]): string {
   if (primers.length === 0) return '<p class="quiet">ancora nessuna prima partita</p>';
   const rows = primers.map(({ arm, plays, stuck, ended }) => `<tr><th>${ARMS[arm]}</th>${[plays, stuck, ended].map(count => `<td>${String(count)}</td>`).join('')}</tr>`);
   return `<table><thead><tr><th></th>${['prime partite', 'lasciano entro una mossa', 'finiscono'].map(title => `<th>${title}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+}
+
+function wandering(elsewhere: readonly ElsewhereRow[]): string {
+  if (elsewhere.length === 0) return '<p class="quiet">ancora nessuna partita finita</p>';
+  const rows = elsewhere.map(({ arm, endings, left, again }) => `<tr><th>${ARMS[arm]}</th>${[endings, left, again].map(count => `<td>${String(count)}</td>`).join('')}</tr>`);
+  return `<table><thead><tr><th></th>${['partite finite', 'passano a un altro gioco', 'giocano ancora'].map(title => `<th>${title}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 
 const LEVEL_NAMES: Readonly<Record<Hander, string>> = { easy: 'facile', medium: 'medio', person: 'persone' };
@@ -136,7 +142,7 @@ function rivals(hands: readonly HandRow[]): string {
   return `<table><thead><tr><th></th>${['mani', 'lasciate a metà (si sa dopo una settimana)', 'partite vinte dalle persone', 'vinte dai bot'].map(title => `<th>${title}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 
-export function render(shown: Summary, { feedback, hands, taps, primers, reported }: Pick<Rows, 'feedback' | 'hands' | 'taps' | 'primers' | 'reported'>, figures: string, trend: string, games: string): string {
+export function render(shown: Summary, { feedback, hands, taps, primers, elsewhere, reported }: Pick<Rows, 'feedback' | 'hands' | 'taps' | 'primers' | 'elsewhere' | 'reported'>, figures: string, trend: string, games: string): string {
   return `<header><h1>facciamo una partita</h1><p class="quiet">aggiornato alle ${clock(shown.at)}</p></header>
 ${now(shown.active)}
 ${figures}
@@ -147,7 +153,8 @@ ${games}
 </div>
 <section><h2>persone contro bot</h2>${rivals(hands)}</section>
 <section><h2>toccare o trascinare, ultimi 30 giorni</h2>${tapping(taps)}</section>
-<section><h2>come si gioca, alla prima partita</h2>${priming(primers)}</section>
+<section><h2>spiegazione, alla prima partita</h2>${priming(primers)}</section>
+<section><h2>altri giochi, a fine partita</h2>${wandering(elsewhere)}</section>
 <div class="columns wide">
 <section><h2>in diretta</h2>${listed(shown.feed.map(({ at, device, game, text }) => `<time>${clock(at)}</time> <b>${named(game)}</b> <span>${safe(text)}</span><small>${device}</small>`), 'ancora niente, oggi')}</section>
 <section><h2>feedback</h2>${listed(feedback.map(({ at, game, text }) => `<time>${dayOf(at)} ${clock(at)}</time> <b>${named(game)}</b> <span>${safe(text)}</span>`), 'nessuno, per ora')}</section>

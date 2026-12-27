@@ -2,13 +2,12 @@ import { NAME_RULE, validName } from '../../game/naming.ts';
 import type { Grant } from '../../protocol.ts';
 import { TOO_WEAK, weak } from '../../password.ts';
 import { OFFICIAL } from '../../social.ts';
-import { GOOGLE_CLIENT_ID } from '../../google.ts';
 import { signedIn, signIn } from '../account.ts';
 import { element, show } from '../dom.ts';
-import { drawn, loadGoogle } from '../gsi.ts';
-import { savedGrant } from '../memory.ts';
+import { leftFrom, savedGrant } from '../memory.ts';
+import { broughtByGoogle, goToGoogle } from './google.ts';
 import { openSocial } from './opening.ts';
-import { button, onSubmit, say } from './parts.ts';
+import { onSubmit, say } from './parts.ts';
 import { enterAs, registerWith } from './password.ts';
 
 const name = element('called', HTMLInputElement);
@@ -26,25 +25,14 @@ function done(grant: Grant): void {
   leave();
 }
 
-async function offerGoogle(): Promise<void> {
-  const holder = element('gsi', HTMLSpanElement);
-  holder.classList.add('pending');
-  show('gsi', true);
-  await loadGoogle();
-  google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: ({ credential }) => {
-    signIn(credential).then(leave).catch((error: unknown) => {
-      console.error(error);
-      say('accesso non riuscito, riprova');
-    });
-  }, auto_select: false });
-  const ready = drawn(holder);
-  google.accounts.id.renderButton(holder, { theme: 'outline', size: 'large', text: 'signin_with', shape: 'pill' });
-  await ready;
-  holder.classList.remove('pending');
-  element('with-google', HTMLElement).replaceChildren();
+async function welcome(): Promise<void> {
+  const credential = broughtByGoogle();
+  if (credential === null) return;
+  await signIn(credential);
+  location.replace(leftFrom() ?? '/');
 }
 
-element('with-google', HTMLElement).append(button('accedi con Google', 'accedi con Google', offerGoogle));
+element('with-google', HTMLButtonElement).addEventListener('click', goToGoogle);
 name.addEventListener('input', () => { name.setCustomValidity(''); });
 onSubmit('access', async () => {
   const called = name.value.trim();
@@ -76,3 +64,7 @@ for (const id of ['known', 'fresh']) element(id, HTMLInputElement).addEventListe
 
 element('kept', HTMLButtonElement).addEventListener('click', leave);
 openSocial(() => { show('entering', savedGrant() === null && !coded); });
+welcome().catch((error: unknown) => {
+  console.error(error);
+  say('accesso non riuscito, riprova');
+});

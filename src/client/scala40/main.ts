@@ -1,5 +1,5 @@
 import { advise } from '../../scala40/advise.ts';
-import { KING } from '../../game/french.ts';
+import { DECK, KING } from '../../game/french.ts';
 import { makeMeld } from '../../scala40/combine.ts';
 import { LIMIT } from '../../scala40/score.ts';
 import { send } from '../channel.ts';
@@ -33,6 +33,7 @@ openPage({
     discard: { rank: 7, suit: 3 },
     captions: ['tocca il mazzo per pescare', 'trascina sul tavolo tris e scale: la prima volta servono 40 punti', 'trascina una carta sul pozzo e il turno è finito'],
   },
+  deck: DECK,
   picture,
   weight,
   ...laidInput(welcomed, act, makeMeld),

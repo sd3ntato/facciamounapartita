@@ -4,6 +4,7 @@ import type { AnyView } from '../views.ts';
 import { boastOf, challengeBoast, type Final } from './boast.ts';
 import { hideBoast, renderBoast } from './boasting.ts';
 import { element, make, show } from './dom.ts';
+import { forgetElsewhere, renderElsewhere } from './elsewhere.ts';
 import { page } from './page.ts';
 import { renderRanking } from './ranking.ts';
 import { renderCup, renderNext, renderReplay } from './replay.ts';
@@ -57,7 +58,9 @@ export function renderCounts(view: AnyView, lines: (firsts: readonly number[]) =
 
 export function showOutcome(shown: boolean): void {
   show('outcome', shown);
-  if (!shown) hideBoast();
+  if (shown) return;
+  hideBoast();
+  forgetElsewhere();
 }
 
 export function renderEnding(view: AnyView, { title, detail }: Headline, final: Final | null, ready: readonly number[]): void {
@@ -71,6 +74,7 @@ export function renderEnding(view: AnyView, { title, detail }: Headline, final: 
   renderRanking(challenge ? store.ranking : null, view.you !== null);
   show('counts', !challenge || store.ranking === null);
   show('acts', view.you !== null);
+  renderElsewhere(view, final !== null);
   show('support', final !== null);
   show('boast', final !== null && (!challenge || store.ranking !== null));
   if (final === null || view.you === null || (challenge && store.ranking === null)) hideBoast();

@@ -10,6 +10,7 @@ const NAME_KEY = 'scala40-name';
 const LOYAL_KEY = 'scala40-loyal';
 const DAY_KEY = 'scala40-day';
 const PRIMER_KEY = 'scala40-primer';
+const LEFT_KEY = 'scala40-left';
 const SEAT_KEY = 'scala40-seat-';
 
 function tableKey(game: GameName): string {
@@ -118,6 +119,14 @@ export function loyal(): boolean {
 
 export function saveLoyal(): void {
   localStorage.setItem(LOYAL_KEY, 'yes');
+}
+
+export function leftFrom(): string | null {
+  return sessionStorage.getItem(LEFT_KEY);
+}
+
+export function saveLeft(address: string): void {
+  sessionStorage.setItem(LEFT_KEY, address);
 }
 
 export function savedGrant(): Grant | null {

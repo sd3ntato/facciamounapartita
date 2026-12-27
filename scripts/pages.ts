@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import { TITLES } from '../src/game/kin.ts';
+import { othersThan, TITLES } from '../src/game/kin.ts';
 import type { GameName } from '../src/game/rules.ts';
 import { filled } from './template.ts';
 
@@ -19,6 +19,7 @@ interface GamePage {
 }
 
 const TEMPLATE = new URL('game.html', import.meta.url);
+const SUGGESTED = 3;
 const SHARED_STYLES = ['style.css', 'table.css', 'cards.css', 'phone.css', 'seek.css', 'aside.css', 'talk.css'];
 const DECKS = { french: { folder: 'cards', size: 'width="180" height="262"' }, neapolitan: { folder: 'napoletane', size: 'width="300" height="484"' } } as const;
 
@@ -152,6 +153,7 @@ function parts(game: GameName, page: GamePage): Readonly<Record<string, string>>
     pairs: page.paired ? '<p class="quiet small">in 4 si gioca a coppie</p>' : '',
     team: `${page.paired ? '<p id="pairs" class="quiet"></p>\n' : ''}${page.full === null ? '' : '<p id="length" class="quiet"></p>\n'}`,
     table: page.table,
+    elsewhere: othersThan(game).slice(0, SUGGESTED).map(other => `<a class="button" href="/${other}" data-label="elsewhere-${other}">${TITLES[other].toLowerCase()}</a>`).join(''),
     guide: page.guide.map(line => `<li>${line}</li>`).join(''),
     won: page.deck === 'neapolitan' ? '\n<div id="own-won" aria-hidden="true"></div>' : '',
   };

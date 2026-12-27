@@ -1,3 +1,4 @@
+import { DECK } from '../../game/neapolitan.ts';
 import { called, told } from '../../game/advice.ts';
 import { decide } from '../../scopa/decide.ts';
 import { TARGET } from '../../scopa/score.ts';
@@ -33,6 +34,7 @@ openPage({
   lengths: { quick: 'si gioca una mano sola', full: `si arriva a ${String(TARGET)} punti` },
   leveled: true,
   lesson: null,
+  deck: DECK,
   picture,
   weight,
   ...throwInput(() => playable() !== null, play),
