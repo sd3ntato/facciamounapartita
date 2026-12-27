@@ -40,6 +40,11 @@ test('it is won with an empty pyramid, and stuck when nothing can ever go', () =
   assert.deepEqual([isSolvable(lying({ 0: 8, 1: 0 }, [], [])), isSolvable(lying({ 0: 8, 1: 7 }, [1], [0]))], [false, true]);
 });
 
+test('nothing goes any more once it is won', () => {
+  const table = lying({}, [1], [9]);
+  assert.deepEqual([reachable(table), fits(table, TURN), fits(table, [9])], [[], false, false]);
+});
+
 test('every dealt pyramid can be won', () => {
   for (let index = 0; index < 20; index += 1) {
     let round = 0;

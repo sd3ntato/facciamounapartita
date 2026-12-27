@@ -1,4 +1,4 @@
-import { CARDS, dealt, fits, isStuck, isWon, levelOf, type Move, moved, type Pyramid, raised, reachable, TURN, turnable, uncovered } from '../../solitaire/pyramid.ts';
+import { CARDS, dealt, fits, isStuck, isWon, levelOf, type Move, moved, type Pyramid, raised, reachable, TURN, turnable } from '../../solitaire/pyramid.ts';
 import { element, make } from '../dom.ts';
 import { still } from '../motion.ts';
 import { count } from '../shapes.ts';
@@ -29,7 +29,7 @@ function mark(): void {
 }
 
 function render(table: Pyramid): void {
-  const free = uncovered(table.lying);
+  const free = reachable(table);
   picked = null;
   lying.replaceChildren(...table.lying.flatMap((id, place) => {
     if (id === null) return [];
@@ -41,7 +41,7 @@ function render(table: Pyramid): void {
     return [card];
   }));
   const shown = table.waste.at(-1);
-  if (shown !== undefined) cardOf(shown).disabled = false;
+  if (shown !== undefined) cardOf(shown).disabled = !free.includes(shown);
   waste.replaceChildren(...shown === undefined ? [] : [cardOf(shown)]);
   stock.disabled = !turnable(table);
   stock.classList.toggle('spent', table.stock.length === 0);

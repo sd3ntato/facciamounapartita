@@ -42,8 +42,12 @@ export function uncovered(lying: readonly (number | null)[]): number[] {
   });
 }
 
-export function turnable({ stock, waste }: Pyramid): boolean {
-  return stock.length > 0 || waste.length > 1;
+export function isWon({ lying }: Pick<Pyramid, 'lying'>): boolean {
+  return lying.every(id => id === null);
+}
+
+export function turnable({ lying, stock, waste }: Pyramid): boolean {
+  return !isWon({ lying }) && (stock.length > 0 || waste.length > 1);
 }
 
 export function goes(cards: readonly number[]): boolean {
@@ -51,7 +55,7 @@ export function goes(cards: readonly number[]): boolean {
 }
 
 export function reachable({ lying, waste }: Pyramid): number[] {
-  return [...uncovered(lying), ...waste.slice(-1)];
+  return isWon({ lying }) ? [] : [...uncovered(lying), ...waste.slice(-1)];
 }
 
 export function fits(table: Pyramid, move: Move): boolean {
@@ -65,10 +69,6 @@ export function moved(table: Pyramid, move: Move): Pyramid {
   const { lying, stock, waste } = table;
   if (move.length === 0) return { lying, ...turned(stock, waste) };
   return { lying: lying.map(id => (id !== null && move.includes(id) ? null : id)), stock, waste: waste.filter(id => !move.includes(id)) };
-}
-
-export function isWon({ lying }: Pick<Pyramid, 'lying'>): boolean {
-  return lying.every(id => id === null);
 }
 
 function takings(lying: readonly (number | null)[], aside: readonly number[]): Move[] {
