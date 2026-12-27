@@ -13,7 +13,7 @@ function tied() {
 
 test('the seats of a tournament table stay with who was called', () => {
   const room = tied();
-  for (const type of ['bot', 'leave', 'start'] as const) assert.throws(() => { apply(SCOPA, room, 0, { type }, () => true); }, /in un torneo il tavolo non si cambia/u);
+  for (const move of [{ type: 'bot', level: 'easy' }, { type: 'leave' }, { type: 'start' }] as const) assert.throws(() => { apply(SCOPA, room, 0, move, () => true); }, /in un torneo il tavolo non si cambia/u);
   sit(room, null, { type: 'resume', token: entry(room.seats, 0, 'seat').token, session: null }, 'google-ciro', () => true);
   assert.deepEqual(room.seats.map(({ account }) => account), ['google-anna', 'google-bea']);
 });

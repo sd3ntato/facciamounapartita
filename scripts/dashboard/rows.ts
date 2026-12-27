@@ -1,3 +1,4 @@
+import type { Hander } from '../../src/game/recording.ts';
 import type { Device, Kind } from '../../src/visiting.ts';
 
 export interface EventRow {
@@ -55,12 +56,21 @@ export interface PrimerRow {
   readonly ended: number;
 }
 
+export interface HandRow {
+  readonly row: number;
+  readonly game: string;
+  readonly bots: Hander;
+  readonly ended: number;
+  readonly won: number | null;
+}
+
 export interface Rows {
   readonly events: readonly EventRow[];
   readonly plays: readonly PlayRow[];
   readonly feedback: readonly FeedbackRow[];
   readonly taps: readonly TapRow[];
   readonly primers: readonly PrimerRow[];
+  readonly hands: readonly HandRow[];
   readonly reported: readonly ReportRow[];
   readonly accounts: number;
   readonly profiles: number;

@@ -25,7 +25,7 @@ function boardIn({ ask }: World): Board<Toy, unknown, unknown> {
 }
 
 function table(accounts: readonly (string | null)[], game: Toy, cup: Room<Toy>['cup']): Room<Toy> {
-  return { ...emptyRoom(), cup, game, seats: accounts.map((account, index) => ({ name: `p${String(index)}`, token: '', account, profile: null, bot: false, covered: false })) };
+  return { ...emptyRoom(), cup, game, seats: accounts.map((account, index) => ({ name: `p${String(index)}`, token: '', account, profile: null, bot: false, level: null, covered: false })) };
 }
 
 async function played(here: World, before: readonly (string | null)[], after: readonly string[]): Promise<void> {

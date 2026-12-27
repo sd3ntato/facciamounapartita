@@ -1,5 +1,7 @@
 import { entry, present, refuse } from './errors.ts';
+import type { Level } from './level.ts';
 import { LONGEST_NAME } from './naming.ts';
+import { handerOf } from './recording.ts';
 import { automatic, MAX_SEATS, type Room } from './room.ts';
 import type { Rules } from './rules.ts';
 import { admit, welcoming } from './seats.ts';
@@ -15,9 +17,21 @@ export function freeName(room: Room<unknown>, wanted: string): string {
   return present(names.find(name => !taken.has(name.toLowerCase())), 'il tavolo è pieno');
 }
 
-export function addBot(room: Room<unknown>): void {
+const NAMES: Readonly<Record<Level, string>> = { easy: 'Bot', medium: 'Bot medio' };
+
+export function addBot(room: Room<unknown>, level: Level): void {
   welcoming(room);
-  admit(room, freeName(room, 'Bot'), null, true);
+  admit(room, freeName(room, NAMES[level]), null, level);
+}
+
+export function botPlay<G, P, T>(rules: Rules<G, P, T>, room: Room<G>, seat: number): P {
+  const game = present(room.game, 'la partita non è ancora iniziata');
+  if (handerOf(entry(room.seats, seat, 'seat')) === 'medium') {
+    if (rules.ponder === null) throw new Error('this game has no medium bot');
+    return rules.ponder(game, seat);
+  }
+  const people = room.seats.flatMap((held, index) => (automatic(held) ? [] : [index]));
+  return rules.decide(rules.table(game, seat), seat, people);
 }
 
 export function dismissBot(room: Room<unknown>, name: string): void {

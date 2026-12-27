@@ -5,8 +5,8 @@ import { apply, card, CLUBS, filled, HEARTS, playingGame, type Room, seated, SPA
 
 function closing(names: string[], score: number): Room {
   const room = filled(names);
-  apply(room, 0, { type: 'bot' });
-  apply(room, 0, { type: 'bot' });
+  apply(room, 0, { type: 'bot', level: 'easy' });
+  apply(room, 0, { type: 'bot', level: 'easy' });
   const people = names.map(() => ({ ...seated([card(13, HEARTS)], true), score }));
   const bots = [40, 20].map(lost => ({ ...seated([card(2, CLUBS)], true), score: lost }));
   room.game = playingGame([...people, ...bots], [card(5, SPADES)], []);

@@ -1,8 +1,10 @@
 import { COMMON, same } from '../game/common.ts';
+import { foreseen } from '../game/foresight.ts';
 import type { Rules } from '../game/rules.ts';
 import { tallyOver, winnersOf } from '../game/tally.ts';
 import { newGame, next, rematch } from './deal.ts';
 import { decide } from './decide.ts';
+import { SIGHT } from './foresee.ts';
 import type { Play } from './moves.ts';
 import { collect, perform } from './play.ts';
 import { outcome, scoresOf } from './score.ts';
@@ -28,6 +30,7 @@ export const BRISCOLA: Rules<Game, Play, TableView> = {
   proceed: collect,
   relinquish: same,
   decide,
+  ponder: (game, seat) => foreseen(BRISCOLA, SIGHT, game, seat),
   table: tableView,
   scores: scoresOf,
   fewest: false,

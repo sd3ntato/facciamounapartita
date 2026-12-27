@@ -1,5 +1,8 @@
+import { botPlay } from '../game/bots.ts';
 import { apply } from '../game/command.ts';
-import { automatic, type Room } from '../game/room.ts';
+import { drafted, note } from '../game/recording.ts';
+import type { Room } from '../game/room.ts';
+import { archive } from './archive.ts';
 import { type Board, keep, show } from './board.ts';
 import { affordable } from './costs.ts';
 import { conclude } from './daily.ts';
@@ -10,6 +13,7 @@ async function finish<G, P, T>(board: Board<G, P, T>, draft: Room<G>): Promise<v
   const before = board.room;
   await keep(board, draft);
   await conclude(board, before);
+  await archive(board, before);
   show(board, null);
   await settle(board, before);
 }
@@ -22,15 +26,15 @@ export async function playBot<G, P, T>(board: Board<G, P, T>, seat: number): Pro
     return;
   }
   const before = board.room;
-  if (before.game === null) throw new Error('a bot has the turn without a game');
-  const people = before.seats.flatMap((held, index) => (automatic(held) ? [] : [index]));
-  const draft = structuredClone(before);
-  apply(rules, draft, seat, { type: 'play', play: rules.decide(rules.table(before.game, seat), seat, people) }, () => true);
+  const draft = drafted(before);
+  const play = botPlay(rules, before, seat);
+  apply(rules, draft, seat, { type: 'play', play }, () => true);
+  note(draft, seat, play);
   await finish(board, draft);
 }
 
 export async function proceed<G, P, T>(board: Board<G, P, T>): Promise<void> {
-  const draft = structuredClone(board.room);
+  const draft = drafted(board.room);
   if (draft.game === null) throw new Error('nothing is resting on an empty table');
   draft.game = board.kind.rules.proceed(draft.game);
   await finish(board, draft);

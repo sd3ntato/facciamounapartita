@@ -1,8 +1,10 @@
 import { apply, secretOf, sit } from '../game/command.ts';
 import { cover as coverSeats } from '../game/covering.ts';
 import { entry, refuse } from '../game/errors.ts';
+import { drafted } from '../game/recording.ts';
 import type { Room } from '../game/room.ts';
 import type { Move, Seating } from '../protocol.ts';
+import { archive } from './archive.ts';
 import { type Board, charge, hold, keep, show } from './board.ts';
 import { afford, altered } from './costs.ts';
 import { conclude, tellRanking } from './daily.ts';
@@ -25,7 +27,7 @@ async function recognise(db: D1Database, draft: Room<unknown>, seat: number): Pr
 export async function seat<G, P, T>(board: Board<G, P, T>, socket: WebSocket, order: Seating, address: string): Promise<void> {
   await afford(board.env, address);
   const account = await identify(board.env, order);
-  const draft = structuredClone(board.room);
+  const draft = drafted(board.room);
   const seated = sit(draft, seatOf(socket, board.room), order, account, index => board.sockets.holds(board.room, index, null));
   if (seated !== null) await recognise(board.env.DB, draft, seated);
   const changed = altered(board.room, draft);
@@ -38,20 +40,21 @@ export async function seat<G, P, T>(board: Board<G, P, T>, socket: WebSocket, or
 
 export async function play<G, P, T>(board: Board<G, P, T>, socket: WebSocket, move: Move<P>, address: string): Promise<void> {
   const before = board.room;
-  const draft = structuredClone(before);
+  const draft = drafted(before);
   const mover = seatOf(socket, draft);
   apply(board.kind.rules, draft, mover, move, index => board.sockets.holds(draft, index, null));
   await remember(board, draft, mover, move);
   if (move.type === 'play' && board.kind.fleeting(move.play)) hold(board, draft);
   else if (board.unsaved || altered(before, draft)) await charge(board, draft, address);
   await conclude(board, before);
+  await archive(board, before);
   show(board, null);
   await settle(board, before);
 }
 
 export async function cover<G, P, T>(board: Board<G, P, T>, socket: WebSocket, address: string): Promise<void> {
   refuse(board.room.cup !== null, 'in un torneo non gioca il bot');
-  const draft = structuredClone(board.room);
+  const draft = drafted(board.room);
   coverSeats(board.kind.rules, draft, seatOf(socket, draft), index => board.sockets.holds(draft, index, null));
   if (altered(board.room, draft)) await charge(board, draft, address);
   show(board, null);

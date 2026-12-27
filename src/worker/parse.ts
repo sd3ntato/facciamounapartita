@@ -1,11 +1,12 @@
-import { flag, record } from '../fields.ts';
+import { flag, oneOf, record } from '../fields.ts';
 import { invalid } from '../game/errors.ts';
+import { LEVELS } from '../game/level.ts';
 import type { Inbound } from '../protocol.ts';
 import type { QueueOrder } from '../queueing.ts';
 import { pointer, size, talk } from './fields.ts';
 import { key, name, secret, session } from './seating.ts';
 
-const BARE = ['bot', 'cover', 'leave', 'start', 'next', 'rewind'] as const;
+const BARE = ['cover', 'leave', 'start', 'next', 'rewind'] as const;
 
 export function parsed(text: string, failure: () => Error): unknown {
   try {
@@ -20,6 +21,7 @@ export function command<P>(text: string, play: (body: Record<string, unknown>) =
   const type = body.type;
   const bare = BARE.find(known => known === type);
   if (bare !== undefined) return { type: bare };
+  if (type === 'bot') return { type, level: body.level === undefined ? 'easy' : oneOf(body.level, LEVELS) };
   if (type === 'cursor') return { type, pointer: pointer(body.pointer) };
   if (type === 'talk') return { type, talk: talk(body.talk) };
   if (type === 'join' || type === 'daily') return { type, name: name(body.name), session: session(body.session) };

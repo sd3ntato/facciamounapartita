@@ -100,7 +100,7 @@ export function challengeOver(): boolean {
 
 export function playAgain(): void {
   const code = token();
-  savePlan(code, { name: ownName(), size: 2, quick: false, bots: 1 });
+  savePlan(code, { name: ownName(), size: 2, quick: false, bots: 1, level: 'easy' });
   openTable(page().game, code);
 }
 

@@ -1,9 +1,13 @@
+import type { Level } from './level.ts';
+import type { Recording } from './recording.ts';
+
 export interface Seat {
   readonly name: string;
   readonly token: string;
   readonly account: string | null;
   readonly profile: string | null;
   readonly bot: boolean;
+  readonly level: Level | null;
   readonly covered: boolean;
 }
 
@@ -37,6 +41,7 @@ export interface Room<Game> {
   past: number;
   seats: Seat[];
   game: Game | null;
+  recording: Recording<Game> | null;
 }
 
 export const MAX_SEATS = 4;

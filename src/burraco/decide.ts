@@ -1,3 +1,4 @@
+import { best } from '../game/best.ts';
 import { entry } from '../game/errors.ts';
 import { card, isPlain } from '../game/french.ts';
 import { spots } from '../game/spots.ts';
@@ -31,11 +32,6 @@ function promised(meld: Meld): number {
 function valueOf({ melds, hand }: Position, kept: number): number {
   const table = melds.reduce((sum, meld) => sum + total(meld.cards) + promised(meld), 0);
   return table + hand.reduce((sum, id) => sum + (isWild(id) ? kept : 0) - HELD, 0);
-}
-
-function best<T>(items: readonly T[], measure: (item: T) => number): T | null {
-  const [first, ...others] = items.map(item => ({ item, value: measure(item) }));
-  return first === undefined ? null : others.reduce((top, one) => (one.value > top.value ? one : top), first).item;
 }
 
 function improving(position: Position, kept: number): Option | null {

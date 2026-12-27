@@ -25,6 +25,7 @@ export const SCALA40: Rules<Game, Play, TableView> = {
   proceed: same,
   relinquish: game => ({ ...game.phase === 'play' && game.taken !== null ? undo(game, game.turn) : game, draft: [] }),
   decide,
+  ponder: null,
   table: tableView,
   scores: game => game.players.map(({ score }) => score),
   fewest: true,

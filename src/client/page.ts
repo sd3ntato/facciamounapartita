@@ -34,6 +34,7 @@ export interface Page {
   readonly game: GameName;
   readonly paired: boolean;
   readonly lengths: Lengths | null;
+  readonly leveled: boolean;
   readonly lesson: Lesson | null;
   readonly picture: (id: number) => Picture;
   readonly weight: (id: number, order: Order) => number;

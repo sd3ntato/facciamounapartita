@@ -21,6 +21,7 @@ openPage({
   game: GAME,
   paired: true,
   lengths: null,
+  leveled: true,
   lesson: null,
   picture,
   weight,

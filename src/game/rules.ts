@@ -26,6 +26,7 @@ export interface Rules<Game, Play, Table> {
   readonly unattended: (game: Game) => Game;
   readonly relinquish: (game: Game) => Game;
   readonly decide: (table: Table, seat: number, people: readonly number[]) => Play;
+  readonly ponder: ((game: Game, seat: number) => Play) | null;
   readonly table: (game: Game, seat: number | null) => Table;
   readonly scores: (game: Game) => readonly number[];
   readonly winners: (game: Game) => readonly number[];

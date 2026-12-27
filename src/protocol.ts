@@ -1,5 +1,6 @@
 import type { Play as BriscolaPlay } from './briscola/moves.ts';
 import type { Play as BurracoPlay } from './burraco/moves.ts';
+import type { Level } from './game/level.ts';
 import type { Size } from './game/room.ts';
 import type { Play as ScalaPlay } from './scala40/moves.ts';
 import type { Play as ScopaPlay } from './scopa/moves.ts';
@@ -9,7 +10,7 @@ import type { Ranking } from './ranking.ts';
 import type { View } from './views.ts';
 
 export type Lobby =
-  | { readonly type: 'bot' }
+  | { readonly type: 'bot'; readonly level: Level }
   | { readonly type: 'leave' }
   | { readonly type: 'dismiss'; readonly name: string }
   | { readonly type: 'size'; readonly size: Size }

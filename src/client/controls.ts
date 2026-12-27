@@ -49,7 +49,7 @@ export function wire(): void {
   click('share', () => { void shareLink(); });
   click('copy', () => { void copyLink(); });
   wireBoasting();
-  click('bot', () => { send({ type: 'bot' }); });
+  click('bot', () => { send({ type: 'bot', level: 'easy' }); });
   click('start', () => { send({ type: 'start' }); });
   click('leave', leave);
   click('order', () => {

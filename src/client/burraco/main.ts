@@ -24,6 +24,7 @@ openPage({
   game: 'burraco',
   paired: true,
   lengths: { quick: 'si gioca una mano sola', full: `si arriva a ${String(TARGET)} punti` },
+  leveled: false,
   lesson: {
     held: [{ rank: 5, suit: 1 }, { rank: 6, suit: 1 }, { rank: 7, suit: 1 }],
     drawn: { rank: 8, suit: 1 },

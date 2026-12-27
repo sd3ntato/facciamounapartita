@@ -2,6 +2,7 @@ import type { Move, Seating } from '../protocol.ts';
 import { addBot, dismissBot, endWithoutPeople } from './bots.ts';
 import { uncover } from './covering.ts';
 import { entry, present, refuse } from './errors.ts';
+import { record } from './recording.ts';
 import { type Shuffle, shuffled, shuffledAs } from './random.ts';
 import { automatic, type Held, MIN_PLAYERS, type Room } from './room.ts';
 import type { Rules } from './rules.ts';
@@ -33,14 +34,14 @@ function shuffleOf({ daily }: Room<unknown>): Shuffle {
 export function start<G, P, T>(rules: Rules<G, P, T>, room: Room<G>): void {
   if (room.game !== null) return;
   refuse(room.seats.length < MIN_PLAYERS, `servono almeno ${String(MIN_PLAYERS)} giocatori`);
-  room.game = rules.begin(room.seats.length, room.quick, shuffleOf(room));
+  record(room, rules.begin(room.seats.length, room.quick, shuffleOf(room)));
 }
 
 function next<G, P, T>(rules: Rules<G, P, T>, room: Room<G>, seat: number, held: Held): void {
   const { game } = room;
   if (game === null) return;
   if (!rules.over(game)) {
-    room.game = rules.next(game, shuffleOf(room));
+    record(room, rules.next(game, shuffleOf(room)));
     return;
   }
   refuse(room.daily !== null, 'la sfida del giorno si gioca una volta sola');
@@ -52,7 +53,7 @@ function next<G, P, T>(rules: Rules<G, P, T>, room: Room<G>, seat: number, held:
   const seats = room.seats.length;
   room.game = null;
   if (room.cup === null) vacate(room, held);
-  if (room.seats.length === seats) room.game = rules.again(game, shuffleOf(room));
+  if (room.seats.length === seats) record(room, rules.again(game, shuffleOf(room)));
 }
 
 export function apply<G, P, T>(rules: Rules<G, P, T>, draft: Room<G>, seat: number | null, move: Move<P>, held: Held): void {
@@ -60,7 +61,10 @@ export function apply<G, P, T>(rules: Rules<G, P, T>, draft: Room<G>, seat: numb
   refuse(draft.cup !== null && move.type !== 'play' && move.type !== 'next', 'in un torneo il tavolo non si cambia');
   refuse(draft.cup?.closed === true, 'la partita è già decisa');
   switch (move.type) {
-    case 'bot': addBot(draft); return;
+    case 'bot':
+      refuse(move.level === 'medium' && rules.ponder === null, 'qui il bot medio non c’è ancora');
+      addBot(draft, move.level);
+      return;
     case 'leave': unseat(draft, mover); return;
     case 'dismiss': dismissBot(draft, move.name); return;
     case 'size': resize(draft, move.size); return;

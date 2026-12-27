@@ -1,3 +1,4 @@
+import { best } from '../game/best.ts';
 import { card } from '../game/neapolitan.ts';
 import type { Play } from './moves.ts';
 import { COINS, prime, SETTEBELLO } from './score.ts';
@@ -9,22 +10,17 @@ const HIGHEST = 10;
 const CARD = 1;
 const COIN = 1.5;
 const BEST_COIN = 7;
-const SWEEP = 9;
+export const SWEEP = 9;
 const EXPOSED = 0.3;
 const SETTEBELLO_LEFT = 6;
 const PLAIN_PRIME = 15;
 
-interface Option {
-  readonly play: Play;
-  readonly value: number;
-}
-
-function worth(id: number): number {
+export function worth(id: number): number {
   const coin = card(id).suit === COINS ? COIN : 0;
   return CARD + coin + (id === SETTEBELLO ? BEST_COIN : 0) + Math.max(0, prime(id) - PLAIN_PRIME) / 2;
 }
 
-function total(ids: readonly number[], measure: (id: number) => number): number {
+export function total(ids: readonly number[], measure: (id: number) => number): number {
   return ids.reduce((sum, id) => sum + measure(id), 0);
 }
 
@@ -43,21 +39,24 @@ function risk(table: TableView, rest: readonly number[], hand: readonly number[]
   return swept + EXPOSED * total(rest, worth) + (rest.includes(SETTEBELLO) ? SETTEBELLO_LEFT : 0);
 }
 
-function weighed(table: TableView, id: number, take: readonly number[]): Option {
+function value(table: TableView, { card: id, take }: Play): number {
   const hand = table.hand ?? [];
   const taken = take.length === 0 ? [] : [...take, id];
   const rest = [...table.lying, id].filter(other => !taken.includes(other));
   const ending = table.stock === 0 && table.players.every(({ cards }, seat) => cards === (seat === table.turn ? 1 : 0));
   const sweep = taken.length > 0 && rest.length === 0 && !ending ? SWEEP : 0;
-  return { play: { type: 'lay', card: id, take }, value: total(taken, worth) + sweep - risk(table, rest, hand, taken) };
+  return total(taken, worth) + sweep - risk(table, rest, hand, taken);
+}
+
+export function optionsOf(hand: readonly number[], lying: readonly number[]): Play[] {
+  return hand.flatMap(id => {
+    const found = takes(lying, id);
+    return (found.length === 0 ? [[]] : found).map((take): Play => ({ type: 'lay', card: id, take }));
+  });
 }
 
 export function decide(table: TableView): Play {
-  const options = (table.hand ?? []).flatMap(id => {
-    const found = takes(table.lying, id);
-    return (found.length === 0 ? [[]] : found).map(take => weighed(table, id, take));
-  });
-  const [first, ...others] = options;
-  if (first === undefined) throw new Error('a bot cannot play without its hand');
-  return others.reduce((best, option) => (option.value > best.value ? option : best), first).play;
+  const chosen = best(optionsOf(table.hand ?? [], table.lying), play => value(table, play));
+  if (chosen === null) throw new Error('a bot cannot play without its hand');
+  return chosen;
 }

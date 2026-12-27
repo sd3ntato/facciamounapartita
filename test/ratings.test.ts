@@ -7,7 +7,7 @@ import { verdict } from '../src/game/verdict.ts';
 import type { GameName } from '../src/game/rules.ts';
 
 function seats(covered: readonly boolean[]): Seat[] {
-  return covered.map((left, seat) => ({ name: `p${String(seat)}`, token: String(seat), account: String(seat), profile: null, bot: false, covered: left }));
+  return covered.map((left, seat) => ({ name: `p${String(seat)}`, token: String(seat), account: String(seat), profile: null, bot: false, level: null, covered: left }));
 }
 
 function moved(game: GameName, covered: readonly boolean[], winners: readonly number[], ratings: readonly number[]): number[] {
