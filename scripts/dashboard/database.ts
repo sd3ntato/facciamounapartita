@@ -8,7 +8,7 @@ const run = promisify(execFile);
 const LARGEST = 256 * 1024 * 1024;
 const LATEST_PLAYS = 150;
 const LATEST_FEEDBACK = 5;
-const LASTING: readonly EventRow['kind'][] = ['entered', 'returned', 'moved', 'familiar', 'signed', 'opened', 'found', 'started', 'hand', 'over', 'error', 'seconds'];
+const LASTING: readonly EventRow['kind'][] = ['entered', 'returned', 'moved', 'familiar', 'theme', 'signed', 'opened', 'found', 'started', 'hand', 'over', 'error', 'seconds'];
 const PLAYED = ['people', 'seconds', 'ended'].map(count => `json_extract(data, '$.counts.${count}') AS ${count}`).join(', ');
 
 const TAPS = `SELECT rtrim(ltrim(page, '/'), '#') AS game, device, count(*) AS plays, ${['picked', 'several', 'aimed'].map(count => `sum(json_extract(data, '$.counts.${count}') > 0) AS ${count}`).join(', ')}, sum(json_extract(data, '$.counts.dragged') = 0) AS still FROM plays WHERE page IN ('/scala40#', '/burraco#') AND json_extract(data, '$.counts.picked') IS NOT NULL GROUP BY page, device ORDER BY page DESC, device DESC`;

@@ -63,6 +63,7 @@ export function told({ kind, detail }: Pick<EventRow, 'kind' | 'detail'>): strin
     case 'signed': return 'accede';
     case 'error': return `errore: ${detail}`;
     case 'click': return CLICKS.get(detail) ?? null;
+    case 'theme':
     case 'moved':
     case 'returned':
     case 'seeking':

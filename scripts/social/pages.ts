@@ -27,8 +27,8 @@ export const SOCIAL_PAGES: readonly SocialPage[] = [
     description: 'La bacheca di chi gioca a scala 40, burraco, briscola, scopa e tressette online: risultati, sfide e chi cerca una partita.',
     body: `<h1>bacheca</h1>
 ${strangers('Per scrivere')}
-<form id="writing" data-member hidden><textarea id="words" rows="2" placeholder="chi gioca stasera?" aria-label="messaggio" required></textarea><input id="files" type="file" accept="image/*" multiple aria-label="immagini" hidden><button>pubblica</button></form>
-<p id="empty" class="grey" hidden>nessun messaggio</p>
+<form id="writing" data-member hidden><textarea id="words" rows="2" placeholder="chi gioca stasera?" aria-label="messaggio" required></textarea><p><label id="picking" class="icon" title="immagini" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2ZM4 16l4.5-4.5L16 19M14 13l2-2 4 4M14.5 8v.1"/></svg><input id="files" type="file" accept="image/*" multiple aria-label="immagini"></label><span id="picked" class="grey small"></span><button>pubblica</button></p></form>
+<p id="empty" class="grey" hidden>ancora nessun messaggio</p>
 <p id="alone" hidden><a href="/bacheca">tutta la bacheca</a></p>
 <ul id="posts" class="rows"></ul>
 <p><button id="older" type="button" hidden>più vecchi</button></p>`,

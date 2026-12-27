@@ -1,7 +1,7 @@
 import { type Days, dayOf, daysAsked, daysBefore, wallMinute } from './days.ts';
 import { type Presence, present } from './presence.ts';
 import type { Return } from '../../src/returning.ts';
-import type { Device } from '../../src/visiting.ts';
+import type { Device, Theme } from '../../src/visiting.ts';
 import type { EventRow, Rows } from './rows.ts';
 import { told } from './telling.ts';
 import { comebacks, stayed } from './visits.ts';
@@ -26,6 +26,7 @@ export interface Figures extends Totals {
   readonly tablets: number;
   readonly fresh: number | null;
   readonly back: number | null;
+  readonly dark: number | null;
   readonly signed: number;
   readonly played: number;
   readonly trained: number;
@@ -130,8 +131,8 @@ function views(events: readonly EventRow[], wanted: (row: EventRow) => boolean):
   return new Set(events.filter(wanted).map(({ view }) => view)).size;
 }
 
-function familiar(events: readonly EventRow[], wanted: readonly Return[]): number | null {
-  const told = events.filter(({ kind }) => kind === 'familiar');
+function answering(events: readonly EventRow[], asked: 'familiar' | 'theme', wanted: readonly (Return | Theme)[]): number | null {
+  const told = events.filter(({ kind }) => kind === asked);
   return told.length === 0 ? null : told.filter(({ detail }) => wanted.some(known => known === detail)).length;
 }
 
@@ -150,8 +151,9 @@ function figures(during: Stretch, game: Game | null): Figures {
     phones: from('telefono'),
     computers: from('computer'),
     tablets: from('tablet'),
-    fresh: game === null ? familiar(events, ['new']) : null,
-    back: game === null ? familiar(events, ['yesterday', 'week', 'longer']) : null,
+    fresh: game === null ? answering(events, 'familiar', ['new']) : null,
+    back: game === null ? answering(events, 'familiar', ['yesterday', 'week', 'longer']) : null,
+    dark: game === null ? answering(events, 'theme', ['dark']) : null,
     signed: views(events, ({ kind }) => kind === 'signed'),
     played: secondsPlayed([...earlier, ...events]) - secondsPlayed(earlier),
     trained: views(events, ({ kind, page, detail }) => kind === 'moved' && detail === '/tornei' && GAMES.some(one => one === gameOf(page))),

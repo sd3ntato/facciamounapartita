@@ -2,7 +2,7 @@ import { below, flag, list, maybe, oneOf, text } from '../../fields.ts';
 import { civil } from '../../game/decency.ts';
 import { invalid, refuse } from '../../game/errors.ts';
 import { GAMES } from '../../game/kin.ts';
-import { CUP_ID, hasLink, LONGEST_POST, MOST_PICTURES, type Post, POSTS_PER_PAGE, TABLE_WAITS, tidied, type Wall } from '../../social.ts';
+import { CUP_ID, hasLink, LONGEST_POST, MOST_PICTURES, OFFICIAL, type Post, POSTS_PER_PAGE, TABLE_WAITS, tidied, type Wall } from '../../social.ts';
 import { Refused } from '../requests.ts';
 import { key } from '../seating.ts';
 import { type Ask, member, memberOf, moderator } from './asking.ts';
@@ -59,12 +59,12 @@ export async function wall(ask: Ask): Promise<Wall> {
   };
 }
 
-function writtenIn(value: unknown): string {
+function writtenIn(value: unknown, author: string): string {
   if (typeof value !== 'string' || value.length > LONGEST_POST * 2) throw invalid();
   const written = tidied(value);
   refuse(!VISIBLE.test(written), 'scrivi qualcosa');
   refuse(written.length > LONGEST_POST, `al massimo ${String(LONGEST_POST)} caratteri`);
-  refuse(hasLink(written), 'in bacheca niente link');
+  refuse(author !== OFFICIAL && hasLink(written), 'in bacheca niente link');
   refuse(!civil(written), 'in bacheca niente parolacce');
   return written;
 }
@@ -86,13 +86,13 @@ async function thread({ db }: Ask, parent: number): Promise<string[]> {
 
 export async function post(ask: Ask): Promise<null> {
   const { db, now, body } = ask;
-  const written = writtenIn(body.text);
   const parent = maybe(body.parent, idIn);
   const game = maybe(body.game, value => oneOf(value, GAMES));
   const cup = maybe(body.cup, value => text(value, CUP_ID));
   const code = maybe(body.code, key);
-  const { account, role } = await member(ask);
+  const { account, name, role } = await member(ask);
   refuse(role === 'muted', 'non puoi scrivere in bacheca');
+  const written = writtenIn(body.text, name);
   if (parent !== null) {
     refuse(await visible(db, account, parent) !== null, 'si risponde solo al primo messaggio');
     const replies = await db.prepare('SELECT COUNT(*) AS replies FROM posts WHERE parent = ?').bind(parent).first<number>('replies');
