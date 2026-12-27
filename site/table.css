@@ -12,7 +12,7 @@ html:has(#game:not([hidden])){overflow:hidden;overscroll-behavior:none;touch-act
 #piles button{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:0;border-radius:0;color:var(--faint);font-size:12px}
 #piles .back,#piles .card,.slot{width:var(--pile)}
 .slot{aspect-ratio:1/var(--tall);box-sizing:border-box;border:1px dashed var(--faded);border-radius:8%/5.5%}
-#pile.over .card,#pile.over .slot,.meld .card.over{outline:2px solid var(--ink);outline-offset:2px;border-radius:6px}
+#pile.over .card,#pile.over .slot,.meld .card.over{outline:2px solid var(--mark);outline-offset:2px;border-radius:6px}
 .seats{position:fixed;display:flex;gap:28px;pointer-events:none;z-index:1}
 #across,#below{left:50%;transform:translateX(-50%)}
 #across{top:0}

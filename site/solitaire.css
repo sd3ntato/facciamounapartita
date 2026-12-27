@@ -11,7 +11,7 @@
 #table .left .card+.card{margin-right:calc(var(--step) - var(--w))}
 #table :is(.left,.right):empty{background:linear-gradient(var(--line),var(--line)) no-repeat 0/var(--w) 100%}
 #table .left:empty{background-position:100%}
-#table .over{outline:2px solid var(--ink);outline-offset:1px}
+#table .over{outline:2px solid var(--mark);outline-offset:1px}
 #table .gliding{position:relative;z-index:2}
 #table .held{z-index:3;pointer-events:none}
 #table .held img{box-shadow:0 6px 12px rgb(0 0 0/.25)}

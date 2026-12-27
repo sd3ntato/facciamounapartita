@@ -1,9 +1,9 @@
 .card{position:relative;flex:none;width:var(--card);line-height:0;user-select:none;-webkit-user-select:none}
 .card img{width:100%;height:auto;aspect-ratio:1/var(--tall);display:block;pointer-events:none;filter:drop-shadow(0 1px 1px rgb(0 0 0/.18))}
-.stands{position:absolute;left:3px;bottom:3px;padding:2px 4px;border-radius:999px;background:var(--ink);color:var(--sheet);font:500 10px/1 system-ui,sans-serif}
+.stands{position:absolute;left:3px;bottom:3px;padding:2px 4px;border-radius:999px;background:#111;color:#fff;font:500 10px/1 system-ui,sans-serif}
 .must img{filter:drop-shadow(0 0 2px #c33) drop-shadow(0 0 2px #c33)}
 .lifted{opacity:.3}
-.advised{border-radius:6px;outline:2px solid var(--ink);outline-offset:1px}
+.advised{border-radius:6px;outline:2px solid var(--mark);outline-offset:1px}
 #hand .advised{transform:translateY(-12px);z-index:1}
 .ghost{position:fixed;left:0;top:0;z-index:10;display:flex;pointer-events:none}
 .ghost img{filter:drop-shadow(0 6px 10px rgb(0 0 0/.2))}
