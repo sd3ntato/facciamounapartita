@@ -13,9 +13,9 @@ async function finish<G, P, T>(board: Board<G, P, T>, draft: Room<G>): Promise<v
   const before = board.room;
   await keep(board, draft);
   await conclude(board, before);
-  await archive(board, before);
   show(board, null);
   await settle(board, before);
+  await archive(board, before);
 }
 
 export async function playBot<G, P, T>(board: Board<G, P, T>, seat: number): Promise<void> {

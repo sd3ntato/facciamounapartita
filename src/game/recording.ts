@@ -36,7 +36,8 @@ export function note<G>(room: Room<G>, seat: number, play: unknown): void {
   room.recording = { ...recording, steps: [...recording.steps, step] };
 }
 
-export const TAKEN_BACK = null;
+export const TAKEN_BACK = 'taken back';
+export const RELINQUISHED = 'relinquished';
 
 export function handOver<G, P, T>(rules: Rules<G, P, T>, game: G): boolean {
   return rules.turn(game) === null && rules.rest(game) === null;

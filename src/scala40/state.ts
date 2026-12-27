@@ -24,6 +24,7 @@ export interface Taken {
 export interface Game {
   players: Player[];
   readonly quick: boolean;
+  readonly seed: string;
   dealer: number;
   turn: number;
   phase: Phase;

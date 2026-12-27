@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { gunzipSync } from 'node:zlib';
 import { botPlay } from '../../src/game/bots.ts';
 import { apply } from '../../src/game/command.ts';
 import { drafted, note } from '../../src/game/recording.ts';
@@ -19,7 +20,7 @@ interface Kept {
   readonly bots: string;
   readonly ended: number;
   readonly won: number | null;
-  readonly data: string;
+  readonly data: readonly number[];
 }
 
 function seated({ ask }: World): Board<Game, Play, TableView> {
@@ -56,9 +57,10 @@ test('a finished hand is kept once, without names, and one left halfway when its
     await file(board);
     const [whole, ...others] = await kept();
     assert.ok(whole);
+    const saved = gunzipSync(Uint8Array.from(whole.data)).toString();
     assert.equal(others.length, 0);
     assert.deepEqual([whole.game, whole.people, whole.bots, whole.ended], ['scopa', 1, 'medium', 1]);
-    assert.ok(!whole.data.includes('Anna') && !whole.data.includes('token'));
+    assert.ok(!saved.includes('Anna') && !saved.includes('token') && saved.includes('steps'));
     const untouched = seated(here);
     await file(untouched);
     assert.equal((await kept()).length, 1);

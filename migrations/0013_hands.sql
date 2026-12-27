@@ -7,7 +7,7 @@ CREATE TABLE hands (
   bots TEXT NOT NULL,
   ended INTEGER NOT NULL,
   won INTEGER,
-  data TEXT NOT NULL
+  data BLOB NOT NULL
 ) STRICT;
 
 CREATE INDEX plays_by_view ON plays (view);

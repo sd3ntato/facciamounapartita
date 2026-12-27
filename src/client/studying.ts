@@ -9,7 +9,7 @@ import { carriedOver, visited } from './visits.ts';
 import { zoneOf } from './zones.ts';
 
 const SECOND = 1000;
-const EVERY = 30;
+const EVERY = 90;
 const ASLEEP = 120;
 const LONGEST_IDLE = 3600;
 const TAP = 6;

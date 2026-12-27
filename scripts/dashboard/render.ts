@@ -133,7 +133,7 @@ function rivals(hands: readonly HandRow[]): string {
     const count = (test: (hand: HandRow) => boolean): string => `<td>${String(ours.filter(test).length)}</td>`;
     return `<tr><th>${named(game)}, ${LEVEL_NAMES[bots]}</th>${count(() => true)}${count(({ ended }) => ended === 0)}${count(({ won }) => won === 1)}${count(({ won }) => won === 0)}</tr>`;
   });
-  return `<table><thead><tr><th></th>${['mani', 'lasciate a metà', 'partite vinte dalle persone', 'vinte dai bot'].map(title => `<th>${title}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+  return `<table><thead><tr><th></th>${['mani', 'lasciate a metà (si sa dopo una settimana)', 'partite vinte dalle persone', 'vinte dai bot'].map(title => `<th>${title}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 
 export function render(shown: Summary, { feedback, hands, taps, primers, reported }: Pick<Rows, 'feedback' | 'hands' | 'taps' | 'primers' | 'reported'>, figures: string, trend: string, games: string): string {
