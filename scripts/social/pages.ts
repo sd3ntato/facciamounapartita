@@ -27,7 +27,7 @@ export const SOCIAL_PAGES: readonly SocialPage[] = [
     description: 'La bacheca di chi gioca a scala 40, burraco, briscola, scopa e tressette online: risultati, sfide e chi cerca una partita.',
     body: `<h1>bacheca</h1>
 ${strangers('Per scrivere')}
-<form id="writing" data-member hidden><textarea id="words" rows="2" placeholder="chi gioca stasera?" aria-label="messaggio" required></textarea><button>pubblica</button></form>
+<form id="writing" data-member hidden><textarea id="words" rows="2" placeholder="chi gioca stasera?" aria-label="messaggio" required></textarea><input id="files" type="file" accept="image/*" multiple aria-label="immagini" hidden><button>pubblica</button></form>
 <p id="empty" class="grey" hidden>nessun messaggio</p>
 <p id="alone" hidden><a href="/bacheca">tutta la bacheca</a></p>
 <ul id="posts" class="rows"></ul>
@@ -99,7 +99,7 @@ ${NAMELESS}
 <p><button id="kept" type="button">l’ho salvato</button></p></div>
 <div id="entering" hidden>
 <form id="access"><p id="how"><label><input id="known" type="radio" name="how" checked><span>ho un account</span></label><label><input id="fresh" type="radio" name="how"><span>sono nuovo</span></label></p>
-<label><span class="grey small">nome</span><input id="called" type="text" name="username" maxlength="16" autocomplete="username" required></label><label><span class="grey small">password</span><input id="password" type="password" name="password" minlength="8" maxlength="128" autocomplete="current-password" required></label>
+<label><span class="grey small">nome</span><input id="called" type="text" name="username" maxlength="21" autocomplete="username" required></label><label><span class="grey small">password</span><input id="password" type="password" name="password" minlength="8" maxlength="128" autocomplete="current-password" required></label>
 <p id="promise" class="grey small" hidden>Il nome lo vedono tutti. La password ha almeno 8 caratteri.</p>
 <button id="go">entra</button>
 <p id="forgotten" class="grey small">Password dimenticata? Scrivici nome e codice di recupero a <a href="mailto:sd3ntato-aim@googlegroups.com">sd3ntato-aim@googlegroups.com</a>.</p></form>

@@ -1,7 +1,11 @@
 import type { GameName } from './game/rules.ts';
 
 export const SOCIAL = '/api/social/';
+export const OFFICIAL = 'facciamounapartita.it';
 export const LONGEST_POST = 280;
+export const MOST_PICTURES = 4;
+export const HEAVIEST_PICTURE = 500_000;
+export const PICTURES = `${SOCIAL}pictures?id=`;
 export const LONGEST_TITLE = 40;
 export const HIDING_REPORTS = 3;
 export const POSTS_PER_PAGE = 20;
@@ -40,7 +44,7 @@ export function tidied(text: string): string {
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/u;
 
 export function slugOf(name: string): string {
-  return name.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[ _'-]+/gu, '-');
+  return name.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[ ._'-]+/gu, '-');
 }
 
 export function validSlug(slug: string): boolean {
@@ -129,6 +133,7 @@ export interface Post {
   readonly likes: number;
   readonly liked: boolean;
   readonly reports: number;
+  readonly pictures: readonly number[];
 }
 
 export interface Thread extends Post {

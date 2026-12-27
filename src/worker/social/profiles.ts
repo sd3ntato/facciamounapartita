@@ -11,7 +11,7 @@ import { cupIn, withdraw } from './cups.ts';
 import { insistPassword } from './locks.ts';
 import { notice } from './notices.ts';
 
-const RESERVED = ['admin', 'amministrat', 'moderator', 'moderatric', 'staff', 'assisten', 'gestor', 'supporto', 'facciamounapartita', 'facciamopartita'];
+const RESERVED = ['admin', 'amministrat', 'moderator', 'moderatric', 'staff', 'assisten', 'gestor', 'supporto', 'facciamouna', 'facciamopartita'];
 const TAKEN = ['bot', 'ospite'];
 
 function official(slug: string): boolean {

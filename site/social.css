@@ -26,6 +26,9 @@ select{padding:4px 12px;border:1px solid var(--edge);border-radius:999px;color:i
 article{display:flex;flex-direction:column;gap:4px}
 .head{display:flex;align-items:center;gap:10px}
 .text{overflow-wrap:anywhere}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;max-width:520px;margin:4px 0}
+.shots img{display:block;box-sizing:border-box;width:100%;border:1px solid var(--edge);border-radius:12px}
+#files{border:0;padding:0;background:none}
 .foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:12px}
 .replies{display:flex;flex-direction:column;gap:12px;margin:12px 0 0 10px;padding-left:20px;border-left:1px solid var(--edge)}
 .answer{display:flex;gap:8px;margin-top:10px}

@@ -1,10 +1,11 @@
 import { TITLES } from '../../game/kin.ts';
-import { LONGEST_POST, type Post, type Thread } from '../../social.ts';
+import { LONGEST_POST, OFFICIAL, PICTURES, type Post, type Thread } from '../../social.ts';
 import { element, make, show } from '../dom.ts';
 import { read, write } from './asking.ts';
 import { forgetDraft, savedDraft } from './drafts.ts';
 import { me } from './me.ts';
 import { openSocial } from './opening.ts';
+import { picturesIn, sendPictures } from './pictures.ts';
 import { agoOf, attempt, button, certain, linked, onSubmit, personLink, quiet, say } from './parts.ts';
 import { nothing, wallOf } from './shapes.ts';
 
@@ -81,8 +82,21 @@ function removal({ id, yours, reports }: Post): HTMLElement[] {
   }))];
 }
 
+function shots(pictures: readonly number[]): HTMLElement {
+  const box = make('p', 'shots', '');
+  box.append(...pictures.map(id => {
+    const link = linked('', `${PICTURES}${String(id)}`);
+    const shot = make('img', '', '');
+    shot.src = link.href;
+    shot.alt = 'immagine del messaggio';
+    link.append(shot);
+    return link;
+  }));
+  return box;
+}
+
 function written(post: Post, replying: HTMLElement[]): HTMLElement {
-  const { author, at, text, game, cup, code } = post;
+  const { author, at, text, game, cup, code, pictures } = post;
   const member = (me()?.profile ?? null) !== null;
   const box = make('article', '', '');
   const head = make('p', 'head', '');
@@ -93,7 +107,7 @@ function written(post: Post, replying: HTMLElement[]): HTMLElement {
   if (game !== null) foot.append(code === null ? linked(`gioca a ${TITLES[game].toLowerCase()}`, `/${game}`) : linked('siediti al tavolo', `/${game}#${code}`));
   if (cup !== null) foot.append(linked('vai al torneo', `/torneo/${cup}`));
   foot.append(heart(post, member), ...member ? [...replying, ...removal(post)] : []);
-  box.append(head, make('p', 'text', text), foot);
+  box.append(head, make('p', 'text', text), ...pictures.length === 0 ? [] : [shots(pictures)], foot);
   return box;
 }
 
@@ -144,22 +158,27 @@ function paint(): void {
 }
 
 const field = element('words', HTMLTextAreaElement);
+const files = element('files', HTMLInputElement);
 field.maxLength = LONGEST_POST;
 field.value = draft?.text ?? '';
 addEventListener('hashchange', () => { location.reload(); });
 field.addEventListener('input', () => { if (field.value.trim() === '') draft = null; });
 element('older', HTMLButtonElement).addEventListener('click', () => { attempt(element('older', HTMLButtonElement), loadOlder); });
 onSubmit('writing', async () => {
+  const pictures = await picturesIn(files);
   await write('post', { text: field.value, parent: null, game: draft?.game ?? null, cup: draft?.cup ?? null, code: draft?.code ?? null }, nothing);
   draft = null;
+  await sendPictures(pictures);
   if ('thread' in thread()) {
     location.assign('/bacheca');
     return;
   }
   field.value = '';
+  files.value = '';
   await load();
 });
 openSocial(known => {
+  show('files', known?.profile?.name === OFFICIAL);
   if ((known?.profile ?? null) !== null) forgetDraft();
   const now = JSON.stringify([known?.profile, known?.blocked]);
   if (now === reader && threads.length > 0) return;

@@ -9,6 +9,7 @@ import { award, cancel, claim, createCup, cup, cups, enter, expel, retire } from
 import { answered, befriend, block, invite } from './friends.ts';
 import { me } from './me.ts';
 import { notices } from './notices.ts';
+import { attach, pictureNamed, sentPicture } from './pictures.ts';
 import { player, ranking } from './players.ts';
 import { deleteAccount, mute, rename, saveProfile } from './profiles.ts';
 import { absolve, like, post, remove, report, wall } from './wall.ts';
@@ -26,13 +27,16 @@ export interface Social {
   readonly handle: (request: Request, env: Env) => Promise<Response>;
 }
 
+async function asked(request: Request, env: Env, body: Ask['body']): Promise<Ask> {
+  return { env, db: env.DB, now: Date.now(), account: await callingAccount(request, env, request.method !== 'POST'), caller: callerOf(request), body };
+}
+
 function performing(action: Action): Social['handle'] {
-  return (request, env) => answer(400, async () => {
-    const reading = request.method !== 'POST';
-    const account = await callingAccount(request, env, reading);
-    const body = reading ? Object.fromEntries(new URL(request.url).searchParams) : record(await bodyOf(request));
-    return action({ env, db: env.DB, now: Date.now(), account, caller: callerOf(request), body });
-  });
+  return (request, env) => answer(400, async () => action(await asked(request, env, request.method === 'POST' ? record(await bodyOf(request)) : Object.fromEntries(new URL(request.url).searchParams))));
+}
+
+function attaching(request: Request, env: Env): Promise<Response> {
+  return answer(400, async () => attach(await asked(request, env, {}), await sentPicture(request)));
 }
 
 function named(actions: Readonly<Record<string, Action>>, name: string): Action | null {
@@ -40,6 +44,8 @@ function named(actions: Readonly<Record<string, Action>>, name: string): Action 
 }
 
 export function social(name: string, env: Env): Social | null {
+  if (name === 'pictures') return { method: 'GET', guarded: false, limiter: env.COMMUNITY, handle: pictureNamed };
+  if (name === 'picture') return { method: 'POST', guarded: true, limiter: env.COMMUNITY, handle: attaching };
   const read = named(READS, name);
   if (read !== null) return { method: 'GET', guarded: false, limiter: env.COMMUNITY, handle: performing(read) };
   const told = named(TOLD, name);

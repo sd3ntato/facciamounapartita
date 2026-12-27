@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { hex, proofOf, recoveryCode, recoveryProof, sealed, weak } from '../../src/password.ts';
+import { OFFICIAL, slugOf } from '../../src/social.ts';
 import { accountOf } from '../../src/worker/sessions.ts';
 import { Refused } from '../../src/worker/requests.ts';
 import { changePassword, enterWith, leaveAll, register, renewRecovery, salt } from '../../src/worker/social/access.ts';
@@ -84,4 +85,19 @@ test('a recovery code is read the same however it is typed', async () => {
   assert.match(code, /^(?:[A-Z2-9]{4}-){3}[A-Z2-9]{4}$/u);
   assert.equal(await recoveryProof(code), await recoveryProof(` ${code.toLowerCase().replaceAll('-', ' ')} `));
   assert.notEqual(await recoveryProof(code), await recoveryProof(recoveryCode()));
+});
+
+test('the reserved name cannot be registered, and its holder enters with it', async () => {
+  const here = await world();
+  try {
+    const visitor = (body: Readonly<Record<string, unknown>>) => here.ask(null, NOON, body);
+    const proof = await proofOf('carte in tavola', SALT);
+    await assert.rejects(register(visitor({ name: OFFICIAL, salt: SALT, proof, recovery: SALT })));
+    await register(visitor({ name: 'annunci sito', salt: SALT, proof, recovery: SALT }));
+    await here.db.prepare('UPDATE profiles SET name = ?1, slug = ?2, look = ?2').bind(OFFICIAL, slugOf(OFFICIAL)).run();
+    assert.equal(await salt(visitor({ name: OFFICIAL })), SALT);
+    assert.equal((await enterWith(visitor({ name: OFFICIAL, proof }))).name, OFFICIAL);
+  } finally {
+    await here.close();
+  }
 });

@@ -80,8 +80,8 @@ export function rankingOf(value: unknown): Rated[] {
 }
 
 function post(value: unknown): Post {
-  const { id, author, yours, at, text, game: played, cup, code, likes, liked, reports } = record(value);
-  return { id: count(id), author: person(author), yours: flag(yours), at: count(at), text: words(text), game: maybe(played, game), cup: maybe(cup, words), code: maybe(code, words), likes: count(likes), liked: flag(liked), reports: count(reports) };
+  const { id, author, yours, at, text, game: played, cup, code, likes, liked, reports, pictures } = record(value);
+  return { id: count(id), author: person(author), yours: flag(yours), at: count(at), text: words(text), game: maybe(played, game), cup: maybe(cup, words), code: maybe(code, words), likes: count(likes), liked: flag(liked), reports: count(reports), pictures: listOf(count)(pictures) };
 }
 
 export function wallOf(value: unknown): Wall {

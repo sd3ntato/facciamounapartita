@@ -2,7 +2,7 @@ import { text } from '../../fields.ts';
 import { refuse } from '../../game/errors.ts';
 import { SECRET, sealed } from '../../password.ts';
 import type { Grant } from '../../protocol.ts';
-import { AVATARS, slugOf } from '../../social.ts';
+import { AVATARS, OFFICIAL, slugOf } from '../../social.ts';
 import { Refused } from '../requests.ts';
 import { name as nameIn } from '../seating.ts';
 import { closeSessions, issue, sessionKey } from '../sessions.ts';
@@ -25,8 +25,12 @@ async function lockOf(db: D1Database, slug: string): Promise<Lock | null> {
   return db.prepare('SELECT p.account, p.name, s.salt, s.seal, a.version FROM profiles p JOIN passwords s ON s.account = p.account JOIN accounts a ON a.id = p.account WHERE p.slug = ?').bind(slug).first<Lock>();
 }
 
+function called(value: unknown): string {
+  return slugOf(value === OFFICIAL ? value : nameIn(value));
+}
+
 export async function salt({ env, db, body }: Ask): Promise<string> {
-  const slug = slugOf(nameIn(body.name));
+  const slug = called(body.name);
   return (await lockOf(db, slug))?.salt ?? keyed(env.SESSION_SECRET, `salt ${slug}`);
 }
 
@@ -46,7 +50,7 @@ export async function register(ask: Ask): Promise<Grant> {
 
 export async function enterWith(ask: Ask): Promise<Grant> {
   const { env, db, body } = ask;
-  const slug = slugOf(nameIn(body.name));
+  const slug = called(body.name);
   const given = await sealed(text(body.proof, SECRET));
   await guarded(ask, slug);
   const lock = await lockOf(db, slug);
