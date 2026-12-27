@@ -11,7 +11,7 @@ import { guarded, insistPassword, keyed, rationed } from './locks.ts';
 import { freeName, lookOf } from './profiles.ts';
 
 const NEWCOMERS_A_DAY = 10;
-const WRONG = 'nome o password sbagliati';
+const WRONG = 'username o password sbagliati';
 
 interface Lock {
   readonly account: string;
