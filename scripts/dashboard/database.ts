@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { dayOf, daysBefore } from './days.ts';
-import type { EventRow, FeedbackRow, HandRow, PlayRow, PrimerRow, ReportRow, Rows, TapRow } from './rows.ts';
+import type { ElsewhereRow, EventRow, FeedbackRow, HandRow, PlayRow, PrimerRow, ReportRow, Rows, TapRow } from './rows.ts';
 import { SHARED } from './summary.ts';
 
 const run = promisify(execFile);
@@ -16,6 +16,10 @@ const TAPS = `SELECT rtrim(ltrim(page, '/'), '#') AS game, device, count(*) AS p
 
 const PRIMERS = "SELECT e.detail AS arm, count(*) AS plays, sum(coalesce(json_extract(p.data, '$.counts.moves'), 0) < 2) AS stuck, sum(coalesce(json_extract(p.data, '$.counts.ended'), 0)) AS ended FROM events e LEFT JOIN plays p ON p.rowid = (SELECT min(rowid) FROM plays WHERE view = e.view) WHERE e.kind = 'primer' AND e.detail IN ('shown', 'hidden') GROUP BY e.detail ORDER BY e.detail DESC";
 
+const later = (test: string): string => `EXISTS (SELECT 1 FROM events c WHERE c.view = e.view AND c.kind = 'click' AND c.at >= e.at AND c.detail ${test})`;
+
+const ELSEWHERE = `SELECT detail AS arm, count(*) AS endings, sum(${later("LIKE 'elsewhere-%'")}) AS left, sum(${later("= 'next'")}) AS again FROM events e WHERE kind = 'elsewhere' GROUP BY detail ORDER BY detail DESC`;
+
 async function query(statements: readonly string[]): Promise<unknown[][]> {
   const { stdout } = await run('node_modules/.bin/wrangler', ['d1', 'execute', 'DB', '--remote', '--json', '--command', statements.join('; ')], { maxBuffer: LARGEST });
   return (JSON.parse(stdout) as { readonly results: unknown[] }[]).map(({ results }) => results);
@@ -29,12 +33,13 @@ function lasts({ kind, detail }: EventRow): boolean {
   return LASTING.includes(kind) || (kind === 'click' && SHARED.includes(detail));
 }
 
-type Slow = Pick<Rows, 'taps' | 'primers' | 'reported' | 'accounts' | 'profiles'>;
+type Slow = Pick<Rows, 'taps' | 'primers' | 'elsewhere' | 'reported' | 'accounts' | 'profiles'>;
 
 const SLOW = [
   'SELECT count(*) AS accounts, (SELECT count(*) FROM profiles) AS profiles FROM accounts',
   TAPS,
   PRIMERS,
+  ELSEWHERE,
   'SELECT p.at, a.name, p.text, count(*) AS reports FROM reports r JOIN posts p ON p.id = r.post AND p.cleared = 0 JOIN profiles a ON a.account = p.account GROUP BY p.id UNION ALL SELECT max(c.at), CASE WHEN c.cup IS NULL THEN \'giocatore\' ELSE \'torneo\' END, COALESCE(a.name, t.title), count(*) FROM complaints c LEFT JOIN profiles a ON a.account = c.player LEFT JOIN cups t ON t.id = c.cup GROUP BY c.player, c.cup ORDER BY reports DESC',
 ];
 
@@ -44,9 +49,9 @@ let slow: Slow | null = null;
 let slowly = 0;
 
 async function readSlow(): Promise<Slow> {
-  const [enrolled, taps, primers, reported] = await query(SLOW);
-  if (enrolled === undefined || taps === undefined || primers === undefined || reported === undefined) throw new Error('the database did not answer every question');
-  return { taps: taps as TapRow[], primers: primers as PrimerRow[], reported: reported as ReportRow[], ...(enrolled as [Pick<Rows, 'accounts' | 'profiles'>])[0] };
+  const [enrolled, taps, primers, elsewhere, reported] = await query(SLOW);
+  if (enrolled === undefined || taps === undefined || primers === undefined || elsewhere === undefined || reported === undefined) throw new Error('the database did not answer every question');
+  return { taps: taps as TapRow[], primers: primers as PrimerRow[], elsewhere: elsewhere as ElsewhereRow[], reported: reported as ReportRow[], ...(enrolled as [Pick<Rows, 'accounts' | 'profiles'>])[0] };
 }
 
 async function lately(): Promise<Slow> {

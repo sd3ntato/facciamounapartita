@@ -63,6 +63,10 @@ export function shuffledAs<T>(items: readonly T[], seed: string): T[] {
   return shuffledBy(items, repeatable(seed));
 }
 
+export function heads(): boolean {
+  return chance() % 2 === 0;
+}
+
 export function token(): string {
   const bytes = crypto.getRandomValues(new Uint8Array(TOKEN_BYTES));
   return btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');

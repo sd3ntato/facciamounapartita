@@ -1,3 +1,4 @@
+import { heads } from '../../game/random.ts';
 import type { AnyView } from '../../views.ts';
 import type { Primer } from '../../visiting.ts';
 import { primed, savedGrant, savePrimed, seatsTaken } from '../memory.ts';
@@ -12,10 +13,6 @@ function note(what: Primer, value: number): void {
   send('primer', what, value);
 }
 
-function chosen(): boolean {
-  return crypto.getRandomValues(new Uint8Array(1)).some(byte => byte % 2 === 0);
-}
-
 function untouched({ table, you }: AnyView): boolean {
   const now = store.view?.table ?? null;
   return table !== null && now !== null && you !== null && store.lifted === null && page().look(now).places[you]?.cards === page().look(table).places[you]?.cards;
@@ -26,7 +23,7 @@ export function teach(view: AnyView): void {
   if (view.you === null || primed()) return;
   savePrimed();
   if (lesson === null || seatsTaken() > 1 || savedGrant() !== null || still()) return;
-  if (!chosen()) {
+  if (!heads()) {
     note('hidden', 0);
     return;
   }

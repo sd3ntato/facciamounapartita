@@ -1,3 +1,4 @@
+import { GAMES, TITLES } from '../../src/game/kin.ts';
 import type { EventRow } from './rows.ts';
 
 const CLICKS = new Map([
@@ -14,6 +15,7 @@ const CLICKS = new Map([
   ['to-picture', 'salva l’immagine del risultato'],
   ['solitaire-begun', 'comincia un solitario'],
   ['solitaire-won', 'vince il solitario'],
+  ...GAMES.map((game): [string, string] => [`elsewhere-${game}`, `a fine partita passa a ${TITLES[game]}`]),
   ['unseek', 'smette di cercare'],
 ]);
 const WITH = new Map([
@@ -69,6 +71,7 @@ export function told({ kind, detail }: Pick<EventRow, 'kind' | 'detail'>): strin
     case 'signed': return 'accede';
     case 'error': return `errore: ${detail}`;
     case 'click': return CLICKS.get(detail) ?? null;
+    case 'elsewhere':
     case 'theme':
     case 'moved':
     case 'returned':

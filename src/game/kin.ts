@@ -10,6 +10,11 @@ export function kinOf(game: GameName): GameName[] {
   return FAMILIES.filter(family => family.includes(game)).flatMap(family => family.filter(other => other !== game));
 }
 
+export function othersThan(game: GameName): GameName[] {
+  const kin = kinOf(game);
+  return [...kin, ...GAMES.filter(other => other !== game && !kin.includes(other))];
+}
+
 export function isGame(name: string): name is GameName {
   return Object.hasOwn(TITLES, name);
 }
