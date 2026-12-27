@@ -1,27 +1,27 @@
 #seek{position:fixed;left:50%;top:50%;translate:-50% -50%;z-index:3;display:flex;flex-direction:column;align-items:center;gap:14px;width:min(300px,calc(100vw - 32px));text-align:center}
-#seek .link{color:#aaa}
+#seek .link{color:var(--pale)}
 #sought{font-size:16px}
 #practice{min-height:3em}
 #practice:not(:empty){animation:hint 3.6s both}
 @keyframes hint{0%,100%{opacity:0}22%,83%{opacity:1}}
 #spinner{flex:none;width:36px;height:36px}
-#spinner::before{content:'';display:block;box-sizing:border-box;height:100%;border:2px solid #ddd;border-top-color:#111;border-radius:50%;animation:spin 1s linear infinite}
+#spinner::before{content:'';display:block;box-sizing:border-box;height:100%;border:2px solid var(--edge);border-top-color:var(--ink);border-radius:50%;animation:spin 1s linear infinite}
 @keyframes spin{to{rotate:1turn}}
 @media (prefers-reduced-motion:reduce){#spinner::before{animation-duration:6s}#practice:not(:empty){animation:none}}
 #seek:not([hidden])~:is(#home,#lobby,#note){display:none}
 #seek.docked{top:calc(var(--half) + 28px);translate:-50% 0;flex-direction:row;justify-content:center;gap:10px;width:max-content;max-width:calc(100vw - 16px);box-sizing:border-box;height:30px;font-size:12px;white-space:nowrap}
-.docked #sought{overflow:hidden;color:#888;font-size:12px;text-overflow:ellipsis}
+.docked #sought{overflow:hidden;color:var(--faint);font-size:12px;text-overflow:ellipsis}
 .docked #spinner{width:14px;height:14px}
 .docked #practice{display:none}
-#seek:is(.offered,.choosing){padding:0 14px;border-radius:999px;background:#111}
-:is(.offered,.choosing) :is(#sought,.link){color:#fff}
+#seek:is(.offered,.choosing){padding:0 14px;border-radius:999px;background:var(--ink)}
+:is(.offered,.choosing) :is(#sought,.link){color:var(--sheet)}
 .offered #sought{display:flex;gap:.3em}
 .who{overflow:hidden;text-overflow:ellipsis}
 :is(.offered,.choosing) #spinner{display:none}
 .count{display:inline-block;min-width:.7em;font-weight:600}
 #seek.choosing{flex-wrap:wrap;gap:6px 12px;width:min(250px,calc(100vw - 80px));height:auto;padding:8px 14px;border-radius:16px}
 .choosing #sought{flex-basis:100%}
-:is(#accept,#swap){padding:1px 12px;border:0;background:#fff}
+:is(#accept,#swap){padding:1px 12px;border:0;background:var(--sheet)}
 #seek.docked:not([hidden])~#game{padding-top:calc(var(--half) + 72px)}
 #seek.choosing:not([hidden])~#game{padding-top:calc(var(--half) + 98px)}
 @media (max-height:500px){

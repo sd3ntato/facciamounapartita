@@ -38,7 +38,7 @@ ${strangers('Per scrivere')}
     title: 'Classifica dei giochi di carte',
     description: 'La classifica di scala 40, burraco, briscola, scopa e tressette: contano solo le partite tra persone.',
     body: `<h1>classifica</h1>
-<p class="grey">Si parte da 1500 punti. Contano le partite tra persone, quando tutti al tavolo hanno fatto l’accesso: battere chi è più in alto vale di più. Con la stessa persona, in 2, ne contano 5 al giorno.</p>
+<p class="grey">Si parte da 1500 punti. Contano le partite tra persone, quando tutti al tavolo hanno fatto l’accesso: battere chi è più in alto vale di più. Con la stessa persona ne contano 5 al giorno.</p>
 <p id="stranger" hidden></p><p id="nameless" hidden><a href="/profilo">Scegli il tuo nome</a> per comparire qui.</p>
 <p id="picks" class="choices"></p>
 <p id="empty" class="grey" hidden>ancora nessuno: il primo posto è libero</p>
@@ -90,7 +90,7 @@ ${strangers('Per avere un profilo').replace(/<p id="nameless".*/u, '<p id="namel
     file: 'accedi', script: 'access', link: null, found: false,
     title: 'Accedi',
     description: 'Entra con un nome e una password, oppure con Google. Per giocare non serve.',
-    body: `<h1>accedi</h1>
+    body: `<div id="gate"><h1>accedi</h1>
 <p id="stranger" class="grey" hidden>Serve per amici, bacheca, classifica e tornei online. Per giocare no.</p>
 ${NAMELESS}
 <p data-member hidden>Sei già dentro: <a href="/profilo">il tuo profilo</a></p>
@@ -98,14 +98,14 @@ ${NAMELESS}
 <p><strong id="recovery-code"></strong></p>
 <p><button id="kept" type="button">l’ho salvato</button></p></div>
 <div id="entering" hidden>
-<form id="access"><p><label><input id="known" type="radio" name="how" checked> ho un account</label> <label><input id="fresh" type="radio" name="how"> sono nuovo</label></p>
-<label>nome <input id="called" type="text" name="username" maxlength="16" autocomplete="username" required></label><label>password <input id="password" type="password" name="password" minlength="8" maxlength="128" autocomplete="current-password" required></label>
+<form id="access"><p id="how"><label><input id="known" type="radio" name="how" checked><span>ho un account</span></label><label><input id="fresh" type="radio" name="how"><span>sono nuovo</span></label></p>
+<label><span class="grey small">nome</span><input id="called" type="text" name="username" maxlength="16" autocomplete="username" required></label><label><span class="grey small">password</span><input id="password" type="password" name="password" minlength="8" maxlength="128" autocomplete="current-password" required></label>
 <p id="promise" class="grey small" hidden>Il nome lo vedono tutti. La password ha almeno 8 caratteri.</p>
-<p id="forgotten" class="grey small">Password dimenticata? Scrivici nome e codice di recupero a <a href="mailto:sd3ntato-aim@googlegroups.com">sd3ntato-aim@googlegroups.com</a>.</p>
-<button id="go">entra</button></form>
-<p class="grey small">oppure</p>
-<p><span id="with-google"></span><span id="gsi" hidden></span></p>
-</div>`,
+<button id="go">entra</button>
+<p id="forgotten" class="grey small">Password dimenticata? Scrivici nome e codice di recupero a <a href="mailto:sd3ntato-aim@googlegroups.com">sd3ntato-aim@googlegroups.com</a>.</p></form>
+<p id="either" class="grey small">oppure</p>
+<p id="google"><span id="with-google"></span><span id="gsi" hidden></span></p>
+</div></div>`,
   },
   {
     file: 'notifiche', script: 'notices', link: null, found: false,
