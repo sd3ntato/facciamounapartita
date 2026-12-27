@@ -8,8 +8,7 @@
 .rows>li>:first-child{flex:1;min-width:0}
 .choices{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .rows .choices{flex-basis:100%}
-.page button:not(.link),.page input:not([type=radio]),select{background:var(--sheet)}
-#adding{margin-top:12px}
+.page button:not(.link,.solid),.page input:not([type=radio],[type=checkbox]),select{background:var(--sheet)}
 #picks [aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--sheet)}
 .person{display:inline-flex;align-items:center;gap:8px;min-width:0;font-weight:500;text-decoration:none}
 .person:hover{text-decoration:underline}
@@ -18,20 +17,11 @@
 .portrait{flex:none;width:22px;height:32px;border-radius:3px;object-fit:cover;box-shadow:0 1px 3px rgb(0 0 0/.18)}
 .online{color:var(--online)}
 #said:empty,.head:empty,.foot:empty,#won-cups:empty,#duels:empty,#bond:empty,#acts:empty,#host:empty{display:none}
-#organise{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
-#writing{padding:14px 12px 10px 16px;border:1px solid var(--edge);border-radius:20px;background:var(--sheet)}
-#writing:focus-within{border-color:var(--pale)}
-#words{display:block;box-sizing:border-box;width:100%;min-height:44px;max-height:240px;padding:0;border:0;outline:0;background:none;color:inherit;font:inherit;resize:none;field-sizing:content}
-#writing p{display:flex;align-items:center;gap:10px;margin:8px 0 0}
-#writing button{margin-left:auto;padding:6px 18px;border-color:var(--ink);background:var(--ink);color:var(--sheet)}
-#writing:invalid button{opacity:.35}
 #picking{position:relative;margin-left:-8px;cursor:pointer}
 #picking:focus-within{outline:2px solid var(--focus)}
 #picking input{position:absolute;inset:0;opacity:0;cursor:pointer}
-#posts~p,#writing~#empty{text-align:center}
-#writing~#empty{padding:40px 0}
 select{padding:4px 12px;border:1px solid var(--edge);border-radius:999px;color:inherit;font:inherit}
-@media (pointer:coarse){#words,select{font-size:16px}}
+@media (pointer:coarse){select{font-size:16px}}
 #posts>li{display:block;padding:18px 0}
 #posts>li:last-child{border:0}
 article{position:relative;display:flex;flex-direction:column;gap:4px;min-height:50px;padding-left:46px}
@@ -43,41 +33,47 @@ article p{margin:0}
 .shots img{display:block;box-sizing:border-box;width:100%;border:1px solid var(--edge);border-radius:12px}
 .foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:12px}
 .replies{display:flex;flex-direction:column;gap:14px;margin:14px 0 0 46px}
-.answer{display:flex;gap:8px;margin:12px 0 0 46px}
-.answer input{flex:1;min-width:0}
 #ranked td:not(:nth-child(2)),#standings td{font-variant-numeric:tabular-nums}
-.yours{background:var(--tint)}
+#ranked :is(td,th):not(:nth-child(2)){text-align:right}
+#ranked :is(td,th):first-child{width:24px;padding-left:10px}
 #ranked td{vertical-align:middle}
+#ranked .person{display:flex}
+.yours{background:var(--tint)}
+.yours td:first-child{border-radius:10px 0 0 10px}
+.yours td:last-child{border-radius:0 10px 10px 0}
 #card{display:flex;align-items:center;gap:16px}
-#card .portrait{width:56px;height:82px;border-radius:5px}
-#avatars{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;margin:0;padding:0;border:0}
-#renewing label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
 #gate{display:flex;flex-direction:column;gap:20px;box-sizing:border-box;width:min(300px,100%);margin:12px auto 0}
 #gate :is(h1,p),#gate~p{margin:0;text-align:center;text-wrap:balance}
 #gate~.grey{margin-top:16px}
 #recovery{display:flex;flex-direction:column;gap:16px}
 #recovery-code{font-size:18px;font-weight:500}
-#access{display:flex;flex-direction:column;gap:14px}
-#access label{display:flex;flex-direction:column;gap:4px}
-#access input:not([type=radio]),#go,#kept,#with-google button{box-sizing:border-box;width:100%;padding:9px 16px}
-#how{display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:999px;background:var(--line)}
-#how :is(input,span){grid-area:1/1}
-#how label{display:grid;cursor:pointer}
-#how input{appearance:none;margin:0;padding:0;border:0}
-#how span{padding:6px 0;border-radius:999px;color:var(--dim);text-align:center}
-#how :checked+span{background:var(--ground);color:var(--ink)}
-#how :focus-visible+span{outline:2px solid var(--focus)}
-#gate :is(#go,#kept){border-color:var(--ink);background:var(--ink);color:var(--sheet)}
+.fields{display:flex;flex-direction:column;gap:14px;max-width:360px}
+.fields label{display:flex;flex-direction:column;gap:4px}
+.fields .ticked{flex-direction:row;align-items:center;gap:8px}
+.fields p,.fields h2{margin-bottom:0}
+.fields :is(input:not([type=radio],[type=checkbox]),select,.solid),#kept,#with-google button{box-sizing:border-box;width:100%;padding:9px 16px}
+input[type=checkbox]{accent-color:var(--ink)}
+.joined{display:flex;box-sizing:border-box;max-width:360px;margin:0;padding:3px;border:1px solid var(--edge);border-radius:999px;background:var(--sheet)}
+.joined:focus-within{border-color:var(--pale)}
+.page .joined input{flex:1;min-width:0;border:0;outline:0;background:none}
+.joined .solid{padding:5px 18px}
+#adding{margin-top:16px}
+.answer{margin:12px 0 0 46px}
+#posts~p,#empty{text-align:center}
+#empty{padding:40px 0}
+.page section>h2,#renewing h2{margin-bottom:10px}
+#goodbye{margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
 #gate #either{display:flex;align-items:center;gap:12px;margin:18px 0}
 #either::before,#either::after{content:'';flex:1;border-top:1px solid var(--edge)}
 #google{display:flex;justify-content:center}
 #with-google:not(:empty){width:100%}
-#renewing p{margin:4px 0 12px}
 #gsi.pending{position:absolute;opacity:0;pointer-events:none}
+#card .portrait{width:56px;height:82px;border-radius:5px}
+#avatars{display:grid;grid-template-columns:repeat(auto-fill,32px);justify-content:space-between;gap:10px 8px;margin:4px 0 0;padding:0;border:0}
+#avatars .portrait{width:32px;height:47px}
 #avatars label{display:grid;cursor:pointer}
 #avatars :is(input,img){grid-area:1/1}
 #avatars input{opacity:0;margin:0}
-#avatars .portrait{width:44px;height:64px}
 #avatars :checked+img{outline:2px solid var(--mark);outline-offset:2px}
 #avatars :focus-visible+img{outline:2px solid var(--focus);outline-offset:2px}
 #profile{display:flex;flex-direction:column;gap:12px}

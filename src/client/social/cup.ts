@@ -8,7 +8,7 @@ import { read, write } from './asking.ts';
 import { publish } from './drafts.ts';
 import { me, refreshMe } from './me.ts';
 import { openSocial } from './opening.ts';
-import { button, certain, hourOf, linked, personLink, playerPath, quiet, reporting, say, whenOf } from './parts.ts';
+import { button, certain, hourOf, linked, personLink, playerPath, quiet, reporting, say, solid, whenOf } from './parts.ts';
 import { cupOf, nothing, words } from './shapes.ts';
 
 const id = location.pathname.split('/')[2] ?? '';
@@ -112,7 +112,7 @@ function acts(cup: Cup): HTMLElement[] {
   const member = (me()?.profile ?? null) !== null;
   const open = cup.state === 'open';
   const made: HTMLElement[] = [];
-  if (open && member) made.push(cup.entered ? button('togli l’iscrizione', 'togli l’iscrizione', change('enter', { wanted: false })) : button('partecipo', 'partecipo', change('enter', { wanted: true })));
+  if (open && member && !cup.entered) made.push(solid(button('partecipo', 'partecipo', change('enter', { wanted: true }))));
   if (open) {
     made.push(button(shares() ? 'condividi' : 'copia il link', 'condividi il torneo', async () => {
       if (shares() && await handed({ text: invitation(cup), url: location.href })) return;
@@ -124,6 +124,7 @@ function acts(cup: Cup): HTMLElement[] {
   if (open) made.push(button('calendario', 'torneo in calendario', () => { saveDate(cup); }));
   if (cup.state === 'over' && cup.champion !== null && cup.champion === me()?.profile?.name) made.push(button('dillo in bacheca', 'vittoria in bacheca', async () => { if (await publish({ text: `Ho vinto il torneo ${cup.title}!`, game: null, cup: id, code: null })) say('pubblicato in bacheca'); }));
   if (cup.yours && (cup.state === 'over' || cup.state === 'void')) made.push(button('rifallo', 'rifai il torneo', again(cup)));
+  if (open && member && cup.entered) made.push(quiet(button('togli l’iscrizione', 'togli l’iscrizione', change('enter', { wanted: false }))));
   if (member && !cup.yours) made.push(reporting('cup', { cup: id }));
   if (cup.arbiter && (open || (cup.state === 'playing' && !plays(cup)))) made.push(quiet(certain('annulla il torneo', 'annulla il torneo', change('cancel', {}))));
   return made;

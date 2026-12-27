@@ -20,6 +20,7 @@
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/icons/favicon.png" sizes="96x96" type="image/png">
 <link rel="apple-touch-icon" href="/icons/touch.png">
+<script src="/theme.js"></script>
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/tornei.css">
 </head>
@@ -32,7 +33,8 @@
 <nav id="regions" class="small" aria-label="regioni">{{links}}</nav>
 <p id="none" class="grey" hidden>nessun torneo in elenco, per ora</p>
 {{regions}}
-<form id="feedback"><h2><label for="opinion">organizzi un torneo?</label></h2><textarea id="opinion" rows="3" maxlength="1000" placeholder="gioco, data, posto e un link" required></textarea><button id="tell">invia</button><p id="thanks" class="small" role="status"></p></form>
+<h2><label for="opinion">organizzi un torneo?</label></h2>
+<form id="feedback" class="composer"><textarea id="opinion" rows="1" maxlength="1000" placeholder="gioco, data, posto e un link" required></textarea><p><span id="thanks" class="small" role="status"></span><button id="tell" class="solid">invia</button></p></form>
 <h2>calendari delle federazioni</h2>
 <p>burraco: <a href="https://fibur.it/calendario.php">FIBUR</a>, <a href="https://www.fitab.it/CalendarioCompleto.aspx">FITAB</a>, <a href="https://www.burracoup.it/eventi">BurracoUp</a></p>
 <p>per giocarne uno da casa ci sono i <a href="/tornei/online">tornei online</a></p>

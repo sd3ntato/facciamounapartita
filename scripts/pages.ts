@@ -124,7 +124,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
 };
 
 function lengths(full: string): string {
-  return `<p id="lengths"><label><input type="radio" name="length" checked><span>${full}</span></label> <label><input id="quick" type="radio" name="length"><span>una mano</span></label></p><p id="brisk" class="quiet small" hidden>con chi cerca si gioca una mano, poi c’è la rivincita</p>`;
+  return `<p id="lengths" class="switch"><label><input type="radio" name="length" checked><span>${full}</span></label><label><input id="quick" type="radio" name="length"><span>una mano</span></label></p><p id="brisk" class="quiet small" hidden>con chi cerca si gioca una mano, poi c’è la rivincita</p>`;
 }
 
 function parts(game: GameName, page: GamePage): Readonly<Record<string, string>> {

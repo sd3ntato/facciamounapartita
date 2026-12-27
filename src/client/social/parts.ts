@@ -67,6 +67,11 @@ export function quiet(made: HTMLButtonElement): HTMLButtonElement {
   return made;
 }
 
+export function solid(made: HTMLButtonElement): HTMLButtonElement {
+  made.className = 'solid';
+  return made;
+}
+
 export function onSubmit(id: string, act: (submitter: HTMLButtonElement) => Promise<void>): void {
   element(id, HTMLFormElement).addEventListener('submit', event => {
     event.preventDefault();

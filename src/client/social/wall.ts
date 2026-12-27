@@ -112,14 +112,14 @@ function written(post: Post, replying: HTMLElement[]): HTMLElement {
 }
 
 function answer(id: number): HTMLFormElement {
-  const form = make('form', 'answer', '');
+  const form = make('form', 'answer joined', '');
   const field = make('input', '', '');
   field.type = 'text';
   field.maxLength = LONGEST_POST;
   field.placeholder = 'rispondi…';
   field.ariaLabel = 'risposta';
   field.required = true;
-  const send = make('button', '', 'invia');
+  const send = make('button', 'solid', 'invia');
   form.append(field, send);
   form.addEventListener('submit', event => {
     event.preventDefault();
