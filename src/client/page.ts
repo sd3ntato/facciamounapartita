@@ -36,6 +36,7 @@ export interface Page {
   readonly lengths: Lengths | null;
   readonly leveled: boolean;
   readonly lesson: Lesson | null;
+  readonly deck: readonly { readonly id: number }[];
   readonly picture: (id: number) => Picture;
   readonly weight: (id: number, order: Order) => number;
   readonly spotAt: (x: number, y: number, id: number, carried: DOMRect) => Spot | null;

@@ -38,7 +38,6 @@ function leave(): void {
 }
 
 export function wire(): void {
-  element('title', HTMLHeadingElement).addEventListener('click', () => { element('glyph', HTMLImageElement).classList.toggle('shown'); });
   click('return', () => {
     const code = lastTable();
     if (code === null) throw new Error('there is no table to return to');

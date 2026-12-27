@@ -1,3 +1,4 @@
+import { DECK } from '../../game/neapolitan.ts';
 import { decide } from '../../briscola/decide.ts';
 import { throwing } from '../../game/advice.ts';
 import { throwInput } from '../dropping.ts';
@@ -23,6 +24,7 @@ openPage({
   lengths: null,
   leveled: true,
   lesson: null,
+  deck: DECK,
   picture,
   weight,
   ...throwInput(canThrow, throwCard),

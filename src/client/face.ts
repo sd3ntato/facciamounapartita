@@ -1,6 +1,19 @@
 import { make } from './dom.ts';
 import { page } from './page.ts';
 
+const kept = new Map<string, HTMLImageElement>();
+
+export function keepFaces(): void {
+  const { deck, picture } = page();
+  for (const { id } of deck) {
+    const { src } = picture(id);
+    if (kept.has(src)) continue;
+    const image = make('img', '', '');
+    image.src = src;
+    kept.set(src, image);
+  }
+}
+
 export function face(id: number): HTMLSpanElement {
   const { src, alt } = page().picture(id);
   const image = make('img', '', '');

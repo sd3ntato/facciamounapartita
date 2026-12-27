@@ -1,7 +1,7 @@
 import type { Grant } from '../protocol.ts';
 import { signOut } from './account.ts';
 import { element, show } from './dom.ts';
-import { savedGrant, stillSaved } from './memory.ts';
+import { savedGrant, saveLeft, stillSaved } from './memory.ts';
 import { refreshMe } from './social/me.ts';
 
 type Greeting = (grant: Grant) => Promise<string | null>;
@@ -33,6 +33,9 @@ export function refreshAccount(): void {
 
 export function wireAccount(greet: Greeting): void {
   greeting = greet;
+  element('signin', HTMLAnchorElement).addEventListener('click', ({ currentTarget }) => {
+    if (currentTarget instanceof HTMLAnchorElement && currentTarget.pathname !== location.pathname) saveLeft(`${location.pathname}${location.hash}`);
+  });
   element('signout', HTMLButtonElement).addEventListener('click', () => {
     signOut();
     refreshAccount();

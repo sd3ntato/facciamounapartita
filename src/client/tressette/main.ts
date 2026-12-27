@@ -1,3 +1,4 @@
+import { DECK } from '../../game/neapolitan.ts';
 import { throwing } from '../../game/advice.ts';
 import { decide } from '../../tressette/decide.ts';
 import { TARGET } from '../../tressette/score.ts';
@@ -40,6 +41,7 @@ openPage({
   lengths: { quick: 'si gioca una mano sola', full: `si arriva a ${String(TARGET)} punti` },
   leveled: true,
   lesson: null,
+  deck: DECK,
   picture,
   weight,
   ...throwInput(canThrow, follow),

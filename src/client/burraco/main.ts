@@ -1,3 +1,4 @@
+import { DECK } from '../../game/french.ts';
 import { advise } from '../../burraco/advise.ts';
 import { makeMeld } from '../../burraco/meld.ts';
 import { TARGET } from '../../burraco/score.ts';
@@ -32,6 +33,7 @@ openPage({
     discard: { rank: 9, suit: 3 },
     captions: ['tocca il mazzo per pescare', 'trascina sul tavolo scale dello stesso seme o carte uguali', 'trascina una carta sugli scarti e il turno è finito'],
   },
+  deck: DECK,
   picture,
   weight,
   ...laidInput(welcomed, act, makeMeld),

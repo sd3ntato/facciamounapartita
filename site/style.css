@@ -1,7 +1,6 @@
 [hidden]{display:none!important}
 :root{color-scheme:light;--ground:#fafafa;--sheet:#fff;--ink:#111;--soft:#555;--dim:#767676;--faint:#888;--pale:#aaa;--faded:#ccc;--edge:#ddd;--line:#eee;--tint:#f1f3ee;--wrong:#b3261e;--online:#2a7d3f;--focus:#06c;--mark:#111;--shade:brightness(1);--card:clamp(52px,min(11vw,17vh),84px);--small:clamp(38px,8vw,60px);--pile:clamp(44px,8.5vw,66px);--back:clamp(28px,min(5.5vw,8vh),44px);--tall:1.456;--half:calc(var(--back)*var(--tall)/2)}
 @media screen{:root[data-theme=dark]{color-scheme:dark;--ground:#212121;--sheet:#2c2c2c;--ink:#ececec;--soft:#b8b8b8;--dim:#a4a4a4;--faint:#9a9a9a;--pale:#9a9a9a;--faded:#777;--edge:#474747;--line:#383838;--tint:#353b37;--wrong:#f2887f;--online:#6cc283;--focus:#6af;--mark:#3d8bff;--shade:brightness(.88)}}
-iframe{color-scheme:light}
 :is(.example img,.portrait,.fan>img,.back){filter:var(--shade)}
 body{margin:0;min-height:100dvh;background:var(--ground);color:var(--ink);font:300 14px/1.5 system-ui,sans-serif;display:flex;flex-direction:column;align-items:center}
 main{width:min(960px,100%);box-sizing:border-box;padding:28px 16px 8px;display:flex;flex-direction:column;gap:18px}
@@ -15,7 +14,7 @@ button:disabled{color:var(--faded);cursor:default}
 .quiet,#note{color:var(--pale)}
 .small{font-size:12px}
 #others{position:fixed;top:12px;left:16px;line-height:28px;color:var(--soft);text-decoration:none}
-#account{position:fixed;top:12px;right:16px;max-width:calc(100vw - 144px);margin:0;display:flex;gap:8px;align-items:center}
+#account{position:fixed;top:12px;right:16px;min-height:28px;max-width:calc(100vw - 144px);margin:0;display:flex;gap:8px;align-items:center}
 .hub #account{position:absolute}
 .hub #home{padding-top:56px}
 .link{padding:0;border:0;background:none;color:inherit;font:inherit;text-decoration:underline}
@@ -96,10 +95,6 @@ body:has(#game:not([hidden])) #calling{top:8px;bottom:auto;max-width:calc(100vw 
 @media (max-width:640px){#games~#code{position:static}}
 @media (max-height:640px){#code{position:static}}
 @media (max-height:480px){#home>.fan,#lobby>.fan{display:none}}
-#glyph{position:fixed;inset:0;z-index:-1;margin:auto;width:min(660px,100vw);height:auto;opacity:0;transform:scale(.9);filter:blur(4px);transition:opacity 10s ease-in,transform 10s ease-in,filter 10s ease-in;pointer-events:none}
-#glyph.shown{opacity:1;transform:none;filter:none}
-[data-theme=dark] #glyph{filter:invert(1) blur(4px)}
-[data-theme=dark] #glyph.shown{filter:invert(1)}
 #lobby{margin-top:auto;align-items:center;text-align:center}
 #note{margin-bottom:auto}
 #lobby[hidden]~#note{margin-top:auto}
