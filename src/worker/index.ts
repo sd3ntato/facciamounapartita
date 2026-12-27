@@ -1,8 +1,9 @@
 import { TOKEN_PATTERN } from '../game/random.ts';
+import { RENEWAL, SESSION } from '../protocol.ts';
 import { SOCIAL } from '../social.ts';
 import { PLAYS } from '../studying.ts';
 import { COUNTER } from '../visiting.ts';
-import { daily, myStats, openSession } from './api.ts';
+import { daily, myStats, openSession, renewSession } from './api.ts';
 import { countPlay, countVisit, uncounted } from './counter.ts';
 import { FEEDBACK } from '../feedback.ts';
 import type { Env } from './env.ts';
@@ -51,7 +52,8 @@ function played(path: string, env: Env): Route | null {
 }
 
 function route(path: string, env: Env): Route | null {
-  if (path === '/api/session') return { method: 'POST', guarded: true, limiter: env.LIMITER, handle: openSession };
+  if (path === SESSION) return { method: 'POST', guarded: true, limiter: env.LIMITER, handle: openSession };
+  if (path === RENEWAL) return { method: 'POST', guarded: true, limiter: env.LIMITER, handle: renewSession };
   if (path === COUNTER) return { method: 'POST', guarded: true, limiter: env.VISITS, handle: countVisit };
   if (path === PLAYS) return { method: 'POST', guarded: true, limiter: env.VISITS, handle: countPlay };
   if (path === FEEDBACK) return { method: 'POST', guarded: true, limiter: env.OPINIONS, handle: keepFeedback };

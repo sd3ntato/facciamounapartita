@@ -1,9 +1,11 @@
-import type { Grant, Stats } from '../protocol.ts';
-import { forgetGrant, saveGrant, stillSaved } from './memory.ts';
+import { type Grant, RENEWAL, SESSION, SESSION_DAYS, type Stats } from '../protocol.ts';
+import { forgetGrant, savedGrant, saveGrant, stillSaved } from './memory.ts';
 import { apiPath } from './link.ts';
 import { page } from './page.ts';
 import { grantOf, statsOf } from './shapes.ts';
 import { tell } from './visits.ts';
+
+const DAY = 24 * 60 * 60 * 1000;
 
 export async function body(response: Response): Promise<unknown> {
   if (!response.ok) throw new Error(`${response.url} answered ${String(response.status)}: ${await response.text()}`);
@@ -16,8 +18,16 @@ export function signedIn(grant: Grant): void {
 }
 
 export async function signIn(credential: string): Promise<void> {
-  const response = await fetch('/api/session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ credential }) });
+  const response = await fetch(SESSION, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ credential }) });
   signedIn(grantOf(await body(response)));
+}
+
+export async function renewSession(): Promise<void> {
+  const grant = savedGrant();
+  if (grant === null || grant.expires * 1000 - Date.now() > (SESSION_DAYS - 1) * DAY) return;
+  const response = await fetch(RENEWAL, { method: 'POST', headers: { Authorization: `Bearer ${grant.session}` } });
+  const { session, expires } = grantOf(await body(response));
+  if (stillSaved(grant)) saveGrant({ ...grant, session, expires });
 }
 
 export async function statsWith(grant: Grant): Promise<Stats | null> {
