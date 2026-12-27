@@ -3,47 +3,47 @@
 #scorekeeper h1{line-height:1.2;text-align:center}
 #scorekeeper a{color:inherit}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) 104px 104px;align-items:center}
-.grid>*{box-sizing:border-box;min-height:46px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #eee}
+.grid>*{box-sizing:border-box;min-height:46px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line)}
 .grid>.label{justify-content:flex-start;gap:6px}
-.label small{color:#767676;font-size:12px}
+.label small{color:var(--dim);font-size:12px}
 #totals>*{border:0;min-height:0}
-#totals input{box-sizing:border-box;width:92px;border:0;border-bottom:1px solid #ddd;border-radius:0;padding:2px 0;text-align:center;font-size:16px}
-#totals input::placeholder{color:#111;opacity:1}
-#totals input:focus::placeholder{color:#aaa}
+#totals input{box-sizing:border-box;width:92px;border:0;border-bottom:1px solid var(--edge);border-radius:0;padding:2px 0;text-align:center;font-size:16px}
+#totals input::placeholder{color:var(--ink);opacity:1}
+#totals input:focus::placeholder{color:var(--pale)}
 #totals output{font-size:34px;line-height:1.3}
-#totals .label,#rounds .label,#tools{color:#767676}
+#totals .label,#rounds .label,#tools{color:var(--dim)}
 .grid output,#rounds{font-variant-numeric:tabular-nums}
-.step button{width:32px;height:32px;padding:0;background:#fff;font-size:18px;line-height:1;touch-action:manipulation}
+.step button{width:32px;height:32px;padding:0;background:var(--sheet);font-size:18px;line-height:1;touch-action:manipulation}
 .step output{width:28px;text-align:center;font-size:16px}
-.points{box-sizing:border-box;width:84px;height:32px;padding:0 8px;background:#fff;text-align:center;font-size:16px}
-.points::placeholder{color:#aaa}
-.grid input[type=checkbox]{appearance:none;width:26px;height:26px;margin:0;padding:0;border-radius:50%;background:#fff;cursor:pointer}
-.grid input[type=checkbox]:checked{border-color:#111;background:#111;box-shadow:inset 0 0 0 5px #fff}
+.points{box-sizing:border-box;width:84px;height:32px;padding:0 8px;background:var(--sheet);text-align:center;font-size:16px}
+.points::placeholder{color:var(--pale)}
+.grid input[type=checkbox]{appearance:none;width:26px;height:26px;margin:0;padding:0;border-radius:50%;background:var(--sheet);cursor:pointer}
+.grid input[type=checkbox]:checked{border-color:var(--ink);background:var(--ink);box-shadow:inset 0 0 0 5px var(--sheet)}
 .grid>.sum{border:0;font-size:18px}
-#add{align-self:center;padding:8px 24px;border-color:#111;background:#111;color:#fff}
-#add:disabled{border-color:#eee;background:#eee;color:#767676}
+#add{align-self:center;padding:8px 24px;border-color:var(--ink);background:var(--ink);color:var(--sheet)}
+#add:disabled{border-color:var(--line);background:var(--line);color:var(--dim)}
 #rounds>*{min-height:34px;border:0}
 #rounds .label{gap:10px}
 #won{text-align:center;font-size:18px;overflow-wrap:anywhere}
 #tools{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 20px}
 #scorekeeper #erase{margin:-12px -20px;padding:12px 20px}
-#play{padding-top:20px;border-top:1px solid #e6e6e6;text-align:center}
+#play{padding-top:20px;border-top:1px solid var(--line);text-align:center}
 #options{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 28px;min-height:32px}
-#options p{display:flex;align-items:center;gap:8px;color:#767676}
-#options output{color:#111}
-.choice button[aria-pressed=true]{border-color:#111;color:#111}
-.choice button[aria-pressed=false]{color:#767676}
-.player{display:grid;grid-template-columns:minmax(0,1fr) 72px 92px;align-items:center;min-height:50px;border-bottom:1px solid #eee}
+#options p{display:flex;align-items:center;gap:8px;color:var(--dim)}
+#options output{color:var(--ink)}
+.choice button[aria-pressed=true]{border-color:var(--ink);color:var(--ink)}
+.choice button[aria-pressed=false]{color:var(--dim)}
+.player{display:grid;grid-template-columns:minmax(0,1fr) 72px 92px;align-items:center;min-height:50px;border-bottom:1px solid var(--line)}
 .player>:not(:first-child){text-align:center}
 .player>input{min-width:0;padding:4px 0;border:0;border-radius:0;font-size:16px}
-.player>input::placeholder{color:#767676;opacity:1}
+.player>input::placeholder{color:var(--dim);opacity:1}
 .player>output{font-size:24px;font-variant-numeric:tabular-nums}
-.titles{min-height:28px;color:#767676;font-size:12px}
-.gone>:is(input,output){color:#aaa;text-decoration:line-through}
+.titles{min-height:28px;color:var(--dim);font-size:12px}
+.gone>:is(input,output){color:var(--pale);text-decoration:line-through}
 .gone .link{padding:10px 8px}
 .many{grid-template-columns:minmax(64px,auto) repeat(var(--players),minmax(0,1fr));font-size:13px}
 .many .label{flex-wrap:wrap;gap:0 6px}
-.many .who{display:block;min-height:0;overflow:hidden;padding:0 2px;text-align:center;text-overflow:ellipsis;white-space:nowrap;color:#767676;font-size:12px}
+.many .who{display:block;min-height:0;overflow:hidden;padding:0 2px;text-align:center;text-overflow:ellipsis;white-space:nowrap;color:var(--dim);font-size:12px}
 #paper{display:none}
 @media (max-width:359px){.grid:not(.many){grid-template-columns:minmax(0,1fr) 94px 94px}#draft .label{flex-direction:column;align-items:flex-start;justify-content:center;gap:0;line-height:1.3}#totals input{width:82px}.points{width:78px}.step button{width:30px;height:30px}.step output{width:24px}#draft .label.sum{font-size:14px}#rounds .label{gap:6px;font-size:12px}}
 @media print{
