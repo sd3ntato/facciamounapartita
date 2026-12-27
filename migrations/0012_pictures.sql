@@ -1,0 +1,7 @@
+CREATE TABLE pictures (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  post INTEGER NOT NULL REFERENCES posts (id) ON DELETE CASCADE,
+  data TEXT NOT NULL
+) STRICT;
+
+CREATE INDEX pictures_by_post ON pictures (post);

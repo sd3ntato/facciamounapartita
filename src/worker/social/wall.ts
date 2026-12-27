@@ -1,8 +1,8 @@
-import { below, flag, maybe, oneOf, text } from '../../fields.ts';
+import { below, flag, list, maybe, oneOf, text } from '../../fields.ts';
 import { civil } from '../../game/decency.ts';
 import { invalid, refuse } from '../../game/errors.ts';
 import { GAMES } from '../../game/kin.ts';
-import { CUP_ID, hasLink, LONGEST_POST, type Post, POSTS_PER_PAGE, TABLE_WAITS, tidied, type Wall } from '../../social.ts';
+import { CUP_ID, hasLink, LONGEST_POST, MOST_PICTURES, type Post, POSTS_PER_PAGE, TABLE_WAITS, tidied, type Wall } from '../../social.ts';
 import { Refused } from '../requests.ts';
 import { key } from '../seating.ts';
 import { type Ask, member, memberOf, moderator } from './asking.ts';
@@ -16,20 +16,22 @@ const MOST_REPLIES = 100;
 const NEWEST = Number.MAX_SAFE_INTEGER;
 const REPORTS = '(SELECT COUNT(*) FROM reports WHERE post = p.id AND p.cleared = 0)';
 const POSTS = `SELECT p.id, p.parent, p.at, p.game, p.cup, p.code, p.text, a.name, a.avatar, COALESCE(p.account = ?1, 0) AS yours,
-  (SELECT COUNT(*) FROM likes WHERE post = p.id) AS likes, EXISTS (SELECT 1 FROM likes WHERE post = p.id AND account = ?1) AS liked, ${REPORTS} AS reports
+  (SELECT COUNT(*) FROM likes WHERE post = p.id) AS likes, EXISTS (SELECT 1 FROM likes WHERE post = p.id AND account = ?1) AS liked, ${REPORTS} AS reports,
+  (SELECT json_group_array(id) FROM pictures WHERE post = p.id) AS pictures
   FROM posts p JOIN profiles a ON a.account = p.account
   WHERE NOT EXISTS (SELECT 1 FROM blocks WHERE (blocker = ?1 AND blocked = p.account) OR (blocked = ?1 AND blocker = p.account)) AND (?2 OR NOT ${HIDDEN})`;
 
-interface Row extends Omit<Post, 'author' | 'yours' | 'liked'> {
+interface Row extends Omit<Post, 'author' | 'yours' | 'liked' | 'pictures'> {
   readonly parent: number | null;
   readonly name: string;
   readonly avatar: string;
   readonly yours: number;
   readonly liked: number;
+  readonly pictures: string;
 }
 
-function shown({ id, at, text: written, game, cup, code, likes, reports, name, avatar, yours, liked }: Row, judge: boolean, now: number): Post {
-  return { id, author: { name, avatar }, yours: yours === 1, at, text: written, game, cup, code: at > now - TABLE_WAITS ? code : null, likes, liked: liked === 1, reports: judge ? reports : 0 };
+function shown({ id, at, text: written, game, cup, code, likes, reports, name, avatar, yours, liked, pictures }: Row, judge: boolean, now: number): Post {
+  return { id, author: { name, avatar }, yours: yours === 1, at, text: written, game, cup, code: at > now - TABLE_WAITS ? code : null, likes, liked: liked === 1, reports: judge ? reports : 0, pictures: list(JSON.parse(pictures), MOST_PICTURES, idIn) };
 }
 
 function idIn(value: unknown): number {

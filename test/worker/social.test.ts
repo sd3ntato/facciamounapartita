@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { AVATARS, CHECK_IN, HIDING_REPORTS, WALKOVER } from '../../src/social.ts';
+import { AVATARS, CHECK_IN, HIDING_REPORTS, MOST_PICTURES, OFFICIAL, PICTURES, slugOf, WALKOVER } from '../../src/social.ts';
 import { Refused } from '../../src/worker/requests.ts';
 import { decide } from '../../src/worker/social/bracket.ts';
 import { award, cancel, claim, createCup, cup, cups, enter, expel, retire } from '../../src/worker/social/cups.ts';
@@ -8,6 +8,7 @@ import { answered, befriend, block, invite } from '../../src/worker/social/frien
 import { complain } from '../../src/worker/social/complaints.ts';
 import { me } from '../../src/worker/social/me.ts';
 import { notices } from '../../src/worker/social/notices.ts';
+import { attach, pictureNamed } from '../../src/worker/social/pictures.ts';
 import { player, ranking } from '../../src/worker/social/players.ts';
 import { deleteAccount, mute, rename, saveProfile } from '../../src/worker/social/profiles.ts';
 import { absolve, like, post, remove, report, wall } from '../../src/worker/social/wall.ts';
@@ -365,5 +366,32 @@ test('who organises can turn someone away, and does not judge a tournament they 
     const { ties } = await cup(ask(null, starts + CHECK_IN, { cup: id }));
     const [away] = ties.filter(({ one, other }) => one !== 'Anna' && other !== 'Anna');
     await assert.rejects(award(ask('google-Anna', starts + CHECK_IN, { cup: id, winner: away?.one?.toLowerCase(), loser: away?.other?.toLowerCase() })), says('il torneo è iniziato e ci giochi anche tu'));
+  });
+});
+
+test('only the account of the site puts pictures on the wall, and they go away with the post', async () => {
+  await during(['Anna', 'Sito'], async here => {
+    const { ask, db } = here;
+    const picture = Uint8Array.from([0xff, 0xd8, 0xff, 1, 2, 3]);
+    const site = (body: Readonly<Record<string, unknown>>) => ask('google-Sito', NOON, body);
+    const plain = { text: 'ciao', parent: null, game: null, cup: null, code: null };
+    await db.prepare('UPDATE profiles SET name = ?1, slug = ?2, look = ?2 WHERE account = ?3').bind(OFFICIAL, slugOf(OFFICIAL), 'google-Sito').run();
+    await assert.rejects(saveProfile(ask('google-Anna', NOON, { name: OFFICIAL, avatar: AVATARS[0] })));
+    await assert.rejects(saveProfile(ask('google-Anna', NOON, { name: 'Facciamouna', avatar: AVATARS[0] })), says('serve un altro nome'));
+    await post(ask('google-Anna', NOON, plain));
+    await assert.rejects(attach(ask('google-Anna', NOON, {}), picture), says('le immagini le mette solo il sito'));
+    await post(site(plain));
+    await assert.rejects(attach(site({}), Uint8Array.from([1, 2, 3])), says('questa immagine non si legge'));
+    for (let sent = 0; sent < MOST_PICTURES; sent += 1) await attach(site({}), picture);
+    await assert.rejects(attach(site({}), picture), says(`al massimo ${String(MOST_PICTURES)} immagini`));
+    const { threads: [mine, hers] } = await wall(ask(null, NOON, {}));
+    assert.deepEqual([mine?.author.name, mine?.pictures.length, hers?.pictures], [OFFICIAL, MOST_PICTURES, []]);
+    const asked = (id: string) => pictureNamed(new Request(`https://example.test${PICTURES}${id}`), site({}).env);
+    const found = await asked(String(mine?.pictures[0]));
+    assert.equal(found.headers.get('Content-Type'), 'image/jpeg');
+    assert.deepEqual(new Uint8Array(await found.arrayBuffer()), picture);
+    assert.equal((await asked('x')).status, 404);
+    await remove(site({ post: mine?.id }));
+    assert.equal(await db.prepare('SELECT COUNT(*) AS kept FROM pictures').first<number>('kept'), 0);
   });
 });

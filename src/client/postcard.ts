@@ -1,4 +1,5 @@
 import type { Boast } from './boast.ts';
+import { jpegOf } from './jpeg.ts';
 
 interface Format {
   readonly height: number;
@@ -56,15 +57,6 @@ function lay(brush: CanvasRenderingContext2D, image: HTMLImageElement, step: num
   brush.restore();
 }
 
-function blobOf(canvas: HTMLCanvasElement): Promise<Blob> {
-  return new Promise((resolve, reject) => {
-    canvas.toBlob(blob => {
-      if (blob === null) reject(new Error('the browser did not make the picture'));
-      else resolve(blob);
-    }, 'image/jpeg', QUALITY);
-  });
-}
-
 export async function postcard({ line, big, dare }: Boast, format: Format): Promise<File> {
   const cards = [...document.querySelectorAll<HTMLImageElement>('#home > .fan img')];
   await Promise.all(cards.map(card => card.decode()));
@@ -84,5 +76,5 @@ export async function postcard({ line, big, dare }: Boast, format: Format): Prom
   if (format.dare !== null) write(brush, dare, format.dare, 15, FAINT);
   write(brush, location.host, format.address, 15, INK);
   if (format.promise !== null) write(brush, 'gratis e senza pubblicità', format.promise, 12, FAINT);
-  return new File([await blobOf(canvas)], 'facciamo-una-partita.jpg', { type: 'image/jpeg' });
+  return new File([await jpegOf(canvas, QUALITY)], 'facciamo-una-partita.jpg', { type: 'image/jpeg' });
 }
