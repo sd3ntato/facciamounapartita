@@ -1,3 +1,4 @@
+import { GOOGLE_DOOR } from '../google.ts';
 import { returning } from '../returning.ts';
 import { COUNTER, type Device, type Happening, type Kind, LONGEST_DETAIL } from '../visiting.ts';
 import { deviceKind } from './device.ts';
@@ -106,6 +107,7 @@ function arrive(): void {
   }
   const from = new URL(document.referrer);
   if (from.origin === location.origin) begin(view, 0, 'moved', nameless(from.pathname));
+  else if (from.origin === new URL(GOOGLE_DOOR).origin) begin(view, 0, 'moved', nameless(location.pathname));
   else begin(view, 0, 'entered', from.hostname);
 }
 

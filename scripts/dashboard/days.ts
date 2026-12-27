@@ -37,3 +37,7 @@ function minuteOf(at: number): number {
 export function wallMinute(at: number): number {
   return Date.parse(dayOf(at)) / 60_000 + minuteOf(at);
 }
+
+export function longDay(day: string): string {
+  return new Date(`${day}T12:00:00Z`).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Rome' });
+}
