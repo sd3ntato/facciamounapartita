@@ -32,7 +32,7 @@
 #hand .card+.card{margin-left:min(calc(var(--card)*-.3),calc((100cqi - var(--card))/(var(--count) - 1) - var(--card)))}
 #hand .card:hover,#hand .drawn{transform:translateY(-12px)}
 #cursors{position:fixed;inset:0;pointer-events:none;z-index:9;overflow:hidden}
-.cursor{position:absolute;left:-4px;top:-3px;transition:transform .1s linear,opacity .4s}
+.cursor{position:absolute;left:-4px;top:-3px;transition:transform .2s linear,opacity .4s}
 .cursor .body{position:relative;transform-origin:4px 3px}
 .cursor .arrow{display:block;position:relative;width:24px;height:24px}
 .cursor.warp{transition:opacity .4s}

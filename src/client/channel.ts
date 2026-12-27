@@ -4,7 +4,7 @@ import type { Connection } from './socket.ts';
 import { store } from './store.ts';
 import { acted } from './studying.ts';
 
-export const LIVE_EVERY = 100;
+export const LIVE_EVERY = 200;
 
 let connection: Connection | null = null;
 

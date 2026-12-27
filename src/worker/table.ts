@@ -8,31 +8,37 @@ import { type Holding, holding } from './holding.ts';
 import { receive } from './inbox.ts';
 import { emptyRoom, load } from './keeping.ts';
 import type { Kind } from './kind.ts';
+import { resumed } from './pace.ts';
 import { callerOf } from './requests.ts';
 import { Sockets } from './sockets.ts';
+import { Turns } from './turns.ts';
 import { conclude, gather, woken } from './waking.ts';
 import { addressOf } from './wire.ts';
 
 export abstract class GameTable<G, P, T> extends DurableObject<Env> {
   private readonly board: Board<G, P, T>;
-  private queue: Promise<unknown> = Promise.resolve();
+  private readonly turns: Turns<G, P, T>;
 
   constructor(ctx: DurableObjectState, env: Env, kind: Kind<G, P, T>) {
     super(ctx, env);
     this.board = { room: emptyRoom(), unsaved: false, kind, storage: ctx.storage, sockets: new Sockets(ctx), budget: new Budget(MESSAGES), talks: new Budget(TALKS), env };
-    void ctx.blockConcurrencyWhile(async () => { this.board.room = kind.mended(await load(ctx.storage)); });
+    this.turns = new Turns(this.board);
+    void ctx.blockConcurrencyWhile(async () => {
+      this.board.room = resumed(kind.rules, kind.mended(await load(ctx.storage)));
+      this.turns.wind();
+    });
   }
 
   gather(guests: readonly Guest[], size: Size, cup: RoomCup | null): Promise<string[]> {
-    return this.inTurn(() => gather(this.board, guests, size, cup));
+    return this.turns.take(() => gather(this.board, guests, size, cup));
   }
 
   holding(): Promise<Holding> {
-    return this.inTurn(() => holding(this.board));
+    return this.turns.take(() => holding(this.board));
   }
 
   conclude(): Promise<void> {
-    return this.inTurn(() => conclude(this.board));
+    return this.turns.take(() => conclude(this.board));
   }
 
   override fetch(request: Request): Response {
@@ -44,23 +50,17 @@ export abstract class GameTable<G, P, T> extends DurableObject<Env> {
   }
 
   override webSocketMessage(socket: WebSocket, message: string | ArrayBuffer): Promise<void> {
-    return this.inTurn(() => receive(this.board, socket, message, addressOf(this.ctx, socket)));
+    return this.turns.take(() => receive(this.board, socket, message, addressOf(this.ctx, socket)));
   }
 
   override webSocketClose(socket: WebSocket): Promise<void> {
-    return this.inTurn(() => {
+    return this.turns.take(() => {
       show(this.board, socket);
       return Promise.resolve();
     });
   }
 
   override alarm(): Promise<void> {
-    return this.inTurn(() => woken(this.board));
-  }
-
-  private inTurn<R>(work: () => Promise<R>): Promise<R> {
-    const done = this.queue.then(work);
-    this.queue = done.catch(() => undefined);
-    return done;
+    return this.turns.take(() => woken(this.board));
   }
 }

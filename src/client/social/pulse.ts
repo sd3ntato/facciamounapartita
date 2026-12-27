@@ -16,7 +16,8 @@ interface Call {
   readonly answer: (coming: boolean) => Promise<unknown>;
 }
 
-const HIDDEN = 60_000;
+const MINUTE = 60_000;
+const FORGOTTEN = 60 * MINUTE;
 const refused = new Set<string>();
 
 function callsOf({ matches, invites }: Me): Call[] {
@@ -65,6 +66,7 @@ function render(known: Me | null): void {
 }
 
 let asked = 0;
+let seen = Date.now();
 
 function beat(): void {
   if (savedGrant() === null) return;
@@ -73,7 +75,10 @@ function beat(): void {
 }
 
 function beatSlowlyWhenHidden(): void {
-  if (!document.hidden || Date.now() - asked >= HIDDEN) beat();
+  const now = Date.now();
+  if (!document.hidden) seen = now;
+  const wait = document.hidden ? now - seen < FORGOTTEN ? MINUTE : 4 * MINUTE : 0;
+  if (now - asked >= wait) beat();
 }
 
 function count(known: Me | null): void {
