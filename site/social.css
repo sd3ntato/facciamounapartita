@@ -35,10 +35,27 @@ article{display:flex;flex-direction:column;gap:4px}
 #card{display:flex;align-items:center;gap:16px}
 #card .portrait{width:56px;height:82px;border-radius:5px}
 #avatars{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;margin:0;padding:0;border:0}
-#access label,#renewing label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
-#access p{margin:12px 0}
-#access p label{display:inline-flex;margin:0 12px 0 0}
-#access~p{margin:16px 0 8px}
+#renewing label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+#gate{display:flex;flex-direction:column;gap:20px;box-sizing:border-box;width:min(300px,100%);margin:12px auto 0}
+#gate :is(h1,p),#gate~p{margin:0;text-align:center;text-wrap:balance}
+#gate~.grey{margin-top:16px}
+#recovery{display:flex;flex-direction:column;gap:16px}
+#recovery-code{font-size:18px;font-weight:500}
+#access{display:flex;flex-direction:column;gap:14px}
+#access label{display:flex;flex-direction:column;gap:4px}
+#access input:not([type=radio]),#go,#kept,#with-google button{box-sizing:border-box;width:100%;padding:9px 16px}
+#how{display:grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:999px;background:var(--line)}
+#how :is(input,span){grid-area:1/1}
+#how label{display:grid;cursor:pointer}
+#how input{appearance:none;margin:0;padding:0;border:0}
+#how span{padding:6px 0;border-radius:999px;color:var(--dim);text-align:center}
+#how :checked+span{background:var(--ground);color:var(--ink)}
+#how :focus-visible+span{outline:2px solid var(--focus)}
+#gate :is(#go,#kept){border-color:var(--ink);background:var(--ink);color:var(--sheet)}
+#gate #either{display:flex;align-items:center;gap:12px;margin:18px 0}
+#either::before,#either::after{content:'';flex:1;border-top:1px solid var(--edge)}
+#google{display:flex;justify-content:center}
+#with-google:not(:empty){width:100%}
 #renewing p{margin:4px 0 12px}
 #gsi.pending{position:absolute;opacity:0;pointer-events:none}
 #avatars label{display:grid;cursor:pointer}
