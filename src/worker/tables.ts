@@ -13,6 +13,9 @@ import type { TableView } from '../scala40/table.ts';
 import type { Play as ScopaPlay } from '../scopa/moves.ts';
 import type { Game as ScopaGame } from '../scopa/state.ts';
 import type { TableView as ScopaView } from '../scopa/table.ts';
+import type { Play as StoppaPlay } from '../stoppa/moves.ts';
+import type { Game as StoppaGame } from '../stoppa/state.ts';
+import type { TableView as StoppaView } from '../stoppa/table.ts';
 import type { Play as TressettePlay } from '../tressette/moves.ts';
 import type { Game as TressetteGame } from '../tressette/state.ts';
 import type { TableView as TressetteView } from '../tressette/table.ts';
@@ -23,6 +26,7 @@ import { WaitingRoom } from './queue.ts';
 import { RAMINO_KIND } from './ramino.ts';
 import { SCALA40_KIND } from './scala40.ts';
 import { ASSO_KIND, SCOPA_KIND, SCOPONE_KIND } from './scopa.ts';
+import { STOPPA_KIND } from './stoppa.ts';
 import { GameTable } from './table.ts';
 import { PERDERE_KIND, TRESSETTE_KIND } from './tressette.ts';
 
@@ -80,6 +84,12 @@ export class RaminoTable extends GameTable<Game, RaminoPlay, TableView> {
   }
 }
 
+export class StoppaTable extends GameTable<StoppaGame, StoppaPlay, StoppaView> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env, STOPPA_KIND);
+  }
+}
+
 export class Queue extends WaitingRoom {
   protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
     return this.env.TABLES.getByName(code).gather(guests, size, null);
@@ -131,5 +141,11 @@ export class ScoponeQueue extends WaitingRoom {
 export class RaminoQueue extends WaitingRoom {
   protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
     return this.env.RAMINO_TABLES.getByName(code).gather(guests, size, null);
+  }
+}
+
+export class StoppaQueue extends WaitingRoom {
+  protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
+    return this.env.STOPPA_TABLES.getByName(code).gather(guests, size, null);
   }
 }

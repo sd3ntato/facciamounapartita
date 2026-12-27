@@ -56,6 +56,12 @@ Play Italian rummy, two or four at a table, up to 101 points or a single hand: n
 
 https://facciamounapartita.it/ramino
 
+## Stoppa
+
+Play a betting game from southern Italy with play chips that cost nothing and are worth nothing: four at a table, for a round of four hands or a single one.
+
+https://facciamounapartita.it/stoppa
+
 ## Rules of Scala 40
 
 Two decks with four jokers, 13 cards each. The opening must total at least 40 points, and from that same turn a player can add cards to any meld; the ace counts low or high; a meld holds at most one joker. The top of the discard pile can be taken only to play it in the same turn. A hand closes by discarding the last card, and a player reaching 101 points is out.
@@ -92,6 +98,10 @@ The rules of Scopa with four players in pairs, ten cards each and an empty table
 
 Two decks with four jokers, ten cards each. A turn takes a card from the stock or the top of the discard pile and ends with a discard, which cannot be the card just taken from the pile. The melds are those of Scala 40, at most one joker each, and stay in the hand: they are laid all together, only to close with the last discard. Everybody else counts every card in hand, and a player reaching 101 points is out.
 
+## Rules of Stoppa
+
+Neapolitan cards, four players, everybody alone with 100 play chips. Each hand costs 10 chips: one for each of four small pots and 6 for the big one. Cards are dealt 3, 3, 3 and 1, and after each deal the players bet on a small pot with the cards just dealt: most cards of a suit win, then most points as in the primiera, then who comes first after the dealer. The big pot counts the best three cards out of ten. Bets stop at 24 chips per pot and never exceed what the poorest player still in can match, so there are no side pots; when everybody passes the dealer takes the pot. Then the cards are laid in order up to the king, whatever the suit; whoever reaches the king starts again from any card, and the first one without cards gets 2 chips for every two cards left to the others. Four kings, or no face card, win this part without playing it. The most chips after four hands win.
+
 ## Design notes
 
 A player who leaves during a game keeps their seat, and the table waits for them: the others see them as absent and get a notice where they can choose to wait or let a bot play for them. Nobody is skipped, because a hand makes no sense without every player at the table, and a player who comes back takes over from the bot. Before the game starts a dropped connection or another app in front keeps the seat too; only the door frees it.
@@ -120,7 +130,7 @@ A hand nobody can close any more, because every meld is complete and nobody has 
 
 ## Pages
 
-What every game shares lives in `src/game`, `src/worker` and `src/client`: seats, lobby, bots, spectators, reconnections, the queue, pointers, animations and sounds. A game adds its rules as one `Rules` object (`rules.ts` in `src/scala40`, `src/briscola`, `src/scopa`, `src/burraco` and `src/tressette`), how the server reads its moves (`src/worker/scala40.ts` and its siblings) and what its page shows as one `Page` object (`src/client/scala40/main.ts` and its siblings). Scala 40 and Burraco are played on the same free table, where cards are dropped anywhere and groups are laid with the discard: `src/game/laid.ts`, `src/worker/laying.ts` and `src/client/laying`. Briscola and Tressette share tricks: `src/game/trick.ts` and `src/client/trick`. Asso piglia tutto, Scopone scientifico and Tressette a perdere are the engines and pages of Scopa and Tressette under another name, which the rules and the view carry; Ramino (`src/ramino`) is played on the table of Scala 40 with its own turn and its own bot. How many can sit at each game is in `src/game/seating.ts`. Each game has its own Durable Objects for tables and queue.
+What every game shares lives in `src/game`, `src/worker` and `src/client`: seats, lobby, bots, spectators, reconnections, the queue, pointers, animations and sounds. A game adds its rules as one `Rules` object (`rules.ts` in `src/scala40`, `src/briscola`, `src/scopa`, `src/burraco`, `src/tressette`, `src/ramino` and `src/stoppa`), how the server reads its moves (`src/worker/scala40.ts` and its siblings) and what its page shows as one `Page` object (`src/client/scala40/main.ts` and its siblings). Scala 40 and Burraco are played on the same free table, where cards are dropped anywhere and groups are laid with the discard: `src/game/laid.ts`, `src/worker/laying.ts` and `src/client/laying`. Briscola and Tressette share tricks: `src/game/trick.ts` and `src/client/trick`. Asso piglia tutto, Scopone scientifico and Tressette a perdere are the engines and pages of Scopa and Tressette under another name, which the rules and the view carry; Ramino (`src/ramino`) is played on the table of Scala 40 with its own turn and its own bot. How many can sit at each game is in `src/game/seating.ts`. Each game has its own Durable Objects for tables and queue.
 
 `site/index.html` lists the games, and each game lives under its own path. The game pages come from one template, `scripts/game.html`, filled by `scripts/pages.ts` during the build. Table links sent before the games had their own paths (`/#code`) are forwarded to `/scala40` by `src/client/pages.ts`.
 

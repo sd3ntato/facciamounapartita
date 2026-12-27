@@ -1,6 +1,7 @@
 import { CHALLENGER, challenged, standing } from '../game/daily.ts';
 import { insistDecency } from '../game/decency.ts';
 import { entry, present, refuse } from '../game/errors.ts';
+import { bondOf } from '../game/pairing.ts';
 import { token } from '../game/random.ts';
 import type { GameName } from '../game/rules.ts';
 import type { Challenge, Signature } from '../protocol.ts';
@@ -51,7 +52,7 @@ export async function challenge<G, P, T>(board: Board<G, P, T>, socket: WebSocke
 async function rank<G, P, T>({ env, kind, room, sockets }: Board<G, P, T>): Promise<void> {
   const { daily, game } = room;
   if (daily === null || game === null || !kind.rules.over(game)) return;
-  const { own, other, margin } = standing(kind.rules, game);
+  const { own, other, margin } = standing(kind.rules, bondOf(kind.name), game);
   const { DB } = env;
   await DB.prepare('INSERT OR IGNORE INTO results (id, game, day, at, name, own, other, margin) VALUES (?, ?, ?, ?, NULL, ?, ?, ?)').bind(daily.id, kind.name, daily.day, Date.now(), own, other, margin).run();
   const { results } = await DB.prepare(`WITH ranked AS (${RANKED}) SELECT * FROM ranked WHERE name IS NOT NULL OR id = ? ORDER BY place, id = ? DESC`).bind(kind.name, daily.day, daily.id, daily.id).all<Row>();

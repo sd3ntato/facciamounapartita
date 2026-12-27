@@ -22,6 +22,7 @@ const COLUMNS: Readonly<Record<GameName, Columns>> = {
   'tressette-a-perdere': { played: 'perdere_played', won: 'perdere_won', closed: null },
   'scopone-scientifico': { played: 'scopone_played', won: 'scopone_won', closed: null },
   ramino: { played: 'ramino_played', won: 'ramino_won', closed: 'ramino_closed' },
+  stoppa: { played: 'stoppa_played', won: 'stoppa_won', closed: null },
 };
 
 function written(db: D1Database, game: GameName, tally: Tally): D1PreparedStatement {

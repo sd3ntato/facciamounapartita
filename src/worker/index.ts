@@ -13,7 +13,7 @@ import { callerOf } from './requests.ts';
 import { roomPath, roomsOf } from './rooms.ts';
 import { social } from './social/social.ts';
 
-export { AssoQueue, AssoTable, BriscolaQueue, BriscolaTable, BurracoQueue, BurracoTable, PerdereQueue, PerdereTable, Queue, RaminoQueue, RaminoTable, ScopaQueue, ScopaTable, ScoponeQueue, ScoponeTable, Table, TressetteQueue, TressetteTable } from './tables.ts';
+export { AssoQueue, AssoTable, BriscolaQueue, BriscolaTable, BurracoQueue, BurracoTable, PerdereQueue, PerdereTable, Queue, RaminoQueue, RaminoTable, ScopaQueue, ScopaTable, ScoponeQueue, ScoponeTable, StoppaQueue, StoppaTable, Table, TressetteQueue, TressetteTable } from './tables.ts';
 
 const API = '/api/';
 const TABLES = 'tables/';

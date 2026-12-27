@@ -42,6 +42,10 @@ La scopa in 4, a coppie, con dieci carte a testa e la tavola vuota all'inizio. P
 
 Due mazzi con quattro jolly, dieci carte a testa, in 2 o in 4. Si pesca dal mazzo o dal pozzo e si scarta. Scale dello stesso seme e tris restano in mano: si cala tutto insieme solo per chiudere, scartando l'ultima carta. Gli altri contano tutte le carte che hanno in mano, e a 101 si è fuori; oppure si gioca una mano sola.
 
+## Stoppa
+
+Carte napoletane, in 4 ognuno per sé, con 100 fiches finte a testa. Le carte arrivano 3, 3, 3 e 1, e ogni volta si punta su un piatto piccolo: vince chi ha più carte dello stesso seme, poi chi fa più punti (7 vale 21, 6 18, asso 16, 5 15, 4 14, 3 13, 2 12, figure 10). Segue il piatto grosso, con le tre carte migliori fra tutte e dieci. Alla fine la stoppata: si calano le carte in ordine fino al re, di qualsiasi seme, e chi resta senza vince 2 fiches ogni due carte rimaste agli altri. Si gioca un giro di quattro mani, o una mano sola. Le fiches non si comprano e non valgono soldi.
+
 ## Burraco
 
 Si gioca con gli amici mandando il link, contro il computer o con chi cerca una partita. In 2, o in 4 a coppie. Il codice è pubblico su GitHub.
@@ -81,6 +85,8 @@ Chi vuole accede, con Google o con username e password, e sceglie un nome: ha un
 - [Regole dello Scopone scientifico](https://facciamounapartita.it/scopone-scientifico/regole)
 - [Gioca a Ramino](https://facciamounapartita.it/ramino)
 - [Regole del Ramino](https://facciamounapartita.it/ramino/regole)
+- [Gioca a Stoppa](https://facciamounapartita.it/stoppa)
+- [Regole della Stoppa](https://facciamounapartita.it/stoppa/regole)
 - [Quanto valgono le carte napoletane](https://facciamounapartita.it/carte-napoletane)
 - [Solitario di Napoleone con le carte napoletane](https://facciamounapartita.it/solitario)
 - [Solitario piramide con le carte napoletane](https://facciamounapartita.it/solitario/piramide)

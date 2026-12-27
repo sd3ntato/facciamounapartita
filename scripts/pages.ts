@@ -3,6 +3,7 @@ import { othersThan, TITLES } from '../src/game/kin.ts';
 import { paired } from '../src/game/pairing.ts';
 import type { GameName } from '../src/game/rules.ts';
 import { sizesOf } from '../src/game/seating.ts';
+import { RAISES } from '../src/stoppa/moves.ts';
 import { filled } from './template.ts';
 
 interface GamePage {
@@ -28,6 +29,7 @@ const LAID_TABLE = '<section id="table"><section id="area"></section><section id
 const SCOPA_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="left-over"></p></section><section id="lying"></section><p id="cheer" hidden>scopa!</p></section>
 <section id="choice" hidden><div id="options"></div><button id="undo" type="button" class="link quiet small">annulla</button></section>`;
 const TRESSETTE_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="left-over"></p><div id="drawn"></div><p id="drawer"></p></section><section id="trick"></section></section>`;
+const STOPPA_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div></section><section id="felt"><div id="spots"></div><div id="middle"><div id="pots"></div><p id="pot-name"></p><div id="run"></div></div><div id="bets" hidden><button id="fold" type="button"></button><button id="see" type="button"></button><span id="raising"></span>${RAISES.map(by => `<button id="raise-${String(by)}" type="button" class="bet"><img src="/fiches/${String(by)}.svg" alt="" width="64" height="64"></button>`).join('')}</div></section></section>`;
 
 const PAGES: Readonly<Record<GameName, GamePage>> = {
   scala40: {
@@ -211,6 +213,28 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     ],
     table: TRESSETTE_TABLE,
   },
+  stoppa: {
+    heading: 'Stoppa online gratis con fiches finte, senza pubblicità',
+    description: 'Stoppa online gratis con fiches finte, senza registrazione e senza pubblicità: puntate, piatti e stoppata finale, in 4, con gli amici o contro il computer.',
+    art: 'Carte napoletane a ventaglio e la scritta stoppa',
+    tagline: 'il gioco di carte, online, gratis e senza pubblicità: si punta sulle carte dello stesso seme, poi vince chi resta senza carte. Le fiches sono finte',
+    deck: 'neapolitan',
+    cards: ['S1', 'S6', 'S7'],
+    styles: ['neapolitan.css', 'ten.css', 'stoppa.css'],
+    full: 'un giro',
+    leveled: false,
+    guide: [
+      'si gioca in 4, ognuno per sé, e si parte con 100 fiches finte',
+      'le carte arrivano 3, 3, 3 e 1: ogni volta si gioca un piatto piccolo con quelle appena arrivate',
+      'conta chi ha più carte dello stesso seme, poi chi fa più punti: 7 vale 21, 6 18, asso 16, 5 15, 4 14, 3 13, 2 12, figure 10',
+      'puoi passare, puntare, vedere, rilanciare o lasciare; se passano tutti prende il mazziere',
+      'poi c’è il piatto grosso, con le tre carte migliori fra tutte e dieci',
+      'alla fine la stoppata: si calano le carte in ordine fino al re, di qualsiasi seme, e chi arriva al re riparte da dove vuole',
+      'chi resta senza carte vince, e gli altri gli danno 2 fiches ogni due carte rimaste',
+      'il giro è di 4 mani: vince chi ha più fiches',
+    ],
+    table: STOPPA_TABLE,
+  },
 };
 
 function lengths(full: string): string {
@@ -223,6 +247,12 @@ function sizes(game: GameName): string {
   const [only, ...others] = sizesOf(game);
   if (others.length === 0) return `<p><button type="button" class="size" value="${String(only)}">gioca</button></p>`;
   return `<p class="quiet">in quanti</p><p>${sizesOf(game).map(size => `<button type="button" class="size" value="${String(size)}">${String(size)}</button>`).join(' ')}</p>`;
+}
+
+function company(game: GameName): string {
+  const only = sizesOf(game).length === 1;
+  if (paired(game)) return only ? 'si gioca in 4, a coppie' : 'in 4 si gioca a coppie';
+  return only ? 'si gioca in 4, ognuno per sé' : '';
 }
 
 function parts(game: GameName, page: GamePage): Readonly<Record<string, string>> {
@@ -240,7 +270,7 @@ function parts(game: GameName, page: GamePage): Readonly<Record<string, string>>
     lengths: page.full === null ? '' : lengths(page.full),
     levels: page.leveled ? LEVELS : '',
     sizes: sizes(game),
-    pairs: paired(game) ? `<p class="quiet small">${sizesOf(game).length > 1 ? 'in 4 ' : ''}si gioca${sizesOf(game).length > 1 ? '' : ' in 4,'} a coppie</p>` : '',
+    pairs: company(game) === '' ? '' : `<p class="quiet small">${company(game)}</p>`,
     team: `${paired(game) ? '<p id="pairs" class="quiet"></p>\n' : ''}${page.full === null ? '' : '<p id="length" class="quiet"></p>\n'}`,
     table: page.table,
     elsewhere: othersThan(game).slice(0, SUGGESTED).map(other => `<a class="button" href="/${other}" data-label="elsewhere-${other}">${TITLES[other].toLowerCase()}</a>`).join(''),

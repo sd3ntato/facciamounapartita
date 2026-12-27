@@ -54,4 +54,5 @@ export const VOICES: Readonly<Record<Cue, Voice>> = {
   found: notes([784, 988, 1175], 0.1, 0.06),
   word: notes([740], 0, 0.05),
   end: notes([523, 659, 784], 0.14, 0.05),
+  chip: brush(4200, 0.05, 0.3),
 };
