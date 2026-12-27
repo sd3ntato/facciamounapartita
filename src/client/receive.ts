@@ -3,6 +3,7 @@ import { noticeAbsence } from './absence.ts';
 import { previous } from './continuity.ts';
 import { milestones } from './milestones.ts';
 import { page } from './page.ts';
+import { teach } from './primer/teaching.ts';
 import { retreat } from './retreat.ts';
 import { refreshAccount } from './signin.ts';
 import { changed, type Notice, store } from './store.ts';
@@ -29,6 +30,7 @@ export function receive(view: AnyView): void {
   changed();
   settled();
   goingBack?.();
+  if (before?.table === null && view.table !== null) teach(view);
 }
 
 export function rejected(notice: Notice): void {

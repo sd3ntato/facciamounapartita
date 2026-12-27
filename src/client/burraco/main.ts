@@ -24,6 +24,13 @@ openPage({
   game: 'burraco',
   paired: true,
   lengths: { quick: 'si gioca una mano sola', full: `si arriva a ${String(TARGET)} punti` },
+  lesson: {
+    held: [{ rank: 5, suit: 1 }, { rank: 6, suit: 1 }, { rank: 7, suit: 1 }],
+    drawn: { rank: 8, suit: 1 },
+    kept: { rank: 4, suit: 0 },
+    discard: { rank: 9, suit: 3 },
+    captions: ['tocca il mazzo per pescare', 'trascina sul tavolo scale dello stesso seme o carte uguali', 'trascina una carta sugli scarti e il turno è finito'],
+  },
   picture,
   weight,
   ...laidInput(welcomed, act, makeMeld),

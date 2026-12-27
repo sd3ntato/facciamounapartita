@@ -21,6 +21,7 @@ openPage({
   game: GAME,
   paired: true,
   lengths: null,
+  lesson: null,
   picture,
   weight,
   ...throwInput(canThrow, throwCard),

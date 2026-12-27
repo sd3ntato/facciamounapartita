@@ -9,17 +9,23 @@ const SESSION_KEY = 'scala40-session';
 const NAME_KEY = 'scala40-name';
 const LOYAL_KEY = 'scala40-loyal';
 const DAY_KEY = 'scala40-day';
+const PRIMER_KEY = 'scala40-primer';
+const SEAT_KEY = 'scala40-seat-';
 
 function tableKey(game: GameName): string {
   return `${game}-table`;
 }
 
 function seatKey(code: string): string {
-  return `scala40-seat-${code}`;
+  return `${SEAT_KEY}${code}`;
 }
 
 export function savedSeat(code: string): string | null {
   return localStorage.getItem(seatKey(code));
+}
+
+export function seatsTaken(): number {
+  return Object.keys(localStorage).filter(key => key.startsWith(SEAT_KEY)).length;
 }
 
 export function saveSeat(game: GameName, code: string, token: string): void {
@@ -96,6 +102,14 @@ export function lastDay(): string | null {
 
 export function saveDay(day: string): void {
   localStorage.setItem(DAY_KEY, day);
+}
+
+export function primed(): boolean {
+  return localStorage.getItem(PRIMER_KEY) !== null;
+}
+
+export function savePrimed(): void {
+  localStorage.setItem(PRIMER_KEY, 'yes');
 }
 
 export function loyal(): boolean {

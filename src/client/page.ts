@@ -3,6 +3,7 @@ import type { GameName } from '../game/rules.ts';
 import type { AnyTable, AnyView } from '../views.ts';
 import type { Milestone } from './milestones.ts';
 import type { Order } from './ordering.ts';
+import type { Lesson } from './primer/lesson.ts';
 import type { Spot, Target } from './target.ts';
 
 export interface Picture {
@@ -33,6 +34,7 @@ export interface Page {
   readonly game: GameName;
   readonly paired: boolean;
   readonly lengths: Lengths | null;
+  readonly lesson: Lesson | null;
   readonly picture: (id: number) => Picture;
   readonly weight: (id: number, order: Order) => number;
   readonly spotAt: (x: number, y: number, id: number, carried: DOMRect) => Spot | null;

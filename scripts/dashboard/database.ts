@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { dayOf, daysBefore } from './days.ts';
-import type { EventRow, FeedbackRow, PlayRow, ReportRow, Rows, TapRow } from './rows.ts';
+import type { EventRow, FeedbackRow, PlayRow, PrimerRow, ReportRow, Rows, TapRow } from './rows.ts';
 import { SHARED } from './summary.ts';
 
 const run = promisify(execFile);
@@ -12,6 +12,8 @@ const LASTING: readonly EventRow['kind'][] = ['entered', 'returned', 'moved', 'f
 const PLAYED = ['people', 'seconds', 'ended'].map(count => `json_extract(data, '$.counts.${count}') AS ${count}`).join(', ');
 
 const TAPS = `SELECT rtrim(ltrim(page, '/'), '#') AS game, device, count(*) AS plays, ${['picked', 'several', 'aimed'].map(count => `sum(json_extract(data, '$.counts.${count}') > 0) AS ${count}`).join(', ')}, sum(json_extract(data, '$.counts.dragged') = 0) AS still FROM plays WHERE page IN ('/scala40#', '/burraco#') AND json_extract(data, '$.counts.picked') IS NOT NULL GROUP BY page, device ORDER BY page DESC, device DESC`;
+
+const PRIMERS = "SELECT e.detail AS arm, count(*) AS plays, sum(coalesce(json_extract(p.data, '$.counts.moves'), 0) < 2) AS stuck, sum(coalesce(json_extract(p.data, '$.counts.ended'), 0)) AS ended FROM events e LEFT JOIN plays p ON p.rowid = (SELECT min(rowid) FROM plays WHERE view = e.view) WHERE e.kind = 'primer' AND e.detail IN ('shown', 'hidden') GROUP BY e.detail ORDER BY e.detail DESC";
 
 async function query(statements: readonly string[]): Promise<unknown[][]> {
   const { stdout } = await run('node_modules/.bin/wrangler', ['d1', 'execute', 'DB', '--remote', '--json', '--command', statements.join('; ')], { maxBuffer: LARGEST });
@@ -32,15 +34,16 @@ export async function read(): Promise<Rows> {
   const today = dayOf(Date.now());
   const since = daysBefore(today, 1);
   const last = events.at(-1);
-  const [fresh, plays, feedback, enrolled, taps, reported] = await query([
+  const [fresh, plays, feedback, enrolled, taps, primers, reported] = await query([
     `SELECT id, at, day, view, page, device, kind, detail, value FROM events WHERE ${last === undefined ? `(day >= '${since}' OR kind IN (${quoted(LASTING)}) OR (kind = 'click' AND detail IN (${quoted(SHARED)})))` : `id > ${String(last.id)}`} ORDER BY id`,
     `SELECT id, at, view, page, device, ${PLAYED}, json_extract(data, '$.score') AS score FROM plays WHERE rowid > (SELECT max(rowid) FROM plays) - ${String(LATEST_PLAYS)}`,
     `SELECT id, at, game, text FROM feedback ORDER BY id DESC LIMIT ${String(LATEST_FEEDBACK)}`,
     'SELECT count(*) AS accounts, (SELECT count(*) FROM profiles) AS profiles FROM accounts',
     TAPS,
+    PRIMERS,
     'SELECT p.at, a.name, p.text, count(*) AS reports FROM reports r JOIN posts p ON p.id = r.post AND p.cleared = 0 JOIN profiles a ON a.account = p.account GROUP BY p.id UNION ALL SELECT max(c.at), CASE WHEN c.cup IS NULL THEN \'giocatore\' ELSE \'torneo\' END, COALESCE(a.name, t.title), count(*) FROM complaints c LEFT JOIN profiles a ON a.account = c.player LEFT JOIN cups t ON t.id = c.cup GROUP BY c.player, c.cup ORDER BY reports DESC',
   ]);
-  if (fresh === undefined || plays === undefined || feedback === undefined || enrolled === undefined || taps === undefined || reported === undefined) throw new Error('the database did not answer every question');
+  if (fresh === undefined || plays === undefined || feedback === undefined || enrolled === undefined || taps === undefined || primers === undefined || reported === undefined) throw new Error('the database did not answer every question');
   events = [...events, ...fresh as EventRow[]].filter(row => row.day >= since || lasts(row));
-  return { events, plays: plays as PlayRow[], feedback: feedback as FeedbackRow[], taps: taps as TapRow[], reported: reported as ReportRow[], ...(enrolled as [Pick<Rows, 'accounts' | 'profiles'>])[0] };
+  return { events, plays: plays as PlayRow[], feedback: feedback as FeedbackRow[], taps: taps as TapRow[], primers: primers as PrimerRow[], reported: reported as ReportRow[], ...(enrolled as [Pick<Rows, 'accounts' | 'profiles'>])[0] };
 }

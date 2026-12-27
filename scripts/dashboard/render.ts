@@ -1,7 +1,7 @@
 import { TITLES } from '../../src/game/kin.ts';
 import { clock, dayOf } from './days.ts';
 import type { Presence } from './presence.ts';
-import type { PlayRow, Rows, TapRow } from './rows.ts';
+import type { PlayRow, PrimerRow, Rows, TapRow } from './rows.ts';
 import { type Figures, type Game, GAMES, gameOf, type GameTotals, type Summary, type Trend } from './summary.ts';
 import { CLOSEST, slotLabel, type Span, tickEvery, tickLabel, WIDEST } from './zoom.ts';
 
@@ -113,7 +113,15 @@ function tapping(taps: readonly TapRow[]): string {
   return `<table><thead><tr><th></th>${['partite', 'toccano una carta', 'ne toccano più d’una', 'poi toccano il tavolo o gli scarti', 'non trascinano mai'].map(title => `<th>${title}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 
-export function render(shown: Summary, { feedback, taps, reported }: Pick<Rows, 'feedback' | 'taps' | 'reported'>, figures: string, trend: string, games: string): string {
+const ARMS = { shown: 'la vede', hidden: 'non la vede' } as const;
+
+function priming(primers: readonly PrimerRow[]): string {
+  if (primers.length === 0) return '<p class="quiet">ancora nessuna prima partita</p>';
+  const rows = primers.map(({ arm, plays, stuck, ended }) => `<tr><th>${ARMS[arm]}</th>${[plays, stuck, ended].map(count => `<td>${String(count)}</td>`).join('')}</tr>`);
+  return `<table><thead><tr><th></th>${['prime partite', 'lasciano entro una mossa', 'finiscono'].map(title => `<th>${title}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+}
+
+export function render(shown: Summary, { feedback, taps, primers, reported }: Pick<Rows, 'feedback' | 'taps' | 'primers' | 'reported'>, figures: string, trend: string, games: string): string {
   return `<header><h1>facciamo una partita</h1><p class="quiet">aggiornato alle ${clock(shown.at)}</p></header>
 ${now(shown.active)}
 ${figures}
@@ -123,6 +131,7 @@ ${games}
 <section class="kpi" id="sources"><h2>da dove arrivano</h2>${byDay('', shown.sources.map(({ name, today, yesterday, ever }) => `<tr><th>${safe(name)}</th>${[today, yesterday, ever].map(count => `<td>${String(count)}</td>`).join('')}</tr>`))}</section>
 </div>
 <section><h2>toccare o trascinare</h2>${tapping(taps)}</section>
+<section><h2>come si gioca, alla prima partita</h2>${priming(primers)}</section>
 <div class="columns wide">
 <section><h2>in diretta</h2>${listed(shown.feed.map(({ at, device, game, text }) => `<time>${clock(at)}</time> <b>${named(game)}</b> <span>${safe(text)}</span><small>${device}</small>`), 'ancora niente, oggi')}</section>
 <section><h2>feedback</h2>${listed(feedback.map(({ at, game, text }) => `<time>${dayOf(at)} ${clock(at)}</time> <b>${named(game)}</b> <span>${safe(text)}</span>`), 'nessuno, per ora')}</section>
