@@ -146,7 +146,7 @@ ${games}
 <section class="kpi" id="sources"><h2>da dove arrivano</h2>${byDay('', shown.sources.map(({ name, today, yesterday, ever }) => `<tr><th>${safe(name)}</th>${[today, yesterday, ever].map(count => `<td>${String(count)}</td>`).join('')}</tr>`))}</section>
 </div>
 <section><h2>persone contro bot</h2>${rivals(hands)}</section>
-<section><h2>toccare o trascinare</h2>${tapping(taps)}</section>
+<section><h2>toccare o trascinare, ultimi 30 giorni</h2>${tapping(taps)}</section>
 <section><h2>come si gioca, alla prima partita</h2>${priming(primers)}</section>
 <div class="columns wide">
 <section><h2>in diretta</h2>${listed(shown.feed.map(({ at, device, game, text }) => `<time>${clock(at)}</time> <b>${named(game)}</b> <span>${safe(text)}</span><small>${device}</small>`), 'ancora niente, oggi')}</section>

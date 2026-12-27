@@ -12,7 +12,7 @@ const LATEST_FEEDBACK = 5;
 const LASTING: readonly EventRow['kind'][] = ['entered', 'returned', 'moved', 'familiar', 'theme', 'signed', 'opened', 'found', 'started', 'hand', 'over', 'error', 'seconds'];
 const PLAYED = ['people', 'seconds', 'ended'].map(count => `json_extract(data, '$.counts.${count}') AS ${count}`).join(', ');
 
-const TAPS = `SELECT rtrim(ltrim(page, '/'), '#') AS game, device, count(*) AS plays, ${['picked', 'several', 'aimed'].map(count => `sum(json_extract(data, '$.counts.${count}') > 0) AS ${count}`).join(', ')}, sum(json_extract(data, '$.counts.dragged') = 0) AS still FROM plays WHERE page IN ('/scala40#', '/burraco#') AND json_extract(data, '$.counts.picked') IS NOT NULL GROUP BY page, device ORDER BY page DESC, device DESC`;
+const TAPS = `SELECT rtrim(ltrim(page, '/'), '#') AS game, device, count(*) AS plays, ${['picked', 'several', 'aimed'].map(count => `sum(json_extract(data, '$.counts.${count}') > 0) AS ${count}`).join(', ')}, sum(json_extract(data, '$.counts.dragged') = 0) AS still FROM plays WHERE day >= date('now', '-30 day') AND page IN ('/scala40#', '/burraco#') AND json_extract(data, '$.counts.picked') IS NOT NULL GROUP BY page, device ORDER BY page DESC, device DESC`;
 
 const PRIMERS = "SELECT e.detail AS arm, count(*) AS plays, sum(coalesce(json_extract(p.data, '$.counts.moves'), 0) < 2) AS stuck, sum(coalesce(json_extract(p.data, '$.counts.ended'), 0)) AS ended FROM events e LEFT JOIN plays p ON p.rowid = (SELECT min(rowid) FROM plays WHERE view = e.view) WHERE e.kind = 'primer' AND e.detail IN ('shown', 'hidden') GROUP BY e.detail ORDER BY e.detail DESC";
 

@@ -6,8 +6,8 @@ import { sameCards } from '../game/steps.ts';
 import { type Board, charge, show } from './board.ts';
 import { seatOf } from './wire.ts';
 
-export function remember<G>(before: Room<G>, draft: Room<G>, seat: number, play: unknown): void {
-  if (JSON.stringify(before.game) === JSON.stringify(draft.game)) return;
+export function remember<G, P, T>({ room: before, unsaved }: Board<G, P, T>, draft: Room<G>, seat: number, play: P): void {
+  if (draft.recording === null || (!unsaved && JSON.stringify(before.game) === JSON.stringify(draft.game))) return;
   note(draft, seat, play);
   if (alone(draft, seat) && !sameCards(before.game, draft.game)) draft.past += 1;
 }

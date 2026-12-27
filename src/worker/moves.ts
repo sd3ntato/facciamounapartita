@@ -45,7 +45,7 @@ export async function play<G, P, T>(board: Board<G, P, T>, socket: WebSocket, mo
   const mover = seatOf(socket, draft);
   apply(board.kind.rules, draft, mover, move, index => board.sockets.holds(draft, index, null));
   if (move.type === 'start' || move.type === 'next') draft.past = 0;
-  else if (move.type === 'play' && mover !== null && !board.kind.fleeting(move.play)) remember(before, draft, mover, move.play);
+  else if (move.type === 'play' && mover !== null && !board.kind.fleeting(move.play)) remember(board, draft, mover, move.play);
   if (move.type === 'play' && board.kind.fleeting(move.play)) hold(board, draft);
   else if (board.unsaved || altered(before, draft)) await charge(board, draft, address);
   await conclude(board, before);
