@@ -1,4 +1,4 @@
-import { sidesOf } from './pairing.ts';
+import { bondOf, sidesOf } from './pairing.ts';
 import type { GameName } from './rules.ts';
 import type { Seat } from './room.ts';
 
@@ -11,12 +11,8 @@ export interface Side {
   readonly standing: number;
 }
 
-export function sidesAt(game: GameName, seats: number): number[][] {
-  return game === 'scala40' ? Array.from({ length: seats }, (_, seat) => [seat]) : sidesOf(seats);
-}
-
 export function verdict(game: GameName, seats: readonly Seat[], winners: readonly number[]): Side[] {
-  return sidesAt(game, seats.length).map(side => {
+  return sidesOf(seats.length, bondOf(game)).map(side => {
     if (side.every(seat => seats[seat]?.covered === true)) return { seats: side, standing: LEFT };
     return { seats: side, standing: side.some(seat => winners.includes(seat)) ? WON : LOST };
   });

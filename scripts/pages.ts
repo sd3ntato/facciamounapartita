@@ -23,6 +23,10 @@ const SUGGESTED = 3;
 const SHARED_STYLES = ['style.css', 'table.css', 'cards.css', 'phone.css', 'seek.css', 'aside.css', 'talk.css'];
 const DECKS = { french: { folder: 'cards', size: 'width="180" height="262"' }, neapolitan: { folder: 'napoletane', size: 'width="300" height="484"' } } as const;
 
+const SCOPA_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="left-over"></p></section><section id="lying"></section><p id="cheer" hidden>scopa!</p></section>
+<section id="choice" hidden><div id="options"></div><button id="undo" type="button" class="link quiet small">annulla</button></section>`;
+const TRESSETTE_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="left-over"></p><div id="drawn"></div><p id="drawer"></p></section><section id="trick"></section></section>`;
+
 const PAGES: Readonly<Record<GameName, GamePage>> = {
   scala40: {
     heading: 'Scala 40 online gratis senza pubblicità, con amici',
@@ -104,8 +108,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
       'un punto anche a chi ha più carte, più denari, il 7 di denari e la primiera',
       'vince chi arriva a 11',
     ],
-    table: `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="left-over"></p></section><section id="lying"></section><p id="cheer" hidden>scopa!</p></section>
-<section id="choice" hidden><div id="options"></div><button id="undo" type="button" class="link quiet small">annulla</button></section>`,
+    table: SCOPA_TABLE,
   },
   tressette: {
     heading: 'Tressette online gratis senza pubblicità, con amici',
@@ -126,7 +129,51 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
       'in 2 si pesca dopo ogni presa, e la carta pescata si fa vedere',
       'vince chi arriva a 21',
     ],
-    table: `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="left-over"></p><div id="drawn"></div><p id="drawer"></p></section><section id="trick"></section></section>`,
+    table: TRESSETTE_TABLE,
+  },
+  'asso-piglia-tutto': {
+    heading: 'Asso piglia tutto online gratis, senza pubblicità',
+    description: 'Asso piglia tutto online gratis, senza registrazione e senza pubblicità: la scopa con l’asso che prende tutta la tavola, in 2 o in 4, con gli amici o contro il computer.',
+    art: 'Carte napoletane a ventaglio e la scritta asso piglia tutto',
+    tagline: 'la scopa con una regola in più, online, gratis e senza pubblicità: l’asso prende tutte le carte in tavola, e si arriva a 11',
+    deck: 'neapolitan',
+    cards: ['B1', 'D1', 'S1'],
+    styles: ['neapolitan.css', 'scopa.css'],
+    paired: true,
+    full: '11 punti',
+    leveled: true,
+    guide: [
+      'tocca una carta per giocarla: prende quella uguale, o più carte che sommate fanno il suo valore',
+      'l’asso prende tutta la tavola, ed è scopa',
+      'se in tavola c’è già un asso prende solo quello, e a tavola vuota resta lì',
+      'fante 8, cavallo 9, re 10',
+      'se puoi prendere devi farlo; se ci sono più modi, scegli tu',
+      'un punto per ogni scopa, e a chi ha più carte, più denari, il 7 di denari e la primiera',
+      'vince chi arriva a 11',
+    ],
+    table: SCOPA_TABLE,
+  },
+  'tressette-a-perdere': {
+    heading: 'Tressette a perdere online gratis, senza pubblicità',
+    description: 'Tressette a perdere online gratis, senza registrazione e senza pubblicità: vince chi fa meno punti, in 2 o in 4 ognuno per sé, con gli amici o contro il computer.',
+    art: 'Carte napoletane a ventaglio e la scritta tressette a perdere',
+    tagline: 'il traversone, online, gratis e senza pubblicità: si gioca come a tressette, ma vince chi fa meno punti',
+    deck: 'neapolitan',
+    cards: ['S1', 'S3', 'S2'],
+    styles: ['neapolitan.css', 'trick.css', 'tressette.css'],
+    paired: false,
+    full: '21 punti',
+    leveled: true,
+    guide: [
+      'tocca una carta per giocarla: se hai il seme giocato per primo devi rispondere, e prende la più alta di quel seme',
+      'l’ordine è 3, 2, asso, re, cavallo, fante, poi 7, 6, 5, 4',
+      'l’asso vale un punto, 3, 2 e figure un terzo: meno ne prendi, meglio è',
+      'ogni mano vale 11 punti, e quelli che avanzano vanno a chi fa l’ultima presa',
+      'chi li prende tutti e 11 fa cappotto: 0 a lui e 11 a ognuno degli altri',
+      'in 4 ognuno gioca per sé, in 2 si pesca dopo ogni presa',
+      'quando qualcuno arriva a 21 si finisce, e vince chi ne ha meno',
+    ],
+    table: TRESSETTE_TABLE,
   },
 };
 

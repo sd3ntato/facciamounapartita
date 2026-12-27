@@ -32,7 +32,7 @@ function value(id: number, table: TableView, seat: number): number {
   const winning = leads ? id : held.card;
   const ours = leads || allied(seat, held.seat, seats);
   const stake = table.trick.reduce((total, thrown) => total + worth(thrown.card), worth(id));
-  const chance = ours ? lasting(winning, table, rivalsAfter(table.trick, seat, seats)) : 0;
+  const chance = ours ? lasting(winning, table, rivalsAfter(table.trick, seat, seats, allied)) : 0;
   return (2 * chance - 1) * stake - kept(id, table);
 }
 

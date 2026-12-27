@@ -1,4 +1,4 @@
-import { TITLES } from '../../game/kin.ts';
+import { atGame, TITLES } from '../../game/kin.ts';
 import type { GameName } from '../../game/rules.ts';
 import { type Me, POLLING, slugOf } from '../../social.ts';
 import { element, make } from '../dom.ts';
@@ -23,7 +23,7 @@ const refused = new Set<string>();
 function callsOf({ matches, invites }: Me): Call[] {
   return [
     ...matches.map(({ game, code, title, against }): Call => ({ game, code, text: `${title}: tocca a te contro ${against}`, answer: () => Promise.resolve() })),
-    ...invites.map(({ game, code, host }): Call => ({ game, code, text: `${host.name} ti invita a ${TITLES[game].toLowerCase()}`, answer: coming => write('answered', { slug: slugOf(host.name), coming }, nothing) })),
+    ...invites.map(({ game, code, host }): Call => ({ game, code, text: `${host.name} ti invita ${atGame(TITLES[game].toLowerCase())}`, answer: coming => write('answered', { slug: slugOf(host.name), coming }, nothing) })),
   ].filter(({ code }) => code !== tableCode() && !refused.has(code));
 }
 

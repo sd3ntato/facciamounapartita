@@ -1,4 +1,4 @@
-import { TITLES } from '../game/kin.ts';
+import { atGame, TITLES } from '../game/kin.ts';
 import type { Size } from '../game/room.ts';
 import type { GameName } from '../game/rules.ts';
 import type { QueueMessage } from '../queueing.ts';
@@ -30,7 +30,7 @@ export function wanting(names: readonly string[]): string {
 
 export function described(news: News, game: GameName): string {
   switch (news.type) {
-    case 'waiting': return `cerco un avversario${game === page().game ? '' : ` a ${TITLES[game]}`}…`;
+    case 'waiting': return `cerco un avversario${game === page().game ? '' : ` ${atGame(TITLES[game])}`}…`;
     case 'offered': return `${listed(news.names)} ${wanting(news.names)}`;
     case 'awaiting': return `aspetto la risposta di ${listed(news.names)}…`;
     case 'dropped': return '';

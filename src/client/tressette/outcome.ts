@@ -1,29 +1,38 @@
 import { entry } from '../../game/errors.ts';
-import { TARGET } from '../../tressette/score.ts';
+import { HAND_POINTS, sweeper, TARGET } from '../../tressette/score.ts';
 import type { Count } from '../../tressette/state.ts';
 import type { TableView } from '../../tressette/table.ts';
 import type { AnyView } from '../../views.ts';
 import { renderCounts, renderEnding, row, showOutcome } from '../ending.ts';
+import { seatName } from '../seat.ts';
 import { handOver, victory } from '../sides.ts';
 import { written } from './written.ts';
 
-function lines(counts: readonly Count[]): HTMLTableRowElement[] {
+function lines(counts: readonly Count[], losing: boolean): HTMLTableRowElement[] {
   return [
     row('carte', counts.map(({ thirds }) => written(thirds))),
-    row('ultima presa', counts.map(({ last }) => (last ? '1' : '0'))),
-    row('accusi', counts.map(({ called }) => String(called))),
+    row('ultima presa', counts.map(({ last }) => (losing ? (last ? '✓' : '') : last ? '1' : '0'))),
+    ...losing ? [] : [row('accusi', counts.map(({ called }) => String(called)))],
     row('mano', counts.map(({ points }) => `+${String(points)}`)),
   ];
 }
 
-export function renderOutcome(view: AnyView, { outcome, phase, players, quick, ready }: TableView): void {
+function swept(view: AnyView, counts: readonly Count[]): string {
+  const seat = sweeper(counts);
+  return seat === null ? '' : `cappotto di ${seatName(view, seat)}: ${String(HAND_POINTS)} agli altri`;
+}
+
+export function renderOutcome(view: AnyView, { game, outcome, phase, players, quick, ready }: TableView): void {
   showOutcome(outcome !== null);
   if (outcome === null) return;
+  const losing = game === 'tressette-a-perdere';
   renderCounts(view, firsts => [
-    ...lines(firsts.map(seat => entry(outcome.counts, seat, 'count'))),
+    ...lines(firsts.map(seat => entry(outcome.counts, seat, 'count')), losing),
     ...quick ? [] : [row('totale', firsts.map(seat => String(entry(players, seat, 'player').score)))],
   ]);
   const final = { winners: outcome.winners, points: players.map(({ score }) => score) };
-  if (phase === 'over') renderEnding(view, { title: victory(view, final), detail: '' }, final, ready);
-  else renderEnding(view, handOver(TARGET), null, ready);
+  const cappotto = losing ? swept(view, outcome.counts) : '';
+  const goal = losing ? `a ${String(TARGET)} si finisce, vince chi ne ha meno` : `si arriva a ${String(TARGET)}`;
+  if (phase === 'over') renderEnding(view, { title: victory(view, final), detail: cappotto }, final, ready);
+  else renderEnding(view, handOver(cappotto === '' ? goal : `${cappotto} · ${goal}`), null, ready);
 }

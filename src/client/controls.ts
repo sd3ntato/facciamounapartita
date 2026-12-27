@@ -1,3 +1,4 @@
+import { atGame, TITLES } from '../game/kin.ts';
 import { wireBoasting } from './boasting.ts';
 import { challengeOver, playAgain } from './challenging.ts';
 import { send } from './channel.ts';
@@ -14,7 +15,7 @@ function click(id: string, action: () => void): void {
 }
 
 async function shareLink(): Promise<void> {
-  if (!await handed({ text: `facciamo una partita a ${element('title', HTMLHeadingElement).textContent}?`, url: tableLink() })) await copyLink();
+  if (!await handed({ text: `facciamo una partita ${atGame(TITLES[page().game].toLowerCase())}?`, url: tableLink() })) await copyLink();
 }
 
 async function copyLink(): Promise<void> {

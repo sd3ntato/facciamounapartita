@@ -1,7 +1,7 @@
 import { entry } from '../game/errors.ts';
 import type { Thrown } from '../game/trick.ts';
 import { holder } from './play.ts';
-import type { Called, Game, Outcome, Phase } from './state.ts';
+import type { Called, Game, Outcome, Phase, TressetteName } from './state.ts';
 
 export interface PlayerView {
   readonly cards: number;
@@ -11,7 +11,7 @@ export interface PlayerView {
 }
 
 export interface TableView {
-  readonly game: 'tressette';
+  readonly game: TressetteName;
   readonly phase: Phase;
   readonly quick: boolean;
   readonly turn: number;
@@ -27,9 +27,9 @@ export interface TableView {
   readonly ready: readonly number[];
 }
 
-export function tableView(game: Game, seat: number | null): TableView {
+export function tableView(game: Game, seat: number | null, name: TressetteName): TableView {
   return {
-    game: 'tressette',
+    game: name,
     phase: game.phase,
     quick: game.quick,
     turn: game.turn,

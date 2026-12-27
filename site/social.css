@@ -48,7 +48,7 @@ article p{margin:0}
 #recovery{display:flex;flex-direction:column;gap:16px}
 #recovery-code{font-size:18px;font-weight:500}
 .fields{display:flex;flex-direction:column;gap:14px;max-width:360px}
-.fields label:not(.switch label){display:flex;flex-direction:column;gap:4px}
+.fields label:where(:not(.switch label)){display:flex;flex-direction:column;gap:4px}
 .fields .ticked{flex-direction:row;align-items:center;gap:8px}
 .fields p,.fields h2{margin-bottom:0}
 .fields :is(input:not([type=radio],[type=checkbox]),select,.solid),#kept,#with-google{box-sizing:border-box;width:100%;padding:9px 16px}

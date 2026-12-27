@@ -2,6 +2,7 @@ import type { AnyView } from '../views.ts';
 import { type Final, leading } from './boast.ts';
 import type { Headline } from './ending.ts';
 import { listed } from './listing.ts';
+import { page } from './page.ts';
 import { seatName } from './seat.ts';
 
 export function namesOf(view: AnyView, seats: readonly number[]): string {
@@ -9,7 +10,7 @@ export function namesOf(view: AnyView, seats: readonly number[]): string {
 }
 
 function draw(view: AnyView, points: readonly number[]): string {
-  const leaders = leading(points);
+  const leaders = leading(points, page().game);
   return leaders.length === points.length ? 'pari' : `pari tra ${namesOf(view, leaders)}`;
 }
 
@@ -23,6 +24,6 @@ export function victory(view: AnyView, { winners, points }: Final): string {
   return `${winners.length === 1 ? 'ha' : 'hanno'} vinto ${namesOf(view, winners)}`;
 }
 
-export function handOver(target: number): Headline {
-  return { title: 'mano finita', detail: `si arriva a ${String(target)}` };
+export function handOver(detail: string): Headline {
+  return { title: 'mano finita', detail };
 }

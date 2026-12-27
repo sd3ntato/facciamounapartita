@@ -1,5 +1,5 @@
 import { best } from './best.ts';
-import { allied } from './pairing.ts';
+import type { Bond } from './pairing.ts';
 import { shuffledAs, token } from './random.ts';
 import type { Rules } from './rules.ts';
 
@@ -11,6 +11,7 @@ interface Hidden {
 export interface Foresight<Game, Play> {
   readonly worlds: number;
   readonly rounds: number;
+  readonly bond: Bond;
   readonly copy: (game: Game) => Game;
   readonly known: (game: Game) => readonly number[];
   readonly options: (game: Game, seat: number) => readonly Play[];
@@ -28,8 +29,8 @@ export function redeal(game: Hidden, seat: number, known: readonly number[], see
   game.stock = dealt(game.stock);
 }
 
-function ahead<Game, Play>({ gained }: Foresight<Game, Play>, game: Game, seat: number, seats: number): number {
-  return Array.from({ length: seats }, (_, other) => (allied(seat, other, seats) ? 1 : -1) * gained(game, other)).reduce((total, points) => total + points, 0);
+function ahead<Game, Play>({ bond, gained }: Foresight<Game, Play>, game: Game, seat: number, seats: number): number {
+  return Array.from({ length: seats }, (_, other) => (bond(seat, other, seats) ? 1 : -1) * gained(game, other)).reduce((total, points) => total + points, 0);
 }
 
 function followed<Game, Play, Table>(rules: Playing<Game, Play, Table>, begun: Game, plays: number): Game {

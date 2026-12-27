@@ -11,10 +11,10 @@ import { hold, waiting } from '../pacing.ts';
 import { sound } from '../sounds.ts';
 import { store } from '../store.ts';
 import { SWEEP, sweep } from '../sweep.ts';
-import { viewOf } from '../tables.ts';
 import { pileOf } from '../won.ts';
 import { changes, dealt } from './changes.ts';
 import { look } from './look.ts';
+import { scopaIn } from './tables.ts';
 import { keepLaid, laying, takeBack } from './laying.ts';
 
 const DEAL = 900;
@@ -47,9 +47,10 @@ function collecting(old: TableView, { cards, seat }: Take): () => void {
 }
 
 export function arrive(shown: AnyView, last: AnyView | null, continuous: AnyView | null): () => void {
-  const { table: now, you } = viewOf('scopa', shown);
-  const old = continuous === null ? null : viewOf('scopa', continuous).table;
-  const fresh = dealt(last === null ? null : viewOf('scopa', last).table, now);
+  const { you } = shown;
+  const now = scopaIn(shown);
+  const old = scopaIn(continuous);
+  const fresh = dealt(scopaIn(last), now);
   const { laid, taken, redealt } = changes(old, now);
   const collect = old === null || taken === null ? null : collecting(old, taken);
   const fly = laid === null ? null : throwing(laid.seat, laid.card, you);

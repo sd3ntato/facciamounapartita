@@ -1,5 +1,5 @@
 import { entry } from '../game/errors.ts';
-import type { Game, Outcome, Phase, Take } from './state.ts';
+import type { Game, Outcome, Phase, ScopaName, Take } from './state.ts';
 
 export interface PlayerView {
   readonly cards: number;
@@ -9,7 +9,7 @@ export interface PlayerView {
 }
 
 export interface TableView {
-  readonly game: 'scopa';
+  readonly game: ScopaName;
   readonly phase: Phase;
   readonly turn: number;
   readonly quick: boolean;
@@ -22,9 +22,9 @@ export interface TableView {
   readonly ready: readonly number[];
 }
 
-export function tableView(game: Game, seat: number | null): TableView {
+export function tableView(game: Game, seat: number | null, name: ScopaName): TableView {
   return {
-    game: 'scopa',
+    game: name,
     phase: game.phase,
     turn: game.turn,
     quick: game.quick,

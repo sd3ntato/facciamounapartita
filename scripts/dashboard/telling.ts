@@ -1,4 +1,4 @@
-import { GAMES, TITLES } from '../../src/game/kin.ts';
+import { atGame, GAMES, TITLES } from '../../src/game/kin.ts';
 import type { EventRow } from './rows.ts';
 
 const CLICKS = new Map([
@@ -15,7 +15,9 @@ const CLICKS = new Map([
   ['to-picture', 'salva l’immagine del risultato'],
   ['solitaire-begun', 'comincia un solitario'],
   ['solitaire-won', 'vince il solitario'],
-  ...GAMES.map((game): [string, string] => [`elsewhere-${game}`, `a fine partita passa a ${TITLES[game]}`]),
+  ['pyramid-begun', 'comincia una piramide'],
+  ['pyramid-won', 'vince la piramide'],
+  ...GAMES.map((game): [string, string] => [`elsewhere-${game}`, `a fine partita passa ${atGame(TITLES[game])}`]),
   ['unseek', 'smette di cercare'],
 ]);
 const WITH = new Map([

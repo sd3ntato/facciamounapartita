@@ -6,8 +6,8 @@ import { redeal } from '../src/game/foresight.ts';
 import { shuffledAs } from '../src/game/random.ts';
 import type { Rules } from '../src/game/rules.ts';
 import { SCALA40 } from '../src/scala40/rules.ts';
-import { SCOPA } from '../src/scopa/rules.ts';
-import { TRESSETTE } from '../src/tressette/rules.ts';
+import { ASSO, SCOPA } from '../src/scopa/rules.ts';
+import { PERDERE, TRESSETTE } from '../src/tressette/rules.ts';
 import { apply, filled } from './support.ts';
 
 function wins<G, P, T>(rules: Rules<G, P, T>, games: number): number {
@@ -33,6 +33,8 @@ test('the medium bot beats the easy one', () => {
   assert.ok(wins(BRISCOLA, 300) > 155);
   assert.ok(wins(SCOPA, 60) > 33);
   assert.ok(wins(TRESSETTE, 40) > 21);
+  assert.ok(wins(ASSO, 60) > 33);
+  assert.ok(wins(PERDERE, 60) > 33);
 });
 
 test('the medium bot imagines the cards it cannot see, and leaves its own and the known ones in place', () => {

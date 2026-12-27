@@ -32,6 +32,18 @@ Play Tressette (or Tresette) online with Neapolitan cards, two at a table or fou
 
 https://facciamounapartita.it/tressette
 
+## Asso piglia tutto
+
+Play Scopa with aces that take the whole table, in the same ways as Scopa.
+
+https://facciamounapartita.it/asso-piglia-tutto
+
+## Tressette a perdere
+
+Play Tressette the other way round, where the fewest points win: two at a table, or four each for themselves.
+
+https://facciamounapartita.it/tressette-a-perdere
+
 ## Rules of Scala 40
 
 Two decks with four jokers, 13 cards each. The opening must total at least 40 points, and from that same turn a player can add cards to any meld; the ace counts low or high; a meld holds at most one joker. The top of the discard pile can be taken only to play it in the same turn. A hand closes by discarding the last card, and a player reaching 101 points is out.
@@ -51,6 +63,14 @@ Two decks with four jokers, 11 cards each and two more packs of 11, the pots. A 
 ## Rules of Tressette
 
 A 40 card deck, ten cards in hand and no trumps. The suit led must be followed when possible, and its highest card takes: 3, 2, ace, king, knight, jack, 7, 6, 5, 4. An ace is worth a point, a three, a two or a figure a third of one, the last trick a point; what is left under a whole point is dropped, so a hand always gives 11. With two players everybody draws after each trick and shows the card. Calls are made on their own: ace, two and three of a suit or three alike are worth 3 points, four alike 4, counted before the first card is played and, with two players, when a drawn card completes them. The first side to reach 21 alone ahead at the end of a hand wins, or the best one after a single hand.
+
+## Rules of Asso piglia tutto
+
+The rules of Scopa, except for the ace: it takes every card on the table, and that is a sweep. With another ace on the table it takes only that one, and on an empty table it stays there.
+
+## Rules of Tressette a perdere
+
+The cards, their order and their points are those of Tressette, without calls. Everybody plays alone and whole points only are written down; who takes the last trick gets what the others leave of the 11 points of the hand. Who takes all 11 writes 0, and everybody else 11. When somebody reaches 21 the game ends and the fewest points win, unless they are tied.
 
 ## Design notes
 
@@ -80,9 +100,9 @@ A hand nobody can close any more, because every meld is complete and nobody has 
 
 ## Pages
 
-What every game shares lives in `src/game`, `src/worker` and `src/client`: seats, lobby, bots, spectators, reconnections, the queue, pointers, animations and sounds. A game adds its rules as one `Rules` object (`rules.ts` in `src/scala40`, `src/briscola`, `src/scopa`, `src/burraco` and `src/tressette`), how the server reads its moves (`src/worker/scala40.ts` and its siblings) and what its page shows as one `Page` object (`src/client/scala40/main.ts` and its siblings). Scala 40 and Burraco are played on the same free table, where cards are dropped anywhere and groups are laid with the discard: `src/game/laid.ts`, `src/worker/laying.ts` and `src/client/laying`. Briscola and Tressette share tricks: `src/game/trick.ts` and `src/client/trick`. Each game has its own Durable Objects for tables and queue.
+What every game shares lives in `src/game`, `src/worker` and `src/client`: seats, lobby, bots, spectators, reconnections, the queue, pointers, animations and sounds. A game adds its rules as one `Rules` object (`rules.ts` in `src/scala40`, `src/briscola`, `src/scopa`, `src/burraco` and `src/tressette`), how the server reads its moves (`src/worker/scala40.ts` and its siblings) and what its page shows as one `Page` object (`src/client/scala40/main.ts` and its siblings). Scala 40 and Burraco are played on the same free table, where cards are dropped anywhere and groups are laid with the discard: `src/game/laid.ts`, `src/worker/laying.ts` and `src/client/laying`. Briscola and Tressette share tricks: `src/game/trick.ts` and `src/client/trick`. Asso piglia tutto and Tressette a perdere are the engines and pages of Scopa and Tressette under another name, which the rules and the view carry. Each game has its own Durable Objects for tables and queue.
 
-`site/index.html` lists the games, and each game lives under its own path. The five game pages come from one template, `scripts/game.html`, filled by `scripts/pages.ts` during the build. Table links sent before the games had their own paths (`/#code`) are forwarded to `/scala40` by `src/client/pages.ts`.
+`site/index.html` lists the games, and each game lives under its own path. The game pages come from one template, `scripts/game.html`, filled by `scripts/pages.ts` during the build. Table links sent before the games had their own paths (`/#code`) are forwarded to `/scala40` by `src/client/pages.ts`.
 
 ## Visits
 

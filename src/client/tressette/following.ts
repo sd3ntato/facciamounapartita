@@ -5,7 +5,7 @@ import { element } from '../dom.ts';
 import { rejected } from '../receive.ts';
 import { mine, shownTable } from '../store.ts';
 import { refused } from '../studying.ts';
-import { tableOf } from '../tables.ts';
+import { tressetteTable } from './tables.ts';
 import { canThrow, throwCard } from '../trick/throwing.ts';
 
 export function ruleFor({ hand, trick }: TableView): string | null {
@@ -18,7 +18,7 @@ function barred({ hand, trick }: TableView, id: number): boolean {
 
 export function follow(id: number, from: DOMRect): void {
   const shown = shownTable();
-  const table = shown === null ? null : tableOf('tressette', shown);
+  const table = shown === null ? null : tressetteTable(shown);
   const rule = table === null ? null : ruleFor(table);
   if (table === null || rule === null || !canThrow() || !barred(table, id)) {
     throwCard(id, from);

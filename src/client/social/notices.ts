@@ -1,4 +1,4 @@
-import { TITLES } from '../../game/kin.ts';
+import { atGame, TITLES } from '../../game/kin.ts';
 import type { Notice } from '../../social.ts';
 import { element, make, show } from '../dom.ts';
 import { read } from './asking.ts';
@@ -18,8 +18,8 @@ function sentence({ kind, who, game, title, starts, text }: Notice): string {
     case 'accepted': return `${name} ha accettato la tua amicizia`;
     case 'replied': return `${name} ha risposto: ${text ?? ''}`;
     case 'liked': return `${name} ha messo mi piace a: ${text ?? ''}`;
-    case 'invited': return `${name} ti ha invitato a ${played}`;
-    case 'declined': return `${name} ora non può giocare a ${played}`;
+    case 'invited': return `${name} ti ha invitato ${atGame(played)}`;
+    case 'declined': return `${name} ora non può giocare ${atGame(played)}`;
     case 'soon': return `${cup} comincia alle ${hourOf(starts ?? 0)}: fatti trovare sul sito`;
     case 'turn': return `${cup}: tocca a te contro ${name}`;
     case 'over': return who === null ? `${cup} è finito` : name === me()?.profile?.name ? `${cup}: hai vinto!` : `${cup}: ha vinto ${name}`;

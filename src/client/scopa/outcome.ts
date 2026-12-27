@@ -30,5 +30,5 @@ export function renderOutcome(view: AnyView, { outcome, phase, players, quick, r
   renderCounts(view, firsts => lines(firsts.map(seat => entry(outcome.counts, seat, 'count')), quick ? null : firsts.map(seat => entry(players, seat, 'player').score)));
   const final = { winners: outcome.winners, points: players.map(({ score }) => score) };
   if (phase === 'over') renderEnding(view, { title: victory(view, final), detail: '' }, final, ready);
-  else renderEnding(view, handOver(TARGET), null, ready);
+  else renderEnding(view, handOver(`si arriva a ${String(TARGET)}`), null, ready);
 }

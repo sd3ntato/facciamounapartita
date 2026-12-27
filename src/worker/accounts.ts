@@ -18,6 +18,8 @@ const COLUMNS: Readonly<Record<GameName, Columns>> = {
   scopa: { played: 'scopa_played', won: 'scopa_won', closed: null },
   burraco: { played: 'burraco_played', won: 'burraco_won', closed: null },
   tressette: { played: 'tressette_played', won: 'tressette_won', closed: null },
+  'asso-piglia-tutto': { played: 'asso_played', won: 'asso_won', closed: null },
+  'tressette-a-perdere': { played: 'perdere_played', won: 'perdere_won', closed: null },
 };
 
 function written(db: D1Database, game: GameName, tally: Tally): D1PreparedStatement {

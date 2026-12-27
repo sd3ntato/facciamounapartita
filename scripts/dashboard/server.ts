@@ -1,10 +1,12 @@
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
+import { GAMES } from '../../src/game/kin.ts';
+import type { GameName } from '../../src/game/rules.ts';
 import { read } from './database.ts';
 import { type Days, dayOf, daysAsked } from './days.ts';
 import { render, renderFigures, renderGames, renderPlayed, renderTrend } from './render.ts';
 import type { Rows } from './rows.ts';
-import { type Game, GAMES, gamesDuring, summarise, trendOf } from './summary.ts';
+import { gamesDuring, summarise, trendOf } from './summary.ts';
 import { CLOSEST, WIDEST } from './zoom.ts';
 
 const PORT = 4040;
@@ -33,7 +35,7 @@ function zoomIn(url: URL): number {
   return zoom;
 }
 
-function gameIn(url: URL): Game | null {
+function gameIn(url: URL): GameName | null {
   const asked = url.searchParams.get('gioco');
   if (asked === '') return null;
   const game = GAMES.find(one => one === asked);

@@ -2,7 +2,7 @@ import { entry, refuse } from '../game/errors.ts';
 import { HAND } from './deal.ts';
 import type { Play } from './moves.ts';
 import { settle } from './score.ts';
-import type { Game } from './state.ts';
+import type { Game, ScopaName } from './state.ts';
 import { matching, takes } from './taking.ts';
 
 function handsEmpty(game: Game): boolean {
@@ -27,12 +27,12 @@ function advance(game: Game): void {
   if (handsEmpty(game)) for (const player of game.players) player.hand = game.stock.splice(-HAND);
 }
 
-export function perform(game: Game, seat: number, { card, take }: Play): Game {
+export function perform(game: Game, seat: number, { card, take }: Play, name: ScopaName): Game {
   refuse(game.phase === 'over', 'la partita è finita');
   refuse(game.phase !== 'play' || game.turn !== seat, 'non è il tuo turno');
   const player = entry(game.players, seat, 'player');
   refuse(!player.hand.includes(card), 'quella carta non è nella tua mano');
-  const options = takes(game.lying, card);
+  const options = takes(game.lying, card, name);
   refuse(options.length > 0 && take.length === 0, 'con quella carta devi prendere');
   refuse(take.length > 0 && !matching(options, take), 'con quella carta non puoi prendere quelle');
   player.hand = player.hand.filter(id => id !== card);

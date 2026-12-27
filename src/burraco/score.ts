@@ -1,6 +1,6 @@
 import { ACE, card } from '../game/french.ts';
 import type { Meld } from '../game/meld.ts';
-import { leadersOf } from '../game/pairing.ts';
+import { allied, leadersOf } from '../game/pairing.ts';
 import { burracoOf, isWild } from './meld.ts';
 import { type Count, type Game, meldsOf, sideAt, sideOf } from './state.ts';
 
@@ -51,7 +51,7 @@ export function settle(game: Game, closer: number | null): void {
     return count;
   });
   const scores = scoresOf(game);
-  const winners = game.quick || Math.max(...scores) >= TARGET ? leadersOf(scores) : [];
+  const winners = game.quick || Math.max(...scores) >= TARGET ? leadersOf(scores, allied) : [];
   game.draft = [];
   game.outcome = { closer, counts, winners };
   game.phase = game.quick || winners.length > 0 ? 'over' : 'scored';

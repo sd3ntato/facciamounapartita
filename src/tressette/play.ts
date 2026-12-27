@@ -7,7 +7,7 @@ import { beats, owed, playable } from './cards.ts';
 import { firstTrick } from './deal.ts';
 import type { Play } from './moves.ts';
 import { settle } from './score.ts';
-import type { Game } from './state.ts';
+import type { Game, TressetteName } from './state.ts';
 
 export function holder(trick: readonly Thrown[]): Thrown | null {
   return takerOf(trick, beats);
@@ -32,14 +32,14 @@ function declare(game: Game, seat: number, calls: readonly Call[]): void {
   });
 }
 
-export function perform(game: Game, seat: number, move: Play): Game {
+export function perform(game: Game, seat: number, move: Play, name: TressetteName): Game {
   refuse(game.phase === 'over', 'la partita è finita');
   refuse(game.phase !== 'play' || game.turn !== seat, 'non è il tuo turno');
   const player = entry(game.players, seat, 'player');
   refuse(!player.hand.includes(move.card), 'quella carta non è nella tua mano');
   const rule = mustFollow(player.hand, game.trick);
   if (rule !== null) refuse(!playable(player.hand, ledIn(game.trick)).includes(move.card), rule);
-  if (firstTrick(game)) declare(game, seat, callsIn(player.hand));
+  if (name === 'tressette' && firstTrick(game)) declare(game, seat, callsIn(player.hand));
   player.hand = player.hand.filter(id => id !== move.card);
   game.trick.push({ seat, card: move.card });
   if (game.trick.length === game.players.length) game.phase = 'taken';
@@ -47,16 +47,16 @@ export function perform(game: Game, seat: number, move: Play): Game {
   return game;
 }
 
-function draw(game: Game, seat: number): void {
+function draw(game: Game, seat: number, name: TressetteName): void {
   const card = game.stock.pop();
   if (card === undefined) return;
   const { hand } = entry(game.players, seat, 'player');
   hand.push(card);
   game.drawn.push({ seat, card });
-  declare(game, seat, callsWith(hand, card));
+  if (name === 'tressette') declare(game, seat, callsWith(hand, card));
 }
 
-export function collect(game: Game): Game {
+export function collect(game: Game, name: TressetteName): Game {
   const taker = holder(game.trick);
   if (game.phase !== 'taken' || taker === null) throw new Error('there is no trick to collect');
   entry(game.players, taker.seat, 'player').won.push(...game.trick.map(({ card }) => card));
@@ -65,7 +65,7 @@ export function collect(game: Game): Game {
   game.drawn = [];
   game.turn = taker.seat;
   game.phase = 'play';
-  for (let step = 0; step < game.players.length; step += 1) draw(game, (taker.seat + step) % game.players.length);
-  if (game.players.every(({ hand }) => hand.length === 0)) settle(game, taker.seat);
+  for (let step = 0; step < game.players.length; step += 1) draw(game, (taker.seat + step) % game.players.length, name);
+  if (game.players.every(({ hand }) => hand.length === 0)) settle(game, taker.seat, name);
   return game;
 }

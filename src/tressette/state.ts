@@ -1,6 +1,7 @@
 import type { Thrown } from '../game/trick.ts';
 import type { Call } from './calls.ts';
 
+export type TressetteName = 'tressette' | 'tressette-a-perdere';
 export type Phase = 'play' | 'taken' | 'scored' | 'over';
 
 export interface Player {
