@@ -94,6 +94,15 @@ test('nobody bets more than the poorest player still in can match, and an empty 
   assert.deepEqual([next.phase, next.award?.shown.every(cards => cards.length > 0)], ['shown', true]);
 });
 
+test('a hand that starts with an empty purse is dealt only once', () => {
+  const over = begun();
+  Object.assign(over, { phase: 'scored', contest: 4 });
+  entry(over.players, 2, 'player').chips = 10;
+  const next = STOPPA.next(over, repeated('next'));
+  assert.deepEqual([next.phase, next.round], ['shown', 2]);
+  assert.equal(STOPPA.next(next, repeated('again')), next);
+});
+
 test('the run goes up to the king whatever the suit, skips what is gone, and pays two chips every two cards', () => {
   const game = running([[card(5, DENARI), card(9, COPPE), card(2, SPADE)], [card(6, COPPE), card(10, COPPE), card(3, COPPE)], [card(6, SPADE), card(4, COPPE), card(8, COPPE)], [card(8, SPADE), card(7, BASTONI), card(4, SPADE), card(9, SPADE), card(10, SPADE)]]);
   assert.deepEqual([game.phase, game.turn], ['open', 0]);

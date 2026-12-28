@@ -26,8 +26,8 @@ export function newGame(seats: number, quick: boolean, shuffle: Shuffle): Game {
   return dealt(Array.from({ length: seats }, () => CHIPS), quick, 1, seats - 1, shuffle);
 }
 
-function untouched({ contest, phase, players }: Game): boolean {
-  return phase === 'bet' && contest === 0 && players.every(({ standing }) => standing === 'waiting');
+function untouched({ contest, players }: Game): boolean {
+  return contest === 0 && players.every(({ standing }) => standing === 'waiting');
 }
 
 export function nextHand(game: Game, shuffle: Shuffle): Game {
