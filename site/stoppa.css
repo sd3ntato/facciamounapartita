@@ -8,7 +8,7 @@
 .pot.now{opacity:1}
 #pot-name{color:var(--faint);font-size:12px;text-align:center}
 .chips{display:inline-flex;align-items:flex-end;gap:2px}
-.chips .pile{display:grid;padding-top:calc((var(--deep,1) - 1)*3px)}
+.chips .pile{display:grid}
 .chips img{grid-area:1/1;width:var(--chip);height:var(--chip);display:block;filter:var(--shade) drop-shadow(0 1px 0 rgb(0 0 0/.35))}
 .chips img:nth-child(2){translate:0 -3px}
 .chips img:nth-child(3){translate:0 -6px}
