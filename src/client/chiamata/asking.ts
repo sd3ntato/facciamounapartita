@@ -1,13 +1,12 @@
 import { cardAt, LOWEST, ranksUnder, roomOver } from '../../chiamata/calling.ts';
 import { type Play, RAISES } from '../../chiamata/moves.ts';
 import type { TableView } from '../../chiamata/table.ts';
-import { suitName, SUITS } from '../../game/neapolitan.ts';
+import { rankName, suitName, SUITS } from '../../game/neapolitan.ts';
 import type { AnyView } from '../../views.ts';
 import { answer } from '../answering.ts';
 import { element, make, show } from '../dom.ts';
 import { renew } from '../renewing.ts';
-import { numbered, rankName, theRank } from './names.ts';
-
+import { theRank } from './names.ts';
 
 let offered: readonly Play[] = [];
 
@@ -23,7 +22,7 @@ function wordsFor(play: Play, { best, hand }: TableView): HTMLButtonElement {
   switch (play.type) {
     case 'pass': return make('button', '', 'passo');
     case 'call': {
-      const button = make('button', 'rank', numbered(play.rank) ? String(play.rank) : rankName(play.rank));
+      const button = make('button', 'rank', rankName(play.rank));
       button.setAttribute('aria-label', `chiama ${theRank(play.rank)}`);
       return button;
     }

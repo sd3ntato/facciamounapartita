@@ -1,6 +1,7 @@
 import { partnerFor } from '../../chiamata/siding.ts';
 import type { TableView } from '../../chiamata/table.ts';
 import { entry } from '../../game/errors.ts';
+import { cardName } from '../../game/neapolitan.ts';
 import type { AnyView } from '../../views.ts';
 import { element, make } from '../dom.ts';
 import { back, face } from '../face.ts';
@@ -8,7 +9,7 @@ import { spotOf } from '../players.ts';
 import { renew } from '../renewing.ts';
 import { seatName } from '../seat.ts';
 import { renderPlayed } from '../trick/board.ts';
-import { cardName, offerName } from './names.ts';
+import { offerName } from './names.ts';
 
 export function calling({ phase }: TableView): boolean {
   return phase === 'call' || phase === 'passed' || phase === 'name';
