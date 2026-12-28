@@ -6,14 +6,18 @@ import { page } from './page.ts';
 import { hold } from './pacing.ts';
 import { sound } from './sounds.ts';
 
-function receivers(table: AnyTable, you: number | null): string[][] {
+export function handsOf(table: AnyTable, you: number | null): string[][] {
   const own = [...element('hand', HTMLElement).querySelectorAll<HTMLElement>('.card')].map(shown => `#hand [data-card="${String(shown.dataset.card)}"]`);
   return page().look(table).places.map(({ cards }, seat) => seat === you ? own : Array.from({ length: cards }, (_, at) => `.seats [data-seat="${String(seat)}"] .back:nth-child(${String(at + 1)})`));
 }
 
 export function deal(table: AnyTable, you: number | null, turned: readonly string[], length: number, start: number): void {
+  dealTo(handsOf(table, you), turned, length, start);
+}
+
+export function dealTo(receivers: readonly (readonly string[])[], turned: readonly string[], length: number, start: number): void {
   if (still()) return;
-  const hands = receivers(table, you).filter(hand => hand.length > 0);
+  const hands = receivers.filter(hand => hand.length > 0);
   const rounds = Math.max(...hands.map(hand => hand.length));
   const step = length / (rounds * hands.length);
   const from = measured('#stock .back');

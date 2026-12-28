@@ -1,4 +1,4 @@
-import { HAND, LYING } from '../../scopa/deal.ts';
+import { shareOf } from '../../scopa/deal.ts';
 import type { Take } from '../../scopa/state.ts';
 import type { TableView } from '../../scopa/table.ts';
 
@@ -26,5 +26,6 @@ export function changes(old: TableView | null, now: TableView | null): Changes {
 
 export function dealt(old: TableView | null, now: TableView | null): boolean {
   if (now === null || old?.outcome === null) return false;
-  return now.phase === 'play' && now.lying.length === LYING && now.players.every(({ cards, won }) => cards === HAND && won === 0);
+  const { hand, lying } = shareOf(now.game);
+  return now.phase === 'play' && now.lying.length === lying && now.players.every(({ cards, won }) => cards === hand && won === 0);
 }

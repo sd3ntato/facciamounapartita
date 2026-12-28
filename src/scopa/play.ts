@@ -1,5 +1,5 @@
 import { entry, refuse } from '../game/errors.ts';
-import { HAND } from './deal.ts';
+import { shareOf } from './deal.ts';
 import type { Play } from './moves.ts';
 import { settle } from './score.ts';
 import type { Game, ScopaName } from './state.ts';
@@ -13,10 +13,10 @@ function finishing(game: Game): boolean {
   return game.stock.length === 0 && handsEmpty(game);
 }
 
-function advance(game: Game): void {
+function advance(game: Game, name: ScopaName): void {
   if (finishing(game)) {
     if (game.last === null || game.lying.length === 0) {
-      settle(game);
+      settle(game, name);
       return;
     }
     game.take = { seat: game.last, cards: game.lying, sweep: null };
@@ -24,7 +24,7 @@ function advance(game: Game): void {
     return;
   }
   game.turn = (game.turn + 1) % game.players.length;
-  if (handsEmpty(game)) for (const player of game.players) player.hand = game.stock.splice(-HAND);
+  if (handsEmpty(game)) for (const player of game.players) player.hand = game.stock.splice(-shareOf(name).hand);
 }
 
 export function perform(game: Game, seat: number, { card, take }: Play, name: ScopaName): Game {
@@ -38,7 +38,7 @@ export function perform(game: Game, seat: number, { card, take }: Play, name: Sc
   player.hand = player.hand.filter(id => id !== card);
   game.lying.push(card);
   if (take.length === 0) {
-    advance(game);
+    advance(game, name);
     return game;
   }
   const cards = [...take, card];
@@ -49,7 +49,7 @@ export function perform(game: Game, seat: number, { card, take }: Play, name: Sc
   return game;
 }
 
-export function collect(game: Game): Game {
+export function collect(game: Game, name: ScopaName): Game {
   const { take } = game;
   if (game.phase !== 'taken' || take === null) throw new Error('there is nothing to collect');
   const taker = entry(game.players, take.seat, 'player');
@@ -58,6 +58,6 @@ export function collect(game: Game): Game {
   game.lying = game.lying.filter(id => !take.cards.includes(id));
   game.take = null;
   game.phase = 'play';
-  advance(game);
+  advance(game, name);
   return game;
 }

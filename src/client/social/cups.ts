@@ -1,4 +1,5 @@
-import { GAMES, TITLES } from '../../game/kin.ts';
+import { TITLES } from '../../game/kin.ts';
+import { DUELS } from '../../game/seating.ts';
 import type { CupLine } from '../../social.ts';
 import { element, make, show } from '../dom.ts';
 import { read, write } from './asking.ts';
@@ -34,7 +35,7 @@ function localTime(at: number): string {
   return new Date(at - new Date(at).getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
 }
 
-element('game', HTMLSelectElement).replaceChildren(...GAMES.map(game => {
+element('game', HTMLSelectElement).replaceChildren(...DUELS.map(game => {
   const option = make('option', '', TITLES[game].toLowerCase());
   option.value = game;
   return option;

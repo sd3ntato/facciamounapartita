@@ -1,5 +1,5 @@
 import { entry } from '../../game/errors.ts';
-import { TARGET } from '../../scopa/score.ts';
+import { targetOf } from '../../scopa/score.ts';
 import type { Count } from '../../scopa/state.ts';
 import type { TableView } from '../../scopa/table.ts';
 import type { AnyView } from '../../views.ts';
@@ -24,11 +24,11 @@ function lines(counts: readonly Count[], totals: readonly number[] | null): HTML
   ];
 }
 
-export function renderOutcome(view: AnyView, { outcome, phase, players, quick, ready }: TableView): void {
+export function renderOutcome(view: AnyView, { game, outcome, phase, players, quick, ready }: TableView): void {
   showOutcome(outcome !== null);
   if (outcome === null) return;
   renderCounts(view, firsts => lines(firsts.map(seat => entry(outcome.counts, seat, 'count')), quick ? null : firsts.map(seat => entry(players, seat, 'player').score)));
   const final = { winners: outcome.winners, points: players.map(({ score }) => score) };
   if (phase === 'over') renderEnding(view, { title: victory(view, final), detail: '' }, final, ready);
-  else renderEnding(view, handOver(`si arriva a ${String(TARGET)}`), null, ready);
+  else renderEnding(view, handOver(`si arriva a ${String(targetOf(game))}`), null, ready);
 }

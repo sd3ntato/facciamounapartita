@@ -1,4 +1,5 @@
 import { entry } from '../../game/errors.ts';
+import { shareOf } from '../../scopa/deal.ts';
 import type { TableView } from '../../scopa/table.ts';
 import { takes } from '../../scopa/taking.ts';
 import type { AnyView } from '../../views.ts';
@@ -13,11 +14,11 @@ import { look } from './look.ts';
 
 const MANY = 6;
 
-function renderStock({ stock }: TableView): void {
+function renderStock({ game, stock }: TableView): void {
   const left = back();
   left.classList.toggle('spent', stock === 0);
   renew(element('stock', HTMLElement), [left]);
-  element('left-over', HTMLElement).textContent = stock === 0 ? 'mazzo finito' : `mazzo ${String(stock)}`;
+  element('left-over', HTMLElement).textContent = stock > 0 ? `mazzo ${String(stock)}` : shareOf(game).lying === 0 ? '' : 'mazzo finito';
 }
 
 function reachable(table: TableView): number[] {

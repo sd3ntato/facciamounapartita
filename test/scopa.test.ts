@@ -51,14 +51,14 @@ const careless = (mixed: Shuffle): Chooser => current => {
 function playedOut(start: Game, choosers: readonly Chooser[]): Game {
   let current = start;
   while (current.phase === 'play' || current.phase === 'taken') {
-    current = current.phase === 'taken' ? collect(current) : perform(current, current.turn, entry(choosers, current.turn, 'chooser')(current), 'scopa');
+    current = current.phase === 'taken' ? collect(current, 'scopa') : perform(current, current.turn, entry(choosers, current.turn, 'chooser')(current), 'scopa');
   }
   return current;
 }
 
 test('three cards each and four on the table, never with three kings among them', () => {
   for (const seats of [2, 3, 4]) {
-    const start = newGame(seats, false, shuffled);
+    const start = newGame(seats, false, shuffled, 'scopa');
     assert.deepEqual([start.lying.length, start.stock.length, start.turn], [4, 36 - 3 * seats, 0]);
     assert.equal(new Set([...start.lying, ...start.stock, ...start.players.flatMap(({ hand }) => hand)]).size, 40);
   }
@@ -89,7 +89,7 @@ test('taking is compulsory with the card played, and only what adds up can be ta
   const taken = lay(start, 0, card(5, SPADE), [card(5, COPPE)]);
   assert.deepEqual([taken.phase, taken.take, taken.lying.length], ['taken', { seat: 0, cards: [card(5, COPPE), card(5, SPADE)], sweep: null }, 4]);
   assert.throws(() => lay(taken, 0, card(2, SPADE), []), /non è il tuo turno/);
-  collect(taken);
+  collect(taken, 'scopa');
   assert.deepEqual([taken.phase, taken.turn, taken.lying, taken.players[0]?.won], ['play', 1, [card(4, COPPE), card(1, COPPE)], [card(5, COPPE), card(5, SPADE)]]);
 });
 
@@ -97,12 +97,12 @@ test('clearing the table is a sweep, but not with the last card of the hand', ()
   const open = game([player([card(5, SPADE), card(2, SPADE)]), player([card(1, SPADE)])], [card(4, COPPE), card(1, COPPE)], []);
   lay(open, 0, card(5, SPADE), [card(4, COPPE), card(1, COPPE)]);
   assert.equal(open.take?.sweep, card(5, SPADE));
-  collect(open);
+  collect(open, 'scopa');
   assert.deepEqual([open.players[0]?.swept, open.lying], [[card(5, SPADE)], []]);
   const last = game([player([card(5, SPADE)]), player([])], [card(5, COPPE)], []);
   lay(last, 0, card(5, SPADE), [card(5, COPPE)]);
   assert.equal(last.take?.sweep, null);
-  assert.equal(collect(last).phase, 'scored');
+  assert.equal(collect(last, 'scopa').phase, 'scored');
 });
 
 test('new cards are dealt when the hands are empty, and the last to take gets what is left', () => {
@@ -112,7 +112,7 @@ test('new cards are dealt when the hands are empty, and the last to take gets wh
   const ending = { ...game([player([card(2, SPADE)]), player([])], [card(9, COPPE)], []), last: 1 };
   lay(ending, 0, card(2, SPADE), []);
   assert.deepEqual(ending.take, { seat: 1, cards: [card(9, COPPE), card(2, SPADE)], sweep: null });
-  collect(ending);
+  collect(ending, 'scopa');
   assert.deepEqual([ending.phase, ending.players[1]?.won.length], ['scored', 2]);
 });
 
@@ -131,24 +131,24 @@ test('points go to cards, coins, settebello, primiera and sweeps, and nobody get
 test('eleven points win only alone ahead, otherwise another hand is played', () => {
   const ended = (scores: number[]): Game => {
     const done = game(scores.map(score => player([], [], score)), [], []);
-    settle(done);
+    settle(done, 'scopa');
     return done;
   };
   assert.deepEqual([ended([11, 9]).phase, ended([11, 9]).outcome?.winners], ['over', [0]]);
   assert.deepEqual([ended([12, 12]).phase, ended([10, 3]).phase, ended([11, 12, 12]).phase], ['scored', 'scored', 'scored']);
   assert.deepEqual(ended([11, 9, 11, 9]).outcome?.winners, [0, 2]);
-  const next = nextHand(ended([10, 3]), shuffled);
+  const next = nextHand(ended([10, 3]), shuffled, 'scopa');
   assert.deepEqual([next.players.map(({ score }) => score), next.dealer, next.turn], [[10, 3], 0, 1]);
-  assert.deepEqual(nextHand(structuredClone(next), shuffled), next);
-  const begun = newGame(2, false, shuffled);
-  assert.throws(() => nextHand(perform(begun, 0, bot(begun), 'scopa'), shuffled), /non è ancora finita/);
-  assert.deepEqual(rematch(ended([11, 9]), shuffled).players.map(({ score }) => score), [0, 0]);
+  assert.deepEqual(nextHand(structuredClone(next), shuffled, 'scopa'), next);
+  const begun = newGame(2, false, shuffled, 'scopa');
+  assert.throws(() => nextHand(perform(begun, 0, bot(begun), 'scopa'), shuffled, 'scopa'), /non è ancora finita/);
+  assert.deepEqual(rematch(ended([11, 9]), shuffled, 'scopa').players.map(({ score }) => score), [0, 0]);
 });
 
 test('a whole hand gives out every card and at least the points nobody can share', () => {
   for (const seats of [2, 3, 4]) {
     for (let round = 0; round < 50; round += 1) {
-      const done = playedOut(newGame(seats, false, shuffled), Array.from({ length: seats }, () => bot));
+      const done = playedOut(newGame(seats, false, shuffled, 'scopa'), Array.from({ length: seats }, () => bot));
       assert.equal(done.players.reduce((total, { won }) => total + won.length, 0), DECK.length);
       const counts = sidesOf(seats, allied).map(([seat]) => entry(done.outcome?.counts ?? [], seat ?? -1, 'count'));
       assert.equal(counts.filter(({ settebello }) => settebello).length, 1);
@@ -162,7 +162,7 @@ test('the bot scores more than who plays at random, alone and in pairs', () => {
   for (const [choosers, seats] of [[[bot, random], 2], [[bot, random, bot, random], 4]] as const) {
     let ahead = 0;
     for (let round = 0; round < 300; round += 1) {
-      const { players } = playedOut(newGame(seats, false, deal), choosers);
+      const { players } = playedOut(newGame(seats, false, deal, 'scopa'), choosers);
       ahead += (players[0]?.score ?? 0) - (players[1]?.score ?? 0);
     }
     assert.ok(ahead > 300, `${String(ahead)} points in 300 hands of ${String(seats)}`);
@@ -179,7 +179,7 @@ test('the bot takes the settebello and does not leave an easy sweep', () => {
 });
 
 test('the view hides the other hands, the stock and what was taken', () => {
-  const start = newGame(2, false, shuffled);
+  const start = newGame(2, false, shuffled, 'scopa');
   const seen = tableView(start, 0, 'scopa');
   assert.deepEqual([seen.hand?.length, seen.stock, tableView(start, null, 'scopa').hand], [3, 30, null]);
   assert.deepEqual(Object.keys(seen).sort(), ['game', 'hand', 'lying', 'outcome', 'phase', 'players', 'quick', 'ready', 'stock', 'take', 'turn']);
@@ -198,12 +198,12 @@ test('a room plays hand after hand, a bot covers who left and the wins are count
   apply(SCOPA, room, 0, { type: 'start' }, () => true);
   cover(SCOPA, room, 1, seat => seat !== 0);
   assert.equal(botTurn(SCOPA, room), 0);
-  const scored = { ...structuredClone(room), game: playedOut(newGame(2, false, shuffled), [bot, bot]) };
+  const scored = { ...structuredClone(room), game: playedOut(newGame(2, false, shuffled, 'scopa'), [bot, bot]) };
   assert.deepEqual([scored.game.phase, SCOPA.tally(room, scored)], ['scored', []]);
   apply(SCOPA, scored, 0, { type: 'next' }, () => true);
   assert.deepEqual([scored.game.phase, scored.game.turn], ['play', 1]);
   const won = game([player([], [], 2), player([], [], 11)], [], []);
-  settle(won);
+  settle(won, 'scopa');
   const after = { ...room, game: won };
   assert.deepEqual(SCOPA.tally(room, after), [0, 1].map(seat => ({ account: `google-${String(seat)}`, played: 1, won: seat, closed: 0 })));
   assert.deepEqual(SCOPA.tally(after, after), []);

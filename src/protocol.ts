@@ -4,6 +4,7 @@ import type { Level } from './game/level.ts';
 import type { Size } from './game/room.ts';
 import type { Play as ScalaPlay } from './scala40/moves.ts';
 import type { Play as ScopaPlay } from './scopa/moves.ts';
+import type { Play as StoppaPlay } from './stoppa/moves.ts';
 import type { Pointer } from './pointers.ts';
 import type { Talk } from './talk.ts';
 import type { Ranking } from './ranking.ts';
@@ -54,7 +55,7 @@ export interface Speech {
   readonly talk: Talk;
 }
 
-export type Command = Lobby | Progress | Seating | Challenge | Signature | Cover | Rewind | Speech | ScalaPlay | BriscolaPlay | ScopaPlay | BurracoPlay;
+export type Command = Lobby | Progress | Seating | Challenge | Signature | Cover | Rewind | Speech | ScalaPlay | BriscolaPlay | ScopaPlay | BurracoPlay | StoppaPlay;
 
 export type Inbound<Play> = Move<Play> | Seating | Challenge | Signature | Cover | Rewind | Cursor | Speech;
 

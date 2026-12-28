@@ -1,7 +1,7 @@
 import type { Shuffle } from './random.ts';
 import type { Room } from './room.ts';
 
-export type GameName = 'scala40' | 'briscola' | 'scopa' | 'burraco' | 'tressette' | 'asso-piglia-tutto' | 'tressette-a-perdere';
+export type GameName = 'scala40' | 'briscola' | 'scopa' | 'burraco' | 'tressette' | 'asso-piglia-tutto' | 'tressette-a-perdere' | 'scopone-scientifico' | 'ramino' | 'stoppa';
 
 export interface Tally {
   readonly account: string;
@@ -31,5 +31,6 @@ export interface Rules<Game, Play, Table> {
   readonly scores: (game: Game) => readonly number[];
   readonly winners: (game: Game) => readonly number[];
   readonly fewest: boolean;
+  readonly seats: readonly number[];
   readonly tally: (before: Room<Game>, after: Room<Game>) => Tally[];
 }

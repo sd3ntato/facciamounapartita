@@ -27,6 +27,9 @@ export function roomsOf(env: Env, game: GameName): Rooms {
     case 'tressette': return { table: code => env.TRESSETTE_TABLES.getByName(code), queue: () => env.TRESSETTE_QUEUE.getByName(QUEUE) };
     case 'asso-piglia-tutto': return { table: code => env.ASSO_TABLES.getByName(code), queue: () => env.ASSO_QUEUE.getByName(QUEUE) };
     case 'tressette-a-perdere': return { table: code => env.PERDERE_TABLES.getByName(code), queue: () => env.PERDERE_QUEUE.getByName(QUEUE) };
+    case 'scopone-scientifico': return { table: code => env.SCOPONE_TABLES.getByName(code), queue: () => env.SCOPONE_QUEUE.getByName(QUEUE) };
+    case 'ramino': return { table: code => env.RAMINO_TABLES.getByName(code), queue: () => env.RAMINO_QUEUE.getByName(QUEUE) };
+    case 'stoppa': return { table: code => env.STOPPA_TABLES.getByName(code), queue: () => env.STOPPA_QUEUE.getByName(QUEUE) };
   }
 }
 

@@ -3,6 +3,7 @@ import type { TableView as BurracoTable } from './burraco/table.ts';
 import type { RoomCup, Size } from './game/room.ts';
 import type { TableView as ScalaTable } from './scala40/table.ts';
 import type { TableView as ScopaTable } from './scopa/table.ts';
+import type { TableView as StoppaTable } from './stoppa/table.ts';
 import type { TableView as TressetteTable } from './tressette/table.ts';
 
 export interface SeatView {
@@ -13,7 +14,7 @@ export interface SeatView {
   readonly profile: string | null;
 }
 
-export type AnyTable = ScalaTable | BriscolaTable | ScopaTable | BurracoTable | TressetteTable;
+export type AnyTable = ScalaTable | BriscolaTable | ScopaTable | BurracoTable | TressetteTable | StoppaTable;
 
 export interface View<Table> {
   readonly you: number | null;

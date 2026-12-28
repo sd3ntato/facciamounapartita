@@ -51,7 +51,6 @@ test('eleven cards each, two pots of eleven and one card in the pile', () => {
     assert.equal(dealt.pile.length, 1);
     assert.equal(new Set([...dealt.players.flatMap(({ hand }) => hand), ...dealt.pots.flat(), ...dealt.pile, ...dealt.stock]).size, DECK.length);
   }
-  assert.throws(() => newGame(3, false, shuffled), /in due o in quattro/);
 });
 
 test('sets have one rank and at most one wild card', () => {

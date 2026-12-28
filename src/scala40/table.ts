@@ -13,7 +13,7 @@ export interface PlayerView {
 }
 
 export interface TableView {
-  readonly game: 'scala40';
+  readonly game: 'scala40' | 'ramino';
   readonly phase: Phase;
   readonly turn: number;
   readonly quick: boolean;

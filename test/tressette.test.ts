@@ -57,7 +57,6 @@ test('ten cards each, half the deck left for two, and never three players', () =
     assert.deepEqual([start.stock.length, start.players.map(({ hand }) => hand.length)], [left, Array.from({ length: seats }, () => 10)]);
     assert.equal(new Set([...start.stock, ...start.players.flatMap(({ hand }) => hand)]).size, 40);
   }
-  assert.throws(() => newGame(3, false, shuffled), /in due o in quattro/);
 });
 
 test('the highest card of the suit led takes: three, two, ace, then the figures', () => {

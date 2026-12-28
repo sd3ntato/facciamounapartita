@@ -6,6 +6,7 @@ import { challengeBoast } from '../src/client/boast.ts';
 import { apply } from '../src/game/command.ts';
 import { challenged, standing } from '../src/game/daily.ts';
 import { decent } from '../src/game/decency.ts';
+import { bondOf } from '../src/game/pairing.ts';
 import { shuffledAs } from '../src/game/random.ts';
 import type { Room } from '../src/game/room.ts';
 import type { Rules } from '../src/game/rules.ts';
@@ -64,10 +65,10 @@ test('who is ahead by more is better, and at scala 40 the points are penalties',
   const briscola = playedOut(BRISCOLA, 'a').game;
   const scala = room(SCALA40, 'a').game;
   if (briscola === null || scala === null) throw new Error('there is no game');
-  const { own, other, margin } = standing(BRISCOLA, briscola);
+  const { own, other, margin } = standing(BRISCOLA, bondOf('briscola'), briscola);
   assert.deepEqual([own + other, margin], [120, own - other]);
   scala.players.forEach((player, seat) => { player.score = seat === 0 ? 35 : 104; });
-  assert.deepEqual(standing(SCALA40, scala), { own: 35, other: 104, margin: 69 });
+  assert.deepEqual(standing(SCALA40, bondOf('scala40'), scala), { own: 35, other: 104, margin: 69 });
 });
 
 test('rude names stay out of the ranking, ordinary ones do not', () => {

@@ -1,11 +1,9 @@
 import { dealtOnce, nextDealer } from '../game/common.ts';
-import { refuse } from '../game/errors.ts';
 import { DECK } from '../game/neapolitan.ts';
 import type { Shuffle } from '../game/random.ts';
 import type { Game, Player } from './state.ts';
 
 export const HAND = 10;
-const SIDES = 2;
 
 function dealt(scores: readonly number[], quick: boolean, dealer: number, shuffle: Shuffle): Game {
   const stock = shuffle(DECK.map(({ id }) => id));
@@ -14,7 +12,6 @@ function dealt(scores: readonly number[], quick: boolean, dealer: number, shuffl
 }
 
 export function newGame(seats: number, quick: boolean, shuffle: Shuffle): Game {
-  refuse(seats % SIDES !== 0, 'a tressette si gioca in due o in quattro: aspettate il quarto o aggiungete un bot');
   return dealt(Array.from({ length: seats }, () => 0), quick, seats - 1, shuffle);
 }
 

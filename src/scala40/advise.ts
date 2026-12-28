@@ -5,7 +5,12 @@ import { decide, nextPlay } from './bot/decide.ts';
 import type { Play } from './moves.ts';
 import type { TableView } from './table.ts';
 
-export function suggested(table: TableView, seat: number): Play {
+export interface Bot {
+  readonly decide: (table: TableView, seat: number, watching: readonly number[]) => Play;
+  readonly nextPlay: (table: TableView, seat: number, watching: readonly number[]) => Play | null;
+}
+
+export function suggestedBy({ decide, nextPlay }: Bot, table: TableView, seat: number): Play {
   if (table.phase === 'draw') return decide(table, seat, []);
   const first = nextPlay(table, seat, []);
   const laid = first?.type === 'stage' && first.groups.length === table.draft.length && first.groups.every(group => table.draft.some(own => alike(own, group)));
@@ -16,8 +21,11 @@ export function suggested(table: TableView, seat: number): Play {
   return { type: 'undo' };
 }
 
-export function advise(table: TableView, seat: number, naming: Naming): Advice {
-  const move = suggested(table, seat);
+export function suggested(table: TableView, seat: number): Play {
+  return suggestedBy({ decide, nextPlay }, table, seat);
+}
+
+export function worded(move: Play, table: TableView, naming: Naming): Advice {
   switch (move.type) {
     case 'draw': return { text: 'pesca dal mazzo', cards: [], spot: 'stock' };
     case 'take': return { text: 'prendi la carta dal pozzo', cards: [], spot: 'pile' };
@@ -28,4 +36,8 @@ export function advise(table: TableView, seat: number, naming: Naming): Advice {
     case 'discard': return told(`scarta ${naming(move.card)}`, [move.card]);
     case 'place': throw new Error('moving a meld is no advice');
   }
+}
+
+export function advise(table: TableView, seat: number, naming: Naming): Advice {
+  return worded(suggested(table, seat), table, naming);
 }

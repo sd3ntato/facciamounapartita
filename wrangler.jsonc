@@ -58,7 +58,13 @@
       { "name": "ASSO_TABLES", "class_name": "AssoTable" },
       { "name": "ASSO_QUEUE", "class_name": "AssoQueue" },
       { "name": "PERDERE_TABLES", "class_name": "PerdereTable" },
-      { "name": "PERDERE_QUEUE", "class_name": "PerdereQueue" }
+      { "name": "PERDERE_QUEUE", "class_name": "PerdereQueue" },
+      { "name": "SCOPONE_TABLES", "class_name": "ScoponeTable" },
+      { "name": "SCOPONE_QUEUE", "class_name": "ScoponeQueue" },
+      { "name": "RAMINO_TABLES", "class_name": "RaminoTable" },
+      { "name": "RAMINO_QUEUE", "class_name": "RaminoQueue" },
+      { "name": "STOPPA_TABLES", "class_name": "StoppaTable" },
+      { "name": "STOPPA_QUEUE", "class_name": "StoppaQueue" }
     ]
   },
   "migrations": [
@@ -68,7 +74,8 @@
     { "tag": "v4", "new_sqlite_classes": ["ScopaTable", "ScopaQueue"] },
     { "tag": "v5", "new_sqlite_classes": ["BurracoTable", "BurracoQueue"] },
     { "tag": "v6", "new_sqlite_classes": ["TressetteTable", "TressetteQueue"] },
-    { "tag": "v7", "new_sqlite_classes": ["AssoTable", "AssoQueue", "PerdereTable", "PerdereQueue"] }
+    { "tag": "v7", "new_sqlite_classes": ["AssoTable", "AssoQueue", "PerdereTable", "PerdereQueue"] },
+    { "tag": "v8", "new_sqlite_classes": ["ScoponeTable", "ScoponeQueue", "RaminoTable", "RaminoQueue", "StoppaTable", "StoppaQueue"] }
   ],
   "d1_databases": [
     {

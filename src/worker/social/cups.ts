@@ -2,7 +2,7 @@ import { flag, oneOf, text } from '../../fields.ts';
 import { firstRound, FEWEST_ENTRANTS, MOST_ENTRANTS } from '../../game/bracket.ts';
 import { civil } from '../../game/decency.ts';
 import { invalid, refuse } from '../../game/errors.ts';
-import { GAMES } from '../../game/kin.ts';
+import { DUELS } from '../../game/seating.ts';
 import { shuffled } from '../../game/random.ts';
 import type { GameName } from '../../game/rules.ts';
 import { CHECK_IN, type Cup, CUP_ID, CUP_SOON, type CupLine, type CupState, GONE, hasLink, LONGEST_TITLE, type Person, SHORTEST_TITLE, tidied, type Tie, WALKOVER } from '../../social.ts';
@@ -164,7 +164,7 @@ export async function createCup(ask: Ask): Promise<string> {
   const playing = flag(body.playing);
   refuse(title.length < SHORTEST_TITLE || title.length > LONGEST_TITLE, `il nome del torneo va da ${String(SHORTEST_TITLE)} a ${String(LONGEST_TITLE)} caratteri`);
   refuse(!civil(title) || hasLink(title), 'serve un altro nome');
-  const game = oneOf(body.game, GAMES);
+  const game = oneOf(body.game, DUELS);
   const starts = startIn(body.starts, now);
   const { account, role } = await member(ask);
   refuse(role === 'muted', 'non puoi creare tornei');

@@ -14,6 +14,11 @@ export function seatStatus(view: AnyView, index: number): string {
   return entry(view.seats, index, 'seat').online ? seatName(view, index) : `${seatName(view, index)} (assente)`;
 }
 
+function told(view: AnyView, index: number, detail: string): string {
+  const marked = view.daily !== null && (index === view.you) === view.seats.length > 2;
+  return marked ? `${detail} · sfida del giorno` : detail;
+}
+
 export function seatBox(view: AnyView, table: AnyTable, index: number): HTMLLIElement {
   const { turn, places } = page().look(table);
   const { cards, detail, out, won, swept } = entry(places, index, 'player');
@@ -24,7 +29,7 @@ export function seatBox(view: AnyView, table: AnyTable, index: number): HTMLLIEl
   box.classList.toggle('out', out);
   box.classList.toggle('offline', !seat.online);
   const tag = make('p', 'tag', '');
-  tag.append(make('b', '', seatStatus(view, index)), make('span', '', index === view.you || view.daily === null ? detail : `${detail} · sfida del giorno`));
+  tag.append(make('b', '', seatStatus(view, index)), make('span', '', told(view, index, detail)));
   if (index === view.you) {
     box.append(tag);
     return box;

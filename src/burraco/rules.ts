@@ -1,6 +1,7 @@
 import { COMMON, same } from '../game/common.ts';
 import { laidTurn } from '../game/laid.ts';
 import type { Rules } from '../game/rules.ts';
+import { seatsOf } from '../game/seating.ts';
 import { tallyOver, winnersOf } from '../game/tally.ts';
 import { newGame, nextHand, rematch } from './deal.ts';
 import { decide } from './decide.ts';
@@ -27,6 +28,7 @@ export const BURRACO_RULES: Rules<Game, Play, TableView> = {
   table: tableView,
   scores: scoresOf,
   fewest: false,
+  seats: seatsOf('burraco'),
   winners: winnersOf,
   tally: tallyOver<Game>(winnersOf),
 };

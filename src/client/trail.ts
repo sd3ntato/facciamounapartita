@@ -22,14 +22,22 @@ export function onTable(table: AnyTable): number[] {
     case 'tressette':
     case 'tressette-a-perdere': return table.trick.map(({ card }) => card);
     case 'scopa':
-    case 'asso-piglia-tutto': return [...table.lying];
+    case 'asso-piglia-tutto':
+    case 'scopone-scientifico': return [...table.lying];
+    case 'stoppa': return table.run.map(({ card }) => card);
     case 'burraco': return [...[...table.melds, ...table.draft].flatMap(({ cards }) => cards), ...table.pile];
-    case 'scala40': return [...[...table.melds, ...table.draft].flatMap(({ cards }) => cards), ...[table.beneath, table.discard].filter(card => card !== null)];
+    case 'scala40':
+    case 'ramino': return [...[...table.melds, ...table.draft].flatMap(({ cards }) => cards), ...[table.beneath, table.discard].filter(card => card !== null)];
   }
 }
 
+function layerOf(card: number, old: AnyTable, now: AnyTable): number {
+  const laid = now.game === 'stoppa' ? now.run.find(thrown => thrown.card === card) : undefined;
+  return laid?.seat ?? old.turn;
+}
+
 function takingOf(table: AnyTable): Taking | null {
-  if (table.game === 'scopa' || table.game === 'asso-piglia-tutto') return table.take;
+  if ('take' in table) return table.take;
   return 'taker' in table && table.taker !== null ? { seat: table.taker, cards: onTable(table) } : null;
 }
 
@@ -48,7 +56,7 @@ export function follow(before: AnyView | null, { table, past }: AnyView): void {
   const old = before?.table ?? null;
   if (table === null || old === null || past === null) return;
   const known = new Set(onTable(old));
-  for (const card of onTable(table)) if (!known.has(card)) steps.set(card, { seat: old.turn, played: past, taker: null, taken: NEVER });
+  for (const card of onTable(table)) if (!known.has(card)) steps.set(card, { seat: layerOf(card, old, table), played: past, taker: null, taken: NEVER });
   const taking = takingOf(table) ?? pickedUp(old, table);
   if (taking === null) return;
   for (const card of taking.cards) {

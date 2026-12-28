@@ -4,9 +4,9 @@ import { uncover } from './covering.ts';
 import { entry, present, refuse } from './errors.ts';
 import { record } from './recording.ts';
 import { type Shuffle, shuffled, shuffledAs } from './random.ts';
-import { automatic, type Held, MIN_PLAYERS, type Room } from './room.ts';
+import { automatic, type Held, type Room } from './room.ts';
 import type { Rules } from './rules.ts';
-import { claim, join, pace, partner, resize, resume, unseat, vacate } from './seats.ts';
+import { claim, fitting, join, pace, partner, resize, resume, unseat, vacate } from './seats.ts';
 
 function seated(draft: Room<unknown>, seat: number | null, order: Seating, account: string | null, held: Held): number | null {
   if (seat !== null) {
@@ -33,7 +33,7 @@ function shuffleOf({ daily }: Room<unknown>): Shuffle {
 
 export function start<G, P, T>(rules: Rules<G, P, T>, room: Room<G>): void {
   if (room.game !== null) return;
-  refuse(room.seats.length < MIN_PLAYERS, `servono almeno ${String(MIN_PLAYERS)} giocatori`);
+  fitting(rules.seats, room.seats.length);
   record(room, rules.begin(room.seats.length, room.quick, shuffleOf(room)));
 }
 
@@ -67,7 +67,7 @@ export function apply<G, P, T>(rules: Rules<G, P, T>, draft: Room<G>, seat: numb
       return;
     case 'leave': unseat(draft, mover); return;
     case 'dismiss': dismissBot(draft, move.name); return;
-    case 'size': resize(draft, move.size); return;
+    case 'size': resize(draft, move.size, rules.seats); return;
     case 'quick': pace(draft, move.quick); return;
     case 'partner': partner(draft, mover, move.name); return;
     case 'start': start(rules, draft); break;

@@ -2,6 +2,8 @@ import { readFile } from 'node:fs/promises';
 import { othersThan, TITLES } from '../src/game/kin.ts';
 import { paired } from '../src/game/pairing.ts';
 import type { GameName } from '../src/game/rules.ts';
+import { sizesOf } from '../src/game/seating.ts';
+import { RAISES } from '../src/stoppa/moves.ts';
 import { filled } from './template.ts';
 
 interface GamePage {
@@ -23,9 +25,11 @@ const SUGGESTED = 3;
 const SHARED_STYLES = ['style.css', 'table.css', 'cards.css', 'phone.css', 'seek.css', 'aside.css', 'talk.css'];
 const DECKS = { french: { folder: 'cards', size: 'width="180" height="262"' }, neapolitan: { folder: 'napoletane', size: 'width="300" height="484"' } } as const;
 
+const LAID_TABLE = '<section id="table"><section id="area"></section><section id="piles"><button id="stock" type="button"></button><button id="pile" type="button" data-drop="pile"></button></section></section>';
 const SCOPA_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="left-over"></p></section><section id="lying"></section><p id="cheer" hidden>scopa!</p></section>
 <section id="choice" hidden><div id="options"></div><button id="undo" type="button" class="link quiet small">annulla</button></section>`;
 const TRESSETTE_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="left-over"></p><div id="drawn"></div><p id="drawer"></p></section><section id="trick"></section></section>`;
+const STOPPA_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div></section><section id="felt"><div id="spots"></div><div id="middle"><div id="pots"></div><p id="pot-name"></p><div id="run"></div></div><div id="bets" hidden><button id="fold" type="button"></button><button id="see" type="button"></button><span id="raising"></span>${RAISES.map(by => `<button id="raise-${String(by)}" type="button" class="bet"><img src="/fiches/${String(by)}.svg" alt="" width="64" height="64"></button>`).join('')}</div></section></section>`;
 
 const PAGES: Readonly<Record<GameName, GamePage>> = {
   scala40: {
@@ -45,7 +49,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
       'finisci il turno trascinando una carta sul pozzo: chi scarta l’ultima chiude',
       'le carte che restano in mano sono penalità, e a 101 sei fuori',
     ],
-    table: `<section id="table"><section id="area"></section><section id="piles"><button id="stock" type="button"></button><button id="pile" type="button" data-drop="pile"></button></section></section>`,
+    table: LAID_TABLE,
   },
   burraco: {
     heading: 'Burraco online gratis senza pubblicità, con amici',
@@ -113,7 +117,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     tagline: 'il gioco di carte, online, gratis e senza pubblicità: carte napoletane, dieci in mano, si risponde al seme e si arriva a 21 punti',
     deck: 'neapolitan',
     cards: ['C1', 'C3', 'C2'],
-    styles: ['neapolitan.css', 'trick.css', 'tressette.css'],
+    styles: ['neapolitan.css', 'trick.css', 'ten.css', 'tressette.css'],
     full: '21 punti',
     leveled: true,
     guide: [
@@ -147,6 +151,47 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     ],
     table: SCOPA_TABLE,
   },
+  ramino: {
+    heading: 'Ramino online gratis senza pubblicità, con amici',
+    description: 'Ramino online gratis, senza registrazione e senza pubblicità: dieci carte, due mazzi e quattro jolly, in 2 o in 4 con gli amici, contro il computer o con chi cerca.',
+    art: 'Carte da gioco a ventaglio e la scritta ramino',
+    tagline: 'il gioco di carte, online, gratis e senza pubblicità: dieci carte a testa, si chiude in un colpo solo e a 101 si è fuori',
+    deck: 'french',
+    cards: ['8S', '9S', '10S'],
+    styles: ['laid.css'],
+    full: '101 punti',
+    leveled: false,
+    guide: [
+      'pesca dal mazzo, oppure prendi la carta in cima al pozzo',
+      'tieni in mano scale dello stesso seme e tris: non si cala niente finché non chiudi',
+      'finisci il turno trascinando una carta sul pozzo',
+      'per chiudere cala tutte le carte insieme e scarta l’ultima',
+      'il jolly vale qualsiasi carta, al massimo uno per combinazione',
+      'gli altri contano tutte le carte che hanno in mano, e a 101 sei fuori',
+    ],
+    table: LAID_TABLE,
+  },
+  'scopone-scientifico': {
+    heading: 'Scopone scientifico online gratis, senza pubblicità',
+    description: 'Scopone scientifico online gratis, senza registrazione e senza pubblicità: in 4 a coppie, dieci carte a testa e tavola vuota, con gli amici o contro il computer.',
+    art: 'Carte napoletane a ventaglio e la scritta scopone scientifico',
+    tagline: 'la scopa a coppie, online, gratis e senza pubblicità: dieci carte a testa, tavola vuota, e si arriva a 21',
+    deck: 'neapolitan',
+    cards: ['C7', 'D7', 'D10'],
+    styles: ['neapolitan.css', 'scopa.css', 'ten.css'],
+    full: '21 punti',
+    leveled: true,
+    guide: [
+      'si gioca in 4, a coppie: il compagno sta di fronte',
+      'tutte le carte si danno subito, dieci a testa, e la tavola comincia vuota',
+      'tocca una carta per giocarla: prende quella uguale, o più carte che sommate fanno il suo valore',
+      'fante 8, cavallo 9, re 10',
+      'se puoi prendere devi farlo; se ci sono più modi, scegli tu',
+      'un punto per ogni scopa, e alla coppia che ha più carte, più denari, il 7 di denari e la primiera',
+      'vince la coppia che arriva a 21',
+    ],
+    table: SCOPA_TABLE,
+  },
   'tressette-a-perdere': {
     heading: 'Tressette a perdere online gratis, senza pubblicità',
     description: 'Tressette a perdere online gratis, senza registrazione e senza pubblicità: vince chi fa meno punti, in 2 o in 4 ognuno per sé, con gli amici o contro il computer.',
@@ -154,7 +199,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     tagline: 'il traversone, online, gratis e senza pubblicità: si gioca come a tressette, ma vince chi fa meno punti',
     deck: 'neapolitan',
     cards: ['S1', 'S3', 'S2'],
-    styles: ['neapolitan.css', 'trick.css', 'tressette.css'],
+    styles: ['neapolitan.css', 'trick.css', 'ten.css', 'tressette.css'],
     full: '21 punti',
     leveled: true,
     guide: [
@@ -168,6 +213,28 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     ],
     table: TRESSETTE_TABLE,
   },
+  stoppa: {
+    heading: 'Stoppa online gratis con fiches finte, senza pubblicità',
+    description: 'Stoppa online gratis con fiches finte, senza registrazione e senza pubblicità: puntate, piatti e stoppata finale, in 4, con gli amici o contro il computer.',
+    art: 'Carte napoletane a ventaglio e la scritta stoppa',
+    tagline: 'il gioco di carte, online, gratis e senza pubblicità: si punta sulle carte dello stesso seme, poi vince chi resta senza carte. Le fiches sono finte',
+    deck: 'neapolitan',
+    cards: ['S1', 'S6', 'S7'],
+    styles: ['neapolitan.css', 'ten.css', 'stoppa.css'],
+    full: 'un giro',
+    leveled: false,
+    guide: [
+      'si gioca in 4, ognuno per sé, e si parte con 100 fiches finte',
+      'le carte arrivano 3, 3, 3 e 1: ogni volta si gioca un piatto piccolo con quelle appena arrivate',
+      'conta chi ha più carte dello stesso seme, poi chi fa più punti: 7 vale 21, 6 18, asso 16, 5 15, 4 14, 3 13, 2 12, figure 10',
+      'puoi passare, puntare, vedere, rilanciare o lasciare; se passano tutti prende il mazziere',
+      'poi c’è il piatto grosso, con le tre carte migliori fra tutte e dieci',
+      'alla fine la stoppata: si calano le carte in ordine fino al re, di qualsiasi seme, e chi arriva al re riparte da dove vuole',
+      'chi resta senza carte vince, e gli altri gli danno 2 fiches ogni due carte rimaste',
+      'il giro è di 4 mani: vince chi ha più fiches',
+    ],
+    table: STOPPA_TABLE,
+  },
 };
 
 function lengths(full: string): string {
@@ -175,6 +242,18 @@ function lengths(full: string): string {
 }
 
 const LEVELS = '<p id="levels" class="switch"><label><input type="radio" name="level" checked><span>facile</span></label><label><input id="medium" type="radio" name="level"><span>medio</span></label></p>';
+
+function sizes(game: GameName): string {
+  const [only, ...others] = sizesOf(game);
+  if (others.length === 0) return `<p><button type="button" class="size" value="${String(only)}">gioca</button></p>`;
+  return `<p class="quiet">in quanti</p><p>${sizesOf(game).map(size => `<button type="button" class="size" value="${String(size)}">${String(size)}</button>`).join(' ')}</p>`;
+}
+
+function company(game: GameName): string {
+  const only = sizesOf(game).length === 1;
+  if (paired(game)) return only ? 'si gioca in 4, a coppie' : 'in 4 si gioca a coppie';
+  return only ? 'si gioca in 4, ognuno per sé' : '';
+}
 
 function parts(game: GameName, page: GamePage): Readonly<Record<string, string>> {
   const { folder, size } = DECKS[page.deck];
@@ -190,7 +269,8 @@ function parts(game: GameName, page: GamePage): Readonly<Record<string, string>>
     fan: `<span class="fan" aria-hidden="true">${page.cards.map(card => `<img src="/${folder}/${card}.webp" alt="" ${size}>`).join('')}</span>`,
     lengths: page.full === null ? '' : lengths(page.full),
     levels: page.leveled ? LEVELS : '',
-    pairs: paired(game) ? '<p class="quiet small">in 4 si gioca a coppie</p>' : '',
+    sizes: sizes(game),
+    pairs: company(game) === '' ? '' : `<p class="quiet small">${company(game)}</p>`,
     team: `${paired(game) ? '<p id="pairs" class="quiet"></p>\n' : ''}${page.full === null ? '' : '<p id="length" class="quiet"></p>\n'}`,
     table: page.table,
     elsewhere: othersThan(game).slice(0, SUGGESTED).map(other => `<a class="button" href="/${other}" data-label="elsewhere-${other}">${TITLES[other].toLowerCase()}</a>`).join(''),

@@ -1,7 +1,7 @@
 import { DECK } from '../../game/neapolitan.ts';
 import { called, told } from '../../game/advice.ts';
 import { decide } from '../../scopa/decide.ts';
-import { TARGET } from '../../scopa/score.ts';
+import { targetOf } from '../../scopa/score.ts';
 import type { ScopaName } from '../../scopa/state.ts';
 import { dismissible } from '../dismissing.ts';
 import { element } from '../dom.ts';
@@ -30,7 +30,7 @@ export function openScopa(game: ScopaName): void {
 
   openPage({
     game,
-    lengths: { quick: 'si gioca una mano sola', full: `si arriva a ${String(TARGET)} punti` },
+    lengths: { quick: 'si gioca una mano sola', full: `si arriva a ${String(targetOf(game))} punti` },
     leveled: true,
     lesson: null,
     deck: DECK,

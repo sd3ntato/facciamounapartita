@@ -8,7 +8,7 @@ import { sound } from './sounds.ts';
 import { type Step, undone } from './trail.ts';
 import { pileOf } from './won.ts';
 
-const ZONES = ['hand', 'area', 'pile', 'trick', 'lying'] as const;
+const ZONES = ['hand', 'area', 'pile', 'trick', 'lying', 'run'] as const;
 const STOCK = ['#stock .back', '#stock > *'];
 const POTS = '#pots .back';
 const PILE = '#pile > :first-child';
