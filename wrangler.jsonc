@@ -64,7 +64,9 @@
       { "name": "RAMINO_TABLES", "class_name": "RaminoTable" },
       { "name": "RAMINO_QUEUE", "class_name": "RaminoQueue" },
       { "name": "STOPPA_TABLES", "class_name": "StoppaTable" },
-      { "name": "STOPPA_QUEUE", "class_name": "StoppaQueue" }
+      { "name": "STOPPA_QUEUE", "class_name": "StoppaQueue" },
+      { "name": "CHIAMATA_TABLES", "class_name": "ChiamataTable" },
+      { "name": "CHIAMATA_QUEUE", "class_name": "ChiamataQueue" }
     ]
   },
   "migrations": [
@@ -75,7 +77,8 @@
     { "tag": "v5", "new_sqlite_classes": ["BurracoTable", "BurracoQueue"] },
     { "tag": "v6", "new_sqlite_classes": ["TressetteTable", "TressetteQueue"] },
     { "tag": "v7", "new_sqlite_classes": ["AssoTable", "AssoQueue", "PerdereTable", "PerdereQueue"] },
-    { "tag": "v8", "new_sqlite_classes": ["ScoponeTable", "ScoponeQueue", "RaminoTable", "RaminoQueue", "StoppaTable", "StoppaQueue"] }
+    { "tag": "v8", "new_sqlite_classes": ["ScoponeTable", "ScoponeQueue", "RaminoTable", "RaminoQueue", "StoppaTable", "StoppaQueue"] },
+    { "tag": "v9", "new_sqlite_classes": ["ChiamataTable", "ChiamataQueue"] }
   ],
   "d1_databases": [
     {

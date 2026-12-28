@@ -1,7 +1,8 @@
 import { entry, refuse } from './errors.ts';
 import type { Level } from './level.ts';
+import { PAIRED } from './pairing.ts';
 import { token } from './random.ts';
-import { type Held, MAX_SEATS, type Room, type Size } from './room.ts';
+import type { Held, Room, Size } from './room.ts';
 
 function holderOf(room: Room<unknown>, account: string | null): number {
   return room.seats.findIndex(seat => account !== null && seat.account === account);
@@ -23,7 +24,7 @@ export function welcoming(room: Room<unknown>): void {
 export function fitting(allowed: readonly number[], seats: number): void {
   const least = Math.min(...allowed);
   refuse(seats < least, `servono almeno ${String(least)} giocatori`);
-  refuse(!allowed.includes(seats), `si gioca in ${allowed.join(' o in ')}: aspettate il quarto o aggiungete un bot`);
+  refuse(!allowed.includes(seats), `si gioca in ${allowed.join(' o in ')}: aspettate gli altri o aggiungete un bot`);
 }
 
 export function resize(room: Room<unknown>, size: Size, allowed: readonly number[]): void {
@@ -40,8 +41,8 @@ export function pace(room: Room<unknown>, quick: boolean): void {
 
 export function partner(room: Room<unknown>, seat: number, name: string): void {
   refuse(room.game !== null, 'la partita è già iniziata');
-  refuse(room.seats.length < MAX_SEATS, 'le coppie si fanno in quattro');
-  const facing = (seat + MAX_SEATS / 2) % MAX_SEATS;
+  refuse(room.seats.length < PAIRED, 'le coppie si fanno in quattro');
+  const facing = (seat + PAIRED / 2) % PAIRED;
   const wanted = room.seats.findIndex(other => other.name === name);
   refuse(wanted < 0 || wanted === seat, 'quel giocatore non è al tavolo');
   const moved = entry(room.seats, facing, 'seat');

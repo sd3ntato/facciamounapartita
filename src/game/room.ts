@@ -11,7 +11,7 @@ export interface Seat {
   readonly covered: boolean;
 }
 
-export const SIZES = [2, 4] as const;
+export const SIZES = [2, 4, 5] as const;
 export type Size = (typeof SIZES)[number];
 
 export function sizeOf(value: string): Size {
@@ -44,7 +44,7 @@ export interface Room<Game> {
   recording: Recording<Game> | null;
 }
 
-export const MAX_SEATS = 4;
+export const MAX_SEATS = 5;
 export const MIN_PLAYERS = 2;
 
 export type Held = (seat: number) => boolean;

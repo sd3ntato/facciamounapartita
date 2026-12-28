@@ -1,5 +1,6 @@
 import type { TableView as BriscolaTable } from './briscola/table.ts';
 import type { TableView as BurracoTable } from './burraco/table.ts';
+import type { TableView as ChiamataTable } from './chiamata/table.ts';
 import type { RoomCup, Size } from './game/room.ts';
 import type { TableView as ScalaTable } from './scala40/table.ts';
 import type { TableView as ScopaTable } from './scopa/table.ts';
@@ -14,7 +15,7 @@ export interface SeatView {
   readonly profile: string | null;
 }
 
-export type AnyTable = ScalaTable | BriscolaTable | ScopaTable | BurracoTable | TressetteTable | StoppaTable;
+export type AnyTable = ScalaTable | BriscolaTable | ScopaTable | BurracoTable | TressetteTable | StoppaTable | ChiamataTable;
 
 export interface View<Table> {
   readonly you: number | null;

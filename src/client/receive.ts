@@ -1,5 +1,6 @@
 import type { AnyView } from '../views.ts';
 import { noticeAbsence } from './absence.ts';
+import { clearTheWay, hideWords } from './bubbles.ts';
 import { previous } from './continuity.ts';
 import { milestones } from './milestones.ts';
 import { page } from './page.ts';
@@ -25,11 +26,13 @@ export function receive(view: AnyView): void {
   const last = previous(before);
   const goingBack = last !== null && wentBack(last, view) ? retreat(last, view) : null;
   if (goingBack === null) follow(last, view);
+  else hideWords();
   const settled = page().arrive(view, before, goingBack === null ? last : null);
   store.view = view;
   changed();
   settled();
   goingBack?.();
+  clearTheWay(view);
   if (before?.table === null && view.table !== null) teach(view);
 }
 

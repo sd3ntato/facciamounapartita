@@ -4,6 +4,9 @@ import type { TableView as BriscolaView } from '../briscola/table.ts';
 import type { Play as BurracoPlay } from '../burraco/moves.ts';
 import type { Game as BurracoGame } from '../burraco/state.ts';
 import type { TableView as BurracoView } from '../burraco/table.ts';
+import type { Play as ChiamataPlay } from '../chiamata/moves.ts';
+import type { Game as ChiamataGame } from '../chiamata/state.ts';
+import type { TableView as ChiamataView } from '../chiamata/table.ts';
 import type { Guest } from '../game/gathering.ts';
 import type { Size } from '../game/room.ts';
 import type { Play as RaminoPlay } from '../ramino/moves.ts';
@@ -21,6 +24,7 @@ import type { Game as TressetteGame } from '../tressette/state.ts';
 import type { TableView as TressetteView } from '../tressette/table.ts';
 import { BRISCOLA_KIND } from './briscola.ts';
 import { BURRACO_KIND } from './burraco.ts';
+import { CHIAMATA_KIND } from './chiamata.ts';
 import type { Env } from './env.ts';
 import { WaitingRoom } from './queue.ts';
 import { RAMINO_KIND } from './ramino.ts';
@@ -90,6 +94,12 @@ export class StoppaTable extends GameTable<StoppaGame, StoppaPlay, StoppaView> {
   }
 }
 
+export class ChiamataTable extends GameTable<ChiamataGame, ChiamataPlay, ChiamataView> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env, CHIAMATA_KIND);
+  }
+}
+
 export class Queue extends WaitingRoom {
   protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
     return this.env.TABLES.getByName(code).gather(guests, size, null);
@@ -147,5 +157,11 @@ export class RaminoQueue extends WaitingRoom {
 export class StoppaQueue extends WaitingRoom {
   protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
     return this.env.STOPPA_TABLES.getByName(code).gather(guests, size, null);
+  }
+}
+
+export class ChiamataQueue extends WaitingRoom {
+  protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
+    return this.env.CHIAMATA_TABLES.getByName(code).gather(guests, size, null);
   }
 }

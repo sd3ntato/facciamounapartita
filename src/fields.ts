@@ -5,7 +5,7 @@ export function record(value: unknown): Record<string, unknown> {
   return Object.fromEntries(Object.entries(value));
 }
 
-export function oneOf<T extends string>(value: unknown, allowed: readonly T[]): T {
+export function oneOf<T extends string | number>(value: unknown, allowed: readonly T[]): T {
   const found = allowed.find(option => option === value);
   if (found === undefined) throw invalid();
   return found;

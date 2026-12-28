@@ -1,5 +1,5 @@
 import { entry } from '../../game/errors.ts';
-import { card, suitName } from '../../game/neapolitan.ts';
+import { card, isFace, rankName, suitName } from '../../game/neapolitan.ts';
 import { pointOf, pointsOf } from '../../stoppa/point.ts';
 import { nextRank } from '../../stoppa/run.ts';
 import type { Award } from '../../stoppa/state.ts';
@@ -7,8 +7,6 @@ import type { TableView } from '../../stoppa/table.ts';
 import type { AnyView } from '../../views.ts';
 import { seatName, seatStatus } from '../seat.ts';
 import { countedNow } from './board.ts';
-
-const RANKS = new Map([[8, 'fante'], [9, 'cavallo'], [10, 're']]);
 
 function described(group: readonly number[]): string {
   const [first] = group;
@@ -27,7 +25,7 @@ function running(view: AnyView, { run, gone }: TableView): string {
   if (last === undefined) throw new Error('nobody has started a run');
   const rank = nextRank(gone, card(last.card).rank);
   const layer = last.seat === view.you ? 'giochi tu' : `gioca ${seatName(view, last.seat)}`;
-  return rank === null ? layer : `${layer}, ora serve ${RANKS.has(rank) ? `il ${RANKS.get(rank) ?? ''}` : `un ${String(rank)}`}`;
+  return rank === null ? layer : `${layer}, ora serve ${isFace(rank) ? 'il' : 'un'} ${rankName(rank)}`;
 }
 
 export function note(view: AnyView, table: TableView): string {

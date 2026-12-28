@@ -1,4 +1,4 @@
-import { below } from '../fields.ts';
+import { below, oneOf } from '../fields.ts';
 import { invalid } from '../game/errors.ts';
 import { DECK } from '../game/neapolitan.ts';
 import { type Play, RAISES } from '../stoppa/moves.ts';
@@ -11,11 +11,7 @@ function parse(body: Record<string, unknown>): Play {
   switch (body.type) {
     case 'pass':
     case 'stay': return { type: body.type };
-    case 'raise': {
-      const by = RAISES.find(known => known === body.by);
-      if (by === undefined) throw invalid();
-      return { type: body.type, by };
-    }
+    case 'raise': return { type: body.type, by: oneOf(body.by, RAISES) };
     case 'open': return { type: body.type, card: below(body.card, DECK.length) };
     default: throw invalid();
   }

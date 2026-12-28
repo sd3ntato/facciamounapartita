@@ -1,4 +1,4 @@
-import { below, flag, list, record } from '../fields.ts';
+import { below, flag, list, oneOf, record } from '../fields.ts';
 import { invalid } from '../game/errors.ts';
 import { DECK } from '../game/french.ts';
 import { type Size, SIZES } from '../game/room.ts';
@@ -9,9 +9,7 @@ import { PHRASES, type Talk, validText } from '../talk.ts';
 const ZONES: readonly Zone[] = ['table', 'hand', ...PILES];
 
 export function size(value: unknown): Size {
-  const found = SIZES.find(known => known === value);
-  if (found === undefined) throw invalid();
-  return found;
+  return oneOf(value, SIZES);
 }
 
 function fraction(value: unknown): number {

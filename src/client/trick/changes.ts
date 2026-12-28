@@ -22,6 +22,7 @@ export function changes(old: TrickTable | null, now: TrickTable | null): Changes
 }
 
 export function dealt(old: TrickTable | null, now: TrickTable | null): boolean {
-  if (now === null || old?.outcome === null) return false;
+  if (now === null || (old?.outcome === null && old.phase !== 'passed')) return false;
+  if ('best' in now) return now.phase === 'call' && now.best === null && now.players.every(({ passed }) => !passed);
   return now.phase === 'play' && now.trick.length === 0 && now.players.every(({ tricks }) => tricks === 0);
 }

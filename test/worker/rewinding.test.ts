@@ -13,7 +13,7 @@ import { remember } from '../../src/worker/rewinding.ts';
 import { SCALA40_KIND } from '../../src/worker/scala40.ts';
 
 function moved(recorded: boolean, unsaved: boolean, move: (game: Game) => Game): Room<Game> {
-  const room = emptyRoom<Game>();
+  const room = emptyRoom<Game>(4);
   admit(room, 'Anna', null, null);
   apply(SCALA40_KIND.rules, room, 0, { type: 'bot', level: 'easy' }, () => true);
   apply(SCALA40_KIND.rules, room, 0, { type: 'start' }, () => true);

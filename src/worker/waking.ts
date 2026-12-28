@@ -1,5 +1,6 @@
 import { gathered, type Guest } from '../game/gathering.ts';
 import type { RoomCup, Size } from '../game/room.ts';
+import { largestAmong } from '../game/seating.ts';
 import { file } from './archive.ts';
 import { type Board, keep, show } from './board.ts';
 import { clearWhenIdle, emptyRoom } from './keeping.ts';
@@ -10,7 +11,7 @@ export async function woken<G, P, T>(board: Board<G, P, T>): Promise<void> {
   if (await board.storage.getAlarm() !== null) return;
   await file(board);
   await board.storage.deleteAll();
-  board.room = emptyRoom();
+  board.room = emptyRoom(largestAmong(board.kind.rules.seats));
   board.sockets.closeAll();
 }
 

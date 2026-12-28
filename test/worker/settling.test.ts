@@ -21,11 +21,11 @@ const KIND = { name: 'scopa', rules: RULES } as unknown as Kind<Toy, unknown, un
 function boardIn({ ask }: World): Board<Toy, unknown, unknown> {
   const kept = new Map<string, unknown>();
   const storage = { put: (key: string, value: unknown) => { kept.set(key, value); return Promise.resolve(); }, get: (key: string) => Promise.resolve(kept.get(key)), setAlarm: () => Promise.resolve(), getAlarm: () => Promise.resolve(null) };
-  return { room: emptyRoom(), unsaved: false, kind: KIND, storage, env: ask(null, NOON, {}).env } as unknown as Board<Toy, unknown, unknown>;
+  return { room: emptyRoom(4), unsaved: false, kind: KIND, storage, env: ask(null, NOON, {}).env } as unknown as Board<Toy, unknown, unknown>;
 }
 
 function table(accounts: readonly (string | null)[], game: Toy, cup: Room<Toy>['cup']): Room<Toy> {
-  return { ...emptyRoom(), cup, game, seats: accounts.map((account, index) => ({ name: `p${String(index)}`, token: '', account, profile: null, bot: false, level: null, covered: false })) };
+  return { ...emptyRoom(4), cup, game, seats: accounts.map((account, index) => ({ name: `p${String(index)}`, token: '', account, profile: null, bot: false, level: null, covered: false })) };
 }
 
 async function played(here: World, before: readonly (string | null)[], after: readonly string[]): Promise<void> {

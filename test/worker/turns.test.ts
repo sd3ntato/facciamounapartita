@@ -43,8 +43,8 @@ async function table(): Promise<Playing> {
   const statement = { bind: () => statement, run: () => Promise.resolve(), all: () => Promise.resolve({ results: [] }), first: () => Promise.resolve(null) };
   const env = { MOVES: { limit: () => Promise.resolve({ success: seen.allowed }) }, DB: { prepare: () => statement, batch: () => Promise.resolve([]) } };
   const sockets = { someone: () => '1.1.1.1', broadcast: () => undefined, closeAll: () => undefined };
-  const board = { room: emptyRoom(), unsaved: false, kind: BRISCOLA_KIND, storage, sockets, env } as unknown as Board<Game, Play, TableView>;
-  const room = emptyRoom<Game>();
+  const board = { room: emptyRoom(4), unsaved: false, kind: BRISCOLA_KIND, storage, sockets, env } as unknown as Board<Game, Play, TableView>;
+  const room = emptyRoom<Game>(4);
   admit(room, 'Anna', null, null);
   apply(rules, room, 0, { type: 'bot', level: 'easy' }, () => true);
   apply(rules, room, 0, { type: 'start' }, () => true);
@@ -94,10 +94,10 @@ test('a table loaded again while a trick rests is where it would have been', asy
   const playing = await table();
   await throws(playing);
   await wait(context, 900);
-  const again = resumed(rules, await load<Game>(playing.board.storage));
+  const again = resumed(rules, await load<Game>(playing.board.storage, 4));
   await wait(context, 5000);
   assert.deepEqual(again.game, gameOf(playing));
-  const cup = { ...await load<Game>(playing.board.storage), cup: CUP };
+  const cup = { ...await load<Game>(playing.board.storage, 4), cup: CUP };
   assert.equal(resumed(rules, cup), cup);
 });
 
@@ -105,7 +105,7 @@ test('a table loaded again while the bot is thinking lets it play', async contex
   context.mock.timers.enable({ apis: ['setTimeout'] });
   const playing = await table();
   await throws(playing);
-  const board = { ...playing.board, room: resumed(rules, await load<Game>(playing.board.storage)) };
+  const board = { ...playing.board, room: resumed(rules, await load<Game>(playing.board.storage, 4)) };
   new Turns(board).wind();
   await wait(context, 900);
   assert.equal(board.room.game?.phase, 'taken');

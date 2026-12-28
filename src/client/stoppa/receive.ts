@@ -3,6 +3,7 @@ import { potOf } from '../../stoppa/stakes.ts';
 import type { Award } from '../../stoppa/state.ts';
 import type { TableView } from '../../stoppa/table.ts';
 import type { AnyView } from '../../views.ts';
+import { forgetAnswer } from '../answering.ts';
 import { closing } from '../closing.ts';
 import { dealTo, handsOf } from '../dealing.ts';
 import { glide } from '../glide.ts';
@@ -14,7 +15,6 @@ import { handOf } from '../source.ts';
 import { store } from '../store.ts';
 import { chips } from './chips.ts';
 import { look } from './look.ts';
-import { forgetBet } from './staking.ts';
 import { keepStarted, started, takeBack } from './starting.ts';
 import { stoppaIn } from './tables.ts';
 
@@ -99,7 +99,7 @@ export function arrive(shown: AnyView, last: AnyView | null, continuous: AnyView
   const reveals = fresh || (going && (old.award === null || won !== null));
   const shared = going && now.stock < old.stock;
   if (fresh || shared) store.arranged = null;
-  forgetBet();
+  forgetAnswer();
   if (continuous === null) takeBack();
   else keepStarted(now, you);
   return () => {

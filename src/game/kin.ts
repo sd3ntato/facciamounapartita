@@ -1,12 +1,12 @@
 import type { GameName } from './rules.ts';
 
-export const TITLES: Readonly<Record<GameName, string>> = { scala40: 'Scala 40', briscola: 'Briscola', scopa: 'Scopa', burraco: 'Burraco', tressette: 'Tressette', 'asso-piglia-tutto': 'Asso piglia tutto', 'tressette-a-perdere': 'Tressette a perdere', 'scopone-scientifico': 'Scopone scientifico', ramino: 'Ramino', stoppa: 'Stoppa' };
+export const TITLES: Readonly<Record<GameName, string>> = { scala40: 'Scala 40', briscola: 'Briscola', scopa: 'Scopa', burraco: 'Burraco', tressette: 'Tressette', 'asso-piglia-tutto': 'Asso piglia tutto', 'tressette-a-perdere': 'Tressette a perdere', 'scopone-scientifico': 'Scopone scientifico', ramino: 'Ramino', stoppa: 'Stoppa', 'briscola-in-5': 'Briscola in 5' };
 
 export const GAMES = Object.keys(TITLES) as readonly GameName[];
 
 const LOWEST: readonly GameName[] = ['scala40', 'tressette-a-perdere', 'ramino'];
-const FAMILIES: readonly (readonly GameName[])[] = [['scala40', 'burraco', 'ramino'], ['briscola', 'scopa', 'tressette', 'asso-piglia-tutto', 'tressette-a-perdere', 'scopone-scientifico', 'stoppa']];
-const TWINS: readonly (readonly GameName[])[] = [['scala40', 'ramino'], ['scopa', 'scopone-scientifico', 'asso-piglia-tutto'], ['tressette', 'tressette-a-perdere']];
+const FAMILIES: readonly (readonly GameName[])[] = [['scala40', 'burraco', 'ramino'], ['briscola', 'scopa', 'tressette', 'asso-piglia-tutto', 'tressette-a-perdere', 'scopone-scientifico', 'stoppa', 'briscola-in-5']];
+const TWINS: readonly (readonly GameName[])[] = [['scala40', 'ramino'], ['scopa', 'scopone-scientifico', 'asso-piglia-tutto'], ['tressette', 'tressette-a-perdere'], ['briscola', 'briscola-in-5']];
 
 export function lowestWins(game: GameName): boolean {
   return LOWEST.includes(game);

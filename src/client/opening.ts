@@ -1,6 +1,7 @@
 import type { Grant } from '../protocol.ts';
 import { wireAbsence } from './absence.ts';
 import { statsWith } from './account.ts';
+import { moveBubbles } from './bubbles.ts';
 import { wireChallenge } from './challenging.ts';
 import { wire } from './controls.ts';
 import { element } from './dom.ts';
@@ -45,7 +46,10 @@ export function openPage(page: Page): void {
     carryVisit();
     location.reload();
   });
-  addEventListener('resize', changed);
+  addEventListener('resize', () => {
+    changed();
+    moveBubbles();
+  });
   addEventListener('beforeinstallprompt', event => { event.preventDefault(); });
   onChange(paint);
   onChange(replay);

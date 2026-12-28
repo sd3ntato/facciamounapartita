@@ -1,12 +1,12 @@
 import { entry, refuse } from '../game/errors.ts';
-import { beats } from './cards.ts';
 import { card } from '../game/neapolitan.ts';
 import type { Play } from './moves.ts';
-import { takerOf, type Thrown } from '../game/trick.ts';
+import type { Thrown } from '../game/trick.ts';
 import type { Game } from './state.ts';
+import { holderOf } from './weighing.ts';
 
 export function holder(trick: readonly Thrown[], trump: number): Thrown | null {
-  return takerOf(trick, (challenger, held) => beats(challenger, held, card(trump).suit));
+  return holderOf(trick, card(trump).suit);
 }
 
 export function perform(game: Game, seat: number, move: Play): Game {

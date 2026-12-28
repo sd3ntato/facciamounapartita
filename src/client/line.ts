@@ -1,5 +1,6 @@
 import type { GameName } from '../game/rules.ts';
 import { PONG, type QueueMessage, type QueueOrder } from '../queueing.ts';
+import { onAway } from './away.ts';
 import { keepBeating } from './beating.ts';
 import { queueUrl } from './link.ts';
 
@@ -16,35 +17,46 @@ export type Heard = QueueMessage | { readonly type: 'lost' };
 export function callQueue(game: GameName, order: () => QueueOrder, hear: (heard: Heard) => void): Line {
   let ended = false;
   let wait = RETRY;
-  const open = (): WebSocket => {
-    let gone = false;
+  let socket: WebSocket | null = null;
+  let retrying: ReturnType<typeof setTimeout> | undefined;
+  const open = (): void => {
     const opened = new WebSocket(queueUrl(game));
     const lost = (): void => {
-      if (gone || ended) return;
-      gone = true;
+      if (socket !== opened) return;
+      socket = null;
       opened.close();
       hear({ type: 'lost' });
-      setTimeout(() => { if (!ended) socket = open(); }, wait);
+      if (ended) return;
+      retrying = setTimeout(open, wait);
       wait = Math.min(wait * 2, LONGEST);
     };
     opened.addEventListener('open', () => {
+      if (socket !== opened) return;
       wait = RETRY;
       keepBeating(opened, lost);
       opened.send(JSON.stringify(order()));
     });
     opened.addEventListener('message', event => {
       const text = String(event.data);
-      if (text !== PONG && !gone && !ended) hear(JSON.parse(text) as QueueMessage);
+      if (text !== PONG && socket === opened) hear(JSON.parse(text) as QueueMessage);
     });
     opened.addEventListener('close', lost);
-    return opened;
+    socket = opened;
   };
-  let socket = open();
+  const hangUp = (): void => {
+    clearTimeout(retrying);
+    const left = socket;
+    socket = null;
+    left?.close();
+  };
+  const forget = onAway(hangUp, open);
+  open();
   return {
-    send: asked => { if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify(asked)); },
+    send: asked => { if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(asked)); },
     close: () => {
       ended = true;
-      socket.close();
+      forget();
+      hangUp();
     },
   };
 }

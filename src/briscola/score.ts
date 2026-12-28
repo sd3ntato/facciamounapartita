@@ -1,5 +1,5 @@
 import { allied, leadersOf, together } from '../game/pairing.ts';
-import { worth } from './cards.ts';
+import { pointsIn } from './cards.ts';
 import type { Game } from './state.ts';
 
 export interface Outcome {
@@ -8,7 +8,7 @@ export interface Outcome {
 }
 
 export function scoresOf(game: Game): number[] {
-  return together(game.players.map(({ won }) => won.reduce((total, id) => total + worth(id), 0)));
+  return together(game.players.map(({ won }) => pointsIn(won)));
 }
 
 export function outcome(game: Game): Outcome | null {
