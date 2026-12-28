@@ -1,6 +1,6 @@
 import { entry } from '../../game/errors.ts';
-import { targetOf } from '../../scopa/score.ts';
-import type { Count } from '../../scopa/state.ts';
+import { coup, targetOf } from '../../scopa/score.ts';
+import type { Count, ScopaName } from '../../scopa/state.ts';
 import type { TableView } from '../../scopa/table.ts';
 import type { AnyView } from '../../views.ts';
 import { renderCounts, renderEnding, row, showOutcome } from '../ending.ts';
@@ -12,12 +12,17 @@ function best(values: readonly number[]): string[] {
   return values.map(value => (alone && value === top ? `${String(value)} ✓` : String(value)));
 }
 
-function lines(counts: readonly Count[], totals: readonly number[] | null): HTMLTableRowElement[] {
+function earned(points: number): string {
+  return points === 0 ? '' : `+${String(points)}`;
+}
+
+function lines(game: ScopaName, counts: readonly Count[], totals: readonly number[] | null): HTMLTableRowElement[] {
   return [
     row('carte', best(counts.map(({ cards }) => cards))),
     row('denari', best(counts.map(({ coins }) => coins))),
     row('settebello', counts.map(({ settebello }) => (settebello ? '✓' : ''))),
     row('primiera', best(counts.map(({ primiera }) => primiera ?? 0))),
+    ...game === 'cirulla' ? [row('piccola', counts.map(({ small }) => earned(small))), row('grande', counts.map(({ great }) => earned(great)))] : [],
     row('scope', counts.map(({ sweeps }) => String(sweeps))),
     row('punti', counts.map(({ points }) => `+${String(points)}`)),
     ...totals === null ? [] : [row('totale', totals.map(String))],
@@ -27,8 +32,8 @@ function lines(counts: readonly Count[], totals: readonly number[] | null): HTML
 export function renderOutcome(view: AnyView, { game, outcome, phase, players, quick, ready }: TableView): void {
   showOutcome(outcome !== null);
   if (outcome === null) return;
-  renderCounts(view, firsts => lines(firsts.map(seat => entry(outcome.counts, seat, 'count')), quick ? null : firsts.map(seat => entry(players, seat, 'player').score)));
+  renderCounts(view, firsts => lines(game, firsts.map(seat => entry(outcome.counts, seat, 'count')), quick ? null : firsts.map(seat => entry(players, seat, 'player').score)));
   const final = { winners: outcome.winners, points: players.map(({ score }) => score) };
-  if (phase === 'over') renderEnding(view, { title: victory(view, final), detail: '' }, final, ready);
+  if (phase === 'over') renderEnding(view, { title: victory(view, final), detail: coup(outcome.counts, game).length > 0 ? 'cappotto: tutti i denari' : '' }, final, ready);
   else renderEnding(view, handOver(`si arriva a ${String(targetOf(game))}`), null, ready);
 }

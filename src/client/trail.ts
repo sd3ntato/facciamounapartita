@@ -24,7 +24,9 @@ export function onTable(table: AnyTable): number[] {
     case 'tressette-a-perdere': return table.trick.map(({ card }) => card);
     case 'scopa':
     case 'asso-piglia-tutto':
-    case 'scopone-scientifico': return [...table.lying];
+    case 'scopone-scientifico':
+    case 'cirulla':
+    case 'rubamazzo': return [...table.lying];
     case 'stoppa': return table.run.map(({ card }) => card);
     case 'burraco': return [...[...table.melds, ...table.draft].flatMap(({ cards }) => cards), ...table.pile];
     case 'scala40':

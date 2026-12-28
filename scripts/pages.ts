@@ -28,6 +28,8 @@ const DECKS = { french: { folder: 'cards', size: 'width="180" height="262"' }, n
 const LAID_TABLE = '<section id="table"><section id="area"></section><section id="piles"><button id="stock" type="button"></button><button id="pile" type="button" data-drop="pile"></button></section></section>';
 const SCOPA_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="left-over"></p></section><section id="lying"></section><p id="cheer" hidden>scopa!</p></section>
 <section id="choice" hidden><div id="options"></div><button id="undo" type="button" class="link quiet small">annulla</button></section>`;
+const RUBAMAZZO_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="left-over"></p></section><section id="heaps"></section><section id="lying"></section></section>
+<section id="choice" hidden><div id="options"></div><button id="undo" type="button" class="link quiet small">annulla</button></section>`;
 const TRESSETTE_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="left-over"></p><div id="drawn"></div><p id="drawer"></p></section><section id="trick"></section></section>`;
 const STOPPA_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div></section><section id="felt"><div id="spots"></div><div id="middle"><div id="pots"></div><p id="pot-name"></p><div id="run"></div></div><div id="bets" hidden><button id="fold" type="button"></button><button id="see" type="button"></button><span id="raising"></span>${RAISES.map(by => `<button id="raise-${String(by)}" type="button" class="bet"><img src="/fiches/${String(by)}.svg" alt="" width="64" height="64"></button>`).join('')}</div></section></section>`;
 
@@ -259,6 +261,48 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
       'il giro è di 5 mani: vince chi ha più punti',
     ],
     table: CHIAMATA_TABLE,
+  },
+  cirulla: {
+    heading: 'Cirulla online gratis senza pubblicità, con amici',
+    description: 'Cirulla online gratis, senza registrazione e senza pubblicità: la scopa genovese col quindici e la matta, in 2 o in 4 a coppie, con gli amici o contro il computer.',
+    art: 'Carte napoletane a ventaglio e la scritta cirulla',
+    tagline: 'la scopa genovese, online, gratis e senza pubblicità: si prende anche facendo quindici, il 7 di coppe è matta, e si arriva a 51',
+    deck: 'neapolitan',
+    cards: ['D1', 'C7', 'D10'],
+    styles: ['neapolitan.css', 'scopa.css'],
+    full: '51 punti',
+    leveled: true,
+    guide: [
+      'tocca una carta per giocarla: prende quella uguale, più carte che sommate fanno il suo valore, o quelle con cui arriva a 15',
+      'l’asso prende tutta la tavola, se non c’è già un altro asso',
+      'fante 8, cavallo 9, re 10; se puoi prendere devi farlo, e se ci sono più modi scegli tu',
+      'se le tre carte che ti arrivano sommano meno di 10 hai la buona da tre: 3 scope. Tre uguali sono la buona da dieci: 10 scope. Si dichiarano da sole, e quelle carte si vedono',
+      'il 7 di coppe è la matta: per fare una buona vale quello che serve',
+      'se le prime quattro carte in tavola fanno 15 il mazziere fa una scopa, se fanno 30 due',
+      'oltre ai punti della scopa: asso, 2 e 3 di denari valgono 3 punti, più uno per ognuno che continua fino al 6; fante, cavallo e re di denari 5',
+      'vince chi arriva a 51, o chi prende tutti i denari',
+    ],
+    table: SCOPA_TABLE,
+  },
+  rubamazzo: {
+    heading: 'Rubamazzo online gratis senza pubblicità, con amici',
+    description: 'Rubamazzo online gratis, senza registrazione e senza pubblicità: si prendono le carte e si ruba il mazzo degli altri, in 2 o in 4, con gli amici o contro il computer.',
+    art: 'Carte napoletane a ventaglio e la scritta rubamazzo',
+    tagline: 'il rubamazzetto, online, gratis e senza pubblicità: si prendono le carte in tavola e si ruba il mazzo degli altri, vince chi ne ha di più',
+    deck: 'neapolitan',
+    cards: ['S5', 'C5', 'B5'],
+    styles: ['neapolitan.css', 'scopa.css', 'rubamazzo.css'],
+    full: null,
+    leveled: true,
+    guide: [
+      'tocca una carta per giocarla: prende quella uguale, o più carte che sommate fanno il suo valore',
+      'le carte che prendi vanno nel tuo mazzo, con quella che hai giocato in cima, scoperta',
+      'se giochi una carta uguale a quella in cima al mazzo di un altro, glielo rubi tutto',
+      'fante 8, cavallo 9, re 10',
+      'se puoi prendere devi farlo; se ci sono più modi, scegli tu',
+      'alla fine le carte rimaste in tavola vanno a chi ha preso per ultimo, e vince chi ha più carte',
+    ],
+    table: RUBAMAZZO_TABLE,
   },
 };
 

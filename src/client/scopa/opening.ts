@@ -1,33 +1,26 @@
-import { DECK } from '../../game/neapolitan.ts';
 import { called, told } from '../../game/advice.ts';
+import { DECK } from '../../game/neapolitan.ts';
 import { decide } from '../../scopa/decide.ts';
 import { targetOf } from '../../scopa/score.ts';
 import type { ScopaName } from '../../scopa/state.ts';
-import { dismissible } from '../dismissing.ts';
-import { element } from '../dom.ts';
-import { throwInput } from '../dropping.ts';
+import type { AnyTable } from '../../views.ts';
 import { renderHand } from '../hand.ts';
 import { reachedByHands } from '../milestones.ts';
 import { picture } from '../neapolitan.ts';
 import { openPage } from '../opening.ts';
-import { renderBoard } from './board.ts';
-import { choose, giveUp, laying, play, playable, settling, takeBack } from './laying.ts';
+import type { Look } from '../page.ts';
+import { laying, layInput, takeBack } from '../taking/laying.ts';
+import { arriving } from '../taking/receive.ts';
+import { playsOf, renderBoard } from './board.ts';
 import { look } from './look.ts';
 import { note } from './note.ts';
 import { renderOutcome } from './outcome.ts';
-import { arrive } from './receive.ts';
 import { scopaTable } from './tables.ts';
 import { weight } from './weight.ts';
 
-export function openScopa(game: ScopaName): void {
-  element('choice', HTMLElement).addEventListener('click', event => { if (settling()) event.stopPropagation(); }, { capture: true });
-  element('options', HTMLElement).addEventListener('click', event => {
-    const index = [...element('options', HTMLElement).children].findIndex(option => event.target instanceof Node && option.contains(event.target));
-    if (index >= 0) choose(index);
-  });
-  element('undo', HTMLButtonElement).addEventListener('click', giveUp);
-  dismissible(() => laying.choice !== null && !settling(), '#choice', giveUp);
+const looked = (table: AnyTable): Look => look(scopaTable(table));
 
+export function openScopa(game: ScopaName): void {
   openPage({
     game,
     lengths: { quick: 'si gioca una mano sola', full: `si arriva a ${String(targetOf(game))} punti` },
@@ -36,9 +29,9 @@ export function openScopa(game: ScopaName): void {
     deck: DECK,
     picture,
     weight,
-    ...throwInput(() => playable() !== null, play),
-    look: table => look(scopaTable(table)),
-    arrive,
+    ...layInput(playsOf),
+    look: looked,
+    arrive: arriving(looked),
     rejected: takeBack,
     paint: (view, shown) => {
       const table = scopaTable(shown);

@@ -9,7 +9,7 @@ const FIVE = [5] as const;
 
 export type Seats = typeof ANY | typeof EVEN | typeof FULL | typeof FIVE;
 
-const SEATS: Readonly<Partial<Record<GameName, Seats>>> = { burraco: EVEN, tressette: EVEN, 'tressette-a-perdere': EVEN, 'scopone-scientifico': FULL, stoppa: FULL, 'briscola-in-5': FIVE };
+const SEATS: Readonly<Partial<Record<GameName, Seats>>> = { burraco: EVEN, tressette: EVEN, 'tressette-a-perdere': EVEN, 'scopone-scientifico': FULL, stoppa: FULL, 'briscola-in-5': FIVE, 'mercante-in-fiera': FIVE };
 
 export function seatsOf(game: GameName): Seats {
   return SEATS[game] ?? ANY;

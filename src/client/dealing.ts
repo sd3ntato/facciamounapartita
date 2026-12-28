@@ -8,7 +8,7 @@ import { sound } from './sounds.ts';
 
 export function handsOf(table: AnyTable, you: number | null): string[][] {
   const own = [...element('hand', HTMLElement).querySelectorAll<HTMLElement>('.card')].map(shown => `#hand [data-card="${String(shown.dataset.card)}"]`);
-  return page().look(table).places.map(({ cards }, seat) => seat === you ? own : Array.from({ length: cards }, (_, at) => `.seats [data-seat="${String(seat)}"] .back:nth-child(${String(at + 1)})`));
+  return page().look(table).places.map(({ cards }, seat) => seat === you ? own : Array.from({ length: cards }, (_, at) => `.seats [data-seat="${String(seat)}"] .fan>:nth-child(${String(at + 1)})`));
 }
 
 export function deal(table: AnyTable, you: number | null, turned: readonly string[], length: number, start: number): void {

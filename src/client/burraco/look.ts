@@ -12,7 +12,7 @@ export function look(table: TableView): Look {
     places: players.map(({ cards }, seat) => {
       const { pot, score } = entry(sides, sideOf(seat), 'side');
       const detail = [...quick ? [] : [`${String(score)} punti`], ...pot ? ['pozzetto'] : []].join(' · ');
-      return { cards, detail, out: false, won: 0, swept: [] };
+      return { cards, detail, out: false, won: 0, swept: [], shown: [] };
     }),
   };
 }

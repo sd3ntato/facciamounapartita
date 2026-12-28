@@ -31,3 +31,11 @@
 #lying .card{width:min(var(--lying),calc(100cqi/var(--count) - 6px))}
 #cheer{left:auto;top:calc(50% - 16px);width:76px;font-size:22px}
 }
+.fan:has(.card){position:relative;z-index:2}
+#across .fan:has(.card),#below .fan:has(.card){margin-block:4px 0}
+#left .fan:has(.card){margin-left:4px}
+#right .fan:has(.card){margin-right:4px}
+.seats .fan .card{width:calc(var(--back)*1.1)}
+:is(#across,#below) .fan .card+.card{margin-left:calc(var(--back)*-.35)}
+:is(#left,#right) .fan .card+.card{margin-top:calc(var(--back)*-.9)}
+#game:has(.fan .card) #cheer{top:34px}

@@ -31,6 +31,8 @@ export function roomsOf(env: Env, game: GameName): Rooms {
     case 'ramino': return { table: code => env.RAMINO_TABLES.getByName(code), queue: () => env.RAMINO_QUEUE.getByName(QUEUE) };
     case 'stoppa': return { table: code => env.STOPPA_TABLES.getByName(code), queue: () => env.STOPPA_QUEUE.getByName(QUEUE) };
     case 'briscola-in-5': return { table: code => env.CHIAMATA_TABLES.getByName(code), queue: () => env.CHIAMATA_QUEUE.getByName(QUEUE) };
+    case 'cirulla': return { table: code => env.CIRULLA_TABLES.getByName(code), queue: () => env.CIRULLA_QUEUE.getByName(QUEUE) };
+    case 'rubamazzo': return { table: code => env.RUBAMAZZO_TABLES.getByName(code), queue: () => env.RUBAMAZZO_QUEUE.getByName(QUEUE) };
   }
 }
 

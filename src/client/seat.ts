@@ -1,7 +1,7 @@
 import { entry } from '../game/errors.ts';
 import type { AnyTable, AnyView } from '../views.ts';
 import { make } from './dom.ts';
-import { back } from './face.ts';
+import { back, face } from './face.ts';
 import { page } from './page.ts';
 import { wonPile } from './won.ts';
 
@@ -21,7 +21,7 @@ function told(view: AnyView, index: number, detail: string): string {
 
 export function seatBox(view: AnyView, table: AnyTable, index: number): HTMLLIElement {
   const { turn, places } = page().look(table);
-  const { cards, detail, out, won, swept } = entry(places, index, 'player');
+  const { cards, detail, out, won, swept, shown } = entry(places, index, 'player');
   const seat = entry(view.seats, index, 'seat');
   const box = make('li', 'seat', '');
   box.dataset.seat = String(index);
@@ -35,7 +35,7 @@ export function seatBox(view: AnyView, table: AnyTable, index: number): HTMLLIEl
     return box;
   }
   const fan = make('div', 'fan', '');
-  fan.append(...Array.from({ length: cards }, back));
+  fan.append(...shown.map(face), ...Array.from({ length: cards - shown.length }, back));
   box.append(fan, tag, ...wonPile(index, won, swept));
   return box;
 }
