@@ -25,6 +25,12 @@ test('people, the first view and the draw phase move nothing', () => {
   assert.deepEqual(departures(seen({ ...TABLE, phase: 'draw' }, true), seen({ ...TABLE, discard: null }, true)), []);
 });
 
+test('a person who closes at ramino lays a hand nobody has seen yet', () => {
+  const closed: TableView = { ...TABLE, game: 'ramino', phase: 'scored', melds: [{ kind: 'run', suit: 0, start: 4, cards: [3, 4, 5] }], discard: 9 };
+  assert.deepEqual(departures(seen({ ...TABLE, game: 'ramino' }, false), seen(closed, false)).map(({ card, to }) => [card, to]), [[3, 'area'], [4, 'area'], [5, 'area'], [9, 'pile']]);
+  assert.deepEqual(departures(seen({ ...TABLE, game: 'ramino' }, false), seen({ ...TABLE, game: 'ramino', phase: 'draw', turn: 0, discard: 9 }, false)), []);
+});
+
 test('after a reconnection the first view starts afresh', () => {
   const view = seen(TABLE, true);
   breakContinuity();

@@ -3,7 +3,7 @@
 #hand .card+.card{margin-left:min(0px,calc((100cqi - var(--card))/(var(--count) - 1) - var(--card) - 6px))}
 #own-won{left:16px}
 @media (max-width:1200px){#hand{padding-inline:76px 140px}}
-@media (max-width:640px){#hand{padding-right:64px}}
+@media (max-width:640px){#hand{padding-right:98px}}
 @media (max-width:640px) and (min-height:501px),(max-width:299px){
 :root{--card:clamp(46px,min(15.2vw,11.5vh),84px);--mine:21px}
 #game{padding-bottom:calc(var(--card)*var(--tall)*2 + 64px + var(--row))}
@@ -16,6 +16,8 @@
 #game:has(#left:empty):has(#right:empty){padding-left:6px;padding-right:6px}
 #game:not([hidden])~#corner{flex-direction:row;top:10px;right:10px;bottom:auto}
 #aside{top:52px;right:10px}
+#bar{position:relative;padding-right:16px}
+#aids{position:absolute;right:10px;top:-14px;bottom:auto;flex-direction:row}
 #across{left:34%}
 }
 @media (max-width:299px){:root{--card:15.2vw}}

@@ -96,7 +96,7 @@
 #bar{grid-template-columns:auto 1fr auto;padding-right:64px}
 #corner{flex-direction:column}
 #aids{right:56px;bottom:14px;flex-direction:column}
-#hand{padding-right:64px}
+#hand{padding-right:98px}
 .seats{gap:14px}
 }
 @media (max-width:640px) and (min-height:501px),(max-width:299px){
