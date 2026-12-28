@@ -6,10 +6,7 @@ import type { AnyView } from '../../views.ts';
 import { renderCounts, renderEnding, row, showOutcome } from '../ending.ts';
 import { seatName } from '../seat.ts';
 import { victory } from '../sides.ts';
-
-function signed(change: number): string {
-  return change > 0 ? `+${String(change)}` : String(change);
-}
+import { signed } from '../signed.ts';
 
 function closing(view: AnyView, { closer, special }: Outcome): string {
   const own = closer === view.you;

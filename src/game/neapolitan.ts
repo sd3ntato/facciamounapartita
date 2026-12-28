@@ -6,7 +6,7 @@ export interface Card {
   readonly rank: number;
 }
 
-const SUITS: readonly Suit[] = [0, 1, 2, 3];
+export const SUITS = [0, 1, 2, 3] as const satisfies readonly Suit[];
 export const RANKS = 10;
 const SUIT_NAMES = ['denari', 'coppe', 'spade', 'bastoni'] as const;
 

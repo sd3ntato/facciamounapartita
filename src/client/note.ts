@@ -24,7 +24,7 @@ function describe(view: AnyView | null): string {
   const { length } = view.seats;
   if (view.you === null) return length < view.size ? 'scegli un nome e siediti' : 'il tavolo è pieno';
   if (length < 2) return 'manda il link agli amici e aspettali qui, o aggiungi un bot';
-  if (!startable(view)) return `siete ${String(length)} su ${String(view.size)}: ${view.size - length === 1 ? 'aspettate il quarto, o aggiungete un bot' : 'aspettate gli altri, o aggiungete dei bot'}`;
+  if (!startable(view)) return `siete ${String(length)} su ${String(view.size)}: ${view.size - length === 1 ? 'ne manca uno, aspettatelo o aggiungete un bot' : 'aspettate gli altri, o aggiungete dei bot'}`;
   const absence = missing(view);
   if (absence !== '') return absence;
   return length < view.size ? `siete ${String(length)} su ${String(view.size)}: aspettate gli altri, o iniziate così` : 'ci siete tutti, inizia la partita';

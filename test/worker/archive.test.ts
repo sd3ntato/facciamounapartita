@@ -24,7 +24,7 @@ interface Kept {
 }
 
 function seated({ ask }: World): Board<Game, Play, TableView> {
-  const board = { room: emptyRoom<Game>(), kind: SCOPA_KIND, env: ask(null, NOON, {}).env } as unknown as Board<Game, Play, TableView>;
+  const board = { room: emptyRoom<Game>(4), kind: SCOPA_KIND, env: ask(null, NOON, {}).env } as unknown as Board<Game, Play, TableView>;
   const { room } = board;
   room.quick = true;
   admit(room, 'Anna', 'google-Anna', null);

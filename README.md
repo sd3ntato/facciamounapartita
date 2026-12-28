@@ -62,6 +62,12 @@ Play a betting game from southern Italy with play chips that cost nothing and ar
 
 https://facciamounapartita.it/stoppa
 
+## Briscola in 5
+
+Play Briscola with a call and a secret partner: five at a table, for a round of five hands or a single one.
+
+https://facciamounapartita.it/briscola-in-5
+
 ## Rules of Scala 40
 
 Two decks with four jokers, 13 cards each. The opening must total at least 40 points, and from that same turn a player can add cards to any meld; the ace counts low or high; a meld holds at most one joker. The top of the discard pile can be taken only to play it in the same turn. A hand closes by discarding the last card, and a player reaching 101 points is out.
@@ -102,17 +108,23 @@ Two decks with four jokers, ten cards each. A turn takes a card from the stock o
 
 Neapolitan cards, four players, everybody alone with 100 play chips. Each hand costs 10 chips: one for each of four small pots and 6 for the big one. Cards are dealt 3, 3, 3 and 1, and after each deal the players bet on a small pot with the cards just dealt: most cards of a suit win, then most points as in the primiera, then who comes first after the dealer. The big pot counts the best three cards out of ten. Bets stop at 24 chips per pot and never exceed what the poorest player still in can match, so there are no side pots; when everybody passes the dealer takes the pot. Then the cards are laid in order up to the king, whatever the suit; whoever reaches the king starts again from any card, and the first one without cards gets 2 chips for every two cards left to the others, or whatever they still have. Four kings, or no face card, win this part without playing it. The most chips after four hands win.
 
+## Rules of Briscola in 5
+
+Neapolitan cards, five players, eight cards each and no stock. In turn everybody calls a rank lower than the last one, from ace, three, king, knight, jack, 7, 6, 5, 4 down to 2, or passes for good; after the two a call can only promise more points, from 61 up to 120. The last one left names the trump suit, and whoever holds the called card is the partner, unknown to the others until that card is played; a caller who holds it plays alone. The tricks are those of Briscola, and the player after the dealer leads. The caller's side needs 61 points or what was promised: the caller wins 2, the partner 1, and the others lose 1 each, or the other way round; alone the caller stakes 4. A promise above 70 counts double, above 80 three times, above 90 four, above 100 five, and taking every trick doubles again. When everybody passes the same dealer deals again. After five hands the most points win, and a tie is shared.
+
 ## Design notes
 
 A player who leaves during a game keeps their seat, and the table waits for them: the others see them as absent and get a notice where they can choose to wait or let a bot play for them. Nobody is skipped, because a hand makes no sense without every player at the table, and a player who comes back takes over from the bot. Before the game starts a dropped connection or another app in front keeps the seat too; only the door frees it.
 
-Looking for a game puts the player in a single queue (`src/worker/queue.ts`) for a table of two or four; as soon as two people want the same size, the longest waiting ones get a new table with the game already started, bots taking the seats left at a table of four, and nobody is matched against their own account. After a few seconds alone the player starts a game against the bots and keeps looking from there (`src/client/seeking.ts`): whoever is playing has twenty seconds to accept an opponent, and stops looking if they do not answer.
+Looking for a game puts the player in a single queue (`src/worker/queue.ts`) for a table of two, four or five; as soon as two people want the same size, the longest waiting ones get a new table with the game already started, bots taking the seats left, and nobody is matched against their own account. After a few seconds alone the player starts a game against the bots and keeps looking from there (`src/client/seeking.ts`): whoever is playing has twenty seconds to accept an opponent, and stops looking if they do not answer.
 
 Groups a player is building on the table are visible to everyone as soon as a card lands in them, as on a real table; only a card still being carried is shown face down. In Ramino they stay hidden until they close the hand.
 
 The Scala 40 bot (`src/scala40/bot`) plays by rules and sees only what a player in its seat sees: the function that picks its next move takes the same view the browser gets. It opens as soon as it can, takes the top of the pile whenever it can play it, lays everything it can, and otherwise discards the card that costs the least progress. Its moves are made one at a time, after a pause kept in memory (`src/worker/turns.ts`): when a table is loaded again, whatever was pending starts again. The table's alarm only clears tables left alone for a week.
 
 The Briscola bot (`src/briscola/decide.ts`) weighs every card by the points at stake, how likely the rivals still to play are to take them, and what a trump is worth keeping. Partners count as one side.
+
+The Briscola in 5 bot (`src/chiamata/decide.ts`) calls by dealing the cards it cannot see at random and playing each hand out, and goes on while the call is made often enough. It throws like the Briscola bot, siding with whoever it knows is on its side: the view hides the partner from it as from everybody else.
 
 The Scopa bot (`src/scopa/decide.ts`) weighs what each card would take against what it would leave to the next player, a sweep above all.
 
@@ -130,7 +142,7 @@ A hand nobody can close any more, because every meld is complete and nobody has 
 
 ## Pages
 
-What every game shares lives in `src/game`, `src/worker` and `src/client`: seats, lobby, bots, spectators, reconnections, the queue, pointers, animations and sounds. A game adds its rules as one `Rules` object (`rules.ts` in `src/scala40`, `src/briscola`, `src/scopa`, `src/burraco`, `src/tressette`, `src/ramino` and `src/stoppa`), how the server reads its moves (`src/worker/scala40.ts` and its siblings) and what its page shows as one `Page` object (`src/client/scala40/main.ts` and its siblings). Scala 40 and Burraco are played on the same free table, where cards are dropped anywhere and groups are laid with the discard: `src/game/laid.ts`, `src/worker/laying.ts` and `src/client/laying`. Briscola and Tressette share tricks: `src/game/trick.ts` and `src/client/trick`. Asso piglia tutto, Scopone scientifico and Tressette a perdere are the engines and pages of Scopa and Tressette under another name, which the rules and the view carry; Ramino (`src/ramino`) is played on the table of Scala 40 with its own turn and its own bot. How many can sit at each game is in `src/game/seating.ts`. Each game has its own Durable Objects for tables and queue.
+What every game shares lives in `src/game`, `src/worker` and `src/client`: seats, lobby, bots, spectators, reconnections, the queue, pointers, animations and sounds. A game adds its rules as one `Rules` object (`rules.ts` in `src/scala40`, `src/briscola`, `src/scopa`, `src/burraco`, `src/tressette`, `src/ramino`, `src/stoppa` and `src/chiamata`), how the server reads its moves (`src/worker/scala40.ts` and its siblings) and what its page shows as one `Page` object (`src/client/scala40/main.ts` and its siblings). Scala 40 and Burraco are played on the same free table, where cards are dropped anywhere and groups are laid with the discard: `src/game/laid.ts`, `src/worker/laying.ts` and `src/client/laying`. Briscola, Tressette and Briscola in 5 share tricks: `src/game/trick.ts` and `src/client/trick`. Asso piglia tutto, Scopone scientifico and Tressette a perdere are the engines and pages of Scopa and Tressette under another name, which the rules and the view carry; Ramino (`src/ramino`) is played on the table of Scala 40 with its own turn and its own bot. How many can sit at each game is in `src/game/seating.ts`. Each game has its own Durable Objects for tables and queue.
 
 `site/index.html` lists the games, and each game lives under its own path. The game pages come from one template, `scripts/game.html`, filled by `scripts/pages.ts` during the build. Table links sent before the games had their own paths (`/#code`) are forwarded to `/scala40` by `src/client/pages.ts`.
 

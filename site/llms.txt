@@ -46,6 +46,10 @@ Due mazzi con quattro jolly, dieci carte a testa, in 2 o in 4. Si pesca dal mazz
 
 Carte napoletane, in 4 ognuno per sé, con 100 fiches finte a testa. Le carte arrivano 3, 3, 3 e 1, e ogni volta si punta su un piatto piccolo: vince chi ha più carte dello stesso seme, poi chi fa più punti (7 vale 21, 6 18, asso 16, 5 15, 4 14, 3 13, 2 12, figure 10). Segue il piatto grosso, con le tre carte migliori fra tutte e dieci. Alla fine la stoppata: si calano le carte in ordine fino al re, di qualsiasi seme, e chi resta senza vince 2 fiches ogni due carte rimaste agli altri. Si gioca un giro di quattro mani, o una mano sola. Le fiches non si comprano e non valgono soldi.
 
+## Briscola in 5
+
+Detta anche briscola a chiamata, con le carte napoletane, in 5, otto carte a testa. A turno si chiama una carta più bassa di quella detta prima (asso, 3, re, cavallo, fante, 7, 6, 5, 4, 2) o si passa; dopo il 2 si sale a punti. Chi vince la chiamata sceglie la briscola, e chi ha la carta chiamata è il suo compagno segreto. In due devono fare almeno 61 punti: 2 a chi chiama, 1 al compagno, 1 in meno agli altri, o il contrario. Chi ha in mano la carta che chiama gioca da solo, per 4 punti. Si gioca un giro di cinque mani, o una mano sola.
+
 ## Burraco
 
 Si gioca con gli amici mandando il link, contro il computer o con chi cerca una partita. In 2, o in 4 a coppie. Il codice è pubblico su GitHub.
@@ -87,6 +91,8 @@ Chi vuole accede, con Google o con username e password, e sceglie un nome: ha un
 - [Regole del Ramino](https://facciamounapartita.it/ramino/regole)
 - [Gioca a Stoppa](https://facciamounapartita.it/stoppa)
 - [Regole della Stoppa](https://facciamounapartita.it/stoppa/regole)
+- [Gioca a Briscola in 5](https://facciamounapartita.it/briscola-in-5)
+- [Regole della Briscola in 5](https://facciamounapartita.it/briscola-in-5/regole)
 - [Quanto valgono le carte napoletane](https://facciamounapartita.it/carte-napoletane)
 - [Solitario di Napoleone con le carte napoletane](https://facciamounapartita.it/solitario)
 - [Solitario piramide con le carte napoletane](https://facciamounapartita.it/solitario/piramide)

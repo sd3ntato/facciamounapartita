@@ -31,6 +31,8 @@ const SCOPA_TABLE = `<section id="table"><section id="area"></section><section i
 const TRESSETTE_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="left-over"></p><div id="drawn"></div><p id="drawer"></p></section><section id="trick"></section></section>`;
 const STOPPA_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div></section><section id="felt"><div id="spots"></div><div id="middle"><div id="pots"></div><p id="pot-name"></p><div id="run"></div></div><div id="bets" hidden><button id="fold" type="button"></button><button id="see" type="button"></button><span id="raising"></span>${RAISES.map(by => `<button id="raise-${String(by)}" type="button" class="bet"><img src="/fiches/${String(by)}.svg" alt="" width="64" height="64"></button>`).join('')}</div></section></section>`;
 
+const CHIAMATA_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="trump"></p><p id="needed"></p><p id="role"></p></section><section id="trick"></section><section id="offers"></section><section id="asking" hidden><p id="question" class="quiet small"></p><div id="answers"></div></section></section>`;
+
 const PAGES: Readonly<Record<GameName, GamePage>> = {
   scala40: {
     heading: 'Scala 40 online gratis senza pubblicità, con amici',
@@ -235,6 +237,28 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     ],
     table: STOPPA_TABLE,
   },
+  'briscola-in-5': {
+    heading: 'Briscola in 5 online gratis, a chiamata, senza pubblicità',
+    description: 'Briscola in 5 online gratis, la briscola a chiamata col compagno segreto: senza registrazione e senza pubblicità, con gli amici mandando il link o contro il computer.',
+    art: 'Carte napoletane a ventaglio e la scritta briscola in 5',
+    tagline: 'la briscola a chiamata, online, gratis e senza pubblicità: chi chiama più basso sceglie la briscola, e chi ha la carta chiamata è il suo compagno segreto',
+    deck: 'neapolitan',
+    cards: ['B3', 'B1', 'B2'],
+    styles: ['neapolitan.css', 'trick.css', 'ten.css', 'chiamata.css'],
+    full: 'un giro',
+    leveled: false,
+    guide: [
+      'si gioca in 5, con 8 carte a testa e senza mazzo',
+      'prima si chiama: a turno dici una carta più bassa di quella detta prima, o passi. L’ordine è asso, 3, re, cavallo, fante, 7, 6, 5, 4, 2',
+      'dopo il 2 si sale a punti: chi va avanti promette di farne più di 61',
+      'chi resta sceglie il seme, che è la briscola. Chi ha la carta chiamata è il suo compagno, ma non lo dice: si scopre quando la gioca',
+      'se la carta chiamata ce l’ha chi chiama, gioca da solo contro quattro',
+      'poi è una briscola normale: non c’è obbligo di rispondere al seme',
+      'a chi chiama e al compagno servono almeno 61 punti in due: se li fanno, 2 a chi chiama e 1 al compagno, e 1 in meno agli altri. Se no è il contrario',
+      'il giro è di 5 mani: vince chi ha più punti',
+    ],
+    table: CHIAMATA_TABLE,
+  },
 };
 
 function lengths(full: string): string {
@@ -250,9 +274,10 @@ function sizes(game: GameName): string {
 }
 
 function company(game: GameName): string {
-  const only = sizesOf(game).length === 1;
-  if (paired(game)) return only ? 'si gioca in 4, a coppie' : 'in 4 si gioca a coppie';
-  return only ? 'si gioca in 4, ognuno per sé' : '';
+  const [only, ...others] = sizesOf(game);
+  if (paired(game)) return others.length === 0 ? `si gioca in ${String(only)}, a coppie` : 'in 4 si gioca a coppie';
+  if (game === 'briscola-in-5') return 'si gioca in 5, col compagno segreto';
+  return others.length === 0 ? `si gioca in ${String(only)}, ognuno per sé` : '';
 }
 
 function parts(game: GameName, page: GamePage): Readonly<Record<string, string>> {

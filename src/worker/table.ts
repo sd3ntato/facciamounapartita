@@ -1,6 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import type { Guest } from '../game/gathering.ts';
 import type { RoomCup, Size } from '../game/room.ts';
+import { largestAmong } from '../game/seating.ts';
 import { type Board, show } from './board.ts';
 import { Budget, MESSAGES, TALKS } from './budget.ts';
 import type { Env } from './env.ts';
@@ -21,10 +22,11 @@ export abstract class GameTable<G, P, T> extends DurableObject<Env> {
 
   constructor(ctx: DurableObjectState, env: Env, kind: Kind<G, P, T>) {
     super(ctx, env);
-    this.board = { room: emptyRoom(), unsaved: false, kind, storage: ctx.storage, sockets: new Sockets(ctx), budget: new Budget(MESSAGES), talks: new Budget(TALKS), env };
+    const size = largestAmong(kind.rules.seats);
+    this.board = { room: emptyRoom(size), unsaved: false, kind, storage: ctx.storage, sockets: new Sockets(ctx), budget: new Budget(MESSAGES), talks: new Budget(TALKS), env };
     this.turns = new Turns(this.board);
     void ctx.blockConcurrencyWhile(async () => {
-      this.board.room = resumed(kind.rules, kind.mended(await load(ctx.storage)));
+      this.board.room = resumed(kind.rules, kind.mended(await load(ctx.storage, size)));
       this.turns.wind();
     });
   }

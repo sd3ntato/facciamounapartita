@@ -2,6 +2,7 @@ import { told } from '../../game/advice.ts';
 import { DECK } from '../../game/neapolitan.ts';
 import { topOf } from '../../stoppa/betting.ts';
 import { decide } from '../../stoppa/decide.ts';
+import { forgetAnswer } from '../answering.ts';
 import { throwInput } from '../dropping.ts';
 import { renderHand } from '../hand.ts';
 import { reachedByHands } from '../milestones.ts';
@@ -13,7 +14,7 @@ import { look } from './look.ts';
 import { note } from './note.ts';
 import { renderOutcome } from './outcome.ts';
 import { arrive } from './receive.ts';
-import { forgetBet, renderBets, wireBets } from './staking.ts';
+import { renderBets, wireBets } from './staking.ts';
 import { canStart, started, startWith, takeBack } from './starting.ts';
 import { stoppaTable } from './tables.ts';
 
@@ -32,7 +33,7 @@ export function openStoppa(): void {
     arrive,
     rejected: () => {
       takeBack();
-      forgetBet();
+      forgetAnswer();
     },
     paint: (view, shown) => {
       const table = stoppaTable(shown);

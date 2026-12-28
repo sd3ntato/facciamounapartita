@@ -9,7 +9,7 @@ export interface Pointer {
   readonly carrying: boolean;
 }
 
-export const POINTER_COLORS = ['#c8643c', '#3f7fbf', '#4f9a5a', '#9a5fb0'] as const;
+export const POINTER_COLORS = ['#c8643c', '#3f7fbf', '#4f9a5a', '#9a5fb0', '#b8912f'] as const;
 
 export const HOTSPOT = '4 3';
 

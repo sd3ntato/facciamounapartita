@@ -15,3 +15,7 @@ export function beats(challenger: number, holder: number, trump: Suit): boolean 
   const held = card(holder).suit;
   return played === held ? strength(challenger) > strength(holder) : played === trump;
 }
+
+export function pointsIn(cards: readonly number[]): number {
+  return cards.reduce((total, id) => total + worth(id), 0);
+}
