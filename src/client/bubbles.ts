@@ -1,5 +1,6 @@
+import type { AnyView } from '../views.ts';
 import { element, make } from './dom.ts';
-import { placeFor } from './placing.ts';
+import { covers, placeFor } from './placing.ts';
 import { store } from './store.ts';
 
 type Kind = 'words' | 'question';
@@ -60,6 +61,14 @@ export function hideQuestion(seat: number): void {
   hide(seat, 'question');
 }
 
+function shownBubbles(): HTMLElement[] {
+  return [...element('bubbles', HTMLElement).querySelectorAll<HTMLElement>('.bubble:not([hidden])')];
+}
+
 export function moveBubbles(): void {
-  for (const bubble of element('bubbles', HTMLElement).querySelectorAll<HTMLElement>('.bubble')) put(bubble, Number(bubble.dataset.from));
+  for (const bubble of shownBubbles()) put(bubble, Number(bubble.dataset.from));
+}
+
+export function clearTheWay(view: AnyView): void {
+  for (const bubble of shownBubbles()) if (covers(view, bubble)) put(bubble, Number(bubble.dataset.from));
 }
