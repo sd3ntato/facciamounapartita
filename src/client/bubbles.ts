@@ -52,6 +52,10 @@ export function askInBubble(seat: number, content: readonly (string | HTMLElemen
   open(seat, 'question', content, length);
 }
 
+export function hideWords(): void {
+  for (const { dataset } of element('bubbles', HTMLElement).querySelectorAll<HTMLElement>('[data-kind="words"]')) hide(Number(dataset.from), 'words');
+}
+
 export function hideQuestion(seat: number): void {
   hide(seat, 'question');
 }

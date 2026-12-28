@@ -1,6 +1,7 @@
 import { CLOSED_FOR_ROOM, type Command, type Cursor, type Message } from '../protocol.ts';
 import { PONG } from '../queueing.ts';
 import type { AnyTable } from '../views.ts';
+import { onAway } from './away.ts';
 import { keepBeating } from './beating.ts';
 import { disconnected } from './studying.ts';
 
@@ -27,6 +28,7 @@ export class Connection {
     this.warn = warn;
     document.addEventListener('visibilitychange', () => { if (!document.hidden) this.hurry(); });
     addEventListener('online', () => { this.hurry(); });
+    onAway(() => { this.leave(); }, () => { this.comeBack(); });
   }
 
   open(): void {
@@ -43,6 +45,7 @@ export class Connection {
       if (text !== PONG && this.socket === socket) this.listen(JSON.parse(text) as Message<AnyTable>);
     });
     socket.addEventListener('close', ({ code }) => {
+      if (this.socket !== socket) return;
       if (code !== CLOSED_FOR_ROOM) {
         this.lose(socket);
         return;
@@ -51,6 +54,18 @@ export class Connection {
       this.warn(CROWDED, true);
     });
     this.socket = socket;
+  }
+
+  private leave(): void {
+    if (this.retrying !== null) clearTimeout(this.retrying);
+    this.retrying = null;
+    const left = this.socket;
+    this.socket = null;
+    left?.close();
+  }
+
+  private comeBack(): void {
+    if (this.socket === null && !this.excluded) this.open();
   }
 
   private lose(socket: WebSocket): void {

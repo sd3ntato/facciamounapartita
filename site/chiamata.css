@@ -2,7 +2,8 @@
 #stock>*{grid-area:1/1}
 #stock .back{visibility:hidden}
 #trump{margin-top:6px;color:var(--ink)}
-#role{max-width:150px;overflow-wrap:anywhere}
+#role{max-width:150px}
+#role span{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
 #trick .early{left:calc(var(--thrown)*-.55)}
 #trick .late{left:calc(var(--thrown)*.55)}
 #trick :is(.left,.right){top:calc(var(--thrown)*var(--tall)*.54)}
@@ -20,6 +21,7 @@
 #answers{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 #answers button{white-space:nowrap}
 #answers .rank{min-width:40px;padding-inline:10px}
+@media (max-width:820px),(max-height:500px){:is(#left,#right) .tag{max-height:max(104px,17vh)}}
 @media (max-width:820px){
 #piles{right:0;display:grid;grid-template-columns:auto 1fr;grid-template-rows:repeat(3,auto) 1fr;column-gap:10px;align-items:start}
 #stock{grid-row:1/-1}
@@ -39,7 +41,7 @@
 }
 @media (max-width:640px) and (min-height:501px){
 #piles{translate:0 6px}
-#across{left:0;transform:none;width:calc(100vw - 136px);justify-content:center;gap:8px}
+#game #across{left:0;transform:none;width:calc(100vw - 136px);justify-content:center;gap:8px}
 #across .tag{display:flex;flex-direction:column;align-items:center;max-width:calc(50vw - 74px);line-height:1.25}
 #across .tag :is(b,span){max-width:100%;margin:0;overflow:hidden;text-overflow:ellipsis}
 #across .back{width:min(var(--back),calc(18vw - 27px))}
@@ -58,3 +60,14 @@
 #asking{top:32px}
 }
 @media (min-width:480px) and (max-width:600px) and (max-height:500px){:root{--thrown:min(clamp(46px,13.5vh,100px),9vw)}}
+@media (max-width:400px) and (max-height:500px){
+.offer:is(.left,.right){top:30px}
+#asking{top:62px}
+}
+@media (max-height:500px){
+#piles{line-height:1.2}
+#role{max-width:none;white-space:nowrap}
+#role span{max-width:104px}
+}
+@media (max-height:500px) and (max-width:820px){#piles{top:-6px}}
+@media (min-width:480px) and (max-width:640px) and (max-height:500px){.offer.below{bottom:4px}}

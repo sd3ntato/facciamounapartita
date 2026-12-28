@@ -24,16 +24,16 @@ function spoken(view: AnyView, table: TableView, seat: number): HTMLElement[] {
   return [shown];
 }
 
-function role(view: AnyView, table: TableView): string {
+function role(view: AnyView, table: TableView): string[] {
   const { best, partner } = table;
   const { you } = view;
-  if (best === null) return '';
+  if (best === null) return [];
   const known = partnerFor(table, you);
   const caller = best.seat === you ? 'chiami tu' : `chiama ${seatName(view, best.seat)}`;
-  if (known === null) return caller;
-  if (known === best.seat) return best.seat === you ? 'giochi da solo' : `${caller}, da solo`;
-  if (known === you) return partner === null ? `${caller}, il compagno sei tu` : `${caller} con te`;
-  return `${caller} con ${seatName(view, known)}`;
+  if (known === null) return [caller];
+  if (known === best.seat) return best.seat === you ? ['giochi da solo'] : [caller, 'da solo'];
+  if (known === you) return [caller, partner === null ? 'il compagno sei tu' : 'con te'];
+  return [caller, `con ${seatName(view, known)}`];
 }
 
 function renderContract(view: AnyView, table: TableView): void {
@@ -41,7 +41,7 @@ function renderContract(view: AnyView, table: TableView): void {
   renew(element('stock', HTMLElement), called === null ? [back()] : [back(), face(called)]);
   element('trump', HTMLElement).textContent = called === null ? '' : cardName(called);
   element('needed', HTMLElement).textContent = called === null || best === null ? '' : `servono ${String(best.points)} punti`;
-  element('role', HTMLElement).textContent = called === null ? '' : role(view, table);
+  element('role', HTMLElement).replaceChildren(...(called === null ? [] : role(view, table)).flatMap(part => [make('span', '', part), ' ']));
 }
 
 export function renderBoard(view: AnyView, table: TableView): void {
