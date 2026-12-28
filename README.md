@@ -92,7 +92,7 @@ The cards, their order and their points are those of Tressette, without calls. E
 
 ## Rules of Scopone scientifico
 
-The rules of Scopa with four players in pairs, ten cards each and an empty table. The last card of the hand never makes a sweep. The first side past 21 wins, or the best one after a single hand.
+The rules of Scopa with four players in pairs, ten cards each and an empty table. The last card of the hand never makes a sweep. The first side to reach 21 with more points than the other wins, or the best one after a single hand.
 
 ## Rules of Ramino
 
@@ -100,7 +100,7 @@ Two decks with four jokers, ten cards each. A turn takes a card from the stock o
 
 ## Rules of Stoppa
 
-Neapolitan cards, four players, everybody alone with 100 play chips. Each hand costs 10 chips: one for each of four small pots and 6 for the big one. Cards are dealt 3, 3, 3 and 1, and after each deal the players bet on a small pot with the cards just dealt: most cards of a suit win, then most points as in the primiera, then who comes first after the dealer. The big pot counts the best three cards out of ten. Bets stop at 24 chips per pot and never exceed what the poorest player still in can match, so there are no side pots; when everybody passes the dealer takes the pot. Then the cards are laid in order up to the king, whatever the suit; whoever reaches the king starts again from any card, and the first one without cards gets 2 chips for every two cards left to the others. Four kings, or no face card, win this part without playing it. The most chips after four hands win.
+Neapolitan cards, four players, everybody alone with 100 play chips. Each hand costs 10 chips: one for each of four small pots and 6 for the big one. Cards are dealt 3, 3, 3 and 1, and after each deal the players bet on a small pot with the cards just dealt: most cards of a suit win, then most points as in the primiera, then who comes first after the dealer. The big pot counts the best three cards out of ten. Bets stop at 24 chips per pot and never exceed what the poorest player still in can match, so there are no side pots; when everybody passes the dealer takes the pot. Then the cards are laid in order up to the king, whatever the suit; whoever reaches the king starts again from any card, and the first one without cards gets 2 chips for every two cards left to the others, or whatever they still have. Four kings, or no face card, win this part without playing it. The most chips after four hands win.
 
 ## Design notes
 

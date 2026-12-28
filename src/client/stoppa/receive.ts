@@ -75,6 +75,11 @@ function paying(old: TableView, { seat }: Award): () => void {
   };
 }
 
+function dealt(old: TableView | null, now: TableView, you: number | null): string[][] {
+  const each = old === null ? Infinity : (old.stock - now.stock) / now.players.length;
+  return handsOf(now, you).map((hand, seat) => (seat === you ? now.fresh.map(id => `#hand ${cardOf(id)}`) : hand.slice(-each)));
+}
+
 function begun(last: TableView | null, now: TableView | null): boolean {
   return now !== null && last?.outcome !== null && now.outcome === null && now.contest === 0 && now.phase === 'bet' && now.players.every(({ standing }) => standing === 'waiting');
 }
@@ -94,7 +99,7 @@ export function arrive(shown: AnyView, last: AnyView | null, continuous: AnyView
   else keepStarted(now, you);
   return () => {
     pay?.();
-    if (now !== null && (fresh || shared)) dealTo(handsOf(now, you).map((hand, seat) => (seat === you ? now.fresh.map(id => `#hand ${cardOf(id)}`) : hand.slice(-now.fresh.length))), [], DEAL, waiting());
+    if (now !== null && (fresh || shared)) dealTo(dealt(shared ? old : null, now, you), [], DEAL, waiting());
     for (const fly of flights) fly();
     if (continuous !== null) sound(closing(look, old, now, you), waiting());
   };

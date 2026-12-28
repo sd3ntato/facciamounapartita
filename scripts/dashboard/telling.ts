@@ -24,6 +24,7 @@ const WITH = new Map([
   ['ai', 'sceglie il computer'],
   ['friends', 'apre un tavolo per gli amici'],
   ['search', 'cerca un avversario'],
+  ['invite', 'invita un amico'],
 ]);
 const SWAPS = new Map([
   ['shown', 'vede che c’è qualcuno all’altro gioco'],
@@ -47,7 +48,7 @@ const CLOSERS = new Map([
 ]);
 
 function opened(detail: string): string {
-  if (detail === 'daily 2') return 'apre la sfida del giorno';
+  if (detail.startsWith('daily ')) return 'apre la sfida del giorno';
   const [mode, size] = detail.split(' ');
   return `${WITH.get(mode ?? '') ?? detail}, in ${size ?? '?'}`;
 }

@@ -37,8 +37,10 @@
 @media (hover:hover){.bet:hover img{translate:0 -2px}}
 #hand .aside{opacity:.45}
 #own-won .chips{--chip:clamp(18px,4.5vw,28px)}
+@media (max-width:1200px){#own-won{display:none}}
 @media (max-width:640px){
-#own-won{display:none}
+#across .tag{max-width:calc(128vw - 268px);overflow:hidden;text-overflow:ellipsis}
+#me .tag{max-width:calc(100vw - 112px);overflow:hidden;text-overflow:ellipsis}
 #pots{gap:8px;max-width:128px}
 #bets{gap:6px}
 #left,#right{top:34%}

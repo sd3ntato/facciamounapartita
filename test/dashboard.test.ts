@@ -4,6 +4,7 @@ import { render, renderFigures } from '../scripts/dashboard/render.ts';
 import type { EventRow, PlayRow } from '../scripts/dashboard/rows.ts';
 import { daysAsked, wallMinute } from '../scripts/dashboard/days.ts';
 import { gamesDuring, summarise, trendOf } from '../scripts/dashboard/summary.ts';
+import { told as tellEvent } from '../scripts/dashboard/telling.ts';
 import { CLOSEST, slotLabel, slotted, spanAt, tickEvery, WIDEST } from '../scripts/dashboard/zoom.ts';
 
 const NOON = Date.parse('2026-12-23T12:00:00+01:00');
@@ -147,4 +148,8 @@ test('who opens the page again after half an hour visits again, who reloads or g
   ];
   assert.equal(summarise({ events: rows, plays: [] }, NOON, null).today.visits, 2);
   assert.equal(trendOf(rows, NOON, WIDEST).visits.reduce((sum, value) => sum + value, 0), 2);
+});
+
+test('the daily challenge and the invitations are told whatever the size of the table', () => {
+  assert.deepEqual(['daily 2', 'daily 4', 'invite 4'].map(detail => tellEvent({ kind: 'opened', detail })), ['apre la sfida del giorno', 'apre la sfida del giorno', 'invita un amico, in 4']);
 });
