@@ -28,6 +28,7 @@ export function onTable(table: AnyTable): number[] {
     case 'cirulla':
     case 'rubamazzo': return [...table.lying];
     case 'stoppa': return table.run.map(({ card }) => card);
+    case 'mercante-in-fiera': return [];
     case 'burraco': return [...[...table.melds, ...table.draft].flatMap(({ cards }) => cards), ...table.pile];
     case 'scala40':
     case 'ramino': return [...[...table.melds, ...table.draft].flatMap(({ cards }) => cards), ...[table.beneath, table.discard].filter(card => card !== null)];

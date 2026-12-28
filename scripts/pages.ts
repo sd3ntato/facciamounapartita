@@ -11,7 +11,7 @@ interface GamePage {
   readonly description: string;
   readonly art: string;
   readonly tagline: string;
-  readonly deck: 'french' | 'neapolitan';
+  readonly deck: keyof typeof DECKS;
   readonly cards: readonly [string, string, string];
   readonly styles: readonly string[];
   readonly full: string | null;
@@ -23,7 +23,7 @@ interface GamePage {
 const TEMPLATE = new URL('game.html', import.meta.url);
 const SUGGESTED = 3;
 const SHARED_STYLES = ['style.css', 'table.css', 'cards.css', 'phone.css', 'seek.css', 'aside.css', 'talk.css'];
-const DECKS = { french: { folder: 'cards', size: 'width="180" height="262"' }, neapolitan: { folder: 'napoletane', size: 'width="300" height="484"' } } as const;
+const DECKS = { french: { folder: 'cards', type: 'webp', size: 'width="180" height="262"' }, neapolitan: { folder: 'napoletane', type: 'webp', size: 'width="300" height="484"' }, figures: { folder: 'figure', type: 'svg', size: 'width="300" height="484"' } } as const;
 
 const LAID_TABLE = '<section id="table"><section id="area"></section><section id="piles"><button id="stock" type="button"></button><button id="pile" type="button" data-drop="pile"></button></section></section>';
 const SCOPA_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="left-over"></p></section><section id="lying"></section><p id="cheer" hidden>scopa!</p></section>
@@ -31,7 +31,10 @@ const SCOPA_TABLE = `<section id="table"><section id="area"></section><section i
 const RUBAMAZZO_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="left-over"></p></section><section id="heaps"></section><section id="lying"></section></section>
 <section id="choice" hidden><div id="options"></div><button id="undo" type="button" class="link quiet small">annulla</button></section>`;
 const TRESSETTE_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="left-over"></p><div id="drawn"></div><p id="drawer"></p></section><section id="trick"></section></section>`;
-const STOPPA_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div></section><section id="felt"><div id="spots"></div><div id="middle"><div id="pots"></div><p id="pot-name"></p><div id="run"></div></div><div id="bets" hidden><button id="fold" type="button"></button><button id="see" type="button"></button><span id="raising"></span>${RAISES.map(by => `<button id="raise-${String(by)}" type="button" class="bet"><img src="/fiches/${String(by)}.svg" alt="" width="64" height="64"></button>`).join('')}</div></section></section>`;
+
+const RAISING = `<span id="raising"></span>${RAISES.map(by => `<button id="raise-${String(by)}" type="button" class="bet"><img src="/fiches/${String(by)}.svg" alt="" width="64" height="64"></button>`).join('')}`;
+const STOPPA_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div></section><section id="felt"><div id="spots"></div><div id="middle"><div id="pots"></div><p id="pot-name"></p><div id="run"></div></div><div id="bets" hidden><button id="fold" type="button"></button><button id="see" type="button"></button>${RAISING}</div></section></section>`;
+const FAIR_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div></section><section id="felt"><div id="spots"></div><div id="prizes"></div><div id="middle"><div id="goods"></div><p id="caption"></p></div><div id="bets" hidden><button id="fold" type="button"></button>${RAISING}</div></section></section>`;
 
 const CHIAMATA_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="trump"></p><p id="needed"></p><p id="role"></p></section><section id="trick"></section><section id="offers"></section><section id="asking" hidden><p id="question" class="quiet small"></p><div id="answers"></div></section></section>`;
 
@@ -304,6 +307,27 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     ],
     table: RUBAMAZZO_TABLE,
   },
+  'mercante-in-fiera': {
+    heading: 'Mercante in fiera online gratis, con amici, senza pubblicità',
+    description: 'Mercante in fiera online gratis, senza registrazione e senza pubblicità: aste, carte al buio e quattro premi, con fiches finte, in 5 con gli amici o contro il computer.',
+    art: 'Carte figurate a ventaglio e la scritta mercante in fiera',
+    tagline: 'il gioco delle feste, online, gratis e senza pubblicità: si comprano le carte all’asta e si aspetta che escano i premi. Le fiches sono finte, il mercante lo fa il sito',
+    deck: 'figures',
+    cards: ['luna', 'gatto', 'lanterna'],
+    styles: ['neapolitan.css', 'ten.css', 'stoppa.css', 'mercante.css'],
+    full: null,
+    leveled: false,
+    guide: [
+      'si gioca in 5, ognuno per sé: 100 fiches finte, 10 vanno nel piatto e in cambio arrivano 3 carte',
+      'le altre 25 carte vanno all’asta in cinque lotti da 5, due dei quali al buio: quello che paghi va nel piatto',
+      'al tuo turno puoi offrire 1, 5 o 10 in più, oppure passare; chi passa è fuori da quel lotto',
+      'poi il mercante gira le carte di un secondo mazzo uguale: le figure che escono non vincono niente',
+      'dopo 24 e dopo 32 carte uscite c’è il mercato: puoi mettere all’asta una delle tue, e le fiches vanno a te',
+      'le ultime quattro figure sono i premi: 10, 20, 30 e 40 per cento del piatto, dal più piccolo al più grande',
+      'vince chi alla fine ha più fiches',
+    ],
+    table: FAIR_TABLE,
+  },
 };
 
 function lengths(full: string): string {
@@ -326,7 +350,7 @@ function company(game: GameName): string {
 }
 
 function parts(game: GameName, page: GamePage): Readonly<Record<string, string>> {
-  const { folder, size } = DECKS[page.deck];
+  const { folder, type, size } = DECKS[page.deck];
   return {
     game,
     name: TITLES[game],
@@ -336,7 +360,7 @@ function parts(game: GameName, page: GamePage): Readonly<Record<string, string>>
     art: page.art,
     tagline: page.tagline,
     styles: [...SHARED_STYLES, ...page.styles].map(file => `<link rel="stylesheet" href="${file}">`).join('\n'),
-    fan: `<span class="fan" aria-hidden="true">${page.cards.map(card => `<img src="/${folder}/${card}.webp" alt="" ${size}>`).join('')}</span>`,
+    fan: `<span class="fan" aria-hidden="true">${page.cards.map(card => `<img src="/${folder}/${card}.${type}" alt="" ${size}>`).join('')}</span>`,
     lengths: page.full === null ? '' : lengths(page.full),
     levels: page.leveled ? LEVELS : '',
     sizes: sizes(game),

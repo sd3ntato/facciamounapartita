@@ -3,6 +3,7 @@ import type { Play as BurracoPlay } from './burraco/moves.ts';
 import type { Play as ChiamataPlay } from './chiamata/moves.ts';
 import type { Level } from './game/level.ts';
 import type { Size } from './game/room.ts';
+import type { Play as FairPlay } from './fair/moves.ts';
 import type { Play as RubamazzoPlay } from './rubamazzo/moves.ts';
 import type { Play as ScalaPlay } from './scala40/moves.ts';
 import type { Play as ScopaPlay } from './scopa/moves.ts';
@@ -57,7 +58,7 @@ export interface Speech {
   readonly talk: Talk;
 }
 
-export type Command = Lobby | Progress | Seating | Challenge | Signature | Cover | Rewind | Speech | ScalaPlay | BriscolaPlay | ScopaPlay | BurracoPlay | StoppaPlay | ChiamataPlay | RubamazzoPlay;
+export type Command = Lobby | Progress | Seating | Challenge | Signature | Cover | Rewind | Speech | ScalaPlay | BriscolaPlay | ScopaPlay | BurracoPlay | StoppaPlay | ChiamataPlay | RubamazzoPlay | FairPlay;
 
 export type Inbound<Play> = Move<Play> | Seating | Challenge | Signature | Cover | Rewind | Cursor | Speech;
 

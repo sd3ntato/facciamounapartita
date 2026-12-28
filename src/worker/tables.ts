@@ -25,11 +25,15 @@ import type { TableView as TressetteView } from '../tressette/table.ts';
 import type { Play as RubamazzoPlay } from '../rubamazzo/moves.ts';
 import type { Game as RubamazzoGame } from '../rubamazzo/state.ts';
 import type { TableView as RubamazzoView } from '../rubamazzo/table.ts';
+import type { Play as MercantePlay } from '../fair/moves.ts';
+import type { Game as MercanteGame } from '../fair/state.ts';
+import type { TableView as MercanteView } from '../fair/table.ts';
 import { BRISCOLA_KIND } from './briscola.ts';
 import { BURRACO_KIND } from './burraco.ts';
 import { CHIAMATA_KIND } from './chiamata.ts';
 import type { Env } from './env.ts';
 import { RUBAMAZZO_KIND } from './rubamazzo.ts';
+import { MERCANTE_KIND } from './mercante.ts';
 import { WaitingRoom } from './queue.ts';
 import { RAMINO_KIND } from './ramino.ts';
 import { SCALA40_KIND } from './scala40.ts';
@@ -116,6 +120,12 @@ export class RubamazzoTable extends GameTable<RubamazzoGame, RubamazzoPlay, Ruba
   }
 }
 
+export class MercanteTable extends GameTable<MercanteGame, MercantePlay, MercanteView> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env, MERCANTE_KIND);
+  }
+}
+
 export class Queue extends WaitingRoom {
   protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
     return this.env.TABLES.getByName(code).gather(guests, size, null);
@@ -191,5 +201,11 @@ export class CirullaQueue extends WaitingRoom {
 export class RubamazzoQueue extends WaitingRoom {
   protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
     return this.env.RUBAMAZZO_TABLES.getByName(code).gather(guests, size, null);
+  }
+}
+
+export class MercanteQueue extends WaitingRoom {
+  protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
+    return this.env.MERCANTE_TABLES.getByName(code).gather(guests, size, null);
   }
 }

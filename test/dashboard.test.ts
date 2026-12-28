@@ -6,6 +6,7 @@ import { daysAsked, wallMinute } from '../scripts/dashboard/days.ts';
 import { gamesDuring, summarise, trendOf } from '../scripts/dashboard/summary.ts';
 import { told as tellEvent } from '../scripts/dashboard/telling.ts';
 import { CLOSEST, slotLabel, slotted, spanAt, tickEvery, WIDEST } from '../scripts/dashboard/zoom.ts';
+import { GAMES } from '../src/game/kin.ts';
 
 const NOON = Date.parse('2026-12-23T12:00:00+01:00');
 const MINUTE = 60_000;
@@ -37,7 +38,7 @@ test('a finished hand counts even when the game goes on, and a game of briscola 
   const rows = [row(1, '/scala40#', 'hand', 1), row(2, '/scala40#', 'hand', 1), row(3, '/scala40#', 'over', 1), row(4, '/scopa#', 'hand', 2), row(5, '/scopa#', 'hand', 2), row(6, '/briscola#', 'over', 1)];
   const shown = summarise({ events: rows, plays: [] }, NOON, null);
   assert.deepEqual([shown.today.hands, shown.today.over], [4, 2]);
-  assert.deepEqual(gamesDuring(rows, null).map(({ hands }) => hands), [2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(gamesDuring(rows, null).map(({ hands }) => hands), [2, 1, 1, ...GAMES.slice(3).map(() => 0)]);
 });
 
 test('the games are counted over today, yesterday, everything or the days chosen, both ends included', () => {

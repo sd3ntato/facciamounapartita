@@ -70,7 +70,9 @@
       { "name": "CIRULLA_TABLES", "class_name": "CirullaTable" },
       { "name": "CIRULLA_QUEUE", "class_name": "CirullaQueue" },
       { "name": "RUBAMAZZO_TABLES", "class_name": "RubamazzoTable" },
-      { "name": "RUBAMAZZO_QUEUE", "class_name": "RubamazzoQueue" }
+      { "name": "RUBAMAZZO_QUEUE", "class_name": "RubamazzoQueue" },
+      { "name": "MERCANTE_TABLES", "class_name": "MercanteTable" },
+      { "name": "MERCANTE_QUEUE", "class_name": "MercanteQueue" }
     ]
   },
   "migrations": [
@@ -83,7 +85,7 @@
     { "tag": "v7", "new_sqlite_classes": ["AssoTable", "AssoQueue", "PerdereTable", "PerdereQueue"] },
     { "tag": "v8", "new_sqlite_classes": ["ScoponeTable", "ScoponeQueue", "RaminoTable", "RaminoQueue", "StoppaTable", "StoppaQueue"] },
     { "tag": "v9", "new_sqlite_classes": ["ChiamataTable", "ChiamataQueue"] },
-    { "tag": "v10", "new_sqlite_classes": ["CirullaTable", "CirullaQueue", "RubamazzoTable", "RubamazzoQueue"] }
+    { "tag": "v10", "new_sqlite_classes": ["CirullaTable", "CirullaQueue", "RubamazzoTable", "RubamazzoQueue", "MercanteTable", "MercanteQueue"] }
   ],
   "d1_databases": [
     {

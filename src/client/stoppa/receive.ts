@@ -13,7 +13,7 @@ import { hold, waiting } from '../pacing.ts';
 import { sound } from '../sounds.ts';
 import { handOf } from '../source.ts';
 import { store } from '../store.ts';
-import { chips } from './chips.ts';
+import { chips } from '../betting/chips.ts';
 import { look } from './look.ts';
 import { keepStarted, started, takeBack } from './starting.ts';
 import { stoppaIn } from './tables.ts';

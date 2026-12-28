@@ -7,7 +7,7 @@ import { element, make } from '../dom.ts';
 import { back, face } from '../face.ts';
 import { sideOf } from '../players.ts';
 import { renew } from '../renewing.ts';
-import { amountOf, chips } from './chips.ts';
+import { amountOf, chips } from '../betting/chips.ts';
 import { started } from './starting.ts';
 
 function betting({ phase }: TableView): boolean {

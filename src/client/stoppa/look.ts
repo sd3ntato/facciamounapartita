@@ -1,6 +1,6 @@
 import type { TableView } from '../../stoppa/table.ts';
 import type { Look } from '../page.ts';
-import { amountOf } from './chips.ts';
+import { amountOf } from '../betting/chips.ts';
 
 export function look({ phase, turn, players, dealer }: TableView): Look {
   return {
