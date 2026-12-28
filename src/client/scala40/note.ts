@@ -1,4 +1,5 @@
 import { OPENING } from '../../scala40/play.ts';
+import { makeMeld } from '../../scala40/combine.ts';
 import type { TableView } from '../../scala40/table.ts';
 import type { AnyView } from '../../views.ts';
 import { seatStatus } from '../seat.ts';
@@ -9,6 +10,7 @@ import { holdingTaken } from './laying.ts';
 function closing({ hand }: TableView): string {
   if (laying.staged.length === 0) return 'scarta una carta, o cala tutto per chiudere';
   if (unfinished()) return UNFINISHED;
+  if (laying.staged.some(({ cards }) => makeMeld(cards) === null)) return 'una combinazione non è valida: tocca le carte per riprenderle';
   const missing = (hand?.length ?? 0) - 1 - stagedCards().length;
   if (missing <= 0) return 'scarta e chiudi';
   return missing === 1 ? 'manca una carta per chiudere' : `mancano ${String(missing)} carte per chiudere`;

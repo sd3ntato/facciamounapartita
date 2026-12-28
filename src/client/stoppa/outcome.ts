@@ -1,4 +1,5 @@
 import { entry } from '../../game/errors.ts';
+import { ENTRY } from '../../stoppa/stakes.ts';
 import type { Outcome } from '../../stoppa/state.ts';
 import type { TableView } from '../../stoppa/table.ts';
 import type { AnyView } from '../../views.ts';
@@ -17,7 +18,14 @@ function closing(view: AnyView, { closer, special }: Outcome): string {
   return own ? 'non hai figure!' : `${seatName(view, closer)} non ha figure`;
 }
 
-export function renderOutcome(view: AnyView, { outcome, phase, players, quick, ready, round }: TableView): void {
+function broke(view: AnyView, { players, quick, round }: TableView): string {
+  const seat = players.findIndex(({ chips }) => chips < ENTRY);
+  if (quick || seat < 0 || round === players.length) return '';
+  return seat === view.you ? 'non hai più fiches per la mano dopo' : `${seatName(view, seat)} non ha più fiches per la mano dopo`;
+}
+
+export function renderOutcome(view: AnyView, table: TableView): void {
+  const { outcome, phase, players, quick, ready, round } = table;
   showOutcome(outcome !== null);
   if (outcome === null) return;
   const { counts, special, winners } = outcome;
@@ -34,6 +42,6 @@ export function renderOutcome(view: AnyView, { outcome, phase, players, quick, r
   const title = closing(view, outcome);
   const unplayed = special === null ? '' : 'la stoppata non si gioca, pagano tutti';
   const final = { winners, points: players.map(({ chips }) => chips) };
-  if (phase === 'over') renderEnding(view, { title: victory(view, final), detail: unplayed === '' ? title : `${title}: ${unplayed}` }, final, ready);
+  if (phase === 'over') renderEnding(view, { title: victory(view, final), detail: [unplayed === '' ? title : `${title}: ${unplayed}`, broke(view, table)].filter(text => text !== '').join(' · ') }, final, ready);
   else renderEnding(view, { title, detail: [unplayed, quick ? '' : `mano ${String(round)} di ${String(players.length)}`].filter(text => text !== '').join(' · ') }, null, ready);
 }
