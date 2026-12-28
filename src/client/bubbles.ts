@@ -1,51 +1,16 @@
 import { element, make } from './dom.ts';
-import { sideOf } from './players.ts';
+import { placeFor } from './placing.ts';
 import { store } from './store.ts';
-
-const GAP = 8;
-const EDGE = 8;
-const NARROW = '(max-width:640px)';
-const TIGHT = '(max-width:820px),(max-height:500px)';
 
 type Kind = 'words' | 'question';
 
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
 
-function between(value: number, longest: number): number {
-  return Math.max(EDGE, Math.min(value, longest - EDGE));
-}
-
-interface Corner {
-  readonly left: number;
-  readonly top: number;
-}
-
-function beside(box: DOMRect): Corner {
-  const panel = document.querySelector('.panel:not([hidden])')?.getBoundingClientRect();
-  if (panel === undefined || box.right <= panel.left || box.left >= panel.right || box.bottom <= panel.top || box.top >= panel.bottom) return box;
-  const left = panel.left - box.width - GAP;
-  return left >= EDGE ? { left, top: box.top } : { left: box.left, top: between(panel.bottom + GAP, innerHeight - box.height) };
-}
-
 function put(bubble: HTMLElement, seat: number): void {
   const { view } = store;
   const tag = document.querySelector(`.seat[data-seat="${String(seat)}"] .tag`)?.getBoundingClientRect();
   if (view === null || tag === undefined) return;
-  const { offsetWidth: width, offsetHeight: height } = bubble;
-  const side = sideOf(view, seat);
-  const above = tag.y - height - GAP;
-  const under = tag.bottom + GAP;
-  const tight = matchMedia(TIGHT).matches;
-  const level = matchMedia(NARROW).matches ? under : tight ? above : tag.y + (tag.height - height) / 2;
-  const spot = {
-    below: { x: tag.x, y: above },
-    across: { x: tag.x + (tag.width - width) / 2, y: under },
-    left: { x: tight ? tag.x : tag.right + GAP, y: level },
-    right: { x: tight ? tag.right - width : tag.x - width - GAP, y: level },
-  }[side];
-  const x = between(spot.x, innerWidth - width);
-  const y = between(spot.y, innerHeight - height);
-  const { left, top } = beside(new DOMRect(x, y, width, height));
+  const { left, top } = placeFor(view, seat, tag, bubble);
   bubble.style.left = `${String(left)}px`;
   bubble.style.top = `${String(top)}px`;
 }
