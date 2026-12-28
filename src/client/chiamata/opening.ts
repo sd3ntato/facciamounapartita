@@ -1,3 +1,4 @@
+import { raisedTo } from '../../chiamata/calling.ts';
 import { decide } from '../../chiamata/decide.ts';
 import type { Play } from '../../chiamata/moves.ts';
 import type { TableView } from '../../chiamata/table.ts';
@@ -35,11 +36,11 @@ function tableIn(view: AnyView | null): TableView | null {
   return view === null ? null : viewOf(GAME, view).table;
 }
 
-function advised(play: Play, naming: Naming): Advice {
+function advised(play: Play, { best }: TableView, naming: Naming): Advice {
   switch (play.type) {
     case 'pass': return told('passa', []);
     case 'call': return told(`chiama ${theRank(play.rank)}`, []);
-    case 'raise': return told(`sali di ${String(play.by)}`, []);
+    case 'raise': return told(`sali a ${String(raisedTo(best, play.by))}`, []);
     case 'name': return told(`scegli ${suitName(play.suit)}`, []);
     case 'throw': return throwing(play, naming);
   }
@@ -77,7 +78,10 @@ export function openChiamata(): void {
       renderHand(table.hand ?? [], own === null ? [] : [own], null);
       renderAnswers(view, table);
     },
-    advise: (table, seat, naming) => advised(decide(chiamataTable(table), seat), naming),
+    advise: (shown, seat, naming) => {
+      const table = chiamataTable(shown);
+      return advised(decide(table, seat), table, naming);
+    },
     note: (view, table) => note(view, chiamataTable(table)),
     reached: (before, after, view) => reachedByHands(chiamataTable(before), chiamataTable(after), view, ''),
   });

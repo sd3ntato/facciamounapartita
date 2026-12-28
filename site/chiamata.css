@@ -38,6 +38,7 @@
 #trick{top:calc(50% + 36px)}
 }
 @media (max-width:640px) and (min-height:501px){
+#piles{translate:0 6px}
 #across{left:0;transform:none;width:calc(100vw - 136px);justify-content:center;gap:8px}
 #across .tag{display:flex;flex-direction:column;align-items:center;max-width:calc(50vw - 74px);line-height:1.25}
 #across .tag :is(b,span){max-width:100%;margin:0;overflow:hidden;text-overflow:ellipsis}
@@ -56,3 +57,4 @@
 .offer:is(.left,.right){top:0}
 #asking{top:32px}
 }
+@media (min-width:480px) and (max-width:600px) and (max-height:500px){:root{--thrown:min(clamp(46px,13.5vh,100px),9vw)}}

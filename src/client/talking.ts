@@ -1,7 +1,7 @@
 import { entry } from '../game/errors.ts';
 import { PHRASES, type Talk, TEXT_RULE, validText } from '../talk.ts';
 import type { AnyView } from '../views.ts';
-import { hideBubble, showBubble } from './bubbles.ts';
+import { askInBubble, hideQuestion, showBubble } from './bubbles.ts';
 import { send } from './channel.ts';
 import { agreeing, among, type Consent, hearing, type Reaction, refusing, SILENT } from './chatting.ts';
 import { element, make, show } from './dom.ts';
@@ -52,7 +52,7 @@ function own(): number {
 }
 
 function speak(seat: number, text: string): void {
-  showBubble(seat, [text], SHOWN + text.length * PER_LETTER);
+  showBubble(seat, text, SHOWN + text.length * PER_LETTER);
 }
 
 function settle(next: Consent): void {
@@ -79,14 +79,14 @@ function choice(label: string, seat: number, act: () => void): HTMLButtonElement
   button.type = 'button';
   button.addEventListener('click', event => {
     event.stopPropagation();
-    hideBubble(seat);
+    hideQuestion(seat);
     act();
   });
   return button;
 }
 
 function propose(seat: number): void {
-  showBubble(seat, ['chiacchieriamo?', choice('sì', seat, agree), choice('no', seat, refuse)], ANSWERING);
+  askInBubble(seat, ['chiacchieriamo?', choice('sì', seat, agree), choice('no', seat, refuse)], ANSWERING);
 }
 
 function react(seat: number, talk: Talk, reaction: Reaction): boolean {
@@ -94,7 +94,7 @@ function react(seat: number, talk: Talk, reaction: Reaction): boolean {
   if (reaction === 'ask') propose(seat);
   else if (reaction === 'ready') speak(seat, 'ora potete scrivere');
   else if (reaction === 'declined') speak(seat, 'preferisce solo giocare');
-  else if (reaction === 'withdrawn') hideBubble(seat);
+  else if (reaction === 'withdrawn') hideQuestion(seat);
   else if (reaction === 'closed') speak(seat, 'ha chiuso la chat');
   else if (reaction === 'text' && talk.kind === 'text') speak(seat, talk.text);
   return (reaction !== null && reaction !== 'withdrawn') || talk.kind === 'phrase';

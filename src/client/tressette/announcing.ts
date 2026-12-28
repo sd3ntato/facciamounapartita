@@ -11,7 +11,7 @@ export function announce(calls: readonly Called[]): void {
   for (const seat of seats) {
     const own = calls.filter(called => called.seat === seat).map(({ call }) => call);
     const points = own.reduce((total, call) => total + call.points, 0);
-    showBubble(seat, [`${listed(own.map(described))}: +${String(points)}`], READ);
+    showBubble(seat, `${listed(own.map(described))}: +${String(points)}`, READ);
   }
   if (seats.length > 0) sound(['word'], 0);
 }

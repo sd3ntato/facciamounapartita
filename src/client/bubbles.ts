@@ -4,8 +4,12 @@ import { store } from './store.ts';
 
 const GAP = 8;
 const EDGE = 8;
+const NARROW = '(max-width:640px)';
+const TIGHT = '(max-width:820px),(max-height:500px)';
 
-const timers = new Map<number, ReturnType<typeof setTimeout>>();
+type Kind = 'words' | 'question';
+
+const timers = new Map<string, ReturnType<typeof setTimeout>>();
 
 function between(value: number, longest: number): number {
   return Math.max(EDGE, Math.min(value, longest - EDGE));
@@ -29,12 +33,15 @@ function put(bubble: HTMLElement, seat: number): void {
   if (view === null || tag === undefined) return;
   const { offsetWidth: width, offsetHeight: height } = bubble;
   const side = sideOf(view, seat);
-  const middle = { x: tag.x + (tag.width - width) / 2, y: tag.y + (tag.height - height) / 2 };
+  const above = tag.y - height - GAP;
+  const under = tag.bottom + GAP;
+  const tight = matchMedia(TIGHT).matches;
+  const level = matchMedia(NARROW).matches ? under : tight ? above : tag.y + (tag.height - height) / 2;
   const spot = {
-    below: { x: tag.x, y: tag.y - height - GAP },
-    across: { x: middle.x, y: tag.bottom + GAP },
-    left: { x: tag.right + GAP, y: middle.y },
-    right: { x: tag.x - width - GAP, y: middle.y },
+    below: { x: tag.x, y: above },
+    across: { x: tag.x + (tag.width - width) / 2, y: under },
+    left: { x: tight ? tag.x : tag.right + GAP, y: level },
+    right: { x: tight ? tag.right - width : tag.x - width - GAP, y: level },
   }[side];
   const x = between(spot.x, innerWidth - width);
   const y = between(spot.y, innerHeight - height);
@@ -43,19 +50,45 @@ function put(bubble: HTMLElement, seat: number): void {
   bubble.style.top = `${String(top)}px`;
 }
 
-export function hideBubble(seat: number): void {
-  clearTimeout(timers.get(seat));
-  element('bubbles', HTMLElement).querySelector(`[data-from="${String(seat)}"]`)?.remove();
+function bubbleOf(seat: number, kind: Kind): HTMLElement | null {
+  return element('bubbles', HTMLElement).querySelector<HTMLElement>(`[data-from="${String(seat)}"][data-kind="${kind}"]`);
 }
 
-export function showBubble(seat: number, content: readonly (string | HTMLElement)[], length: number): void {
-  hideBubble(seat);
+function showQuestion(seat: number): void {
+  const question = bubbleOf(seat, 'question');
+  if (question === null) return;
+  question.hidden = bubbleOf(seat, 'words') !== null;
+  put(question, seat);
+}
+
+function hide(seat: number, kind: Kind): void {
+  clearTimeout(timers.get(`${kind} ${String(seat)}`));
+  bubbleOf(seat, kind)?.remove();
+  showQuestion(seat);
+}
+
+function open(seat: number, kind: Kind, content: readonly (string | HTMLElement)[], length: number): void {
+  hide(seat, kind);
   const bubble = make('div', 'bubble', '');
   bubble.dataset.from = String(seat);
+  bubble.dataset.kind = kind;
   bubble.append(...content);
   element('bubbles', HTMLElement).append(bubble);
   put(bubble, seat);
-  timers.set(seat, setTimeout(() => { hideBubble(seat); }, length));
+  showQuestion(seat);
+  timers.set(`${kind} ${String(seat)}`, setTimeout(() => { hide(seat, kind); }, length));
+}
+
+export function showBubble(seat: number, text: string, length: number): void {
+  open(seat, 'words', [text], length);
+}
+
+export function askInBubble(seat: number, content: readonly (string | HTMLElement)[], length: number): void {
+  open(seat, 'question', content, length);
+}
+
+export function hideQuestion(seat: number): void {
+  hide(seat, 'question');
 }
 
 export function moveBubbles(): void {

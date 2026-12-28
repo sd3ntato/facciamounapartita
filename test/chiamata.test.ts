@@ -175,3 +175,9 @@ test('the worker takes only the plays of this game', () => {
   assert.deepEqual(parse({ type: 'raise', by: 5 }), { type: 'raise', by: 5 });
   for (const body of [{ type: 'call', rank: 0 }, { type: 'call', rank: 11 }, { type: 'raise', by: 2 }, { type: 'name', suit: 4 }, { type: 'name', suit: '1' }, { type: 'throw', card: 40 }, { type: 'stay' }]) assert.throws(() => parse(body), /non valido/);
 });
+
+test('a bot holding every lower card of its suit calls one of its own and plays alone', () => {
+  const game = CHIAMATA.play(dealt('alone'), 0, { type: 'call', rank: 4 });
+  const strong = [1, 3, 10, 9, 8, 7, 6, 2].map(rank => cardAt(rank, 0));
+  assert.deepEqual(decide({ ...tableView(game, 1), hand: strong }, 1), { type: 'call', rank: 2 });
+});

@@ -1,4 +1,4 @@
-import { cardAt, LOWEST, ranksUnder, roomOver } from '../../chiamata/calling.ts';
+import { cardAt, LOWEST, raisedTo, ranksUnder, roomOver } from '../../chiamata/calling.ts';
 import { type Play, RAISES } from '../../chiamata/moves.ts';
 import type { TableView } from '../../chiamata/table.ts';
 import { rankName, suitName, SUITS } from '../../game/neapolitan.ts';
@@ -26,7 +26,7 @@ function wordsFor(play: Play, { best, hand }: TableView): HTMLButtonElement {
       button.setAttribute('aria-label', `chiama ${theRank(play.rank)}`);
       return button;
     }
-    case 'raise': return make('button', 'rank', String((best?.points ?? 0) + play.by));
+    case 'raise': return make('button', 'rank', String(raisedTo(best, play.by)));
     case 'name': {
       const button = make('button', '', suitName(play.suit));
       if (best !== null && hand?.includes(cardAt(best.rank, play.suit)) === true) button.append(make('span', 'quiet small', ' da solo'));

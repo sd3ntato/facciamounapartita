@@ -20,6 +20,6 @@ export function announce(view: AnyView, old: TableView | null, now: TableView | 
     ? { seat: now.best.seat, text: `chiamo ${theRank(now.best.rank)} di ${suitName(card(now.called).suit)}` }
     : old.partner === null && now.partner !== null && now.called !== null ? { seat: now.partner, text: revealed(view, now) } : null;
   if (words === null) return;
-  showBubble(words.seat, [words.text], READ);
+  showBubble(words.seat, words.text, READ);
   sound(['word'], 0);
 }

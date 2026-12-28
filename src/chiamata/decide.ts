@@ -2,7 +2,7 @@ import { throwFrom } from '../briscola/weighing.ts';
 import { entry } from '../game/errors.ts';
 import { card, DECK, type Suit, SUITS } from '../game/neapolitan.ts';
 import { shuffledAs } from '../game/random.ts';
-import { cardAt, LOWEST, NEEDED, ranksUnder, roomOver } from './calling.ts';
+import { cardAt, LOWEST, NEEDED, raisedTo, ranksUnder, roomOver } from './calling.ts';
 import { type Play, RAISES } from './moves.ts';
 import { perform, proceed } from './play.ts';
 import { bondIn } from './siding.ts';
@@ -59,10 +59,10 @@ function bid(table: TableView, seat: number, hand: readonly number[]): Play {
   const [by] = RAISES;
   const raising = best?.rank === LOWEST;
   if (raising && roomOver(best) < by) return { type: 'pass' };
-  const points = raising ? best.points + by : NEEDED;
+  const points = raising ? raisedTo(best, by) : NEEDED;
   const ranks = raising ? [LOWEST] : ranksUnder(best);
   const plan = strongest(SUITS.flatMap(suit => {
-    const rank = ranks.find(one => !hand.includes(cardAt(one, suit)));
+    const rank = ranks.find(one => !hand.includes(cardAt(one, suit))) ?? ranks[0];
     return rank === undefined ? [] : [planned(table, seat, hand, suit, { rank, points })];
   }));
   if (plan === null || plan.chance < SURE + nerve(hand)) return { type: 'pass' };

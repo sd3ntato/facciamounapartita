@@ -255,6 +255,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
       'se la carta chiamata ce l’ha chi chiama, gioca da solo contro quattro',
       'poi è una briscola normale: non c’è obbligo di rispondere al seme',
       'a chi chiama e al compagno servono almeno 61 punti in due: se li fanno, 2 a chi chiama e 1 al compagno, e 1 in meno agli altri. Se no è il contrario',
+      'da solo ne vale 4. Se prometti più di 70 punti vale doppio, più di 80 triplo, più di 90 quattro volte, più di 100 cinque. Con tutte le prese raddoppia ancora',
       'il giro è di 5 mani: vince chi ha più punti',
     ],
     table: CHIAMATA_TABLE,

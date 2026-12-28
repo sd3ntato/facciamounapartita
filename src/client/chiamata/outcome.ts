@@ -1,3 +1,4 @@
+import { stakeOf } from '../../chiamata/score.ts';
 import { partnerFor } from '../../chiamata/siding.ts';
 import type { TableView } from '../../chiamata/table.ts';
 import { entry } from '../../game/errors.ts';
@@ -6,6 +7,8 @@ import { type Headline, listRow, ownFirst, renderEnding, renderRows, showOutcome
 import { seatName } from '../seat.ts';
 import { namesOf, victory } from '../sides.ts';
 import { signed } from '../signed.ts';
+
+const WORTH = ['', ', vale doppio', ', vale triplo', ', vale quattro volte', ', vale cinque volte'] as const;
 
 function callers(table: TableView, you: number | null): number[] {
   const { best } = table;
@@ -18,7 +21,7 @@ function told(view: AnyView, table: TableView, points: number, needed: number): 
   const seats = callers(table, view.you);
   const others = seats.filter(seat => seat !== view.you);
   const alone = seats.length === 1;
-  const detail = `ne servivano ${String(needed)}`;
+  const detail = `ne servivano ${String(needed)}${entry(WORTH, stakeOf(needed) - 1, 'stake')}`;
   if (others.length === seats.length) return { title: `${namesOf(view, others)} ${alone ? 'fa' : 'fanno'} ${String(points)}${alone ? ' da solo' : ''}`, detail };
   return { title: alone ? `fai ${String(points)} da solo` : `fate ${String(points)} con ${namesOf(view, others)}`, detail };
 }
@@ -36,7 +39,7 @@ export function renderOutcome(view: AnyView, table: TableView): void {
     ...seats.map(seat => listRow(seatName(view, seat), quick ? [change(seat)] : [change(seat), total(seat)])),
   ], 'listed');
   const { title, detail } = told(view, table, points, best.points);
-  const details = [detail, swept ? 'cappotto, vale doppio' : '', quick ? '' : `mano ${String(round)} di ${String(players.length)}`].filter(text => text !== '');
+  const details = [detail, swept ? 'cappotto, raddoppia' : '', quick ? '' : `mano ${String(round)} di ${String(players.length)}`].filter(text => text !== '');
   const final = { winners, points: quick ? null : players.map(({ score }) => score) };
   if (phase === 'over') renderEnding(view, { title: victory(view, final), detail: [title, ...details].join(' · ') }, final, ready);
   else renderEnding(view, { title, detail: details.join(' · ') }, null, ready);

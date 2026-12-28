@@ -20,6 +20,11 @@ export function roomOver(best: Offer | null): number {
   return best?.rank === LOWEST ? CEILING - best.points : 0;
 }
 
+export function raisedTo(best: Offer | null, by: Raise): number {
+  if (best === null) throw new Error('nobody has called a card');
+  return best.points + by;
+}
+
 export function firstAfter({ dealer, players }: { readonly dealer: number; readonly players: readonly unknown[] }): number {
   return (dealer + 1) % players.length;
 }
@@ -53,10 +58,10 @@ export function call(game: Game, seat: number, rank: number): void {
 
 export function raise(game: Game, seat: number, by: Raise): void {
   const { best } = game;
-  const { rank, points } = present(best, 'non ha ancora chiamato nessuno');
+  const { rank } = present(best, 'non ha ancora chiamato nessuno');
   refuse(rank !== LOWEST, 'si sale a punti solo dopo il due');
   refuse(by > roomOver(best), `più di ${String(CEILING)} punti non ci sono`);
-  offer(game, { seat, rank, points: points + by });
+  offer(game, { seat, rank, points: raisedTo(best, by) });
 }
 
 export function name(game: Game, suit: Suit): void {
