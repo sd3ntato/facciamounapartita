@@ -1,4 +1,4 @@
-export const BROWSERS = ['facebook', 'instagram', 'google', 'samsung', 'edge', 'opera', 'duckduckgo', 'firefox', 'app', 'chrome', 'safari', 'other'] as const;
+export const BROWSERS = ['saved', 'facebook', 'instagram', 'google', 'samsung', 'edge', 'opera', 'duckduckgo', 'firefox', 'app', 'chrome', 'safari', 'other'] as const;
 export type Browser = (typeof BROWSERS)[number];
 
 export const SYSTEMS = ['ipad', 'iphone', 'android', 'windows', 'mac', 'chromeos', 'linux', 'other'] as const;
@@ -22,10 +22,10 @@ const BROWSER_MARKS: readonly (readonly [Browser, RegExp])[] = [
   ['google', /GSA\//u],
   ['samsung', /SamsungBrowser/u],
   ['edge', /Edg(?:A|iOS)?\//u],
-  ['opera', /OP(?:R|T|X)\/|Opera/u],
+  ['opera', /OP(?:R|T|X|iOS)\/|Opera/u],
   ['duckduckgo', /DuckDuckGo|Ddg\//u],
   ['firefox', /Firefox|FxiOS/u],
-  ['app', /; wv\)|\(iP(?!.*Safari)/u],
+  ['app', /; wv\)|AppleWebKit(?!.*Safari)/u],
   ['chrome', /Chrome|CriOS/u],
   ['safari', /Safari/u],
 ];
@@ -50,7 +50,8 @@ export function browserOf(agent: string): Browser {
 
 export function systemOf(agent: string, touches: number): System {
   const system = marked(SYSTEM_MARKS, agent);
-  return system === 'mac' && touches > 1 ? 'ipad' : system;
+  if (touches < 2) return system;
+  return system === 'mac' ? 'ipad' : system === 'linux' ? 'android' : system;
 }
 
 export function writeMachine({ browser, system, screen, page }: Machine): string {

@@ -13,7 +13,7 @@ import { slotted, type Span, spanAt } from './zoom.ts';
 const FEED = 30;
 const COMMONEST = 12;
 const WINDOW_STEP = 100;
-const BROWSER_NAMES: Readonly<Record<Browser, string>> = { facebook: 'dentro Facebook', instagram: 'dentro Instagram', google: 'dentro l’app di Google', samsung: 'Samsung', edge: 'Edge', opera: 'Opera', duckduckgo: 'DuckDuckGo', firefox: 'Firefox', app: 'dentro un’altra app', chrome: 'Chrome', safari: 'Safari', other: 'altro browser' };
+const BROWSER_NAMES: Readonly<Record<Browser, string>> = { saved: 'app salvata', facebook: 'dentro Facebook', instagram: 'dentro Instagram', google: 'dentro l’app di Google', samsung: 'Samsung', edge: 'Edge', opera: 'Opera', duckduckgo: 'DuckDuckGo', firefox: 'Firefox', app: 'dentro un’altra app', chrome: 'Chrome', safari: 'Safari', other: 'altro browser' };
 const SYSTEM_NAMES: Readonly<Record<System, string>> = { ipad: 'iPad', iphone: 'iPhone', android: 'Android', windows: 'Windows', mac: 'Mac', chromeos: 'ChromeOS', linux: 'Linux', other: 'altro sistema' };
 export const SHARED: readonly string[] = ['share', 'copy', 'recommend', 'to-message', 'to-story', 'to-whatsapp', 'to-telegram', 'to-facebook', 'to-copy', 'to-picture'];
 const AGAIN = 'next';

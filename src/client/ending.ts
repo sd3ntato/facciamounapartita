@@ -8,6 +8,7 @@ import { forgetElsewhere, renderElsewhere } from './elsewhere.ts';
 import { page } from './page.ts';
 import { renderRanking } from './ranking.ts';
 import { renderCup, renderNext, renderReplay } from './replay.ts';
+import { foldSteps } from './saving.ts';
 import { namesOf } from './sides.ts';
 import { store } from './store.ts';
 
@@ -61,6 +62,7 @@ export function showOutcome(shown: boolean): void {
   if (shown) return;
   hideBoast();
   forgetElsewhere();
+  foldSteps();
 }
 
 export function renderEnding(view: AnyView, { title, detail }: Headline, final: Final | null, ready: readonly number[]): void {

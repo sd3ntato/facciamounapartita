@@ -10,9 +10,13 @@ export function deviceKind(): Device {
   return Math.min(screen.width, screen.height) < PHONE ? 'telefono' : 'tablet';
 }
 
+export function installed(): boolean {
+  return matchMedia('(display-mode: standalone)').matches;
+}
+
 export function machine(): Machine {
   const { userAgent, maxTouchPoints } = navigator;
-  return { browser: browserOf(userAgent), system: systemOf(userAgent, maxTouchPoints), screen: { width: screen.width, height: screen.height }, page: { width: innerWidth, height: innerHeight } };
+  return { browser: installed() ? 'saved' : browserOf(userAgent), system: systemOf(userAgent, maxTouchPoints), screen: { width: screen.width, height: screen.height }, page: { width: innerWidth, height: innerHeight } };
 }
 
 export function device(): string {
