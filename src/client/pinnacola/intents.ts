@@ -17,16 +17,12 @@ export function welcomed(index: number, id: number): Target | null {
   return swapJoker(meld, id) === null ? null : { kind: 'joker', index };
 }
 
-export function act(id: number, target: Drop): void {
+export function act(id: number, target: Drop): boolean {
   const shown = shownTable();
   if (shown === null) throw new Error('there is no table to play on');
   const { melds, must } = ownTable(shown);
-  if (target.kind === 'pile') {
-    if (must.includes(id)) send({ type: 'undo' });
-    else send({ type: 'discard', card: id });
-    return;
-  }
+  if (target.kind === 'pile') return send(must.includes(id) ? { type: 'undo' } : { type: 'discard', card: id });
   const meld = melds[target.index];
-  if (target.kind === 'joker' && meld !== undefined && swapJoker(meld, id) !== null) send({ type: 'swap', meld: target.index, card: id });
-  else send({ type: 'attach', meld: target.index, cards: [id] });
+  const swapping = target.kind === 'joker' && meld !== undefined && swapJoker(meld, id) !== null;
+  return send(swapping ? { type: 'swap', meld: target.index, card: id } : { type: 'attach', meld: target.index, cards: [id] });
 }

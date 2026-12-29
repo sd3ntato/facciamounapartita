@@ -2,6 +2,7 @@ import { offset } from './offset.ts';
 
 export const FLIGHT = 400;
 const SETTLE = 200;
+const SEEN = 1;
 const FLIGHT_ID = 'flight';
 
 interface Flight {
@@ -34,7 +35,7 @@ function appear(item: HTMLElement, elapsed: number): void {
 
 function fly(item: HTMLElement, start: string, elapsed: number): void {
   const animation = item.animate([{ transform: start, visibility: 'hidden' }, { transform: 'none', visibility: 'visible' }], { duration: FLIGHT, easing: 'ease-out', composite: 'add', fill: 'backwards', id: FLIGHT_ID });
-  animation.currentTime = elapsed;
+  animation.currentTime = elapsed < 0 ? elapsed : Math.max(elapsed, SEEN);
 }
 
 function flying(flight: Flight, now: number): boolean {

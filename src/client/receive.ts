@@ -6,6 +6,7 @@ import { tellPlayed } from './decking.ts';
 import { milestones } from './milestones.ts';
 import { page } from './page.ts';
 import { teach } from './primer/teaching.ts';
+import { endRest, keepRest } from './resting.ts';
 import { retreat } from './retreat.ts';
 import { refreshAccount } from './signin.ts';
 import { changed, type Notice, store } from './store.ts';
@@ -33,6 +34,7 @@ export function receive(view: AnyView): void {
   else hideWords();
   const settled = page().arrive(view, before, goingBack === null ? last : null);
   store.view = view;
+  keepRest(view);
   changed();
   settled();
   goingBack?.();
@@ -42,6 +44,7 @@ export function receive(view: AnyView): void {
 
 export function rejected(notice: Notice): void {
   forgetUndo();
+  endRest();
   page().rejected(notice.text);
   store.notice = notice;
   changed();

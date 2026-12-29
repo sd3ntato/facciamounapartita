@@ -15,7 +15,6 @@ export function welcomed(index: number, id: number): Target | null {
   return extendMeld(meld, [id]) === null ? null : { kind: 'meld', index };
 }
 
-export function act(id: number, target: Drop): void {
-  if (target.kind === 'pile') send({ type: 'discard', card: id });
-  else send({ type: 'attach', meld: target.index, cards: [id] });
+export function act(id: number, target: Drop): boolean {
+  return send(target.kind === 'pile' ? { type: 'discard', card: id } : { type: 'attach', meld: target.index, cards: [id] });
 }

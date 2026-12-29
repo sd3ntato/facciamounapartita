@@ -30,7 +30,7 @@ export function arrive(shown: AnyView, last: AnyView | null, continuous: AnyView
   const after = landings(departures(before, view), cues(before, view));
   if (held === null || table === null || !sameHand(held, table)) store.arranged = null;
   const fresh = dealt(held, table);
-  adoptLaid(view);
+  adoptLaid(view, before !== null);
   return () => {
     if (fresh && table !== null) handOut(table, you);
     if (arrived !== null) land(arrived, you);
