@@ -34,20 +34,25 @@ function changer(old: TableView | null, now: TableView | null): number | null {
   return seat < 0 ? null : seat;
 }
 
+function antes(last: TableView | null, now: TableView): number[] {
+  return now.players.map(({ chips }, seat) => (chips > 0 ? ANTE : Math.min(ANTE, last?.players[seat]?.chips ?? ANTE)));
+}
+
 export function arrive(shown: AnyView, last: AnyView | null, continuous: AnyView | null): () => void {
   const now = tableIn(shown);
   const old = tableIn(continuous);
   const settle = settling(shown, last, continuous);
   const pays = paid(old, now, old === null || old.pot === 0 ? null : measured(POT));
   const seat = changer(old, now);
-  const antes = now !== null && dealt(tableIn(last), now);
+  const before = tableIn(last);
+  const opens = now !== null && dealt(before, now);
   forgetAnswer();
   return () => {
     if (now !== null && seat !== null) dealTo(handsOf(now, shown.you).map((hand, at) => (at === seat ? hand : [])), [], CHANGE, waiting());
     settle();
     pour(pays);
-    if (!antes || now.pot === 0) return;
+    if (!opens || now.pot === 0) return;
     const pot = measured(POT);
-    pour(now.players.map((_, at) => ({ amount: ANTE, from: middle(purse(at), pot), to: pot })));
+    pour(antes(before, now).flatMap((amount, at): Pouring[] => (amount === 0 ? [] : [{ amount, from: middle(purse(at), pot), to: pot }])));
   };
 }

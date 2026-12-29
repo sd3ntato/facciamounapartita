@@ -99,3 +99,12 @@ test('the advice keeps its plan while a run with a joker is laid one card at a t
     assert.deepEqual([...advise(PINNACOLA_RULES.table(staged, 0), 0, String).cards].sort(), [...whole].sort());
   }
 });
+
+test('the advice keeps the taken card in its plan when a part of the run already stands', () => {
+  const run = row(5, 7, SPADES);
+  const top = card(9, SPADES);
+  const game = table([...run, JOKER, card(1, HEARTS), card(3, DIAMONDS), card(13, CLUBS), card(11, HEARTS)], [top], 'draw', [], 0);
+  const taken = play(game, 0, { type: 'take', card: top });
+  const staged = play(taken, 0, staging([run]));
+  assert.deepEqual([...advise(PINNACOLA_RULES.table(staged, 0), 0, String).cards].sort(), [...run, JOKER, top].sort());
+});

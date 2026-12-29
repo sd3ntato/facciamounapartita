@@ -2,6 +2,7 @@ import { type Advice, type Naming, staging, told } from '../game/advice.ts';
 import { entry } from '../game/errors.ts';
 import { isJoker } from '../game/french.ts';
 import { cardsOf, type Draft, withAnother, withGrown } from '../game/laid.ts';
+import type { Meld } from '../game/meld.ts';
 import { meldsOf, sideOf } from '../game/sides.ts';
 import { decide } from './decide.ts';
 import { makeMeld } from './meld.ts';
@@ -10,6 +11,11 @@ import { stuck } from './play.ts';
 import type { TableView } from './table.ts';
 
 const ROOM = 2;
+
+interface Good {
+  readonly group: Draft;
+  readonly meld: Meld;
+}
 
 function joined(groups: readonly Draft[], hand: readonly number[]): Draft[] | null {
   for (const [index, { cards }] of groups.entries()) {
@@ -23,12 +29,16 @@ function unjoined(groups: readonly Draft[], at: number, card: number): Draft[] {
   return withGrown(groups.map((group, index) => (index === at ? { ...group, cards: group.cards.filter(id => !isJoker(id)) } : group)), at, [card]);
 }
 
-export function suggested(table: TableView, seat: number): Play {
-  if (table.phase === 'draw' || table.hand === null) return decide(table, seat, []);
-  const good = table.draft.flatMap(group => {
+function goodOf({ draft }: TableView): Good[] {
+  return draft.flatMap(group => {
     const meld = makeMeld(group.cards);
     return meld === null ? [] : [{ group, meld }];
   });
+}
+
+function proposed(table: TableView, seat: number): Play {
+  if (table.phase === 'draw' || table.hand === null) return decide(table, seat, []);
+  const good = goodOf(table);
   const groups = good.map(({ group }) => group);
   const staged = cardsOf(groups);
   const hand = table.hand.filter(id => !staged.includes(id));
@@ -44,6 +54,14 @@ export function suggested(table: TableView, seat: number): Play {
   if (more !== null) return { type: 'stage', groups: more, live: false };
   if (move.type === 'swap' && at >= 0) return { type: 'stage', groups: unjoined(groups, at, move.card), live: false };
   return (move.type === 'discard' || move.type === 'undo') && groups.length < table.draft.length ? { type: 'stage', groups, live: false } : move;
+}
+
+export function suggested(table: TableView, seat: number): Play {
+  const move = proposed(table, seat);
+  if (move.type !== 'undo') return move;
+  const groups = goodOf(table).map(({ group }) => group);
+  const drafts = [...groups.map(group => groups.filter(other => other !== group)), []];
+  return drafts.map(draft => proposed({ ...table, draft }, seat)).find(({ type }) => type !== 'undo') ?? move;
 }
 
 export function advise(table: TableView, seat: number, naming: Naming): Advice {

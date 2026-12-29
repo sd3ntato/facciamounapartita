@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { advise } from '../src/canasta/advise.ts';
 import { canastaOf, isRedThree, makeMeld } from '../src/canasta/meld.ts';
 import type { Play } from '../src/canasta/moves.ts';
 import { CANASTA_RULES } from '../src/canasta/rules.ts';
@@ -115,4 +116,19 @@ test('laying the whole hand in one turn is worth two hundred, and needs no openi
 test('a red three as the last card of the stock ends the hand', () => {
   const ended = play({ ...table([LAST, SPARE], [], 'draw', NOTHING), stock: [RED] }, 0, { type: 'draw' });
   assert.deepEqual([ended.phase, ended.outcome?.closer, ended.sides[0]?.score], ['scored', null, -110]);
+});
+
+test('the black threes do not open with the pile, and the advice takes them back', () => {
+  const game = table([...ACES.slice(0, 2), ...BLACK, ...KINGS.slice(0, 3), LAST, SPARE], [twin(1, DIAMONDS)], 'draw', NOTHING);
+  assert.throws(() => play(play(structuredClone(game), 0, staging([ACES.slice(0, 2), BLACK])), 0, { type: 'take' }), /solo per chiudere/);
+  const staged = play(table([...BLACK, LAST, SPARE], [], 'play', { own: [KINGS], theirs: [] }), 0, staging([BLACK]));
+  assert.deepEqual(advise(CANASTA_RULES.table(staged, 0), 0, String), { text: 'riprendi in mano le carte segnate', cards: BLACK, spot: null });
+});
+
+test('the whole hand laid ends it, also when the pile is taken after, and the advice has nothing to add', () => {
+  const own = { own: [KINGS, QUEENS], theirs: [] };
+  const shown = { ...CANASTA_RULES.table(table(ACES, [], 'play', own), 0), draft: grouped([ACES]) };
+  assert.equal(advise(shown, 0, String).text, 'hai calato tutte le carte');
+  const taken = play(play(table(ACES, [twin(13, DIAMONDS)], 'draw', own), 0, staging([ACES])), 0, { type: 'take' });
+  assert.equal(taken.outcome?.closer, 0);
 });

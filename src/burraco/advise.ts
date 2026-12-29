@@ -35,6 +35,7 @@ export function suggested(table: TableView, seat: number): Play {
   const owners = [...table.owners, ...good.map(() => own)];
   const { pot } = entry(table.sides, own, 'side');
   if (good.length > 0 && stuck(hand, { pot, melds: meldsOf({ melds, owners }, own) }, table.barred) !== null) return { type: 'stage', groups: groups.slice(0, -1), live: false };
+  if (hand.length === 0) return { type: 'stage', groups, live: false };
   const move = decide({ ...table, hand, melds, owners, places: [...table.places, ...groups.map(({ at }) => at)], draft: [] }, seat, []);
   if (move.type === 'lay') return { type: 'stage', groups: withAnother(groups, move.cards, move.at), live: false };
   const grown = move.type === 'attach' ? move.meld - table.melds.length : -1;

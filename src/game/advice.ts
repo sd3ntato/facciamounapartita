@@ -29,8 +29,7 @@ export function staging(draft: readonly Draft[], groups: readonly Draft[], namin
   const stray = draft.find(laid => !groups.some(group => within(laid.cards, group.cards)));
   if (stray !== undefined) return told(`riprendi in mano ${called(stray.cards, naming)}`, stray.cards);
   const missing = groups.find(group => !draft.some(laid => alike(laid, group)));
-  if (missing === undefined) throw new Error('the advice is to lay what is already laid');
-  return told('metti insieme sul tavolo le carte segnate', missing.cards);
+  return missing === undefined ? told('hai calato tutte le carte', []) : told('metti insieme sul tavolo le carte segnate', missing.cards);
 }
 
 export function throwing({ card }: { readonly card: number }, naming: Naming): Advice {

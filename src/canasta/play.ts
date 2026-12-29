@@ -80,17 +80,28 @@ function opens(game: Game, seat: number, points: number): void {
   refuse(points < needed, `per aprire servono ${String(needed)} punti: qui ce ne sono ${String(points)}`);
 }
 
+function ending(game: Game, seat: number): boolean {
+  const melds = meldsOf(game, sideOf(seat));
+  const last = closable(melds, game.players.length) && playerAt(game, seat).hand.length <= 1;
+  refuse(!last && melds.some(({ rank }) => rank === THREE), 'i tre neri si calano solo per chiudere');
+  return last;
+}
+
 function commit(game: Game, seat: number, groups: readonly Draft[]): void {
   if (groups.length === 0) return;
   const opening = meldsOf(game, sideOf(seat)).length === 0;
-  const { hand } = playerAt(game, seat);
   laid(game, seat, groups);
   game.draft = [];
-  const melds = meldsOf(game, sideOf(seat));
-  const ending = closable(melds, game.players.length) && hand.length - cardsOf(groups).length <= 1;
-  refuse(!ending && melds.some(({ rank }) => rank === THREE), 'i tre neri si calano solo per chiudere');
-  if (opening && !ending) opens(game, seat, total(cardsOf(groups)));
+  if (!ending(game, seat) && opening) opens(game, seat, total(cardsOf(groups)));
   settled(game, seat);
+}
+
+function fly(game: Game, seat: number): void {
+  const { hand } = playerAt(game, seat);
+  const made = game.draft.map(({ cards }) => makeMeld(cards)).filter(meld => meld !== null);
+  if (cardsOf(game.draft).length !== hand.length || made.length !== game.draft.length) return;
+  const ranks = [...meldsOf(game, sideOf(seat)), ...made].map(({ rank }) => rank);
+  if (closable([...meldsOf(game, sideOf(seat)), ...made], game.players.length) && new Set(ranks).size === ranks.length) commit(game, seat, game.draft);
 }
 
 function take(game: Game, seat: number): void {
@@ -122,15 +133,9 @@ function take(game: Game, seat: number): void {
   game.pile = [];
   game.frozen = false;
   game.phase = 'play';
+  ending(game, seat);
   settled(game, seat);
-}
-
-function fly(game: Game, seat: number): void {
-  const { hand } = playerAt(game, seat);
-  const made = game.draft.map(({ cards }) => makeMeld(cards)).filter(meld => meld !== null);
-  if (cardsOf(game.draft).length !== hand.length || made.length !== game.draft.length) return;
-  const ranks = [...meldsOf(game, sideOf(seat)), ...made].map(({ rank }) => rank);
-  if (closable([...meldsOf(game, sideOf(seat)), ...made], game.players.length) && new Set(ranks).size === ranks.length) commit(game, seat, game.draft);
+  if (game.outcome === null) fly(game, seat);
 }
 
 function attach(game: Game, seat: number, index: number, ids: readonly number[]): void {
