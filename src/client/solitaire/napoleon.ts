@@ -21,7 +21,7 @@ interface Lift {
 }
 
 wireVisits();
-wireDecks();
+wireDecks('i giorni di fila contano nei giochi al tavolo, non nei solitari');
 const table = element('table', HTMLElement);
 const cardOf = cardButtons();
 let lift: Lift | null = null;

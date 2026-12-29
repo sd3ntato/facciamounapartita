@@ -10,7 +10,7 @@ import { playing } from './playing.ts';
 const LEAVE = 200;
 
 wireVisits();
-wireDecks();
+wireDecks('i giorni di fila contano nei giochi al tavolo, non nei solitari');
 const cardOf = cardButtons();
 const lying = element('lying', HTMLElement);
 const stock = element('stock', HTMLButtonElement);

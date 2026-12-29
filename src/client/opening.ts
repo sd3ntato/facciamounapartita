@@ -65,7 +65,7 @@ export function openPage(page: Page): void {
   wireAbsence();
   wireSound();
   wireHome();
-  if (changeable()) wireDecks();
+  if (changeable()) wireDecks('le vedi solo tu, gli altri tengono le loro');
   wirePrize();
   wireChallenge();
   wireSeeking();

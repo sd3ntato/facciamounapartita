@@ -9,7 +9,7 @@ const LARGEST = 256 * 1024 * 1024;
 const LATEST_PLAYS = 50;
 const SELDOM = 10 * 60_000;
 const LATEST_FEEDBACK = 5;
-const LASTING: readonly EventRow['kind'][] = ['entered', 'returned', 'moved', 'familiar', 'theme', 'machine', 'signed', 'opened', 'found', 'started', 'hand', 'over', 'error', 'seconds', 'elsewhere'];
+const LASTING: readonly EventRow['kind'][] = ['entered', 'returned', 'moved', 'familiar', 'theme', 'machine', 'signed', 'opened', 'found', 'started', 'hand', 'over', 'error', 'seconds', 'elsewhere', 'deck'];
 const PRESSED = [...SHARED, ...FOLLOWED];
 const PLAYED = ['people', 'seconds', 'ended'].map(count => `json_extract(data, '$.counts.${count}') AS ${count}`).join(', ');
 

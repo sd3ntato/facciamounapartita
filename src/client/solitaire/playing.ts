@@ -1,5 +1,7 @@
 import type { Shuffle } from '../../game/random.ts';
 import { shuffled } from '../../game/random.ts';
+import { tellDeck } from '../decking.ts';
+import { chosenDeck } from '../decks.ts';
 import { element, show } from '../dom.ts';
 import { tell } from '../visits.ts';
 import { type Match, savedMatch, saveMatch } from './saved.ts';
@@ -69,7 +71,10 @@ export function playing<Table, Move>({ name, cards, dealt, laidOut, moved, moveO
   return {
     table: () => table,
     play: move => {
-      if (!match.begun) tell('click', `${name}-begun`);
+      if (!match.begun) {
+        tell('click', `${name}-begun`);
+        tellDeck('played', chosenDeck());
+      }
       change({ ...match, moves: [...match.moves, move], begun: true });
       if (isWon(table)) tell('click', `${name}-won`);
     },

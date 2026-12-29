@@ -29,15 +29,11 @@ export function deckNamed(folder: string | null): Deck | null {
   return DECKS.find(deck => deck.folder === folder) ?? null;
 }
 
-let chosen: Deck | null = null;
-
 export function chosenDeck(): Deck {
-  chosen ??= deckNamed(localStorage.getItem(DECK_KEY)) ?? CLASSIC;
-  return chosen;
+  return deckNamed(localStorage.getItem(DECK_KEY)) ?? CLASSIC;
 }
 
 export function saveDeck(deck: Deck): void {
-  chosen = deck;
   localStorage.setItem(DECK_KEY, deck.folder);
 }
 

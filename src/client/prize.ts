@@ -1,5 +1,5 @@
 import { allWon, type Deck, deckWon } from './decks.ts';
-import { changeable, sample, wear } from './decking.ts';
+import { changeable, sample, tellDeck, wear } from './decking.ts';
 import { element, make, show } from './dom.ts';
 import { savedGrant } from './memory.ts';
 import { me, refreshMe, watchMe } from './social/me.ts';
@@ -35,6 +35,7 @@ export function renderPrize(over: boolean): void {
   }
   if (!place.hidden && place.dataset.deck === won.folder && place.dataset.worn === String(worn)) return;
   const deck = won;
+  if (place.hidden) tellDeck('won', deck);
   place.dataset.deck = deck.folder;
   place.dataset.worn = String(worn);
   const line = make('p', '', 'hai sbloccato le ');

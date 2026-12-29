@@ -1,12 +1,14 @@
 import type { Streak } from '../social.ts';
+import type { DeckAct } from '../visiting.ts';
 import { chosenDeck, condition, type Deck, deckNamed, DECKS, isOpen, saveDeck } from './decks.ts';
 import { element, make } from './dom.ts';
 import { savedGrant, saveLeft } from './memory.ts';
 import { me, refreshMe, watchMe } from './social/me.ts';
+import { tell } from './visits.ts';
 
 const WISH_KEY = 'scala40-wish';
 const SAMPLES = ['D10', 'C1', 'S8'];
-const DRESSED = '.fan img, .card img';
+const DRESSED = '.fan img, .card img, .pile img';
 const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v9H5ZM8 11V7.5a4 4 0 0 1 8 0V11"/></svg>';
 
 function streak(): Streak | null {
@@ -14,7 +16,16 @@ function streak(): Streak | null {
   return me()?.streak ?? { days: 0, best: 0 };
 }
 
-export function dress(): void {
+export function tellDeck(act: DeckAct, { folder }: Deck): void {
+  tell('deck', `${act} ${folder}`);
+}
+
+function whenBack(act: () => void): void {
+  act();
+  addEventListener('pageshow', ({ persisted }) => { if (persisted) act(); });
+}
+
+function dress(): void {
   for (const image of document.querySelectorAll<HTMLImageElement>(DRESSED)) {
     const [, folder, file] = new URL(image.src).pathname.split('/');
     if (folder === undefined || file === undefined || deckNamed(folder) === null || folder === chosenDeck().folder) continue;
@@ -22,7 +33,17 @@ export function dress(): void {
   }
 }
 
+export function wireDress(): void {
+  whenBack(dress);
+}
+
+function reread(): void {
+  refreshMe().catch((error: unknown) => { console.error(error); });
+}
+
 export function wear(deck: Deck): void {
+  sessionStorage.removeItem(WISH_KEY);
+  if (deck !== chosenDeck()) tellDeck('chosen', deck);
   saveDeck(deck);
   dress();
 }
@@ -50,6 +71,7 @@ function progress(days: number, of: number): HTMLElement[] {
 }
 
 function wish(deck: Deck): void {
+  tellDeck('wanted', deck);
   sessionStorage.setItem(WISH_KEY, deck.folder);
   saveLeft(`${location.pathname}${location.hash}`);
   location.assign('/accedi');
@@ -58,8 +80,9 @@ function wish(deck: Deck): void {
 function grantWish(): void {
   const wished = deckNamed(sessionStorage.getItem(WISH_KEY));
   if (wished === null || savedGrant() === null) return;
-  sessionStorage.removeItem(WISH_KEY);
   if (isOpen(wished, streak())) wear(wished);
+  else if (me() === null) reread();
+  else sessionStorage.removeItem(WISH_KEY);
 }
 
 function choice(deck: Deck, renew: () => void): HTMLLIElement {
@@ -102,16 +125,16 @@ export function renderDecks(place: HTMLElement): void {
 }
 
 export function wireWishes(): void {
-  grantWish();
-  addEventListener('pageshow', ({ persisted }) => { if (persisted) grantWish(); });
+  watchMe(known => { if (known !== null) grantWish(); });
+  whenBack(grantWish);
 }
 
 export function changeable(): boolean {
   return document.getElementById('change-deck') !== null;
 }
 
-export function wireDecks(): void {
-  dress();
+export function wireDecks(note: string): void {
+  wireDress();
   wireWishes();
   const dialog = make('dialog', '', '');
   dialog.id = 'choosing';
@@ -123,13 +146,13 @@ export function wireDecks(): void {
   close.dataset.label = 'chiudi i mazzi';
   close.addEventListener('click', () => { dialog.close(); });
   const place = make('div', '', '');
-  dialog.append(title, close, place, make('p', 'quiet small', 'le vedi solo tu, gli altri tengono le loro'));
+  dialog.append(title, close, place, make('p', 'quiet small', note));
   dialog.addEventListener('click', ({ target }) => { if (target === dialog) dialog.close(); });
   document.body.append(dialog);
   watchMe(() => { if (dialog.open) renderDecks(place); });
   element('change-deck', HTMLButtonElement).addEventListener('click', () => {
     renderDecks(place);
     dialog.showModal();
-    refreshMe().catch((error: unknown) => { console.error(error); });
+    reread();
   });
 }
