@@ -1,4 +1,5 @@
 import { CARDS, dealt, fits, isStuck, isWon, levelOf, type Move, moved, type Pyramid, raised, reachable, TURN, turnable } from '../../solitaire/pyramid.ts';
+import { wireDecks } from '../decking.ts';
 import { element, make } from '../dom.ts';
 import { still } from '../motion.ts';
 import { count } from '../shapes.ts';
@@ -9,6 +10,7 @@ import { playing } from './playing.ts';
 const LEAVE = 200;
 
 wireVisits();
+wireDecks();
 const cardOf = cardButtons();
 const lying = element('lying', HTMLElement);
 const stock = element('stock', HTMLButtonElement);

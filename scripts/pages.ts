@@ -480,6 +480,7 @@ function parts(game: GameName, page: GamePage): Readonly<Record<string, string>>
     tagline: page.tagline,
     styles: [...SHARED_STYLES, ...page.styles].map(file => `<link rel="stylesheet" href="${file}">`).join('\n'),
     fan: `<span class="fan" aria-hidden="true">${page.cards.map(card => `<img src="/${folder}/${card}.${type}" alt="" ${size}>`).join('')}</span>`,
+    decks: page.deck === 'neapolitan' ? '\n<button id="change-deck" type="button" class="link quiet small">cambia le carte</button>' : '',
     lengths: page.lengths === null ? '' : switched(page.lengths),
     levels: page.leveled ? LEVELS : '',
     saving: SAVING,

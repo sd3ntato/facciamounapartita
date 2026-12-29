@@ -1,6 +1,7 @@
 import { RANKS, type Suit } from '../../game/neapolitan.ts';
 import { dealt } from '../../solitaire/deal.ts';
 import { bestMove, DEALT, fits, isStuck, isWon, laidOut, type Move, moved, outer, PILES, type Table } from '../../solitaire/table.ts';
+import { wireDecks } from '../decking.ts';
 import { element } from '../dom.ts';
 import { count } from '../shapes.ts';
 import { wireVisits } from '../visits.ts';
@@ -20,6 +21,7 @@ interface Lift {
 }
 
 wireVisits();
+wireDecks();
 const table = element('table', HTMLElement);
 const cardOf = cardButtons();
 let lift: Lift | null = null;

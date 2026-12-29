@@ -1,6 +1,7 @@
 import { NAME_RULE, validName } from '../../game/naming.ts';
 import { TOO_WEAK, weak } from '../../password.ts';
 import { AVATARS } from '../../social.ts';
+import { renderDecks, wireWishes } from '../decking.ts';
 import { element, make } from '../dom.ts';
 import { forgetGrant, leftFrom, saveGrant } from '../memory.ts';
 import { reason, write } from './asking.ts';
@@ -88,7 +89,9 @@ onSubmit('renewing', async () => {
   say('password cambiata: sugli altri dispositivi devi rientrare');
 });
 
+wireWishes();
 openSocial(known => {
+  renderDecks(element('decks', HTMLElement));
   element('renewing', HTMLFormElement).hidden = known?.locked !== true;
   element('profile', HTMLFormElement).hidden = known === null;
   element('goodbye', HTMLElement).hidden = known === null;

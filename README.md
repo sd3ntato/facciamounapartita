@@ -248,6 +248,8 @@ The card faces come from Byron Knoll's [vector playing cards](https://github.com
 
 The Neapolitan cards are traced from a deck printed by Luigi Pignalosa in Naples in the late nineteenth century, now at the [British Museum](https://commons.wikimedia.org/wiki/File:Print,_playing-card_(BM_1875,1211.172-211).jpg) and in the public domain. The vector files are in `cards/napoletane`, and `node scripts/cards.ts cards/napoletane site/napoletane 300` renders them.
 
+The other decks are drawn for this site: the lemon Neapolitan deck and the Sicilian ones start from the figures above, the Piacentine ones are drawn from scratch. They are rendered in the same way from the folder of the same name in `cards`.
+
 ## License
 
-All rights reserved, see [LICENSE](LICENSE). The card images are public domain.
+All rights reserved, see [LICENSE](LICENSE). The French and Neapolitan card images are public domain.
