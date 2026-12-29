@@ -4,11 +4,11 @@ This source code is published for viewing only. No permission is granted to
 use, copy, modify, merge, publish, distribute, sublicense or sell it, in whole
 or in part, without the prior written permission of the copyright holder.
 
-The card images in cards/cards and site/cards, and the kings, queens and jacks
-in the francesi-salotto, francesi-colori, francesi-notte, francesi-maiolica and
-francesi-liberty folders of cards and site, are derived from Byron Knoll's
-vector playing cards, which are in the public domain, and are not covered by
-this notice.
+The card images in cards/cards and site/cards, except the ace of spades and the
+two jokers, and the kings, queens and jacks in the francesi-salotto, francesi-
+colori, francesi-notte, francesi-maiolica and francesi-liberty folders of cards
+and site, are derived from Byron Knoll's vector playing cards, which are in the
+public domain, and are not covered by this notice.
 
 The card images in cards/napoletane and site/napoletane are traced from a deck
 printed in Naples in the late nineteenth century, which is in the public domain,
