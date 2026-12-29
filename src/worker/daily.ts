@@ -6,7 +6,7 @@ import { token } from '../game/random.ts';
 import type { GameName } from '../game/rules.ts';
 import type { Challenge, Signature } from '../protocol.ts';
 import { BEST, type Placed, type Ranking, type Today } from '../ranking.ts';
-import type { Room } from '../game/room.ts';
+import type { Daily, Room } from '../game/room.ts';
 import { type Board, charge, show } from './board.ts';
 import { afford } from './costs.ts';
 import type { Env } from './env.ts';
@@ -17,7 +17,7 @@ import { seatOf } from './wire.ts';
 
 const NAMES_LAST = 7 * 24 * 60 * 60 * 1000;
 const FARTHEST = 100_000;
-const RANKED = 'SELECT id, name, own, other, margin, RANK() OVER (ORDER BY margin DESC) AS place, COUNT(*) OVER () AS players FROM results WHERE game = ? AND day = ?';
+const RANKED = 'SELECT r.id, COALESCE(p.name, r.name) AS name, p.avatar, r.own, r.other, r.margin, RANK() OVER (ORDER BY r.margin DESC) AS place, COUNT(*) OVER () AS players FROM results r LEFT JOIN profiles p ON p.account = r.account WHERE r.game = ? AND r.day = ?';
 
 interface Row extends Omit<Placed, 'yours' | 'name'> {
   readonly id: string;
@@ -30,7 +30,7 @@ async function seedOf(db: D1Database, game: GameName, now: number): Promise<stri
   const day = dayOf(now);
   await db.batch([
     db.prepare('INSERT OR IGNORE INTO dailies (game, day, seed) VALUES (?, ?, ?)').bind(game, day, token()),
-    db.prepare('UPDATE results SET name = NULL WHERE game = ? AND day < ? AND name IS NOT NULL').bind(game, dayOf(now - NAMES_LAST)),
+    db.prepare('UPDATE results SET name = NULL, account = NULL WHERE game = ? AND day < ? AND (name IS NOT NULL OR account IS NOT NULL)').bind(game, dayOf(now - NAMES_LAST)),
   ]);
   const found = await db.prepare('SELECT seed FROM dailies WHERE game = ? AND day = ?').bind(game, day).first<{ readonly seed: string }>();
   if (found === null) throw new Error(`the ${game} of ${day} has no seed`);
@@ -49,19 +49,22 @@ export async function challenge<G, P, T>(board: Board<G, P, T>, socket: WebSocke
   show(board, null);
 }
 
+export async function rankingOf(db: D1Database, game: GameName, { id: own, day }: Pick<Daily, 'id' | 'day'>): Promise<Ranking> {
+  const { results } = await db.prepare(`WITH ranked AS (${RANKED}) SELECT * FROM ranked WHERE name IS NOT NULL OR id = ? ORDER BY place, id = ? DESC`).bind(game, day, own, own).all<Row>();
+  const mine = results.find(({ id }) => id === own);
+  if (mine === undefined) throw new Error('a finished challenge has no result');
+  const named = results.flatMap(({ id, name, avatar, place, own: points, other }): Placed[] => (name === null ? [] : [{ place, name, avatar, own: points, other, yours: id === own }]));
+  const best = named.filter(({ yours }, index) => yours || index < BEST);
+  return { day, place: mine.place, players: mine.players, own: mine.own, other: mine.other, margin: mine.margin, name: mine.name, best };
+}
+
 async function rank<G, P, T>({ env, kind, room, sockets }: Board<G, P, T>): Promise<void> {
   const { daily, game } = room;
   if (daily === null || game === null || !kind.rules.over(game)) return;
   const { own, other, margin } = standing(kind.rules, bondOf(kind.name), game);
   const { DB } = env;
   await DB.prepare('INSERT OR IGNORE INTO results (id, game, day, at, name, own, other, margin) VALUES (?, ?, ?, ?, NULL, ?, ?, ?)').bind(daily.id, kind.name, daily.day, Date.now(), own, other, margin).run();
-  const { results } = await DB.prepare(`WITH ranked AS (${RANKED}) SELECT * FROM ranked WHERE name IS NOT NULL OR id = ? ORDER BY place, id = ? DESC`).bind(kind.name, daily.day, daily.id, daily.id).all<Row>();
-  const mine = results.find(({ id }) => id === daily.id);
-  if (mine === undefined) throw new Error('a finished challenge has no result');
-  const named = results.flatMap(({ id, name, place, own: points, other: against }): Placed[] => (name === null ? [] : [{ place, name, own: points, other: against, yours: id === daily.id }]));
-  const best = named.filter(({ yours }, index) => yours || index < BEST);
-  const ranking: Ranking = { day: daily.day, place: mine.place, players: mine.players, own, other, margin, name: mine.name, best };
-  sockets.announce(ranking);
+  sockets.announce(await rankingOf(DB, kind.name, daily));
 }
 
 export async function tellRanking<G, P, T>(board: Board<G, P, T>): Promise<void> {
@@ -76,14 +79,23 @@ export async function conclude<G, P, T>(board: Board<G, P, T>, before: Room<G>):
   if (before.game === null || !board.kind.rules.over(before.game)) await tellRanking(board);
 }
 
-export async function sign<G, P, T>(board: Board<G, P, T>, socket: WebSocket, { name }: Signature, address: string): Promise<void> {
+export async function vouch(db: D1Database, id: string, account: string | null): Promise<void> {
+  refuse(account === null, 'prima accedi');
+  refuse(await db.prepare('SELECT 1 FROM profiles WHERE account = ?').bind(account).first() === null, 'prima scegli il nome del tuo profilo');
+  const { meta } = await db.prepare('UPDATE OR IGNORE results SET account = ?, name = NULL WHERE id = ?').bind(account, id).run();
+  refuse(meta.changes === 0, 'oggi sei già in classifica');
+}
+
+export async function sign<G, P, T>(board: Board<G, P, T>, socket: WebSocket, order: Signature, address: string): Promise<void> {
   const { daily, game } = board.room;
   refuse(seatOf(socket, board.room) !== CHALLENGER, 'prima siediti al tavolo');
   const { id } = present(daily, 'questa non è la sfida del giorno');
   refuse(game === null || !board.kind.rules.over(game), 'la partita non è ancora finita');
-  insistDecency(name);
+  const { name } = order;
+  if (name !== null) insistDecency(name);
   await afford(board.env, address);
-  await board.env.DB.prepare('UPDATE results SET name = ? WHERE id = ?').bind(name, id).run();
+  if (name === null) await vouch(board.env.DB, id, await identify(board.env, order));
+  else await board.env.DB.prepare('UPDATE results SET name = ?, account = NULL WHERE id = ?').bind(name, id).run();
   await rank(board);
 }
 

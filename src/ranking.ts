@@ -3,6 +3,7 @@ export const BEST = 5;
 export interface Placed {
   readonly place: number;
   readonly name: string;
+  readonly avatar: string | null;
   readonly own: number;
   readonly other: number;
   readonly yours: boolean;

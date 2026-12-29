@@ -2,7 +2,11 @@ import type { Grant } from '../protocol.ts';
 import { renewSession, signOut } from './account.ts';
 import { element, show } from './dom.ts';
 import { savedGrant, saveLeft, stillSaved } from './memory.ts';
+import { tableCode } from './link.ts';
+import { awaitedFriend, forgetFriend } from './social/awaited.ts';
 import { refreshMe } from './social/me.ts';
+
+const SIGNING = ['/accedi', '/profilo'];
 
 type Greeting = (grant: Grant) => Promise<string | null>;
 
@@ -33,6 +37,7 @@ export function refreshAccount(): void {
 
 export function wireAccount(greet: Greeting): void {
   greeting = greet;
+  if (!SIGNING.includes(location.pathname) && awaitedFriend()?.code !== tableCode()) forgetFriend();
   renewSession().catch((error: unknown) => { console.error(error); });
   element('signin', HTMLAnchorElement).addEventListener('click', ({ currentTarget }) => {
     if (currentTarget instanceof HTMLAnchorElement && currentTarget.pathname !== location.pathname) saveLeft(`${location.pathname}${location.hash}`);

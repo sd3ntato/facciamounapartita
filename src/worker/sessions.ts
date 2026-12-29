@@ -1,7 +1,7 @@
 import { createRemoteJWKSet, jwtVerify, SignJWT } from 'jose';
 import { GameError } from '../game/errors.ts';
 import { GOOGLE_CLIENT_ID } from '../google.ts';
-import { type Challenge, type Grant, type Seating, SESSION_DAYS } from '../protocol.ts';
+import { type Challenge, type Grant, type Seating, SESSION_DAYS, type Signature } from '../protocol.ts';
 import type { Enqueue, Watch } from '../queueing.ts';
 import type { Env } from './env.ts';
 import { checked } from './verified.ts';
@@ -84,7 +84,7 @@ async function seatedAccount({ DB, SESSION_SECRET }: Keeper, session: string): P
   return account;
 }
 
-export async function identify(env: Keeper, order: Seating | Challenge | Enqueue | Watch): Promise<string | null> {
+export async function identify(env: Keeper, order: Seating | Challenge | Signature | Enqueue | Watch): Promise<string | null> {
   if (order.session === null) return null;
   try {
     return await seatedAccount(env, order.session);

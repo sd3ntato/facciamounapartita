@@ -42,7 +42,8 @@ export interface Challenge {
 
 export interface Signature {
   readonly type: 'sign';
-  readonly name: string;
+  readonly name: string | null;
+  readonly session: string | null;
 }
 
 export interface Cover {
