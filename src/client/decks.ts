@@ -45,6 +45,7 @@ export const FRENCH: Family = {
   classic: ENGLISH,
   decks: [
     ENGLISH,
+    { folder: 'francesi-salotto', region: 'francesi', name: 'salotto', days: null },
     { folder: 'francesi-colori', region: 'francesi', name: '4 colori', days: null },
     { folder: 'francesi-minimale', region: 'francesi', name: 'minimale', days: null },
     { folder: 'francesi-bottega', region: 'francesi', name: 'bottega', days: null },

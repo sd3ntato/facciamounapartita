@@ -244,9 +244,9 @@ npm run dev
 
 ## Cards
 
-Each deck has its vector files in a folder of `cards`, and `node scripts/cards.ts cards/<deck> site/<deck> 300` renders them (needs `rsvg-convert` and `cwebp`).
+Each deck has its vector files in a folder of `cards`, and `node scripts/cards.ts cards/<deck> site/<deck> 300` renders them (needs `rsvg-convert` and `cwebp`). The classic French deck, `cards`, is rendered at 180.
 
-The kings, queens and jacks of the classic French deck (`cards/cards`) and of the four color, night, majolica and liberty ones come from Byron Knoll's [vector playing cards](https://github.com/notpeter/vector-playing-cards), released into the public domain. Their aces, jokers, suits and frames, and every card of the other French decks, are drawn for this site.
+The classic French deck (`cards/cards`) and the kings, queens and jacks of the parlour, four color, night, majolica and liberty ones come from Byron Knoll's [vector playing cards](https://github.com/notpeter/vector-playing-cards), released into the public domain. The big spade of the classic ace of spades, the two classic jokers, and everything else in the French decks are drawn for this site.
 
 The Neapolitan cards are traced from a deck printed by Luigi Pignalosa in Naples in the late nineteenth century, now at the [British Museum](https://commons.wikimedia.org/wiki/File:Print,_playing-card_(BM_1875,1211.172-211).jpg) and in the public domain.
 
