@@ -244,12 +244,14 @@ npm run dev
 
 ## Cards
 
-The card faces come from Byron Knoll's [vector playing cards](https://github.com/notpeter/vector-playing-cards), released into the public domain. `node scripts/cards.ts <cards-svg folder> site/cards 180` renders them (needs `rsvg-convert` and `cwebp`).
+Each deck has its vector files in a folder of `cards`, and `node scripts/cards.ts cards/<deck> site/<deck> 300` renders them (needs `rsvg-convert` and `cwebp`).
 
-The Neapolitan cards are traced from a deck printed by Luigi Pignalosa in Naples in the late nineteenth century, now at the [British Museum](https://commons.wikimedia.org/wiki/File:Print,_playing-card_(BM_1875,1211.172-211).jpg) and in the public domain. The vector files are in `cards/napoletane`, and `node scripts/cards.ts cards/napoletane site/napoletane 300` renders them.
+The kings, queens and jacks of the classic French deck (`cards/cards`) and of the four color, night, majolica and liberty ones come from Byron Knoll's [vector playing cards](https://github.com/notpeter/vector-playing-cards), released into the public domain. Their aces, jokers, suits and frames, and every card of the other French decks, are drawn for this site.
 
-The other decks are drawn for this site: the lemon Neapolitan deck and the Sicilian ones start from the figures above, the Piacentine ones are drawn from scratch. They are rendered in the same way from the folder of the same name in `cards`.
+The Neapolitan cards are traced from a deck printed by Luigi Pignalosa in Naples in the late nineteenth century, now at the [British Museum](https://commons.wikimedia.org/wiki/File:Print,_playing-card_(BM_1875,1211.172-211).jpg) and in the public domain.
+
+The other Italian decks are drawn for this site: the lemon Neapolitan deck and the Sicilian ones start from the figures above, the Piacentine ones are drawn from scratch.
 
 ## License
 
-All rights reserved, see [LICENSE](LICENSE). The French and Neapolitan card images are public domain.
+All rights reserved, see [LICENSE](LICENSE). The images taken from Byron Knoll's cards and from the Pignalosa deck are public domain.

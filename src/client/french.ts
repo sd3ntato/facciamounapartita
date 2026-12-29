@@ -1,4 +1,5 @@
 import { card } from '../game/french.ts';
+import { chosenDeck, FRENCH } from './decks.ts';
 import { make } from './dom.ts';
 import { face } from './face.ts';
 import type { Picture } from './page.ts';
@@ -14,8 +15,9 @@ function rankName(rank: number): string {
 
 export function picture(id: number): Picture {
   const held = card(id);
-  if (held.kind === 'joker') return { src: `cards/Joker${String(id % JOKER_FILES + 1)}.webp`, alt: 'jolly' };
-  return { src: `cards/${rankName(held.rank)}${SUIT_FILES[held.suit]}.webp`, alt: `${rankName(held.rank)} di ${SUIT_NAMES[held.suit]}` };
+  const { folder } = chosenDeck(FRENCH);
+  if (held.kind === 'joker') return { src: `${folder}/Joker${String(id % JOKER_FILES + 1)}.webp`, alt: 'jolly' };
+  return { src: `${folder}/${rankName(held.rank)}${SUIT_FILES[held.suit]}.webp`, alt: `${rankName(held.rank)} di ${SUIT_NAMES[held.suit]}` };
 }
 
 export function standing(id: number, stands: number | null): HTMLSpanElement {

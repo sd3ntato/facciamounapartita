@@ -1,24 +1,30 @@
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
+import { parse } from 'node:path';
 import test from 'node:test';
-import { allWon, condition, DECKS, deckNamed, deckWon, isOpen } from '../src/client/decks.ts';
+import { allWon, condition, DECKS, deckNamed, decksWon, familyOf, FRENCH, isOpen } from '../src/client/decks.ts';
 
 function open(streak: Parameters<typeof isOpen>[1]): number {
   return DECKS.filter(deck => isOpen(deck, streak)).length;
 }
 
-test('every deck has its forty cards', () => {
-  for (const { folder } of DECKS) assert.equal(readdirSync(`site/${folder}`).length, 40, folder);
+test('every deck has all the cards of its family, drawn and rendered', () => {
+  for (const deck of DECKS) {
+    const { classic } = familyOf(deck);
+    const names = (folder: string): string[] => readdirSync(folder).map(file => parse(file).name).sort();
+    assert.equal(names(`site/${classic.folder}`).length, classic === FRENCH.classic ? 54 : 40);
+    for (const root of ['site', 'cards']) assert.deepEqual(names(`${root}/${deck.folder}`), names(`site/${classic.folder}`), deck.folder);
+  }
 });
 
 test('decks open with the account and with the days in a row', () => {
-  assert.deepEqual([null, 0, 1, 2, 3, 9].map(best => open(best === null ? null : { days: 1, best })), [7, 8, 8, 9, 10, 10]);
+  assert.deepEqual([null, 0, 1, 2, 3, 9].map(best => open(best === null ? null : { days: 1, best })), [16, 18, 18, 20, 22, 22]);
   assert.deepEqual([allWon({ days: 0, best: 2 }), allWon({ days: 0, best: 3 })], [false, true]);
 });
 
-test('a deck is won only on the day that opens it', () => {
-  const won = (before: number, best: number): string | undefined => deckWon(before, { days: best, best })?.folder;
-  assert.deepEqual([won(0, 1), won(1, 2), won(2, 2), won(2, 3), won(3, 4)], [undefined, 'piacentine-farnese', undefined, 'siciliane-notte', undefined]);
+test('a deck of each family is won only on the day that opens it', () => {
+  const won = (before: number, best: number): string[] => decksWon(before, { days: best, best }).map(({ folder }) => folder);
+  assert.deepEqual([won(0, 1), won(1, 2), won(2, 2), won(2, 3), won(3, 4)], [[], ['piacentine-farnese', 'francesi-deco'], [], ['siciliane-notte', 'francesi-notte'], []]);
 });
 
 test('a locked deck says what it takes', () => {

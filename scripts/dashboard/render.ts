@@ -166,7 +166,7 @@ ${games}
 <section><h2>persone contro bot</h2>${rivals(hands)}</section>
 <section><h2>toccare o trascinare, ultimi 30 giorni</h2>${tapping(taps)}</section>
 <section><h2>spiegazione, alla prima partita</h2>${priming(primers)}</section>
-<section><h2>carte italiane</h2>${dealing(shown.decks)}</section>
+<section><h2>mazzi</h2>${dealing(shown.decks)}</section>
 <section><h2>altri giochi, a fine partita</h2>${wandering(shown.wanderings)}</section>
 <div class="columns wide">
 <section><h2>in diretta</h2>${listed(shown.feed.map(({ at, device, game, text }) => `<time>${clock(at)}</time> <b>${named(game)}</b> <span>${safe(text)}</span><small>${device}</small>`), 'ancora niente, oggi')}</section>

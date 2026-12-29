@@ -28,7 +28,7 @@ interface GamePage {
 const TEMPLATE = new URL('game.html', import.meta.url);
 const SUGGESTED = 3;
 const SHARED_STYLES = ['style.css', 'table.css', 'cards.css', 'phone.css', 'seek.css', 'aside.css', 'talk.css'];
-const DECKS = { french: { folder: 'cards', type: 'webp', size: 'width="180" height="262"' }, neapolitan: { folder: 'napoletane', type: 'webp', size: 'width="300" height="484"' }, figures: { folder: 'figure', type: 'svg', size: 'width="300" height="484"' } } as const;
+const DECKS = { french: { folder: 'cards', type: 'webp', size: 'width="300" height="436"' }, neapolitan: { folder: 'napoletane', type: 'webp', size: 'width="300" height="484"' }, figures: { folder: 'figure', type: 'svg', size: 'width="300" height="484"' } } as const;
 
 const LAID_TABLE = '<section id="table"><section id="area"></section><section id="piles"><button id="stock" type="button"></button><button id="pile" type="button" data-drop="pile"></button></section></section>';
 const MACHIAVELLI_TABLE = '<section id="table"><section id="area"></section><section id="piles"><button id="stock" type="button"></button><div id="finishing"><button id="done" type="button">fine turno</button><button id="restore" type="button" class="link quiet small">rimetti a posto</button></div></section></section>';
@@ -480,7 +480,7 @@ function parts(game: GameName, page: GamePage): Readonly<Record<string, string>>
     tagline: page.tagline,
     styles: [...SHARED_STYLES, ...page.styles].map(file => `<link rel="stylesheet" href="${file}">`).join('\n'),
     fan: `<span class="fan" aria-hidden="true">${page.cards.map(card => `<img src="/${folder}/${card}.${type}" alt="" ${size}>`).join('')}</span>`,
-    decks: page.deck === 'neapolitan' ? '\n<button id="change-deck" type="button" class="link quiet small">cambia le carte</button>' : '',
+    decks: page.deck === 'figures' ? '' : `\n<button id="change-deck" type="button" class="link quiet small" data-family="${page.deck === 'french' ? 'francesi' : 'italiane'}">cambia le carte</button>`,
     lengths: page.lengths === null ? '' : switched(page.lengths),
     levels: page.leveled ? LEVELS : '',
     saving: SAVING,
