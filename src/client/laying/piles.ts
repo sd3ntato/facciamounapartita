@@ -19,14 +19,18 @@ function hint(drawing: boolean): void {
   element('piles', HTMLElement).classList.toggle('hinting', drawing && draws <= HINTED);
 }
 
-export function renderPiles({ stock, pile, top }: Piles, drawing: boolean, reachable: boolean): void {
+export function renderStock(stock: string, drawing: boolean): void {
   const deck = element('stock', HTMLButtonElement);
   renew(deck, [back(), make('span', '', stock)]);
   deck.disabled = !drawing;
+  hint(drawing);
+}
+
+export function renderPiles({ stock, pile, top }: Piles, drawing: boolean, reachable: boolean): void {
+  renderStock(stock, drawing);
   const stack = make('span', 'stack', '');
   stack.append(...top.map(face));
   const discards = element('pile', HTMLButtonElement);
   renew(discards, [top.length === 0 ? make('span', 'slot', '') : stack, make('span', '', pile)]);
   discards.disabled = !reachable;
-  hint(drawing);
 }

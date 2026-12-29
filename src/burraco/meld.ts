@@ -1,14 +1,8 @@
-import { ACE, card, HIGH_ACE, isPlain, type Plain, positions, type Suit } from '../game/french.ts';
+import { ACE, card, HIGH_ACE, isPlain, isWild, type Plain, positions, type Suit } from '../game/french.ts';
 import { type Meld, type RunMeld, type SetMeld, SHORTEST_MELD } from '../game/meld.ts';
 
 export const BURRACO = 7;
-const DEUCE = 2;
 const MAX_WILDS = 1;
-
-export function isWild(id: number): boolean {
-  const held = card(id);
-  return held.kind === 'joker' || held.rank === DEUCE;
-}
 
 function naturals(ids: readonly number[]): Plain[] {
   return ids.filter(id => !isWild(id)).map(card).filter(isPlain);

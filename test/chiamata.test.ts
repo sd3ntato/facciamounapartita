@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { CHIAMATA } from '../src/chiamata/rules.ts';
-import { cardAt } from '../src/chiamata/calling.ts';
 import { decide } from '../src/chiamata/decide.ts';
 import type { Play } from '../src/chiamata/moves.ts';
 import { stakeOf } from '../src/chiamata/score.ts';
@@ -9,7 +8,7 @@ import type { Game } from '../src/chiamata/state.ts';
 import { bondIn, partnerFor } from '../src/chiamata/siding.ts';
 import { tableView } from '../src/chiamata/table.ts';
 import { entry } from '../src/game/errors.ts';
-import { DECK, type Suit } from '../src/game/neapolitan.ts';
+import { cardAt, DECK, type Suit } from '../src/game/neapolitan.ts';
 import type { Shuffle } from '../src/game/random.ts';
 import { CHIAMATA_KIND } from '../src/worker/chiamata.ts';
 import { repeated } from './support.ts';

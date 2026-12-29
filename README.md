@@ -68,6 +68,54 @@ Play Briscola with a call and a secret partner: five at a table, for a round of 
 
 https://facciamounapartita.it/briscola-in-5
 
+## Cirulla
+
+Play the Genoese Scopa, where cards also take by making fifteen: two at a table or four in pairs, up to 51 points or a single hand.
+
+https://facciamounapartita.it/cirulla
+
+## Rubamazzo
+
+Play the capturing game where a matching card steals a whole pile: two or four at a table, one hand at a time.
+
+https://facciamounapartita.it/rubamazzo
+
+## La fiera
+
+Play the Italian Christmas auction game with play chips that cost nothing and are worth nothing: five at a table, with the site as the merchant and forty figures drawn for it.
+
+https://facciamounapartita.it/la-fiera
+
+## Machiavelli
+
+Play the rummy where everything on the table can be taken apart and laid again: two or four at a table, up to 20 penalty points or a single hand.
+
+https://facciamounapartita.it/machiavelli
+
+## Pinnacola
+
+Play the Italian rummy with the discards in a row, two at a table or four in pairs, up to 1500 points (1000 with two) or a single hand.
+
+https://facciamounapartita.it/pinnacola
+
+## Canasta
+
+Play classic Canasta online, two at a table or four in pairs, up to 5000 points or a single hand.
+
+https://facciamounapartita.it/canasta
+
+## Marafone
+
+Play Marafone, or Beccaccino, the Tressette with trumps of Romagna: four in pairs, up to 41 points or a single hand.
+
+https://facciamounapartita.it/marafone
+
+## Bestia
+
+Play for a pot of play chips that cost nothing and are worth nothing: four at a table, three cards each, for three rounds of four hands or a single one.
+
+https://facciamounapartita.it/bestia
+
 ## Rules of Scala 40
 
 Two decks with four jokers, 13 cards each. The opening must total at least 40 points, and from that same turn a player can add cards to any meld; the ace counts low or high; a meld holds at most one joker. The top of the discard pile can be taken only to play it in the same turn. A hand closes by discarding the last card, and a player reaching 101 points is out.
@@ -112,6 +160,38 @@ Neapolitan cards, four players, everybody alone with 100 play chips. Each hand c
 
 Neapolitan cards, five players, eight cards each and no stock. In turn everybody calls a rank lower than the last one, from ace, three, king, knight, jack, 7, 6, 5, 4 down to 2, or passes for good; after the two a call can only promise more points, from 61 up to 120. The last one left names the trump suit, and whoever holds the called card is the partner, unknown to the others until that card is played; a caller who holds it plays alone. The tricks are those of Briscola, and the player after the dealer leads. The caller's side needs 61 points or what was promised: the caller wins 2, the partner 1, and the others lose 1 each, or the other way round; alone the caller stakes 4. A promise above 70 counts double, above 80 three times, above 90 four, above 100 five, and taking every trick doubles again. When everybody passes the same dealer deals again. After five hands the most points win, and a tie is shared.
 
+## Rules of Cirulla
+
+The cards and points of Scopa, up to 51. A card takes one of its rank, cards that add up to it, or cards that add up to 15 with it; an ace takes the whole table unless another ace lies there. Three cards in hand that add up to 9 at most are worth 3 sweeps, three of a kind 10, and both are declared by themselves; the 7 of cups counts as whatever is needed there. A table dealt with 15 points is a sweep for the dealer, with 30 two. Ace, 2 and 3 of coins are worth 3 points, plus one for each that follows up to the 6; jack, knight and king of coins 5. Whoever takes every coin wins the match.
+
+## Rules of Rubamazzo
+
+A 40 card deck, two or four players, everybody alone. A card takes one of its rank, otherwise cards that add up to it. What is taken lies in a pile with the last card on top, and a card of that rank steals the whole pile. The cards left on the table go to the last player who took, and the biggest pile wins.
+
+## Rules of La fiera
+
+The traditional mercante in fiera. Forty figures drawn for this site, five players with 100 play chips each. Everybody pays 10 into the pot and gets three figures, then five lots of five are auctioned, two of them face down. The figures that win nothing are drawn in groups, with two markets where everybody may auction a card, and the last four take 10, 20, 30 and 40 per cent of the pot. The most chips win.
+
+## Rules of Machiavelli
+
+Two decks without jokers, 13 cards each. A turn either plays at least one card or draws one. Every card on the table belongs to everybody: melds can be split, joined and laid again, as long as each one is valid when the turn ends, a run of a suit or three or four cards of a rank in different suits. Cards already on the table never go back to a hand. With no stock left a player who cannot play passes, and the hand ends when everybody passes in a row. Who runs out of cards wins the hand, the others write a point for each card held; at 20 the game ends and the fewest points win.
+
+## Rules of Pinnacola
+
+Two decks with four jokers, 13 cards each. The discards lie in a row: a turn draws a card, or picks one of the row together with all the later ones and must meld it at once, and ends with a discard. Melds are runs of a suit and cards of a rank in different suits, one joker each at most, or jokers alone; a joker on the table, whoever laid it, can be swapped for the real card and must be laid again. Seven cards in a run make a pinnacola, four of a rank without jokers a poker. Closing needs both and a last discard. The cards laid count double with a pinnacola without jokers; pokers are worth 40, 80 from the 6 up, 120 with aces and 500 with jokers, closing 100. The whole suit from ace to ace is worth 1500 and wins the game. The hand also ends with the turn that draws the last card.
+
+## Rules of Canasta
+
+Two decks with four jokers, 11 cards each, or 15 with two players, who draw two cards and need two canastas to close. Melds are cards of a rank, at least two of them natural and at most three wild, and a side has one per rank. The first melds of a side in a hand need 50 points, 90 from 1500 and 120 from 3000, 15 below zero. The whole pile is taken by using its top card at once: with a natural pair from the hand, with a natural and a wild card, or on a meld of the side; only with a natural pair when a wild card froze it or the side has laid nothing yet. Red threes are laid by themselves for 100 points each, 800 all four, taken away from a side that has laid nothing; a black three stops the next player from taking the pile and is laid only to close. Seven cards make a canasta, 500 natural and 300 mixed; closing is worth 100, or 200 when a player lays the whole hand in one turn, with a canasta in it and nothing added to the melds of the partner. The first side at 5000 wins, or the best one after a single hand.
+
+## Rules of Marafone
+
+Cards rank and count as in Tressette, ten each. The holder of the 4 of coins names the trumps of the first hand, then the player after the dealer, who also leads. Players follow suit when they can and are otherwise free. Ace, 2 and 3 of trumps in one hand are worth 3 points and are declared by themselves with the first card. Whoever leads a trick may say busso, striscio or volo; the last two only when they are true. Thirds left over at the end of a hand do not count. Two sides beyond 41 with the same points play another hand.
+
+## Rules of Bestia
+
+Everybody puts 3 chips in the pot, gets three cards, and a card is turned for the trumps. Players join or pass in turn; whoever passed may then take three new cards, and must play with them. A single player takes the pot, and with none it stays. Players follow suit, or else play a trump when they have one; they need not beat the trick. Each trick is worth a third of the pot, and whoever plays without taking any pays into the next one as much as this one held, at most 30 chips. A round is four hands, one for each dealer.
+
 ## Design notes
 
 A player who leaves during a game keeps their seat, and the table waits for them: the others see them as absent and get a notice where they can choose to wait or let a bot play for them. Nobody is skipped, because a hand makes no sense without every player at the table, and a player who comes back takes over from the bot. Before the game starts a dropped connection or another app in front keeps the seat too; only the door frees it.
@@ -136,13 +216,17 @@ Every hand is kept in the `hands` table, without names: the cards dealt, every m
 
 The Burraco bot (`src/burraco/decide.ts`) values a table by the cards laid and how close each meld is to a burraco. It takes the discard pile when that gives a better table, saves its wild cards until somebody threatens to close, and avoids discards the rivals can use.
 
-In Briscola and Tressette a full trick stays on the table for a moment before the server collects it, so that everybody sees who takes it.
+The Machiavelli bots share a solver (`src/machiavelli/solve.ts`) that finds how to lay the most cards given everything on the table. The easy one only uses it on its own hand and adds single cards to the table; the medium one rearranges everything.
+
+The Pinnacola and Canasta bots (`src/pinnacola/decide.ts` and `src/canasta/decide.ts`) try every move of a turn one after the other, keeping the one that improves their table the most (`src/game/greedy.ts`), and take the discards when that gives a better table than drawing.
+
+In Briscola, Tressette, Marafone and Bestia a full trick stays on the table for a moment before the server collects it, so that everybody sees who takes it.
 
 A hand nobody can close any more, because every meld is complete and nobody has enough cards for a new one, ends there and everyone counts their cards.
 
 ## Pages
 
-What every game shares lives in `src/game`, `src/worker` and `src/client`: seats, lobby, bots, spectators, reconnections, the queue, pointers, animations and sounds. A game adds its rules as one `Rules` object (`rules.ts` in `src/scala40`, `src/briscola`, `src/scopa`, `src/burraco`, `src/tressette`, `src/ramino`, `src/stoppa` and `src/chiamata`), how the server reads its moves (`src/worker/scala40.ts` and its siblings) and what its page shows as one `Page` object (`src/client/scala40/main.ts` and its siblings). Scala 40 and Burraco are played on the same free table, where cards are dropped anywhere and groups are laid with the discard: `src/game/laid.ts`, `src/worker/laying.ts` and `src/client/laying`. Briscola, Tressette and Briscola in 5 share tricks: `src/game/trick.ts` and `src/client/trick`. Asso piglia tutto, Scopone scientifico and Tressette a perdere are the engines and pages of Scopa and Tressette under another name, which the rules and the view carry; Ramino (`src/ramino`) is played on the table of Scala 40 with its own turn and its own bot. How many can sit at each game is in `src/game/seating.ts`. Each game has its own Durable Objects for tables and queue.
+What every game shares lives in `src/game`, `src/worker` and `src/client`: seats, lobby, bots, spectators, reconnections, the queue, pointers, animations and sounds. A game adds its rules as one `Rules` object (`rules.ts` in `src/scala40`, `src/briscola`, `src/scopa`, `src/burraco`, `src/tressette`, `src/ramino`, `src/stoppa`, `src/chiamata`, `src/rubamazzo`, `src/fair`, `src/machiavelli`, `src/pinnacola`, `src/canasta`, `src/marafone` and `src/bestia`), how the server reads its moves (`src/worker/scala40.ts` and its siblings) and what its page shows as one `Page` object (`src/client/scala40/main.ts` and its siblings). Scala 40, Burraco, Ramino, Machiavelli, Pinnacola and Canasta are played on the same free table, where cards are dropped anywhere and groups are laid with the discard: `src/game/laid.ts`, `src/worker/laying.ts` and `src/client/laying`. Briscola, Tressette, Briscola in 5, Marafone and Bestia share tricks: `src/game/trick.ts` and `src/client/trick`. Asso piglia tutto, Scopone scientifico and Tressette a perdere are the engines and pages of Scopa and Tressette under another name, which the rules and the view carry; Ramino (`src/ramino`) is played on the table of Scala 40 with its own turn and its own bot. How many can sit at each game is in `src/game/seating.ts`. Each game has its own Durable Objects for tables and queue.
 
 `site/index.html` lists the games, and each game lives under its own path. The game pages come from one template, `scripts/game.html`, filled by `scripts/pages.ts` during the build. Table links sent before the games had their own paths (`/#code`) are forwarded to `/scala40` by `src/client/pages.ts`.
 

@@ -1,10 +1,12 @@
-export type ScopaName = 'scopa' | 'asso-piglia-tutto' | 'scopone-scientifico';
-export type Phase = 'play' | 'taken' | 'scored' | 'over';
+export type ScopaName = 'scopa' | 'asso-piglia-tutto' | 'scopone-scientifico' | 'cirulla';
+export type Phase = 'play' | 'called' | 'taken' | 'scored' | 'over';
 
 export interface Player {
   hand: number[];
   won: number[];
   swept: number[];
+  bonus: number;
+  shown: boolean;
   score: number;
 }
 
@@ -14,12 +16,19 @@ export interface Take {
   readonly sweep: number | null;
 }
 
+export interface Call {
+  readonly seat: number;
+  readonly sweeps: number;
+}
+
 export interface Count {
   readonly cards: number;
   readonly coins: number;
   readonly settebello: boolean;
   readonly primiera: number | null;
   readonly sweeps: number;
+  readonly small: number;
+  readonly great: number;
   readonly points: number;
 }
 
@@ -36,6 +45,8 @@ export interface Game {
   phase: Phase;
   stock: number[];
   lying: number[];
+  matta: readonly number[];
+  call: Call | null;
   take: Take | null;
   last: number | null;
   outcome: Outcome | null;

@@ -1,11 +1,11 @@
 import { allied, bondOf, foremost, leadersOf, together } from '../game/pairing.ts';
 import { thirdsIn, WHOLE } from './cards.ts';
-import type { Count, Game, TressetteName } from './state.ts';
+import type { Count, Game, Player, TressetteName } from './state.ts';
 
 export const TARGET = 21;
 export const HAND_POINTS = 11;
 
-function gained({ players }: Game, last: number): Count[] {
+export function gained(players: readonly Pick<Player, 'won' | 'called'>[], last: number): Count[] {
   const taken = together(players.map(({ won }) => thirdsIn(won)));
   return players.map(({ called }, seat): Count => {
     const thirds = taken[seat] ?? 0;
@@ -38,7 +38,7 @@ function winnersIn({ quick, players }: Game, losing: boolean, name: TressetteNam
 
 export function settle(game: Game, last: number, name: TressetteName): void {
   const losing = name === 'tressette-a-perdere';
-  const counts = losing ? suffered(game, last) : gained(game, last);
+  const counts = losing ? suffered(game, last) : gained(game.players, last);
   game.players.forEach((player, seat) => { player.score += (counts[seat]?.points ?? 0) - player.called; });
   const winners = winnersIn(game, losing, name);
   game.outcome = { counts, winners };

@@ -6,15 +6,20 @@ import { sizesOf } from '../src/game/seating.ts';
 import { RAISES } from '../src/stoppa/moves.ts';
 import { filled } from './template.ts';
 
+interface Lengths {
+  readonly full: string;
+  readonly short: string;
+}
+
 interface GamePage {
   readonly heading: string;
   readonly description: string;
   readonly art: string;
   readonly tagline: string;
-  readonly deck: 'french' | 'neapolitan';
+  readonly deck: keyof typeof DECKS;
   readonly cards: readonly [string, string, string];
   readonly styles: readonly string[];
-  readonly full: string | null;
+  readonly lengths: Lengths | null;
   readonly leveled: boolean;
   readonly table: string;
   readonly guide: readonly string[];
@@ -23,15 +28,26 @@ interface GamePage {
 const TEMPLATE = new URL('game.html', import.meta.url);
 const SUGGESTED = 3;
 const SHARED_STYLES = ['style.css', 'table.css', 'cards.css', 'phone.css', 'seek.css', 'aside.css', 'talk.css'];
-const DECKS = { french: { folder: 'cards', size: 'width="180" height="262"' }, neapolitan: { folder: 'napoletane', size: 'width="300" height="484"' } } as const;
+const DECKS = { french: { folder: 'cards', type: 'webp', size: 'width="180" height="262"' }, neapolitan: { folder: 'napoletane', type: 'webp', size: 'width="300" height="484"' }, figures: { folder: 'figure', type: 'svg', size: 'width="300" height="484"' } } as const;
 
 const LAID_TABLE = '<section id="table"><section id="area"></section><section id="piles"><button id="stock" type="button"></button><button id="pile" type="button" data-drop="pile"></button></section></section>';
+const MACHIAVELLI_TABLE = '<section id="table"><section id="area"></section><section id="piles"><button id="stock" type="button"></button><div id="finishing"><button id="done" type="button">fine turno</button><button id="restore" type="button" class="link quiet small">rimetti a posto</button></div></section></section>';
+const PINNACOLA_TABLE = `${LAID_TABLE}
+<section id="spread" data-drop="pile" hidden><div id="fan"></div><p class="small">tocca una carta: la prendi insieme a tutte quelle dopo</p></section>`;
 const SCOPA_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="left-over"></p></section><section id="lying"></section><p id="cheer" hidden>scopa!</p></section>
 <section id="choice" hidden><div id="options"></div><button id="undo" type="button" class="link quiet small">annulla</button></section>`;
+const RUBAMAZZO_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="left-over"></p></section><section id="heaps"></section><section id="lying"></section></section>
+<section id="choice" hidden><div id="options"></div><button id="undo" type="button" class="link quiet small">annulla</button></section>`;
 const TRESSETTE_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="left-over"></p><div id="drawn"></div><p id="drawer"></p></section><section id="trick"></section></section>`;
-const STOPPA_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div></section><section id="felt"><div id="spots"></div><div id="middle"><div id="pots"></div><p id="pot-name"></p><div id="run"></div></div><div id="bets" hidden><button id="fold" type="button"></button><button id="see" type="button"></button><span id="raising"></span>${RAISES.map(by => `<button id="raise-${String(by)}" type="button" class="bet"><img src="/fiches/${String(by)}.svg" alt="" width="64" height="64"></button>`).join('')}</div></section></section>`;
 
-const CHIAMATA_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="trump"></p><p id="needed"></p><p id="role"></p></section><section id="trick"></section><section id="offers"></section><section id="asking" hidden><p id="question" class="quiet small"></p><div id="answers"></div></section></section>`;
+const RAISING = `<span id="raising"></span>${RAISES.map(by => `<button id="raise-${String(by)}" type="button" class="bet"><img src="/fiches/${String(by)}.svg" alt="" width="64" height="64"></button>`).join('')}`;
+const STOPPA_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div></section><section id="felt"><div id="spots"></div><div id="middle"><div id="pots"></div><p id="pot-name"></p><div id="run"></div></div><div id="bets" hidden><button id="fold" type="button"></button><button id="see" type="button"></button>${RAISING}</div></section></section>`;
+const FAIR_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div></section><section id="felt"><div id="spots"></div><div id="prizes"></div><div id="middle"><div id="goods"></div><p id="caption"></p></div><div id="bets" hidden><button id="fold" type="button"></button>${RAISING}</div></section></section>`;
+
+const ANSWERS = '<section id="asking" hidden><p id="question" class="quiet small"></p><div id="answers"></div></section>';
+const CHIAMATA_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="trump"></p><p id="needed"></p><p id="role"></p></section><section id="trick"></section><section id="offers"></section>${ANSWERS}</section>`;
+const MARAFONE_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="trump"></p><p id="namer"></p><p id="said"></p></section><section id="trick"></section>${ANSWERS}</section>`;
+const BESTIA_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="trump"></p><div id="pot"></div><p id="pot-name"></p></section><section id="trick"></section><section id="offers"></section>${ANSWERS}</section>`;
 
 const PAGES: Readonly<Record<GameName, GamePage>> = {
   scala40: {
@@ -42,7 +58,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     deck: 'french',
     cards: ['QS', 'KS', 'Joker1'],
     styles: ['laid.css', 'primer.css'],
-    full: '101 punti',
+    lengths: { full: '101 punti', short: 'una mano' },
     leveled: false,
     guide: [
       'pesca dal mazzo, oppure prendi la carta in cima al pozzo: quella va usata subito',
@@ -61,7 +77,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     deck: 'french',
     cards: ['KC', 'AC', '2C'],
     styles: ['laid.css', 'burraco.css', 'primer.css'],
-    full: '2005 punti',
+    lengths: { full: '2005 punti', short: 'una mano' },
     leveled: false,
     guide: [
       'pesca dal mazzo, oppure prendi tutti gli scarti',
@@ -81,7 +97,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     deck: 'neapolitan',
     cards: ['B3', 'D1', 'C10'],
     styles: ['neapolitan.css', 'trick.css', 'briscola.css'],
-    full: null,
+    lengths: null,
     leveled: true,
     guide: [
       'tocca una carta per giocarla: puoi giocare quella che vuoi',
@@ -100,7 +116,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     deck: 'neapolitan',
     cards: ['S7', 'D7', 'C7'],
     styles: ['neapolitan.css', 'scopa.css'],
-    full: '11 punti',
+    lengths: { full: '11 punti', short: 'una mano' },
     leveled: true,
     guide: [
       'tocca una carta per giocarla: prende quella uguale, o più carte che sommate fanno il suo valore',
@@ -120,7 +136,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     deck: 'neapolitan',
     cards: ['C1', 'C3', 'C2'],
     styles: ['neapolitan.css', 'trick.css', 'ten.css', 'tressette.css'],
-    full: '21 punti',
+    lengths: { full: '21 punti', short: 'una mano' },
     leveled: true,
     guide: [
       'tocca una carta per giocarla: se hai il seme giocato per primo devi rispondere, e prende la più alta di quel seme',
@@ -140,7 +156,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     deck: 'neapolitan',
     cards: ['B1', 'D1', 'S1'],
     styles: ['neapolitan.css', 'scopa.css'],
-    full: '11 punti',
+    lengths: { full: '11 punti', short: 'una mano' },
     leveled: true,
     guide: [
       'tocca una carta per giocarla: prende quella uguale, o più carte che sommate fanno il suo valore',
@@ -161,7 +177,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     deck: 'french',
     cards: ['8S', '9S', '10S'],
     styles: ['laid.css'],
-    full: '101 punti',
+    lengths: { full: '101 punti', short: 'una mano' },
     leveled: false,
     guide: [
       'pesca dal mazzo, oppure prendi la carta in cima al pozzo',
@@ -181,7 +197,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     deck: 'neapolitan',
     cards: ['C7', 'D7', 'D10'],
     styles: ['neapolitan.css', 'scopa.css', 'ten.css'],
-    full: '21 punti',
+    lengths: { full: '21 punti', short: 'una mano' },
     leveled: true,
     guide: [
       'si gioca in 4, a coppie: il compagno sta di fronte',
@@ -202,7 +218,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     deck: 'neapolitan',
     cards: ['S1', 'S3', 'S2'],
     styles: ['neapolitan.css', 'trick.css', 'ten.css', 'tressette.css'],
-    full: '21 punti',
+    lengths: { full: '21 punti', short: 'una mano' },
     leveled: true,
     guide: [
       'tocca una carta per giocarla: se hai il seme giocato per primo devi rispondere, e prende la più alta di quel seme',
@@ -222,8 +238,8 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     tagline: 'il gioco di carte, online, gratis e senza pubblicità: si punta sulle carte dello stesso seme, poi vince chi resta senza carte. Le fiches sono finte',
     deck: 'neapolitan',
     cards: ['S1', 'S6', 'S7'],
-    styles: ['neapolitan.css', 'ten.css', 'stoppa.css'],
-    full: 'un giro',
+    styles: ['neapolitan.css', 'ten.css', 'chips.css', 'stoppa.css'],
+    lengths: { full: 'un giro', short: 'una mano' },
     leveled: false,
     guide: [
       'si gioca in 4, ognuno per sé, e si parte con 100 fiches finte',
@@ -244,8 +260,8 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     tagline: 'la briscola a chiamata, online, gratis e senza pubblicità: chi chiama più basso sceglie la briscola, e chi ha la carta chiamata è il suo compagno segreto',
     deck: 'neapolitan',
     cards: ['B3', 'B1', 'B2'],
-    styles: ['neapolitan.css', 'trick.css', 'ten.css', 'chiamata.css'],
-    full: 'un giro',
+    styles: ['neapolitan.css', 'trick.css', 'ten.css', 'asking.css', 'chiamata.css'],
+    lengths: { full: 'un giro', short: 'una mano' },
     leveled: false,
     guide: [
       'si gioca in 5, con 8 carte a testa e senza mazzo',
@@ -260,10 +276,179 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     ],
     table: CHIAMATA_TABLE,
   },
+  cirulla: {
+    heading: 'Cirulla online gratis senza pubblicità, con amici',
+    description: 'Cirulla online gratis, senza registrazione e senza pubblicità: la scopa genovese col quindici e la matta, in 2 o in 4 a coppie, con gli amici o contro il computer.',
+    art: 'Carte napoletane a ventaglio e la scritta cirulla',
+    tagline: 'la scopa genovese, online, gratis e senza pubblicità: si prende anche facendo quindici, il 7 di coppe è matta, e si arriva a 51',
+    deck: 'neapolitan',
+    cards: ['D1', 'C7', 'D10'],
+    styles: ['neapolitan.css', 'scopa.css'],
+    lengths: { full: '51 punti', short: 'una mano' },
+    leveled: true,
+    guide: [
+      'tocca una carta per giocarla: prende quella uguale, più carte che sommate fanno il suo valore, o quelle con cui arriva a 15',
+      'l’asso prende tutta la tavola, se non c’è già un altro asso',
+      'fante 8, cavallo 9, re 10; se puoi prendere devi farlo, e se ci sono più modi scegli tu',
+      'se le tre carte che ti arrivano sommano meno di 10 hai la buona da tre: 3 scope. Tre uguali sono la buona da dieci: 10 scope. Si dichiarano da sole, e quelle carte si vedono',
+      'il 7 di coppe è la matta: per fare una buona vale quello che serve',
+      'se le prime quattro carte in tavola fanno 15 il mazziere fa una scopa, se fanno 30 due',
+      'oltre ai punti della scopa: asso, 2 e 3 di denari valgono 3 punti, più uno per ognuno che continua fino al 6; fante, cavallo e re di denari 5',
+      'vince chi arriva a 51, o chi prende tutti i denari',
+    ],
+    table: SCOPA_TABLE,
+  },
+  rubamazzo: {
+    heading: 'Rubamazzo online gratis senza pubblicità, con amici',
+    description: 'Rubamazzo online gratis, senza registrazione e senza pubblicità: si prendono le carte e si ruba il mazzo degli altri, in 2 o in 4, con gli amici o contro il computer.',
+    art: 'Carte napoletane a ventaglio e la scritta rubamazzo',
+    tagline: 'il rubamazzetto, online, gratis e senza pubblicità: si prendono le carte in tavola e si ruba il mazzo degli altri, vince chi ne ha di più',
+    deck: 'neapolitan',
+    cards: ['S5', 'C5', 'B5'],
+    styles: ['neapolitan.css', 'scopa.css', 'rubamazzo.css'],
+    lengths: null,
+    leveled: true,
+    guide: [
+      'tocca una carta per giocarla: prende quella uguale, o più carte che sommate fanno il suo valore',
+      'le carte che prendi vanno nel tuo mazzo, con quella che hai giocato in cima, scoperta',
+      'se giochi una carta uguale a quella in cima al mazzo di un altro, glielo rubi tutto',
+      'fante 8, cavallo 9, re 10',
+      'se puoi prendere devi farlo; se ci sono più modi, scegli tu',
+      'alla fine le carte rimaste in tavola vanno a chi ha preso per ultimo, e vince chi ha più carte',
+    ],
+    table: RUBAMAZZO_TABLE,
+  },
+  'la-fiera': {
+    heading: 'La fiera online gratis, con amici, senza pubblicità',
+    description: 'La fiera online gratis, senza registrazione e senza pubblicità: aste, carte al buio e quattro premi, con fiches finte, in 5 con gli amici o contro il computer.',
+    art: 'Carte figurate a ventaglio e la scritta la fiera',
+    tagline: 'il gioco delle feste, online, gratis e senza pubblicità: si comprano le carte all’asta e si aspetta che escano i premi. Le fiches sono finte, il mercante lo fa il sito',
+    deck: 'figures',
+    cards: ['luna', 'gatto', 'lanterna'],
+    styles: ['neapolitan.css', 'ten.css', 'chips.css', 'stoppa.css', 'fiera.css'],
+    lengths: null,
+    leveled: false,
+    guide: [
+      'si gioca in 5, ognuno per sé: 100 fiches finte, 10 vanno nel piatto e in cambio arrivano 3 carte',
+      'le altre 25 carte vanno all’asta in cinque lotti da 5, due dei quali al buio: quello che paghi va nel piatto',
+      'al tuo turno puoi offrire 1, 5 o 10 in più, oppure passare; chi passa è fuori da quel lotto',
+      'poi il mercante gira le carte di un secondo mazzo uguale: le figure che escono non vincono niente',
+      'dopo 24 e dopo 32 carte uscite c’è il mercato: puoi mettere all’asta una delle tue, e le fiches vanno a te',
+      'le ultime quattro figure sono i premi: 10, 20, 30 e 40 per cento del piatto, dal più piccolo al più grande',
+      'vince chi alla fine ha più fiches',
+    ],
+    table: FAIR_TABLE,
+  },
+  machiavelli: {
+    heading: 'Machiavelli online gratis, gioco di carte senza pubblicità',
+    description: 'Machiavelli, il gioco di carte, online gratis e senza registrazione: si risistemano scale e tris sul tavolo per finire le carte. In 2 o in 4, con gli amici o contro il computer.',
+    art: 'Carte da gioco a ventaglio e la scritta machiavelli',
+    tagline: 'il gioco di carte, online, gratis e senza pubblicità: tutto quello che è sul tavolo si può smontare e rifare, e vince chi finisce le carte',
+    deck: 'french',
+    cards: ['6H', '7H', '8H'],
+    styles: ['laid.css', 'machiavelli.css'],
+    lengths: { full: '20 punti', short: 'una mano' },
+    leveled: true,
+    guide: [
+      'a ogni turno cali almeno una carta, oppure ne peschi una dal mazzo e tocca al prossimo',
+      'valgono le scale dello stesso seme e i tris o poker di semi diversi, da 3 carte in su',
+      'le carte sul tavolo sono di tutti: trascinale da un gruppo all’altro per far posto alle tue',
+      'tocca una carta sul tavolo per dividere il gruppo in quel punto',
+      'quando ogni gruppo è valido premi fine turno; con rimetti a posto il tavolo torna com’era',
+      'chi finisce le carte vince la mano, gli altri prendono un punto per ogni carta rimasta',
+    ],
+    table: MACHIAVELLI_TABLE,
+  },
+  pinnacola: {
+    heading: 'Pinnacola online gratis senza pubblicità, con amici',
+    description: 'Pinnacola online gratis, senza registrazione e senza pubblicità: tredici carte, la fila degli scarti, poker e pinnacola. In 2 o in 4 a coppie, con gli amici o contro il computer.',
+    art: 'Carte da gioco a ventaglio e la scritta pinnacola',
+    tagline: 'il gioco di carte, online, gratis e senza pubblicità: dagli scarti si prende la carta che serve con tutte quelle dopo, e per chiudere servono una pinnacola e un poker',
+    deck: 'french',
+    cards: ['JD', 'QD', 'KD'],
+    styles: ['laid.css', 'burraco.css', 'pinnacola.css'],
+    lengths: { full: '1500 punti, 1000 in due', short: 'una mano' },
+    leveled: false,
+    guide: [
+      'pesca dal mazzo, oppure tocca gli scarti e scegli una carta: la prendi con tutte quelle scartate dopo, e quella scelta va usata subito',
+      'trascina le carte sul tavolo per fare scale dello stesso seme o carte uguali di semi diversi: si calano quando scarti, e toccandole tornano in mano',
+      'il jolly vale qualsiasi carta, al massimo uno per combinazione; con la carta vera puoi prenderlo, anche agli avversari, e va rigiocato subito',
+      'sette carte in scala fanno una pinnacola: se è senza jolly raddoppia le carte calate',
+      'quattro carte uguali senza jolly fanno un poker',
+      'per chiudere servono una pinnacola, un poker e un’ultima carta da scartare',
+    ],
+    table: PINNACOLA_TABLE,
+  },
+  canasta: {
+    heading: 'Canasta online gratis senza pubblicità, con amici',
+    description: 'Canasta online gratis, senza registrazione e senza pubblicità: due mazzi, jolly e pinelle, il pozzo congelato e i tre rossi. In 2 o in 4 a coppie, con gli amici o contro il computer.',
+    art: 'Carte da gioco a ventaglio e la scritta canasta',
+    tagline: 'il gioco di carte, online, gratis e senza pubblicità: si raccolgono carte uguali, sette fanno una canasta, e il pozzo si prende tutto insieme',
+    deck: 'french',
+    cards: ['QC', 'QH', '2S'],
+    styles: ['laid.css', 'burraco.css'],
+    lengths: { full: '5000 punti', short: 'una mano' },
+    leveled: false,
+    guide: [
+      'pesca dal mazzo, in due se ne pescano 2, oppure prendi tutto il pozzo se usi subito la carta in cima',
+      'trascina sul tavolo almeno 3 carte uguali: si calano quando scarti, e toccandole tornano in mano',
+      'jolly e 2 valgono come qualsiasi carta: al massimo 3 per combinazione, con almeno 2 carte vere',
+      'la prima volta servono 50 punti, 90 da 1500, 120 da 3000 e 15 se sei sotto zero',
+      'finché non hai aperto, o se il pozzo è congelato da un jolly o un 2, per prenderlo servono due carte vere uguali a quella in cima',
+      'sette carte uguali fanno una canasta: per chiudere ne serve una, in due ne servono 2',
+      'i tre rossi si mettono giù da soli, 100 punti l’uno; un tre nero scartato ferma il pozzo per un turno',
+    ],
+    table: LAID_TABLE,
+  },
+  marafone: {
+    heading: 'Marafone online gratis (beccaccino), senza pubblicità',
+    description: 'Marafone o beccaccino online gratis, il tressette con la briscola: in 4 a coppie, senza registrazione e senza pubblicità, con gli amici mandando il link o contro il computer.',
+    art: 'Carte napoletane a ventaglio e la scritta marafone',
+    tagline: 'o beccaccino, maraffone, maraffa: il tressette con la briscola che si gioca in Romagna, online, gratis e senza pubblicità, in 4 a coppie fino a 41 punti',
+    deck: 'neapolitan',
+    cards: ['D3', 'D1', 'D2'],
+    styles: ['neapolitan.css', 'trick.css', 'ten.css', 'asking.css', 'marafone.css'],
+    lengths: { full: '41 punti', short: 'una mano' },
+    leveled: true,
+    guide: [
+      'si gioca in 4 a coppie, con dieci carte a testa',
+      'uno sceglie la briscola e gioca per primo: nella prima mano chi ha il 4 di denari, poi si va a giro',
+      'se hai il seme giocato per primo devi rispondere, se no giochi quello che vuoi. La briscola batte gli altri semi',
+      'l’ordine è 3, 2, asso, re, cavallo, fante, poi 7, 6, 5, 4',
+      'l’asso vale un punto, 3, 2 e figure un terzo, l’ultima presa un punto. I terzi che avanzano non contano',
+      'chi ha asso, 2 e 3 di briscola ha la maraffa: 3 punti in più alla coppia, si dichiara da sola',
+      'chi apre la presa può dire una parola al compagno. Busso: gioca la più alta, e se prendi torna in questo seme. Striscio: ne ho altre di questo seme. Volo: era l’ultima',
+      'vince la coppia che arriva a 41',
+    ],
+    table: MARAFONE_TABLE,
+  },
+  bestia: {
+    heading: 'Bestia online gratis con fiches finte, senza pubblicità',
+    description: 'Bestia online gratis, il gioco di carte con il piatto: fiches finte, senza registrazione e senza pubblicità, in 4, con gli amici mandando il link o contro il computer.',
+    art: 'Carte napoletane a ventaglio e la scritta bestia',
+    tagline: 'il gioco di carte, online, gratis e senza pubblicità: tre carte, una briscola e un piatto. Chi gioca e non prende niente va in bestia. Le fiches sono finte',
+    deck: 'neapolitan',
+    cards: ['S1', 'S3', 'S10'],
+    styles: ['neapolitan.css', 'trick.css', 'briscola.css', 'chips.css', 'asking.css', 'bestia.css'],
+    lengths: { full: '3 giri', short: 'un giro' },
+    leveled: true,
+    guide: [
+      'si gioca in 4, ognuno per sé, e si parte con 100 fiches finte',
+      'a ogni mano tutti mettono 3 fiches nel piatto, e arrivano 3 carte. Una si scopre: è la briscola',
+      'a turno dici se giochi o passi. Chi è passato può ancora cambiare tutte e tre le carte, ma poi deve giocare',
+      'se gioca uno solo prende tutto il piatto, se non gioca nessuno il piatto resta per la mano dopo',
+      'devi rispondere al seme. Se non ce l’hai devi giocare una briscola, e se non hai neanche quella giochi quello che vuoi',
+      'l’ordine è asso, 3, re, cavallo, fante, poi 7, 6, 5, 4, 2',
+      'ogni presa vale un terzo del piatto',
+      'chi gioca e non prende va in bestia: mette nel piatto dopo quanto c’era in questo, al massimo 30 fiches',
+      'un giro sono 4 mani: vince chi ha più fiches alla fine',
+    ],
+    table: BESTIA_TABLE,
+  },
 };
 
-function lengths(full: string): string {
-  return `<p id="lengths" class="switch"><label><input type="radio" name="length" checked><span>${full}</span></label><label><input id="quick" type="radio" name="length"><span>una mano</span></label></p><p id="brisk" class="quiet small" hidden>con chi cerca si gioca una mano, poi c’è la rivincita</p>`;
+function switched({ full, short }: Lengths): string {
+  return `<p id="lengths" class="switch"><label><input type="radio" name="length" checked><span>${full}</span></label><label><input id="quick" type="radio" name="length"><span>${short}</span></label></p><p id="brisk" class="quiet small" hidden>con chi cerca si gioca ${short}, poi c’è la rivincita</p>`;
 }
 
 const LEVELS = '<p id="levels" class="switch"><label><input type="radio" name="level" checked><span>facile</span></label><label><input id="medium" type="radio" name="level"><span>medio</span></label></p>';
@@ -282,7 +467,7 @@ function company(game: GameName): string {
 }
 
 function parts(game: GameName, page: GamePage): Readonly<Record<string, string>> {
-  const { folder, size } = DECKS[page.deck];
+  const { folder, type, size } = DECKS[page.deck];
   return {
     game,
     name: TITLES[game],
@@ -292,12 +477,12 @@ function parts(game: GameName, page: GamePage): Readonly<Record<string, string>>
     art: page.art,
     tagline: page.tagline,
     styles: [...SHARED_STYLES, ...page.styles].map(file => `<link rel="stylesheet" href="${file}">`).join('\n'),
-    fan: `<span class="fan" aria-hidden="true">${page.cards.map(card => `<img src="/${folder}/${card}.webp" alt="" ${size}>`).join('')}</span>`,
-    lengths: page.full === null ? '' : lengths(page.full),
+    fan: `<span class="fan" aria-hidden="true">${page.cards.map(card => `<img src="/${folder}/${card}.${type}" alt="" ${size}>`).join('')}</span>`,
+    lengths: page.lengths === null ? '' : switched(page.lengths),
     levels: page.leveled ? LEVELS : '',
     sizes: sizes(game),
     pairs: company(game) === '' ? '' : `<p class="quiet small">${company(game)}</p>`,
-    team: `${paired(game) ? '<p id="pairs" class="quiet"></p>\n' : ''}${page.full === null ? '' : '<p id="length" class="quiet"></p>\n'}`,
+    team: `${paired(game) ? '<p id="pairs" class="quiet"></p>\n' : ''}${page.lengths === null ? '' : '<p id="length" class="quiet"></p>\n'}`,
     table: page.table,
     elsewhere: othersThan(game).slice(0, SUGGESTED).map(other => `<a class="button" href="/${other}" data-label="elsewhere-${other}">${TITLES[other].toLowerCase()}</a>`).join(''),
     guide: page.guide.map(line => `<li>${line}</li>`).join(''),

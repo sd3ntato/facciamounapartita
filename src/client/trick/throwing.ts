@@ -1,3 +1,4 @@
+import type { Command } from '../../protocol.ts';
 import { send } from '../channel.ts';
 import { FLIGHT, launch } from '../motion.ts';
 import { sound } from '../sounds.ts';
@@ -24,7 +25,7 @@ export function canThrow(): boolean {
   return table !== null && trickTable(table).phase === 'play' && mine() && pending === null;
 }
 
-export function throwCard(id: number, from: DOMRect): void {
+export function throwAs(command: Command, id: number, from: DOMRect): void {
   if (!canThrow()) {
     changed();
     return;
@@ -33,5 +34,9 @@ export function throwCard(id: number, from: DOMRect): void {
   changed();
   launch(`#trick [data-card="${String(id)}"]`, from, 0);
   sound(['discard'], FLIGHT);
-  send({ type: 'throw', card: id });
+  send(command);
+}
+
+export function throwCard(id: number, from: DOMRect): void {
+  throwAs({ type: 'throw', card: id }, id, from);
 }

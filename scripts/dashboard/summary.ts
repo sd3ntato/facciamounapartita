@@ -3,7 +3,7 @@ import { type Presence, present } from './presence.ts';
 import { GAMES } from '../../src/game/kin.ts';
 import type { GameName } from '../../src/game/rules.ts';
 import type { Return } from '../../src/returning.ts';
-import type { Device, Theme } from '../../src/visiting.ts';
+import type { Device, Elsewhere, Theme } from '../../src/visiting.ts';
 import type { EventRow, Rows } from './rows.ts';
 import { told } from './telling.ts';
 import { comebacks, stayed } from './visits.ts';
@@ -11,6 +11,10 @@ import { slotted, type Span, spanAt } from './zoom.ts';
 
 const FEED = 30;
 export const SHARED: readonly string[] = ['share', 'copy', 'recommend', 'to-message', 'to-story', 'to-whatsapp', 'to-telegram', 'to-facebook', 'to-copy', 'to-picture'];
+const AGAIN = 'next';
+const LEAVING: readonly string[] = GAMES.map(game => `elsewhere-${game}`);
+export const FOLLOWED: readonly string[] = [AGAIN, ...LEAVING];
+const ARMS: readonly Elsewhere[] = ['shown', 'hidden'];
 const SINGLE_HAND: GameName = 'briscola';
 
 export interface Totals {
@@ -60,6 +64,13 @@ export interface Told {
   readonly text: string;
 }
 
+export interface Wandering {
+  readonly arm: Elsewhere;
+  readonly endings: number;
+  readonly left: number;
+  readonly again: number;
+}
+
 export interface Trend {
   readonly span: Span;
   readonly visits: readonly number[];
@@ -75,6 +86,7 @@ export interface Summary {
   readonly since: string | null;
   readonly sources: readonly Source[];
   readonly feed: readonly Told[];
+  readonly wanderings: readonly Wandering[];
 }
 
 export function gameOf(page: string): string {
@@ -164,6 +176,16 @@ function figures(during: Stretch, game: GameName | null): Figures {
   };
 }
 
+function wanderings(events: readonly EventRow[]): Wandering[] {
+  const pressed = events.filter(({ kind, detail }) => kind === 'click' && FOLLOWED.includes(detail));
+  const endings = events.filter(({ kind }) => kind === 'elsewhere');
+  return ARMS.flatMap(arm => {
+    const ours = endings.filter(({ detail }) => detail === arm);
+    const followed = (wanted: readonly string[]): number => ours.filter(({ view, at }) => pressed.some(click => click.view === view && click.at >= at && wanted.includes(click.detail))).length;
+    return ours.length === 0 ? [] : [{ arm, endings: ours.length, left: followed(LEAVING), again: followed([AGAIN]) }];
+  });
+}
+
 export function gamesDuring(events: readonly EventRow[], days: Days | null): GameTotals[] {
   const back = comebacks(events);
   return GAMES.map(game => ({ game, ...totals(stretch(events, days, back, game), game) }));
@@ -185,6 +207,7 @@ export function summarise({ events, plays }: Pick<Rows, 'events' | 'plays'>, now
       const text = told(row);
       return text === null ? [] : [{ at: row.at, device: row.device, game: gameOf(row.page), text }];
     }).slice(0, FEED),
+    wanderings: wanderings(events),
   };
 }
 

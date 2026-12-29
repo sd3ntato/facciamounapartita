@@ -1,23 +1,31 @@
 import { best } from '../game/best.ts';
-import { card } from '../game/neapolitan.ts';
+import { card, isFace } from '../game/neapolitan.ts';
 import type { Play } from './moves.ts';
 import { COINS, prime, SETTEBELLO } from './score.ts';
 import type { ScopaName } from './state.ts';
 import type { TableView } from './table.ts';
-import { ACE, takes } from './taking.ts';
+import { ACE, FIFTEEN, type Lying, takes, valueOf } from './taking.ts';
 
 const COPIES = 4;
 const HIGHEST = 10;
 const CARD = 1;
 const COIN = 1.5;
 const BEST_COIN = 7;
+const SEQUENCE = 5;
+const LONG_SEQUENCE = 2;
 export const SWEEP = 9;
 const EXPOSED = 0.3;
 const SETTEBELLO_LEFT = 6;
 const PLAIN_PRIME = 15;
 
-export function worth(id: number): number {
-  const coin = card(id).suit === COINS ? COIN : 0;
+function sequence(id: number, name: ScopaName): number {
+  const { suit, rank } = card(id);
+  if (name !== 'cirulla' || suit !== COINS || id === SETTEBELLO) return 0;
+  return rank <= 3 || isFace(rank) ? SEQUENCE : LONG_SEQUENCE;
+}
+
+export function worth(id: number, name: ScopaName): number {
+  const coin = card(id).suit === COINS ? COIN + sequence(id, name) : 0;
   return CARD + coin + (id === SETTEBELLO ? BEST_COIN : 0) + Math.max(0, prime(id) - PLAIN_PRIME) / 2;
 }
 
@@ -35,10 +43,13 @@ function held(rank: number, table: TableView, rest: readonly number[], hand: rea
 
 function risk(table: TableView, rest: readonly number[], hand: readonly number[], take: readonly number[]): number {
   if (rest.length === 0) return 0;
-  const sum = total(rest, id => card(id).rank);
-  const swept = sum > HIGHEST ? 0 : SWEEP * held(sum, table, rest, hand, take);
-  const grabbed = table.game !== 'asso-piglia-tutto' || rest.some(id => card(id).rank === ACE) ? 0 : held(ACE, table, rest, hand, take) * (SWEEP + (1 - EXPOSED) * total(rest, worth));
-  return swept + grabbed + EXPOSED * total(rest, worth) + (rest.includes(SETTEBELLO) ? SETTEBELLO_LEFT : 0);
+  const lying = total(rest, id => worth(id, table.game));
+  const sum = total(rest, id => valueOf(id, table.matta));
+  const sweeping = table.game === 'cirulla' ? [sum, FIFTEEN - sum] : [sum];
+  const swept = SWEEP * total(sweeping.filter(rank => rank >= ACE && rank <= HIGHEST), rank => held(rank, table, rest, hand, take));
+  const grabbing = table.game === 'asso-piglia-tutto' || table.game === 'cirulla';
+  const grabbed = !grabbing || rest.some(id => valueOf(id, table.matta) === ACE) ? 0 : held(ACE, table, rest, hand, take) * (SWEEP + (1 - EXPOSED) * lying);
+  return swept + grabbed + EXPOSED * lying + (rest.includes(SETTEBELLO) ? SETTEBELLO_LEFT : 0);
 }
 
 function value(table: TableView, { card: id, take }: Play): number {
@@ -47,18 +58,18 @@ function value(table: TableView, { card: id, take }: Play): number {
   const rest = [...table.lying, id].filter(other => !taken.includes(other));
   const ending = table.stock === 0 && table.players.every(({ cards }, seat) => cards === (seat === table.turn ? 1 : 0));
   const sweep = taken.length > 0 && rest.length === 0 && !ending ? SWEEP : 0;
-  return total(taken, worth) + sweep - risk(table, rest, hand, taken);
+  return total(taken, one => worth(one, table.game)) + sweep - risk(table, rest, hand, taken);
 }
 
-export function optionsOf(hand: readonly number[], lying: readonly number[], name: ScopaName): Play[] {
+export function optionsOf(hand: readonly number[], table: Lying, name: ScopaName): Play[] {
   return hand.flatMap(id => {
-    const found = takes(lying, id, name);
+    const found = takes(table, id, name);
     return (found.length === 0 ? [[]] : found).map((take): Play => ({ type: 'lay', card: id, take }));
   });
 }
 
 export function decide(table: TableView): Play {
-  const chosen = best(optionsOf(table.hand ?? [], table.lying, table.game), play => value(table, play));
+  const chosen = best(optionsOf(table.hand ?? [], table, table.game), play => value(table, play));
   if (chosen === null) throw new Error('a bot cannot play without its hand');
   return chosen;
 }

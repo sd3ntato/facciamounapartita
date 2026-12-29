@@ -37,7 +37,7 @@ function followed<Game, Play, Table>(rules: Playing<Game, Play, Table>, begun: G
   let game = begun;
   let left = plays;
   for (;;) {
-    if (rules.rest(game) !== null) game = rules.proceed(game);
+    while (rules.rest(game) !== null) game = rules.proceed(game);
     const turn = rules.turn(game);
     if (turn === null || left === 0) return game;
     game = rules.play(game, turn, rules.decide(rules.table(game, turn), turn, []));

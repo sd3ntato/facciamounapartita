@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { shuffled } from '../src/game/random.ts';
+import { advise } from '../src/burraco/advise.ts';
 import { HAND, newGame, nextHand, rematch } from '../src/burraco/deal.ts';
 import { decide } from '../src/burraco/decide.ts';
 import type { Meld } from '../src/game/meld.ts';
@@ -11,7 +12,7 @@ import { BURRACO_RULES } from '../src/burraco/rules.ts';
 import type { Game } from '../src/burraco/state.ts';
 import { tableView } from '../src/burraco/table.ts';
 import { DECK } from '../src/game/french.ts';
-import { parse } from '../src/worker/burraco.ts';
+import { collecting as parse } from '../src/worker/laying.ts';
 import type { Place } from '../src/geometry.ts';
 import { card, CLUBS, DIAMONDS, HEARTS, JOKER, OTHER_JOKER, SPADES, twin } from './support.ts';
 
@@ -248,4 +249,10 @@ test('moves from the page are checked', () => {
   assert.deepEqual(parse({ type: 'place', meld: 1, at: AT, live: true }), { type: 'place', meld: 1, at: AT, live: true });
   assert.deepEqual(parse({ type: 'attach', meld: 2, cards: [107] }), { type: 'attach', meld: 2, cards: [107] });
   for (const wrong of [{ type: 'lay', cards: [1, 2, 3], at: AT }, { type: 'attach', meld: 200, cards: [1] }, { type: 'discard' }, { type: 'swap' }]) assert.throws(() => parse(wrong), /non valido/);
+});
+
+test('the advice has nothing to add when the whole hand is on the table', () => {
+  const run = HEARTS_RUN.slice(0, 3);
+  const draft = [{ key: 0, cards: run, at: AT }];
+  assert.equal(advise({ ...tableView(game(run, false, []), 0), draft }, 0, String).text, 'hai calato tutte le carte');
 });

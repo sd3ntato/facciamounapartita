@@ -1,7 +1,8 @@
 import { dealtOnce, nextDealer } from '../game/common.ts';
 import { DECK } from '../game/french.ts';
 import type { Shuffle } from '../game/random.ts';
-import { type Game, SIDES } from './state.ts';
+import { SIDES } from '../game/sides.ts';
+import type { Game } from './state.ts';
 
 export const HAND = 11;
 

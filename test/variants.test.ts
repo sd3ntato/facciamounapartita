@@ -30,7 +30,7 @@ function card(rank: number, suit: number): number {
 }
 
 function laid(hand: number[], lying: number[]): ScopaGame {
-  return { players: [{ hand, won: [], swept: [], score: 0 }, { hand: [card(2, BASTONI)], won: [], swept: [], score: 0 }], quick: false, dealer: 1, turn: 0, phase: 'play', stock: [], lying, take: null, last: null, outcome: null, ready: [] };
+  return { players: [{ hand, won: [], swept: [], bonus: 0, shown: false, score: 0 }, { hand: [card(2, BASTONI)], won: [], swept: [], bonus: 0, shown: false, score: 0 }], quick: false, dealer: 1, turn: 0, phase: 'play', stock: [], lying, matta: [], call: null, take: null, last: null, outcome: null, ready: [] };
 }
 
 function trickless(won: number[][], scores: number[], quick: boolean): Game {
@@ -50,11 +50,11 @@ function ended<G, P, T>(rules: Rules<G, P, T>, seats: number, quick: boolean, sh
 
 test('the ace takes the whole table, only another ace if there is one, and nothing from an empty one', () => {
   const lying = [card(4, COPPE), card(6, SPADE), card(10, BASTONI)];
-  assert.deepEqual(takes(lying, card(1, DENARI), 'asso-piglia-tutto'), [lying]);
-  assert.deepEqual(takes(lying, card(1, DENARI), 'scopa'), []);
-  assert.deepEqual(takes([...lying, card(1, COPPE)], card(1, DENARI), 'asso-piglia-tutto'), [[card(1, COPPE)]]);
-  assert.deepEqual(takes([], card(1, DENARI), 'asso-piglia-tutto'), []);
-  assert.deepEqual(takes(lying, card(10, DENARI), 'asso-piglia-tutto'), [[card(10, BASTONI)]]);
+  assert.deepEqual(takes({ lying, matta: [] }, card(1, DENARI), 'asso-piglia-tutto'), [lying]);
+  assert.deepEqual(takes({ lying, matta: [] }, card(1, DENARI), 'scopa'), []);
+  assert.deepEqual(takes({ lying: [...lying, card(1, COPPE)], matta: [] }, card(1, DENARI), 'asso-piglia-tutto'), [[card(1, COPPE)]]);
+  assert.deepEqual(takes({ lying: [], matta: [] }, card(1, DENARI), 'asso-piglia-tutto'), []);
+  assert.deepEqual(takes({ lying, matta: [] }, card(10, DENARI), 'asso-piglia-tutto'), [[card(10, BASTONI)]]);
 });
 
 test('taking everything with the ace is a sweep, and leaving it all there is refused', () => {
@@ -137,7 +137,7 @@ test('both easy bots beat who plays at random', () => {
   assert.ok(taken < -300, `${String(taken)} points more than the random player in 200 hands`);
   let ahead = 0;
   for (let round = 0; round < 200; round += 1) {
-    const { players } = ended(ASSO, 2, true, repeated(`deal ${String(round)}`), (now, seat) => (seat === 0 ? ASSO.decide(ASSO.table(now, seat), seat, []) : entry(random(optionsOf(entry(now.players, seat, 'player').hand, now.lying, 'asso-piglia-tutto')), 0, 'option')));
+    const { players } = ended(ASSO, 2, true, repeated(`deal ${String(round)}`), (now, seat) => (seat === 0 ? ASSO.decide(ASSO.table(now, seat), seat, []) : entry(random(optionsOf(entry(now.players, seat, 'player').hand, now, 'asso-piglia-tutto')), 0, 'option')));
     ahead += (players[0]?.score ?? 0) - (players[1]?.score ?? 0);
   }
   assert.ok(ahead > 200, `${String(ahead)} points in 200 hands`);

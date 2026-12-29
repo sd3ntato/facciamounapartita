@@ -1,0 +1,17 @@
+{
+  "id": "/bestia",
+  "name": "Bestia",
+  "short_name": "Bestia",
+  "description": "Bestia online, gratis e senza pubblicità",
+  "lang": "it",
+  "start_url": "/bestia",
+  "scope": "/bestia",
+  "display": "standalone",
+  "background_color": "#fafafa",
+  "theme_color": "#fafafa",
+  "icons": [
+    { "src": "/icons/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

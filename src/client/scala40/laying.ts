@@ -19,3 +19,7 @@ export function current(): TableView | null {
 export function holdingTaken(table: TableView): boolean {
   return table.taken !== null && table.hand?.includes(table.taken) === true;
 }
+
+export function owing({ taken }: TableView): number[] {
+  return taken === null ? [] : [taken];
+}

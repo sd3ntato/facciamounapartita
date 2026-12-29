@@ -1,0 +1,7 @@
+#stock{position:absolute}
+#stock .back{visibility:hidden}
+#trump{color:var(--ink)}
+#piles p:is(#namer,#said){max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#said{color:var(--ink)}
+#hand .barred{opacity:.4}
+#answers [aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--sheet)}

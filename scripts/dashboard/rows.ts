@@ -1,5 +1,5 @@
 import type { Hander } from '../../src/game/recording.ts';
-import type { Device, Elsewhere, Kind } from '../../src/visiting.ts';
+import type { Device, Kind } from '../../src/visiting.ts';
 
 export interface EventRow {
   readonly id: number;
@@ -56,13 +56,6 @@ export interface PrimerRow {
   readonly ended: number;
 }
 
-export interface ElsewhereRow {
-  readonly arm: Elsewhere;
-  readonly endings: number;
-  readonly left: number;
-  readonly again: number;
-}
-
 export interface HandRow {
   readonly row: number;
   readonly game: string;
@@ -77,7 +70,6 @@ export interface Rows {
   readonly feedback: readonly FeedbackRow[];
   readonly taps: readonly TapRow[];
   readonly primers: readonly PrimerRow[];
-  readonly elsewhere: readonly ElsewhereRow[];
   readonly hands: readonly HandRow[];
   readonly reported: readonly ReportRow[];
   readonly accounts: number;

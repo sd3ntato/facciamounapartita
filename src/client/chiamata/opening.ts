@@ -6,6 +6,7 @@ import { type Advice, type Naming, throwing, told } from '../../game/advice.ts';
 import { DECK, suitName } from '../../game/neapolitan.ts';
 import type { AnyTable, AnyView } from '../../views.ts';
 import { forgetAnswer } from '../answering.ts';
+import { wireAnswers } from '../asking.ts';
 import { weight } from '../briscola/weight.ts';
 import { throwInput } from '../dropping.ts';
 import { renderHand } from '../hand.ts';
@@ -17,7 +18,7 @@ import { tableOf, viewOf } from '../tables.ts';
 import { arriving } from '../trick/receive.ts';
 import { canThrow, takeBack, throwCard, thrown } from '../trick/throwing.ts';
 import { announce } from './announcing.ts';
-import { renderAnswers, wireAnswers } from './asking.ts';
+import { renderCalls } from './asking.ts';
 import { renderBoard } from './board.ts';
 import { look } from './look.ts';
 import { theRank } from './names.ts';
@@ -75,8 +76,8 @@ export function openChiamata(): void {
       const own = thrown();
       renderBoard(view, table);
       renderOutcome(view, table);
-      renderHand(table.hand ?? [], own === null ? [] : [own], null);
-      renderAnswers(view, table);
+      renderHand(table.hand ?? [], own === null ? [] : [own], []);
+      renderCalls(view, table);
     },
     advise: (shown, seat, naming) => {
       const table = chiamataTable(shown);

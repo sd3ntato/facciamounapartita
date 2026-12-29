@@ -1,8 +1,9 @@
-import { ACE, card } from '../game/french.ts';
+import { ACE, card, isWild } from '../game/french.ts';
 import type { Meld } from '../game/meld.ts';
 import { allied, leadersOf } from '../game/pairing.ts';
-import { burracoOf, isWild } from './meld.ts';
-import { type Count, type Game, meldsOf, sideAt, sideOf } from './state.ts';
+import { meldsOf, sideOf } from '../game/sides.ts';
+import { burracoOf } from './meld.ts';
+import { type Count, type Game, sideAt } from './state.ts';
 
 export const TARGET = 2005;
 export const CLEAN = 200;

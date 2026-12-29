@@ -1,0 +1,9 @@
+:root{--chip:clamp(20px,min(5.2vw,3.8vh),30px)}
+.chips{display:inline-flex;align-items:flex-end;gap:2px}
+.chips .pile{display:grid}
+.chips img{grid-area:1/1;width:var(--chip);height:var(--chip);display:block;filter:var(--shade) drop-shadow(0 1px 0 rgb(0 0 0/.35))}
+.chips img:nth-child(2){translate:0 -3px}
+.chips img:nth-child(3){translate:0 -6px}
+.chips img:nth-child(4){translate:0 -9px}
+.chips img:nth-child(n+5){translate:0 -12px}
+.ghost.chips{align-items:flex-end}

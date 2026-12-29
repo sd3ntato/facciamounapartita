@@ -1,0 +1,29 @@
+:root{--heap:clamp(46px,min(13.5vw,11.5vh),84px)}
+#heaps{position:absolute;inset:0;pointer-events:none}
+.heap{position:absolute;pointer-events:auto;width:var(--heap);height:calc(var(--heap)*var(--tall));transition:opacity .2s}
+.heap.empty{box-sizing:border-box;border:1px dashed var(--faded);border-radius:8%/5.5%}
+.heap>*{position:absolute;inset:0;width:auto}
+.heap>:nth-child(2){translate:1.5px -1.5px}
+.heap>:nth-child(3){translate:3px -3px}
+.heap>:nth-child(4){translate:4.5px -4.5px}
+.heap>:nth-child(5){translate:6px -6px}
+.heap.reached img{filter:var(--shade) drop-shadow(0 0 1px var(--mark)) drop-shadow(0 0 1px var(--mark))}
+.heap.robbed{rotate:-6deg}
+.heap.left{left:0;top:50%;translate:0 -50%}
+.heap.right{right:8px;top:50%;translate:0 -50%}
+.heap.across{left:50%;top:0;translate:-50% 0}
+.heap.below{left:50%;bottom:0;translate:-50% 0}
+#own-won{display:none}
+#piles{top:0;transform:none}
+#lying{inset:calc(var(--heap)*var(--tall) + 10px) calc(var(--heap) + 14px)}
+.option:has(.small){align-items:center}
+@media (max-width:820px){
+#lying{--lying:clamp(40px,min(13vw,9.5vh),84px);padding-top:0;gap:7px}
+#lying.many{--lying:clamp(34px,min(10vw,7vh),70px)}
+}
+@media (max-height:500px) and (min-width:480px){
+.heap.across{left:calc(var(--heap) + var(--pile) + 26px);translate:none}
+.heap.below{left:auto;right:calc(var(--heap) + 22px);translate:none}
+#piles{left:calc(var(--heap) + 12px)}
+#lying,#lying.many{inset:0 calc(var(--heap)*2 + 36px) 0 calc(var(--heap)*2 + var(--pile) + 40px)}
+}

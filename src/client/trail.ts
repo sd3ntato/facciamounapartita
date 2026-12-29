@@ -20,13 +20,21 @@ export function onTable(table: AnyTable): number[] {
   switch (table.game) {
     case 'briscola':
     case 'briscola-in-5':
+    case 'marafone':
+    case 'bestia':
     case 'tressette':
     case 'tressette-a-perdere': return table.trick.map(({ card }) => card);
     case 'scopa':
     case 'asso-piglia-tutto':
-    case 'scopone-scientifico': return [...table.lying];
+    case 'scopone-scientifico':
+    case 'cirulla':
+    case 'rubamazzo': return [...table.lying];
     case 'stoppa': return table.run.map(({ card }) => card);
-    case 'burraco': return [...[...table.melds, ...table.draft].flatMap(({ cards }) => cards), ...table.pile];
+    case 'la-fiera': return [];
+    case 'machiavelli': return table.draft.flatMap(({ cards }) => cards);
+    case 'canasta': return [...[...table.melds, ...table.draft].flatMap(({ cards }) => cards), ...table.discard === null ? [] : [table.discard]];
+    case 'burraco':
+    case 'pinnacola': return [...[...table.melds, ...table.draft].flatMap(({ cards }) => cards), ...table.pile];
     case 'scala40':
     case 'ramino': return [...[...table.melds, ...table.draft].flatMap(({ cards }) => cards), ...[table.beneath, table.discard].filter(card => card !== null)];
   }
@@ -42,9 +50,12 @@ function takingOf(table: AnyTable): Taking | null {
   return 'taker' in table && table.taker !== null ? { seat: table.taker, cards: onTable(table) } : null;
 }
 
+export function pileOf(table: AnyTable): readonly number[] {
+  return table.game === 'burraco' || table.game === 'pinnacola' ? table.pile : [];
+}
+
 function pickedUp(old: AnyTable, now: AnyTable): Taking | null {
-  if (old.game !== 'burraco' || now.game !== 'burraco') return null;
-  const left = old.pile.filter(card => !onTable(now).includes(card) && now.hand?.includes(card) !== true);
+  const left = pileOf(old).filter(card => !onTable(now).includes(card) && now.hand?.includes(card) !== true);
   return left.length === 0 ? null : { seat: old.turn, cards: left };
 }
 

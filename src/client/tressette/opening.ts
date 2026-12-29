@@ -3,20 +3,21 @@ import { throwing } from '../../game/advice.ts';
 import { decide } from '../../tressette/decide.ts';
 import { TARGET } from '../../tressette/score.ts';
 import type { TressetteName } from '../../tressette/state.ts';
-import type { TableView } from '../../tressette/table.ts';
+import type { AnyTable } from '../../views.ts';
 import { throwInput } from '../dropping.ts';
 import { renderHand } from '../hand.ts';
 import { reachedByHands } from '../milestones.ts';
 import { picture } from '../neapolitan.ts';
 import { openPage } from '../opening.ts';
+import { following, renderBarred } from '../trick/following.ts';
 import { note } from '../trick/note.ts';
 import { arriving } from '../trick/receive.ts';
 import type { TrickTable } from '../trick/tables.ts';
-import { canThrow, takeBack, thrown } from '../trick/throwing.ts';
+import { canThrow, takeBack, throwCard, thrown } from '../trick/throwing.ts';
 import { announce } from './announcing.ts';
 import { renderBoard } from './board.ts';
 import { newCalls } from './calling.ts';
-import { follow, renderBarred, ruleFor } from './following.ts';
+import { barring, ownTurn } from './following.ts';
 import { look } from './look.ts';
 import { renderOutcome } from './outcome.ts';
 import { tressetteIn, tressetteTable } from './tables.ts';
@@ -30,8 +31,8 @@ function drawnBy(table: TrickTable, seat: number): string {
 
 const arrive = arriving([], drawnBy);
 
-function own(table: TableView): string {
-  return ruleFor(table)?.replace('devi rispondere', 'rispondi') ?? 'gioca una carta';
+function rule(table: AnyTable, id: number): string | null {
+  return barring(tressetteTable(table), id);
 }
 
 export function openTressette(game: TressetteName): void {
@@ -44,7 +45,7 @@ export function openTressette(game: TressetteName): void {
     deck: DECK,
     picture,
     weight,
-    ...throwInput(canThrow, follow),
+    ...throwInput(canThrow, following(rule, throwCard)),
     look: table => look(tressetteTable(table)),
     arrive: (view, before, continuous) => {
       const settle = arrive(view, before, continuous);
@@ -60,13 +61,13 @@ export function openTressette(game: TressetteName): void {
       const sent = thrown();
       renderBoard(view, table);
       renderOutcome(view, table);
-      renderHand(table.hand ?? [], sent === null ? [] : [sent], null);
-      renderBarred(table);
+      renderHand(table.hand ?? [], sent === null ? [] : [sent], []);
+      renderBarred(rule, table);
     },
     advise: (table, seat, naming) => throwing(decide(tressetteTable(table), seat), naming),
     note: (view, shown) => {
       const table = tressetteTable(shown);
-      return note(view, table, own(table));
+      return note(view, table, ownTurn(table));
     },
     reached: (before, after, view) => reachedByHands(tressetteTable(before), tressetteTable(after), view, ''),
   });

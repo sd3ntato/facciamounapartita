@@ -1,7 +1,7 @@
 import type { Shuffle } from './random.ts';
 import type { Room } from './room.ts';
 
-export type GameName = 'scala40' | 'briscola' | 'scopa' | 'burraco' | 'tressette' | 'asso-piglia-tutto' | 'tressette-a-perdere' | 'scopone-scientifico' | 'ramino' | 'stoppa' | 'briscola-in-5';
+export type GameName = 'scala40' | 'briscola' | 'scopa' | 'burraco' | 'tressette' | 'asso-piglia-tutto' | 'tressette-a-perdere' | 'scopone-scientifico' | 'ramino' | 'stoppa' | 'briscola-in-5' | 'cirulla' | 'rubamazzo' | 'la-fiera' | 'machiavelli' | 'pinnacola' | 'canasta' | 'marafone' | 'bestia';
 
 export interface Tally {
   readonly account: string;

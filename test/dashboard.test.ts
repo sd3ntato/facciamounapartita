@@ -6,6 +6,7 @@ import { daysAsked, wallMinute } from '../scripts/dashboard/days.ts';
 import { gamesDuring, summarise, trendOf } from '../scripts/dashboard/summary.ts';
 import { told as tellEvent } from '../scripts/dashboard/telling.ts';
 import { CLOSEST, slotLabel, slotted, spanAt, tickEvery, WIDEST } from '../scripts/dashboard/zoom.ts';
+import { GAMES } from '../src/game/kin.ts';
 
 const NOON = Date.parse('2026-12-23T12:00:00+01:00');
 const MINUTE = 60_000;
@@ -37,7 +38,7 @@ test('a finished hand counts even when the game goes on, and a game of briscola 
   const rows = [row(1, '/scala40#', 'hand', 1), row(2, '/scala40#', 'hand', 1), row(3, '/scala40#', 'over', 1), row(4, '/scopa#', 'hand', 2), row(5, '/scopa#', 'hand', 2), row(6, '/briscola#', 'over', 1)];
   const shown = summarise({ events: rows, plays: [] }, NOON, null);
   assert.deepEqual([shown.today.hands, shown.today.over], [4, 2]);
-  assert.deepEqual(gamesDuring(rows, null).map(({ hands }) => hands), [2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0]);
+  assert.deepEqual(gamesDuring(rows, null).map(({ hands }) => hands), [2, 1, 1, ...GAMES.slice(3).map(() => 0)]);
 });
 
 test('the games are counted over today, yesterday, everything or the days chosen, both ends included', () => {
@@ -48,12 +49,23 @@ test('the games are counted over today, yesterday, everything or the days chosen
 });
 
 test('what people write is never read as page code', () => {
-  const html = render(summarise({ events: [], plays: [PLAY] }, NOON, null), { feedback: [{ id: 1, at: NOON, game: 'scopa', text: '<img src=x onerror=alert(1)>' }], taps: [{ game: 'burraco', device: 'telefono', plays: 9, picked: 4, several: 2, aimed: 1, still: 0 }], primers: [{ arm: 'shown', plays: 8, stuck: 1, ended: 5 }], elsewhere: [{ arm: 'shown', endings: 6, left: 2, again: 3 }], hands: [{ row: 1, game: 'scopa', bots: 'medium', ended: 1, won: 1 }, { row: 2, game: 'scopa', bots: 'medium', ended: 1, won: 0 }, { row: 3, game: 'scopa', bots: 'medium', ended: 0, won: null }], reported: [{ at: 0, name: 'Anna', text: '<script>', reports: 1 }] }, '', '', '');
+  const html = render(summarise({ events: events([[1, 'a', 'elsewhere', 'shown']]), plays: [PLAY] }, NOON, null), { feedback: [{ id: 1, at: NOON, game: 'scopa', text: '<img src=x onerror=alert(1)>' }], taps: [{ game: 'burraco', device: 'telefono', plays: 9, picked: 4, several: 2, aimed: 1, still: 0 }], primers: [{ arm: 'shown', plays: 8, stuck: 1, ended: 5 }], hands: [{ row: 1, game: 'scopa', bots: 'medium', ended: 1, won: 1 }, { row: 2, game: 'scopa', bots: 'medium', ended: 1, won: 0 }, { row: 3, game: 'scopa', bots: 'medium', ended: 0, won: null }], reported: [{ at: 0, name: 'Anna', text: '<script>', reports: 1 }] }, '', '', '');
   assert.ok(html.includes('<th>Burraco, telefono</th><td>9</td><td>4</td><td>2</td><td>1</td><td>0</td>'));
   assert.ok(html.includes('<th>con</th><td>8</td><td>1</td><td>5</td>'));
-  assert.ok(html.includes('<th>con</th><td>6</td><td>2</td><td>3</td>'));
+  assert.ok(html.includes('<th>con</th><td>1</td><td>0</td><td>0</td>'));
   assert.ok(html.includes('<th>Scopa, medio</th><td>3</td><td>1</td><td>1</td><td>1</td>'));
   assert.ok(!html.includes('<img') && !html.includes('<small><b>'));
+});
+
+test('what follows the end of a game is counted once for each ending, and only when it comes after', () => {
+  const rows = events([
+    [9, 'a', 'click', 'next'], [8, 'a', 'elsewhere', 'shown'], [7, 'a', 'click', 'elsewhere-scopa'], [6, 'a', 'click', 'elsewhere-burraco'],
+    [8, 'b', 'elsewhere', 'shown'], [7, 'b', 'click', 'next'], [6, 'b', 'click', 'share'],
+    [8, 'c', 'elsewhere', 'hidden'], [7, 'd', 'click', 'next'],
+  ]);
+  const shown = summarise({ events: rows, plays: [] }, NOON, null);
+  assert.deepEqual(shown.wanderings, [{ arm: 'shown', endings: 2, left: 1, again: 1 }, { arm: 'hidden', endings: 1, left: 0, again: 0 }]);
+  assert.deepEqual(summarise({ events: [], plays: [] }, NOON, null).wanderings, []);
 });
 
 test('who comes back from another day is counted apart from who is new or was here today', () => {

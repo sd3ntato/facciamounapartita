@@ -22,14 +22,42 @@ import type { TableView as StoppaView } from '../stoppa/table.ts';
 import type { Play as TressettePlay } from '../tressette/moves.ts';
 import type { Game as TressetteGame } from '../tressette/state.ts';
 import type { TableView as TressetteView } from '../tressette/table.ts';
+import type { Play as RubamazzoPlay } from '../rubamazzo/moves.ts';
+import type { Game as RubamazzoGame } from '../rubamazzo/state.ts';
+import type { TableView as RubamazzoView } from '../rubamazzo/table.ts';
+import type { Play as FieraPlay } from '../fair/moves.ts';
+import type { Game as FieraGame } from '../fair/state.ts';
+import type { TableView as FieraView } from '../fair/table.ts';
+import type { Play as CanastaPlay } from '../canasta/moves.ts';
+import type { Game as CanastaGame } from '../canasta/state.ts';
+import type { TableView as CanastaView } from '../canasta/table.ts';
+import type { Play as PinnacolaPlay } from '../pinnacola/moves.ts';
+import type { Game as PinnacolaGame } from '../pinnacola/state.ts';
+import type { TableView as PinnacolaView } from '../pinnacola/table.ts';
+import type { Play as MachiavelliPlay } from '../machiavelli/moves.ts';
+import type { Game as MachiavelliGame } from '../machiavelli/state.ts';
+import type { TableView as MachiavelliView } from '../machiavelli/table.ts';
+import type { Play as BestiaPlay } from '../bestia/moves.ts';
+import type { Game as BestiaGame } from '../bestia/state.ts';
+import type { TableView as BestiaView } from '../bestia/table.ts';
+import type { Play as MarafonePlay } from '../marafone/moves.ts';
+import type { Game as MarafoneGame } from '../marafone/state.ts';
+import type { TableView as MarafoneView } from '../marafone/table.ts';
 import { BRISCOLA_KIND } from './briscola.ts';
 import { BURRACO_KIND } from './burraco.ts';
 import { CHIAMATA_KIND } from './chiamata.ts';
 import type { Env } from './env.ts';
+import { RUBAMAZZO_KIND } from './rubamazzo.ts';
+import { FIERA_KIND } from './fiera.ts';
+import { CANASTA_KIND } from './canasta.ts';
+import { PINNACOLA_KIND } from './pinnacola.ts';
+import { MACHIAVELLI_KIND } from './machiavelli.ts';
+import { BESTIA_KIND } from './bestia.ts';
+import { MARAFONE_KIND } from './marafone.ts';
 import { WaitingRoom } from './queue.ts';
 import { RAMINO_KIND } from './ramino.ts';
 import { SCALA40_KIND } from './scala40.ts';
-import { ASSO_KIND, SCOPA_KIND, SCOPONE_KIND } from './scopa.ts';
+import { ASSO_KIND, CIRULLA_KIND, SCOPA_KIND, SCOPONE_KIND } from './scopa.ts';
 import { STOPPA_KIND } from './stoppa.ts';
 import { GameTable } from './table.ts';
 import { PERDERE_KIND, TRESSETTE_KIND } from './tressette.ts';
@@ -100,6 +128,54 @@ export class ChiamataTable extends GameTable<ChiamataGame, ChiamataPlay, Chiamat
   }
 }
 
+export class CirullaTable extends GameTable<ScopaGame, ScopaPlay, ScopaView> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env, CIRULLA_KIND);
+  }
+}
+
+export class RubamazzoTable extends GameTable<RubamazzoGame, RubamazzoPlay, RubamazzoView> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env, RUBAMAZZO_KIND);
+  }
+}
+
+export class FieraTable extends GameTable<FieraGame, FieraPlay, FieraView> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env, FIERA_KIND);
+  }
+}
+
+export class CanastaTable extends GameTable<CanastaGame, CanastaPlay, CanastaView> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env, CANASTA_KIND);
+  }
+}
+
+export class PinnacolaTable extends GameTable<PinnacolaGame, PinnacolaPlay, PinnacolaView> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env, PINNACOLA_KIND);
+  }
+}
+
+export class MachiavelliTable extends GameTable<MachiavelliGame, MachiavelliPlay, MachiavelliView> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env, MACHIAVELLI_KIND);
+  }
+}
+
+export class BestiaTable extends GameTable<BestiaGame, BestiaPlay, BestiaView> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env, BESTIA_KIND);
+  }
+}
+
+export class MarafoneTable extends GameTable<MarafoneGame, MarafonePlay, MarafoneView> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env, MARAFONE_KIND);
+  }
+}
+
 export class Queue extends WaitingRoom {
   protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
     return this.env.TABLES.getByName(code).gather(guests, size, null);
@@ -163,5 +239,53 @@ export class StoppaQueue extends WaitingRoom {
 export class ChiamataQueue extends WaitingRoom {
   protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
     return this.env.CHIAMATA_TABLES.getByName(code).gather(guests, size, null);
+  }
+}
+
+export class CirullaQueue extends WaitingRoom {
+  protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
+    return this.env.CIRULLA_TABLES.getByName(code).gather(guests, size, null);
+  }
+}
+
+export class RubamazzoQueue extends WaitingRoom {
+  protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
+    return this.env.RUBAMAZZO_TABLES.getByName(code).gather(guests, size, null);
+  }
+}
+
+export class FieraQueue extends WaitingRoom {
+  protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
+    return this.env.FIERA_TABLES.getByName(code).gather(guests, size, null);
+  }
+}
+
+export class CanastaQueue extends WaitingRoom {
+  protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
+    return this.env.CANASTA_TABLES.getByName(code).gather(guests, size, null);
+  }
+}
+
+export class PinnacolaQueue extends WaitingRoom {
+  protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
+    return this.env.PINNACOLA_TABLES.getByName(code).gather(guests, size, null);
+  }
+}
+
+export class MachiavelliQueue extends WaitingRoom {
+  protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
+    return this.env.MACHIAVELLI_TABLES.getByName(code).gather(guests, size, null);
+  }
+}
+
+export class BestiaQueue extends WaitingRoom {
+  protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
+    return this.env.BESTIA_TABLES.getByName(code).gather(guests, size, null);
+  }
+}
+
+export class MarafoneQueue extends WaitingRoom {
+  protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
+    return this.env.MARAFONE_TABLES.getByName(code).gather(guests, size, null);
   }
 }

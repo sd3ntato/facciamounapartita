@@ -1,14 +1,12 @@
-import { cardAt, LOWEST, raisedTo, ranksUnder, roomOver } from '../../chiamata/calling.ts';
+import { LOWEST, raisedTo, ranksUnder, roomOver } from '../../chiamata/calling.ts';
 import { type Play, RAISES } from '../../chiamata/moves.ts';
 import type { TableView } from '../../chiamata/table.ts';
-import { rankName, suitName, SUITS } from '../../game/neapolitan.ts';
+import { cardAt, rankName, suitName, SUITS } from '../../game/neapolitan.ts';
 import type { AnyView } from '../../views.ts';
 import { answer } from '../answering.ts';
-import { element, make, show } from '../dom.ts';
-import { renew } from '../renewing.ts';
+import { renderAnswers } from '../asking.ts';
+import { make } from '../dom.ts';
 import { theRank } from './names.ts';
-
-let offered: readonly Play[] = [];
 
 function choices({ phase, best }: TableView): Play[] {
   if (phase === 'name') return SUITS.map(suit => ({ type: 'name', suit }));
@@ -36,26 +34,9 @@ function wordsFor(play: Play, { best, hand }: TableView): HTMLButtonElement {
   }
 }
 
-function buttonFor(play: Play, at: number, table: TableView): HTMLButtonElement {
-  const button = wordsFor(play, table);
-  button.type = 'button';
-  button.dataset.key = String(at);
-  return button;
-}
-
-export function wireAnswers(): void {
-  element('answers', HTMLElement).addEventListener('click', event => {
-    const button = event.target instanceof Element ? event.target.closest<HTMLElement>('[data-key]') : null;
-    const play = offered[Number(button?.dataset.key ?? -1)];
-    if (play !== undefined) answer(play);
-  });
-}
-
-export function renderAnswers({ you }: AnyView, table: TableView): void {
+export function renderCalls({ you }: AnyView, table: TableView): void {
   const { phase, turn, best } = table;
   const asked = (phase === 'call' || phase === 'name') && you !== null && turn === you;
-  show('asking', asked);
-  offered = asked ? choices(table) : [];
-  renew(element('answers', HTMLElement), offered.map((play, at) => buttonFor(play, at, table)));
-  element('question', HTMLElement).textContent = phase === 'name' ? 'che seme?' : best?.rank === LOWEST ? 'a quanti punti sali?' : 'che carta chiami?';
+  const question = phase === 'name' ? 'che seme?' : best?.rank === LOWEST ? 'a quanti punti sali?' : 'che carta chiami?';
+  renderAnswers(question, asked ? choices(table).map(play => ({ button: wordsFor(play, table), choose: () => { answer(play); } })) : []);
 }

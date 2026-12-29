@@ -12,7 +12,7 @@ import { collect, perform } from './play.ts';
 import type { Game, TressetteName } from './state.ts';
 import { type TableView, tableView } from './table.ts';
 
-const REST = 2000;
+export const TAKEN = 2000;
 
 function rulesOf(name: TressetteName): Rules<Game, Play, TableView> {
   const sight = sightOf(name);
@@ -25,7 +25,7 @@ function rulesOf(name: TressetteName): Rules<Game, Play, TableView> {
     active: () => true,
     turn: game => (game.phase === 'play' ? game.turn : null),
     opening: () => false,
-    rest: game => (game.phase === 'taken' ? REST : null),
+    rest: game => (game.phase === 'taken' ? TAKEN : null),
     proceed: game => collect(game, name),
     relinquish: same,
     decide,

@@ -1,19 +1,26 @@
 import type { GameName } from './rules.ts';
 
-export const TITLES: Readonly<Record<GameName, string>> = { scala40: 'Scala 40', briscola: 'Briscola', scopa: 'Scopa', burraco: 'Burraco', tressette: 'Tressette', 'asso-piglia-tutto': 'Asso piglia tutto', 'tressette-a-perdere': 'Tressette a perdere', 'scopone-scientifico': 'Scopone scientifico', ramino: 'Ramino', stoppa: 'Stoppa', 'briscola-in-5': 'Briscola in 5' };
+export const TITLES: Readonly<Record<GameName, string>> = { scala40: 'Scala 40', briscola: 'Briscola', scopa: 'Scopa', burraco: 'Burraco', tressette: 'Tressette', 'asso-piglia-tutto': 'Asso piglia tutto', 'tressette-a-perdere': 'Tressette a perdere', 'scopone-scientifico': 'Scopone scientifico', ramino: 'Ramino', stoppa: 'Stoppa', 'briscola-in-5': 'Briscola in 5', cirulla: 'Cirulla', rubamazzo: 'Rubamazzo', 'la-fiera': 'La fiera', machiavelli: 'Machiavelli', pinnacola: 'Pinnacola', canasta: 'Canasta', marafone: 'Marafone', bestia: 'Bestia' };
 
 export const GAMES = Object.keys(TITLES) as readonly GameName[];
 
-const LOWEST: readonly GameName[] = ['scala40', 'tressette-a-perdere', 'ramino'];
-const FAMILIES: readonly (readonly GameName[])[] = [['scala40', 'burraco', 'ramino'], ['briscola', 'scopa', 'tressette', 'asso-piglia-tutto', 'tressette-a-perdere', 'scopone-scientifico', 'stoppa', 'briscola-in-5']];
-const TWINS: readonly (readonly GameName[])[] = [['scala40', 'ramino'], ['scopa', 'scopone-scientifico', 'asso-piglia-tutto'], ['tressette', 'tressette-a-perdere'], ['briscola', 'briscola-in-5']];
+const LOWEST: readonly GameName[] = ['scala40', 'tressette-a-perdere', 'ramino', 'machiavelli'];
+const FAMILIES: readonly (readonly GameName[])[] = [['scala40', 'burraco', 'ramino', 'machiavelli', 'pinnacola', 'canasta'], ['briscola', 'scopa', 'tressette', 'asso-piglia-tutto', 'tressette-a-perdere', 'scopone-scientifico', 'stoppa', 'briscola-in-5', 'cirulla', 'rubamazzo', 'marafone', 'bestia'], ['la-fiera']];
+const TWINS: readonly (readonly GameName[])[] = [['scala40', 'ramino', 'machiavelli'], ['burraco', 'pinnacola', 'canasta'], ['scopa', 'scopone-scientifico', 'asso-piglia-tutto', 'cirulla', 'rubamazzo'], ['tressette', 'marafone', 'tressette-a-perdere'], ['briscola', 'briscola-in-5'], ['stoppa', 'bestia']];
 
 export function lowestWins(game: GameName): boolean {
   return LOWEST.includes(game);
 }
 
+const ARTICLE = /^la /iu;
+
 export function atGame(title: string): string {
+  if (ARTICLE.test(title)) return title.replace(ARTICLE, 'alla ');
   return `${/^a/iu.test(title) ? 'ad' : 'a'} ${title}`;
+}
+
+export function ofGame(title: string): string {
+  return ARTICLE.test(title) ? title.replace(ARTICLE, 'della ') : `di ${title}`;
 }
 
 function besideIn(groups: readonly (readonly GameName[])[], game: GameName): GameName[] {

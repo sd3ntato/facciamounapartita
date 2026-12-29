@@ -15,8 +15,8 @@ export function newGame(seats: number, quick: boolean, shuffle: Shuffle): Game {
   return dealt(Array.from({ length: seats }, () => 0), quick, seats - 1, shuffle);
 }
 
-export function firstTrick(game: Game): boolean {
-  return game.players.every(({ won }) => won.length === 0);
+export function firstTrick({ players }: Pick<Game, 'players'>): boolean {
+  return players.every(({ won }) => won.length === 0);
 }
 
 export function nextHand(game: Game, shuffle: Shuffle): Game {

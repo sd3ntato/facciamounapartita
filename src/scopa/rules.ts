@@ -8,11 +8,11 @@ import { newGame, nextHand, rematch } from './deal.ts';
 import { decide } from './decide.ts';
 import { sightOf } from './foresee.ts';
 import type { Play } from './moves.ts';
-import { collect, perform } from './play.ts';
-import type { Game, ScopaName } from './state.ts';
+import { perform, proceed } from './play.ts';
+import type { Game, Phase, ScopaName } from './state.ts';
 import { type TableView, tableView } from './table.ts';
 
-const REST = 1500;
+const RESTS: Readonly<Record<Phase, number | null>> = { play: null, called: 2800, taken: 1500, scored: null, over: null };
 
 function rulesOf(name: ScopaName): Rules<Game, Play, TableView> {
   const sight = sightOf(name);
@@ -25,8 +25,8 @@ function rulesOf(name: ScopaName): Rules<Game, Play, TableView> {
     active: () => true,
     turn: game => (game.phase === 'play' ? game.turn : null),
     opening: () => false,
-    rest: game => (game.phase === 'taken' ? REST : null),
-    proceed: game => collect(game, name),
+    rest: game => RESTS[game.phase],
+    proceed: game => proceed(game, name),
     relinquish: same,
     decide,
     ponder: (game, seat) => foreseen(rules, sight, game, seat),
@@ -43,3 +43,4 @@ function rulesOf(name: ScopaName): Rules<Game, Play, TableView> {
 export const SCOPA = rulesOf('scopa');
 export const ASSO = rulesOf('asso-piglia-tutto');
 export const SCOPONE = rulesOf('scopone-scientifico');
+export const CIRULLA = rulesOf('cirulla');

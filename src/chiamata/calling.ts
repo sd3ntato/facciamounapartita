@@ -1,5 +1,5 @@
 import { entry, present, refuse } from '../game/errors.ts';
-import { RANKS, type Suit } from '../game/neapolitan.ts';
+import { cardAt, type Suit } from '../game/neapolitan.ts';
 import type { Raise } from './moves.ts';
 import type { Best, Game, Offer } from './state.ts';
 
@@ -7,10 +7,6 @@ export const NEEDED = 61;
 export const CEILING = 120;
 export const LADDER = [1, 3, 10, 9, 8, 7, 6, 5, 4, 2] as const;
 export const LOWEST = 2;
-
-export function cardAt(rank: number, suit: Suit): number {
-  return suit * RANKS + rank - 1;
-}
 
 export function ranksUnder(best: Offer | null): number[] {
   return best === null ? [...LADDER] : LADDER.slice(LADDER.findIndex(rank => rank === best.rank) + 1);

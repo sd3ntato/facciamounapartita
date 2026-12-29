@@ -11,11 +11,11 @@ export function sightOf(name: ScopaName): Foresight<Game, Play> {
     rounds: 3,
     bond: allied,
     copy: game => ({ ...game, players: game.players.map(player => ({ ...player, hand: [...player.hand], won: [...player.won], swept: [...player.swept] })), stock: [...game.stock], lying: [...game.lying] }),
-    known: () => [],
-    options: ({ players, lying }, seat) => optionsOf(entry(players, seat, 'player').hand, lying, name),
+    known: ({ players }) => players.flatMap(({ hand, shown }) => (shown ? hand : [])),
+    options: (game, seat) => optionsOf(entry(game.players, seat, 'player').hand, game, name),
     gained: ({ players }, seat) => {
       const { won, swept } = entry(players, seat, 'player');
-      return total(won, worth) + SWEEP * swept.length;
+      return total(won, id => worth(id, name)) + SWEEP * swept.length;
     },
   };
 }

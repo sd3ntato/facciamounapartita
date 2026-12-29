@@ -1,16 +1,20 @@
 import type { PlayerView, TableView } from '../../tressette/table.ts';
-import type { Look } from '../page.ts';
+import type { Look, SeatLook } from '../page.ts';
 import { turnOf } from '../trick/tables.ts';
 
-function detail({ called, score, tricks }: PlayerView, quick: boolean): string {
+function detail({ called, score, tricks }: PlayerView, quick: boolean, bonus: string): string {
   const main = quick ? (tricks === 1 ? '1 presa' : `${String(tricks)} prese`) : (score === 1 ? '1 punto' : `${String(score)} punti`);
-  return quick && called > 0 ? `${main} · accusi +${String(called)}` : main;
+  return quick && called > 0 ? `${main} · ${bonus} +${String(called)}` : main;
+}
+
+export function placesOf(players: readonly PlayerView[], quick: boolean, bonus: string): SeatLook[] {
+  return players.map(held => ({ cards: held.cards, detail: detail(held, quick, bonus), out: false, won: held.tricks, swept: [], shown: [] }));
 }
 
 export function look(table: TableView): Look {
   return {
     ...turnOf(table),
     over: table.phase === 'over',
-    places: table.players.map(held => ({ cards: held.cards, detail: detail(held, table.quick), out: false, won: held.tricks, swept: [] })),
+    places: placesOf(table.players, table.quick, 'accusi'),
   };
 }

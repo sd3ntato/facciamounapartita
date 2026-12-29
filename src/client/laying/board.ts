@@ -16,7 +16,7 @@ export interface Reading {
 export interface Drawing {
   readonly meld: (meld: Meld, index: number) => HTMLElement;
   readonly group: (cards: readonly number[]) => Reading;
-  readonly must: number | null;
+  readonly must: readonly number[];
 }
 
 interface Pending {
@@ -32,7 +32,7 @@ function pending({ key, cards, at }: Pending, index: number, own: boolean, { gro
   for (const shown of reading.cards) {
     const id = Number(shown.dataset.card);
     row.append(own ? handled(shown, id) : shown);
-    if (own) shown.classList.toggle('must', id === must);
+    if (own) shown.classList.toggle('must', must.includes(id));
   }
   box.append(row, make('span', '', reading.caption));
   return own ? slidable(marked(box, 'group', index), groupKey(key), at, (to, live) => { restage(key, to, live); }) : box;

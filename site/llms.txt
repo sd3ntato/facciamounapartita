@@ -50,11 +50,43 @@ Carte napoletane, in 4 ognuno per sé, con 100 fiches finte a testa. Le carte ar
 
 Detta anche briscola a chiamata, con le carte napoletane, in 5, otto carte a testa. A turno si chiama una carta più bassa di quella detta prima (asso, 3, re, cavallo, fante, 7, 6, 5, 4, 2) o si passa; dopo il 2 si sale a punti. Chi vince la chiamata sceglie la briscola, e chi ha la carta chiamata è il suo compagno segreto. In due devono fare almeno 61 punti: 2 a chi chiama, 1 al compagno, 1 in meno agli altri, o il contrario. Chi ha in mano la carta che chiama gioca da solo, per 4 punti. Si gioca un giro di cinque mani, o una mano sola.
 
+## Cirulla
+
+La scopa di Genova, con le carte napoletane, in 2 o in 4 a coppie. Una carta prende quella uguale, più carte che sommate fanno il suo valore o quelle con cui arriva a 15. L'asso prende tutta la tavola, se non c'è già un altro asso. Tre carte in mano che sommate fanno 9 o meno sono la buona da tre, 3 scope; tre uguali sono la buona da dieci, 10 scope. Il 7 di coppe è la matta e nelle buone vale quello che serve. Se le quattro carte in tavola fanno 15 il mazziere fa una scopa, se fanno 30 due. Asso, 2 e 3 di denari valgono 3 punti, più uno per ognuno che continua fino al 6; fante, cavallo e re di denari 5. Si arriva a 51, chi prende tutti i denari vince subito, o si gioca una mano sola.
+
+## Rubamazzo
+
+Detto anche rubamazzetto, con le carte napoletane, in 2 o in 4, ognuno per sé. Si prende la carta uguale, o più carte che sommate fanno il valore di quella giocata. Le carte prese restano in un mazzo con l'ultima scoperta in cima: chi gioca una carta uguale a quella ruba tutto il mazzo. Le carte rimaste in tavola vanno a chi ha preso per ultimo, e vince chi ne ha di più.
+
+## La fiera
+
+Con le regole del mercante in fiera, il gioco delle feste. In 5, con due mazzi uguali di 40 figure disegnate per il sito e 100 fiches finte a testa; il mercante lo fa il sito. Ognuno mette 10 fiches nel piatto e riceve 3 carte, le altre 25 vanno all'asta in cinque lotti da 5, due al buio. Poi si girano le carte del secondo mazzo: le figure che escono non vincono, e le ultime quattro sono i premi, 10, 20, 30 e 40 per cento del piatto. A 24 e a 32 carte uscite i giocatori possono mettere all'asta una delle loro. Vince chi ha più fiches. Le fiches non si comprano e non valgono soldi.
+
 ## Burraco
 
 Si gioca con gli amici mandando il link, contro il computer o con chi cerca una partita. In 2, o in 4 a coppie. Il codice è pubblico su GitHub.
 
 Due mazzi con quattro jolly, undici carte a testa e due pozzetti. Si pesca una carta o si prendono tutti gli scarti. Jolly e pinelle (i 2) sostituiscono qualsiasi carta, uno per combinazione. Per chiudere servono il pozzetto, un burraco di almeno sette carte e uno scarto finale. Burraco pulito 200, sporco 100, chiusura 100, pozzetto non preso 100 in meno. Si arriva a 2005 punti, o si gioca una mano sola.
+
+## Machiavelli
+
+In 2 o in 4, ognuno per sé. Due mazzi senza jolly, tredici carte a testa. A ogni turno si cala almeno una carta oppure se ne pesca una. Le carte sul tavolo sono di tutti e si possono smontare e rifare, purché alla fine del turno ogni gruppo sia una scala dello stesso seme o un tris o poker di semi diversi. Chi finisce le carte vince la mano, gli altri prendono un punto a carta. Si finisce a 20 e vince chi ne ha meno, o si gioca una mano sola.
+
+## Pinnacola
+
+In 2, o in 4 a coppie. Due mazzi con quattro jolly, tredici carte a testa. Si pesca una carta, oppure se ne sceglie una dalla fila degli scarti e la si prende con tutte quelle scartate dopo, usandola subito. Per chiudere servono una pinnacola (sette carte in scala), un poker senza jolly e uno scarto finale. La pinnacola senza jolly raddoppia le carte calate, i poker valgono 40, 80, 120 o 500, la chiusura 100, il pinnacolone 1500. Si arriva a 1500 punti, a 1000 in due, o si gioca una mano sola.
+
+## Canasta
+
+In 2, o in 4 a coppie. Due mazzi con quattro jolly, undici carte a testa, quindici in due. Si raccolgono carte uguali, con al massimo tre matte (jolly e 2) per combinazione. Per aprire servono 50 punti, 90 da 1500 e 120 da 3000. Il pozzo si prende tutto usando subito la carta in cima; se è congelato servono due carte vere uguali. Per chiudere serve una canasta, due se si gioca in due. Canasta naturale 500, mista 300, chiusura 100, tre rossi 100 l'uno. Si arriva a 5000 punti, o si gioca una mano sola.
+
+## Marafone
+
+Detto anche beccaccino, maraffone o maraffa: il tressette con la briscola che si gioca in Romagna, con le carte napoletane, in 4 a coppie, dieci carte a testa. Nella prima mano sceglie la briscola chi ha il 4 di denari, poi chi viene dopo il mazziere, e gioca per primo. Si deve rispondere al seme; chi non ce l'ha gioca quello che vuole. L'asso vale un punto, 3, 2 e figure un terzo, l'ultima presa un punto, e i terzi che avanzano non contano. Asso, 2 e 3 di briscola in una mano sono la maraffa, 3 punti. Chi apre la presa può dire busso, striscio o volo. Si arriva a 41, o si gioca una mano sola.
+
+## Bestia
+
+Carte napoletane, in 4 ognuno per sé, con 100 fiches finte a testa. A ogni mano tutti ne mettono 3 nel piatto, si danno 3 carte e se ne scopre una, la briscola. A turno si gioca o si passa; chi è passato può cambiare tutte e tre le carte, ma poi deve giocare. Si risponde al seme, se no si gioca una briscola. Ogni presa vale un terzo del piatto, e chi gioca senza prendere va in bestia: mette nel piatto dopo quanto c'era in questo, al massimo 30. Si giocano 3 giri da quattro mani, o uno solo. Le fiches non si comprano e non valgono soldi.
 
 ## Community
 
@@ -93,6 +125,22 @@ Chi vuole accede, con Google o con username e password, e sceglie un nome: ha un
 - [Regole della Stoppa](https://facciamounapartita.it/stoppa/regole)
 - [Gioca a Briscola in 5](https://facciamounapartita.it/briscola-in-5)
 - [Regole della Briscola in 5](https://facciamounapartita.it/briscola-in-5/regole)
+- [Gioca a Cirulla](https://facciamounapartita.it/cirulla)
+- [Regole della Cirulla](https://facciamounapartita.it/cirulla/regole)
+- [Gioca a Rubamazzo](https://facciamounapartita.it/rubamazzo)
+- [Regole di Rubamazzo](https://facciamounapartita.it/rubamazzo/regole)
+- [Gioca alla fiera](https://facciamounapartita.it/la-fiera)
+- [Regole della fiera](https://facciamounapartita.it/la-fiera/regole)
+- [Gioca a Machiavelli](https://facciamounapartita.it/machiavelli)
+- [Regole di Machiavelli](https://facciamounapartita.it/machiavelli/regole)
+- [Gioca a Pinnacola](https://facciamounapartita.it/pinnacola)
+- [Regole della Pinnacola](https://facciamounapartita.it/pinnacola/regole)
+- [Gioca a Canasta](https://facciamounapartita.it/canasta)
+- [Regole della Canasta](https://facciamounapartita.it/canasta/regole)
+- [Gioca a Marafone](https://facciamounapartita.it/marafone)
+- [Regole del Marafone](https://facciamounapartita.it/marafone/regole)
+- [Gioca a Bestia](https://facciamounapartita.it/bestia)
+- [Regole della Bestia](https://facciamounapartita.it/bestia/regole)
 - [Quanto valgono le carte napoletane](https://facciamounapartita.it/carte-napoletane)
 - [Solitario di Napoleone con le carte napoletane](https://facciamounapartita.it/solitario)
 - [Solitario piramide con le carte napoletane](https://facciamounapartita.it/solitario/piramide)

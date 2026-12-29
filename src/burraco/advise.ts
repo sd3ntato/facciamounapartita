@@ -1,12 +1,12 @@
 import { type Advice, type Naming, staging, told } from '../game/advice.ts';
 import { entry } from '../game/errors.ts';
-import type { Draft } from '../game/laid.ts';
+import { type Draft, withAnother, withGrown } from '../game/laid.ts';
 import type { Meld } from '../game/meld.ts';
+import { meldsOf, sideOf } from '../game/sides.ts';
 import { decide } from './decide.ts';
 import { makeMeld } from './meld.ts';
 import type { Play } from './moves.ts';
 import { stuck } from './play.ts';
-import { meldsOf, sideOf } from './state.ts';
 import type { TableView } from './table.ts';
 
 interface Good {
@@ -24,10 +24,6 @@ function goodOf(table: TableView, seat: number): Good[] {
   });
 }
 
-function keyAfter(groups: readonly Draft[]): number {
-  return Math.max(-1, ...groups.map(({ key }) => key)) + 1;
-}
-
 export function suggested(table: TableView, seat: number): Play {
   if (table.phase === 'draw' || table.hand === null) return decide(table, seat, []);
   const good = goodOf(table, seat);
@@ -39,10 +35,11 @@ export function suggested(table: TableView, seat: number): Play {
   const owners = [...table.owners, ...good.map(() => own)];
   const { pot } = entry(table.sides, own, 'side');
   if (good.length > 0 && stuck(hand, { pot, melds: meldsOf({ melds, owners }, own) }, table.barred) !== null) return { type: 'stage', groups: groups.slice(0, -1), live: false };
+  if (hand.length === 0) return { type: 'stage', groups, live: false };
   const move = decide({ ...table, hand, melds, owners, places: [...table.places, ...groups.map(({ at }) => at)], draft: [] }, seat, []);
-  if (move.type === 'lay') return { type: 'stage', groups: [...groups, { key: keyAfter(groups), cards: move.cards, at: move.at }], live: false };
+  if (move.type === 'lay') return { type: 'stage', groups: withAnother(groups, move.cards, move.at), live: false };
   const grown = move.type === 'attach' ? move.meld - table.melds.length : -1;
-  if (move.type === 'attach' && grown >= 0) return { type: 'stage', groups: groups.map((group, index) => (index === grown ? { ...group, cards: [...group.cards, ...move.cards] } : group)), live: false };
+  if (move.type === 'attach' && grown >= 0) return { type: 'stage', groups: withGrown(groups, grown, move.cards), live: false };
   return move.type === 'discard' && groups.length < table.draft.length ? { type: 'stage', groups, live: false } : move;
 }
 

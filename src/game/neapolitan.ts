@@ -14,6 +14,10 @@ const RANK_NAMES = new Map([[1, 'asso'], [8, 'fante'], [9, 'cavallo'], [10, 're'
 
 export const DECK: readonly Card[] = SUITS.flatMap(suit => Array.from({ length: RANKS }, (_, index): Card => ({ id: suit * RANKS + index, suit, rank: index + 1 })));
 
+export function cardAt(rank: number, suit: Suit): number {
+  return suit * RANKS + rank - 1;
+}
+
 export function card(id: number): Card {
   const found = DECK[id];
   if (found === undefined) throw new Error(`there is no card ${String(id)}`);

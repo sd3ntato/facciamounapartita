@@ -2,7 +2,7 @@ import { landing } from '../area.ts';
 import { pulled } from '../pulling.ts';
 import { mine } from '../store.ts';
 import type { Spot, Target } from '../target.ts';
-import { currentLaid, laying } from './laying.ts';
+import { arranging, currentLaid, laying } from './laying.ts';
 
 function read(element: HTMLElement, carried: DOMRect): Target {
   const kind = element.dataset.drop;
@@ -26,7 +26,8 @@ export function spotting(welcome: Welcome): (x: number, y: number, id: number, c
     const direct = { element, target: read(element, carried) };
     const { kind } = direct.target;
     if (kind === 'hand') return direct;
-    if (!mine() || currentLaid()?.phase !== 'play') return null;
+    const table = currentLaid();
+    if (table === null || !mine() || !arranging(table) || (table.phase === 'draw' && kind !== 'table' && kind !== 'group')) return null;
     if (kind === 'pile' || kind === 'group' || kind === 'joker') return direct;
     const target = wanted(direct.target, id, welcome);
     return target === null ? pulled(carried, '[data-drop="group"],[data-drop="meld"]', found => wanted(read(found, carried), id, welcome)) ?? direct : { element, target };

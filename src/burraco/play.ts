@@ -1,22 +1,17 @@
 import { GameError, present, refuse } from '../game/errors.ts';
+import { isWild } from '../game/french.ts';
 import { remove } from '../game/hand.ts';
 import { type Draft, lifted, place, stage, UNFIT } from '../game/laid.ts';
 import type { Meld } from '../game/meld.ts';
-import { burracoOf, extendMeld, isWild, makeMeld } from './meld.ts';
+import { meldsOf, sideOf } from '../game/sides.ts';
+import { acting } from '../game/turns.ts';
+import { burracoOf, extendMeld, makeMeld } from './meld.ts';
 import type { Play } from './moves.ts';
 import { settle } from './score.ts';
-import { type Game, meldsOf, type Player, playerAt, type Side, sideAt, sideOf } from './state.ts';
+import { type Game, type Player, playerAt, type Side, sideAt } from './state.ts';
 
 export const LEFT_IN_STOCK = 2;
 export const IDLE_TURNS = 20;
-
-function acting(game: Game, seat: number, phase: 'draw' | 'play'): Player {
-  refuse(game.phase === 'over', 'la partita è finita');
-  refuse(game.phase === 'scored', 'la mano è finita');
-  refuse(game.turn !== seat, 'non è il tuo turno');
-  refuse(game.phase !== phase, phase === 'draw' ? 'hai già pescato' : 'prima devi pescare');
-  return playerAt(game, seat);
-}
 
 function draw(game: Game, seat: number): void {
   const player = acting(game, seat, 'draw');

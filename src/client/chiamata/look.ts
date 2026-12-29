@@ -19,6 +19,6 @@ export function look(table: TableView): Look {
   return {
     ...turnOf(table),
     over: table.phase === 'over',
-    places: table.players.map((held, seat) => ({ cards: held.cards, detail: detail(table, held, seat), out: false, won: held.tricks, swept: [] })),
+    places: table.players.map((held, seat) => ({ cards: held.cards, detail: detail(table, held, seat), out: false, won: held.tricks, swept: [], shown: [] })),
   };
 }

@@ -5,7 +5,7 @@ import { read } from './social/asking.ts';
 import { linked, whenOf } from './social/parts.ts';
 import { cupsOf } from './social/shapes.ts';
 import { element } from './dom.ts';
-import { TITLES } from '../game/kin.ts';
+import { ofGame, TITLES } from '../game/kin.ts';
 import { titleOf } from './tallied.ts';
 
 startPulse();
@@ -15,7 +15,7 @@ async function announce(): Promise<void> {
   const next = (await read('cups', {}, cupsOf)).find(({ state }) => state === 'open');
   if (next === undefined) return;
   const line = element('next-cup', HTMLParagraphElement);
-  line.append(linked(`${next.title}, torneo di ${TITLES[next.game].toLowerCase()}`, `/torneo/${next.id}`), ` · ${whenOf(next.starts)}`);
+  line.append(linked(`${next.title}, torneo ${ofGame(TITLES[next.game].toLowerCase())}`, `/torneo/${next.id}`), ` · ${whenOf(next.starts)}`);
   line.hidden = false;
 }
 

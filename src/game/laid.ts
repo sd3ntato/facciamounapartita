@@ -33,10 +33,14 @@ export function fleeting(move: { readonly type: string } | Laying): boolean {
 }
 
 export function stage(game: { draft: Draft[] }, { hand }: Holder, groups: readonly Draft[]): void {
-  const cards = groups.flatMap(group => group.cards);
+  const cards = cardsOf(groups);
   if (new Set(groups.map(group => group.key)).size !== groups.length || groups.some(group => group.cards.length === 0)) throw invalid();
   refuse(new Set(cards).size !== cards.length || cards.some(id => !hand.includes(id)), 'quelle carte non sono in mano');
   game.draft = groups.map(group => ({ key: group.key, cards: [...group.cards], at: group.at }));
+}
+
+export function cardsOf(groups: readonly Group[]): number[] {
+  return groups.flatMap(({ cards }) => cards);
 }
 
 export function lifted(draft: readonly Draft[], ids: readonly number[]): Draft[] {
@@ -46,4 +50,12 @@ export function lifted(draft: readonly Draft[], ids: readonly number[]): Draft[]
 export function place(game: { readonly melds: readonly Group[]; places: Place[] }, index: number, at: Place): void {
   refuse(index >= game.melds.length, 'quella combinazione non è in tavola');
   game.places[index] = at;
+}
+
+export function withAnother(groups: readonly Draft[], cards: readonly number[], at: Place): Draft[] {
+  return [...groups, { key: Math.max(-1, ...groups.map(({ key }) => key)) + 1, cards, at }];
+}
+
+export function withGrown(groups: readonly Draft[], grown: number, cards: readonly number[]): Draft[] {
+  return groups.map((group, index) => (index === grown ? { ...group, cards: [...group.cards, ...cards] } : group));
 }

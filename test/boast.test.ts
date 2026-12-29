@@ -13,6 +13,7 @@ test('the result is told from the side of who shares it', () => {
 
 test('scala 40 counts penalties, so its result has no score, and a score below zero is still readable', () => {
   assert.deepEqual(boastOf('scala40', 0, false, { winners: [0], points: null }), { text: 'Ho vinto a scala 40! Prova a battermi', line: 'ho vinto a', big: 'scala 40', dare: 'prova a battermi' });
+  assert.deepEqual(boastOf('la-fiera', 0, false, { winners: [0], points: null }), { text: 'Ho vinto alla fiera! Prova a battermi', line: 'ho vinto alla', big: 'fiera', dare: 'prova a battermi' });
   assert.equal(boastOf('burraco', 0, false, { winners: [0], points: [2100, -50] }).big, '2100 a -50');
   assert.equal(boastOf('burraco', 0, false, { winners: [0], points: [2100, 900] }).big, '2100 – 900');
 });

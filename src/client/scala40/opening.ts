@@ -13,7 +13,7 @@ import type { Page } from '../page.ts';
 import { mine } from '../store.ts';
 import { renderBoard } from './board.ts';
 import { act } from './intents.ts';
-import { ownTable, ownView } from './laying.ts';
+import { owing, ownTable, ownView } from './laying.ts';
 import { look } from './look.ts';
 import { reached } from './milestones.ts';
 import { note } from './note.ts';
@@ -46,7 +46,7 @@ export function openLaid({ game, lesson, advise }: Variant): void {
       if (view.table === null) throw new Error('there is no table to paint');
       renderBoard(view.table, mine(), view.you !== null);
       renderOutcome(view, view.table);
-      renderHand(view.table.hand ?? [], stagedCards(), game === 'scala40' ? view.table.taken : null);
+      renderHand(view.table.hand ?? [], stagedCards(), game === 'scala40' ? owing(view.table) : []);
     },
     advise: (shown, seat, naming) => advise({ ...ownTable(shown), draft: laying.staged }, seat, naming),
     note: (view, table) => note(view, ownTable(table)),

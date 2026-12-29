@@ -1,9 +1,10 @@
 import { extendMeld } from '../../burraco/meld.ts';
 import { send } from '../channel.ts';
+import { ownSide } from '../laying/siding.ts';
 import type { Drop } from '../laying/staging.ts';
 import { shownTable, store } from '../store.ts';
 import type { Target } from '../target.ts';
-import { ownSide, ownTable } from './tables.ts';
+import { ownTable } from './tables.ts';
 
 export function welcomed(index: number, id: number): Target | null {
   const shown = shownTable();

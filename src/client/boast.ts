@@ -68,11 +68,11 @@ export function challengeBoast(game: GameName, { day, own, other, place, players
 export function boastOf(game: GameName, you: number, paired: boolean, final: Final): Boast {
   const { points } = final;
   const words = wordsFor(you, final, game);
-  const title = TITLES[game].toLowerCase();
-  const played = atGame(title);
+  const played = atGame(TITLES[game].toLowerCase());
+  const space = played.indexOf(' ');
   const done = paired ? words.paired : words.alone;
   const dare = paired ? words.dares : words.dare;
-  if (points === null) return { text: `${capital(`${done} ${played}${words.end}`)} ${capital(dare)}`, line: `${done} a`, big: title, dare };
+  if (points === null) return { text: `${capital(`${done} ${played}${words.end}`)} ${capital(dare)}`, line: `${done} ${played.slice(0, space)}`, big: played.slice(space + 1), dare };
   const score = against(you, points, final.winners, game);
   const result = words === DRAWN ? `${done} ${played}, ${score.join(' a ')}` : `${done} ${score.join(' a ')} ${played}`;
   return { text: `${capital(`${result}${words.end}`)} ${capital(dare)}`, line: `${done} ${played}`, big: between(score), dare };

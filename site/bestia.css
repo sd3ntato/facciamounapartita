@@ -1,0 +1,12 @@
+#pot{min-height:var(--chip);margin-top:8px}
+#hand .barred{opacity:.4}
+@media (max-width:820px) and (max-height:600px){#pot{margin-top:2px}}
+@media (max-height:500px) and (min-width:480px){#right{top:46%}}
+.offer.left{left:calc(var(--pile)*(var(--tall) + .9))}
+@media (max-width:640px) and (min-height:501px){
+.offer:is(.left,.right){top:54%;translate:0 -50%}
+.offer.left{left:0}
+#asking{top:54%;transform:translate(-50%,-50%)}
+}
+@media (max-width:640px) and (min-height:501px) and (max-height:600px){#trick{top:calc(58% + 16px)}}
+@media (max-width:640px) and (min-height:601px) and (max-height:720px){#trick{top:calc(50% + 28px)}}

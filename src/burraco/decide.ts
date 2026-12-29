@@ -1,14 +1,16 @@
 import { best } from '../game/best.ts';
 import { entry } from '../game/errors.ts';
-import { card, isPlain } from '../game/french.ts';
+import { isWild } from '../game/french.ts';
+import { improving, settled } from '../game/greedy.ts';
+import { closeness } from '../game/rows.ts';
+import { meldsOf, placeAmong, sideOf } from '../game/sides.ts';
 import { spots } from '../game/spots.ts';
 import type { Meld } from '../game/meld.ts';
-import { BURRACO, burracoOf, extendMeld, isWild, wildOf } from './meld.ts';
+import { BURRACO, burracoOf, extendMeld, wildOf } from './meld.ts';
 import type { Play } from './moves.ts';
 import { type Option, optionsOf, type Position } from './options.ts';
 import { closable } from './play.ts';
 import { CLEAN, DIRTY, pointsOf, total } from './score.ts';
-import { meldsOf, sideOf } from './state.ts';
 import type { TableView } from './table.ts';
 
 const PROMISE = 0.3;
@@ -17,9 +19,6 @@ const WILD_KEPT = 75;
 const LAST_CARDS = 10;
 const FEW_CARDS = 3;
 const WILD_THROWN = 500;
-const ALIKE = 8;
-const NEXT_TO = 9;
-const NEAR = 6;
 const GIFT = 25;
 const GREAT_GIFT = 90;
 const LIGHTER = 0.3;
@@ -32,16 +31,6 @@ function promised(meld: Meld): number {
 function valueOf({ melds, hand }: Position, kept: number): number {
   const table = melds.reduce((sum, meld) => sum + total(meld.cards) + promised(meld), 0);
   return table + hand.reduce((sum, id) => sum + (isWild(id) ? kept : 0) - HELD, 0);
-}
-
-function improving(position: Position, kept: number): Option | null {
-  const found = best(optionsOf(position), ({ after }) => valueOf(after, kept));
-  return found !== null && valueOf(found.after, kept) > valueOf(position, kept) ? found : null;
-}
-
-function settled(position: Position, kept: number): Position {
-  const option = improving(position, kept);
-  return option === null ? position : settled(option.after, kept);
 }
 
 function emptied({ hand, melds, pot }: Position): boolean {
@@ -78,15 +67,7 @@ function threatened({ sides, players, stock, melds, owners }: TableView, own: nu
 }
 
 function useful(id: number, hand: readonly number[]): number {
-  const held = card(id);
-  if (!isPlain(held) || isWild(id)) return WILD_THROWN;
-  return hand.reduce((sum, other) => {
-    const near = card(other);
-    if (other === id || !isPlain(near) || isWild(other)) return sum;
-    if (near.rank === held.rank) return sum + ALIKE;
-    const gap = near.suit === held.suit ? Math.abs(near.rank - held.rank) : Infinity;
-    return sum + (gap === 1 ? NEXT_TO : gap === 2 ? NEAR : 0);
-  }, 0);
+  return isWild(id) ? WILD_THROWN : closeness(id, hand, isWild);
 }
 
 function given(id: number, rivals: readonly Meld[]): number {
@@ -103,12 +84,12 @@ function thrown({ hand, barred }: Position, rivals: readonly Meld[]): number {
   return card;
 }
 
-function drawing({ pile }: TableView, position: Position, kept: number): Play {
+function drawing({ pile }: TableView, position: Position, value: (position: Position) => number): Play {
   const [only, ...others] = pile;
-  const taken = { ...position, hand: [...position.hand, ...pile], barred: only !== undefined && others.length === 0 ? only : null };
-  const after = settled(taken, kept);
+  const taken: Position = { ...position, hand: [...position.hand, ...pile], barred: only !== undefined && others.length === 0 ? only : null };
+  const after = settled(taken, optionsOf, value);
   const swapping = taken.barred !== null && after.hand.includes(taken.barred) && after.hand.every(isWild);
-  return { type: !swapping && valueOf(after, kept) > valueOf(settled(position, kept), kept) ? 'take' : 'draw' };
+  return { type: !swapping && value(after) > value(settled(position, optionsOf, value)) ? 'take' : 'draw' };
 }
 
 export function decide(table: TableView, seat: number, watching: readonly number[]): Play {
@@ -117,11 +98,12 @@ export function decide(table: TableView, seat: number, watching: readonly number
   const { pot } = entry(table.sides, own, 'side');
   const position: Position = { melds: meldsOf(table, own), pot, hand: table.hand, barred: table.barred };
   const kept = threatened(table, own) ? 0 : WILD_KEPT;
-  if (table.phase === 'draw') return drawing(table, position, kept);
+  const value = (now: Position): number => valueOf(now, kept);
+  if (table.phase === 'draw') return drawing(table, position, value);
   const card = thrown(position, meldsOf(table, 1 - own));
-  const option = rushing(position) ?? (emptied(position) ? null : improving(position, kept) ?? (isWild(card) ? improving(position, 0) : null));
+  const option = rushing(position) ?? (emptied(position) ? null : improving(position, optionsOf, value) ?? (isWild(card) ? improving(position, optionsOf, now => valueOf(now, 0)) : null));
   if (option === null) return { type: 'discard', card };
   const { meld, cards } = option;
   if (meld === null) return { type: 'lay', cards, at: entry(spots(table, [{ cards }], { own: seat, watching }), 0, 'place') };
-  return { type: 'attach', meld: entry(table.owners.flatMap((owner, index) => (owner === own ? [index] : [])), meld, 'own meld'), cards };
+  return { type: 'attach', meld: placeAmong(table.owners, own, meld), cards };
 }

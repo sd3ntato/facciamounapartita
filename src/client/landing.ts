@@ -1,5 +1,5 @@
 export function fanOf(seat: number): string {
-  return `.seats [data-seat="${String(seat)}"] .back:last-child`;
+  return `.seats [data-seat="${String(seat)}"] .fan>:last-child`;
 }
 
 export function measured(selector: string): DOMRect {
