@@ -1,7 +1,8 @@
 import { GOOGLE_DOOR } from '../google.ts';
+import { writeMachine } from '../machine.ts';
 import { returning } from '../returning.ts';
 import { COUNTER, type Device, type Happening, type Kind, LONGEST_DETAIL } from '../visiting.ts';
-import { deviceKind } from './device.ts';
+import { deviceKind, machine } from './device.ts';
 import { tableCode } from './link.ts';
 import { lastDay, saveDay } from './memory.ts';
 import { shownTheme } from './theme.ts';
@@ -80,6 +81,7 @@ function begin(view: string, seconds: number, kind: Kind, detail: string): void 
   if (kind !== 'entered') return;
   tell('familiar', returning(last, today));
   tell('theme', shownTheme());
+  tell('machine', writeMachine(machine()));
 }
 
 function carried(): Visit | null {

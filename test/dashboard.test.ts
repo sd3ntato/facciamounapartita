@@ -78,6 +78,16 @@ test('who comes back from another day is counted apart from who is new or was he
   assert.equal(summarise({ events: [], plays: [] }, NOON, null).today.back, null);
 });
 
+test('browsers and screens are counted by day, a turned phone is the same phone, and nonsense is left out', () => {
+  const rows = events([[1500, 'y', 'machine', 'safari iphone 390x844 390x664'], [9, 'a', 'machine', 'safari iphone 390x844 750x340'], [8, 'b', 'machine', 'chrome android 844x390 780x300'], [7, 'c', 'machine', 'mosaic amiga 1x1 1x1'], [6, 'd', 'machine', '<b>']]);
+  const { browsers, screens, windows } = summarise({ events: rows, plays: [] }, NOON, null);
+  assert.deepEqual(browsers, [{ name: 'Safari, iPhone', today: 1, yesterday: 1, ever: 2 }, { name: 'Chrome, Android', today: 1, yesterday: 0, ever: 1 }]);
+  assert.deepEqual(screens, [{ name: 'telefono 390×844', today: 2, yesterday: 1, ever: 3 }]);
+  assert.deepEqual(windows.map(({ name }) => name), ['telefono 390×664, verticale', 'telefono 750×340, orizzontale', 'telefono 780×300, orizzontale']);
+  const halved = summarise({ events: rows.slice(0, 1).map(row => ({ ...row, device: 'computer', detail: 'chrome windows 1920x1080 948x951' })), plays: [] }, NOON, null);
+  assert.deepEqual([halved.screens[0]?.name, halved.windows[0]?.name], ['computer 1920×1080', 'computer ~900×1000']);
+});
+
 test('the time played is the longest told by each visit at a table', () => {
   const told = (rows: readonly (readonly [string, string, number])[]): EventRow[] => rows.map(([view, page, value], id) => ({ id, at: NOON, day: '2026-12-23', view, page, device: 'telefono', kind: 'seconds', detail: '', value }));
   const shown = summarise({ events: told([['a', '/scopa#', 60], ['a', '/scopa#', 3700], ['b', '/briscola#', 200], ['c', '/scopa', 900]]), plays: [] }, NOON, null);

@@ -1,4 +1,5 @@
 import { token } from '../game/random.ts';
+import { browserOf, type Machine, systemOf } from '../machine.ts';
 import type { Device } from '../visiting.ts';
 
 const DEVICE_KEY = 'scala40-device';
@@ -7,6 +8,11 @@ const PHONE = 600;
 export function deviceKind(): Device {
   if (matchMedia('(pointer: fine)').matches) return 'computer';
   return Math.min(screen.width, screen.height) < PHONE ? 'telefono' : 'tablet';
+}
+
+export function machine(): Machine {
+  const { userAgent, maxTouchPoints } = navigator;
+  return { browser: browserOf(userAgent), system: systemOf(userAgent, maxTouchPoints), screen: { width: screen.width, height: screen.height }, page: { width: innerWidth, height: innerHeight } };
 }
 
 export function device(): string {
