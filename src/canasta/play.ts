@@ -40,11 +40,12 @@ function settled(game: Game, seat: number): void {
   if (hand.length === 0) settle(game, seat);
 }
 
+export function owes(heap: Heap, under: readonly number[], seats: number): boolean {
+  return claimed({ ...heap, draft: [] })?.cards.length === 0 && stuck([...heap.hand, ...under], heap.melds, seats) === null;
+}
+
 function owed(game: Game, seat: number): boolean {
-  const heap = { ...heapOf(game, seat), draft: [] };
-  const claim = claimed(heap);
-  const held = [...heap.hand, ...game.pile.slice(0, -1).filter(id => !isRedThree(id))];
-  return claim?.cards.length === 0 && stuck(held, heap.melds, game.players.length) === null;
+  return owes(heapOf(game, seat), game.pile.slice(0, -1).filter(id => !isRedThree(id)), game.players.length);
 }
 
 function draw(game: Game, seat: number): void {
