@@ -7,21 +7,62 @@ export interface Deck {
   readonly days: number | null;
 }
 
-const DECK_KEY = 'scala40-deck';
-const CLASSIC: Deck = { folder: 'napoletane', region: 'napoletane', name: 'classiche', days: null };
+export interface Family {
+  readonly name: string;
+  readonly key: string;
+  readonly classic: Deck;
+  readonly decks: readonly Deck[];
+  readonly samples: readonly string[];
+  readonly height: number;
+}
 
-export const DECKS: readonly Deck[] = [
-  CLASSIC,
-  { folder: 'napoletane-limoni', region: 'napoletane', name: 'limoni', days: null },
-  { folder: 'siciliane', region: 'siciliane', name: 'classiche', days: null },
-  { folder: 'siciliane-carretto', region: 'siciliane', name: 'carretto', days: null },
-  { folder: 'siciliane-blu', region: 'siciliane', name: 'blu', days: null },
-  { folder: 'siciliane-maiolica', region: 'siciliane', name: 'maiolica', days: 0 },
-  { folder: 'siciliane-notte', region: 'siciliane', name: 'notte', days: 3 },
-  { folder: 'piacentine', region: 'piacentine', name: 'classiche', days: null },
-  { folder: 'piacentine-farnese', region: 'piacentine', name: 'farnese', days: 2 },
-  { folder: 'piacentine-cotto', region: 'piacentine', name: 'cotto', days: null },
-];
+const NEAPOLITAN: Deck = { folder: 'napoletane', region: 'napoletane', name: 'classiche', days: null };
+const ENGLISH: Deck = { folder: 'cards', region: 'francesi', name: 'classiche', days: null };
+
+export const ITALIAN: Family = {
+  name: 'italiane',
+  key: 'scala40-deck',
+  classic: NEAPOLITAN,
+  decks: [
+    NEAPOLITAN,
+    { folder: 'napoletane-limoni', region: 'napoletane', name: 'limoni', days: null },
+    { folder: 'siciliane', region: 'siciliane', name: 'classiche', days: null },
+    { folder: 'siciliane-carretto', region: 'siciliane', name: 'carretto', days: null },
+    { folder: 'siciliane-blu', region: 'siciliane', name: 'blu', days: null },
+    { folder: 'siciliane-maiolica', region: 'siciliane', name: 'maiolica', days: 0 },
+    { folder: 'siciliane-notte', region: 'siciliane', name: 'notte', days: 3 },
+    { folder: 'piacentine', region: 'piacentine', name: 'classiche', days: null },
+    { folder: 'piacentine-farnese', region: 'piacentine', name: 'farnese', days: 2 },
+    { folder: 'piacentine-cotto', region: 'piacentine', name: 'cotto', days: null },
+  ],
+  samples: ['D10', 'C1', 'S8'],
+  height: 484,
+};
+
+export const FRENCH: Family = {
+  name: 'francesi',
+  key: 'scala40-french-deck',
+  classic: ENGLISH,
+  decks: [
+    ENGLISH,
+    { folder: 'francesi-colori', region: 'francesi', name: '4 colori', days: null },
+    { folder: 'francesi-minimale', region: 'francesi', name: 'minimale', days: null },
+    { folder: 'francesi-bottega', region: 'francesi', name: 'bottega', days: null },
+    { folder: 'francesi-cotto', region: 'francesi', name: 'cotto', days: null },
+    { folder: 'francesi-giardino', region: 'francesi', name: 'giardino', days: null },
+    { folder: 'francesi-teatro', region: 'francesi', name: 'teatro', days: null },
+    { folder: 'francesi-animali', region: 'francesi', name: 'animali', days: null },
+    { folder: 'francesi-liberty', region: 'francesi', name: 'liberty', days: null },
+    { folder: 'francesi-maiolica', region: 'francesi', name: 'maiolica', days: 0 },
+    { folder: 'francesi-deco', region: 'francesi', name: 'déco', days: 2 },
+    { folder: 'francesi-notte', region: 'francesi', name: 'notte', days: 3 },
+  ],
+  samples: ['KH', 'AS', 'QD'],
+  height: 436,
+};
+
+export const FAMILIES: readonly Family[] = [ITALIAN, FRENCH];
+export const DECKS: readonly Deck[] = FAMILIES.flatMap(({ decks }) => decks);
 
 const LONGEST = Math.max(...DECKS.map(({ days }) => days ?? 0));
 
@@ -29,12 +70,19 @@ export function deckNamed(folder: string | null): Deck | null {
   return DECKS.find(deck => deck.folder === folder) ?? null;
 }
 
-export function chosenDeck(): Deck {
-  return deckNamed(localStorage.getItem(DECK_KEY)) ?? CLASSIC;
+export function familyOf(deck: Deck): Family {
+  const family = FAMILIES.find(({ decks }) => decks.includes(deck));
+  if (family === undefined) throw new Error(`the deck ${deck.folder} has no family`);
+  return family;
+}
+
+export function chosenDeck({ key, classic, decks }: Family): Deck {
+  const folder = localStorage.getItem(key);
+  return decks.find(deck => deck.folder === folder) ?? classic;
 }
 
 export function saveDeck(deck: Deck): void {
-  localStorage.setItem(DECK_KEY, deck.folder);
+  localStorage.setItem(familyOf(deck).key, deck.folder);
 }
 
 export function isOpen({ days }: Deck, streak: Streak | null): boolean {
@@ -52,6 +100,6 @@ export function allWon({ best }: Streak): boolean {
   return best >= LONGEST;
 }
 
-export function deckWon(before: number, { best }: Streak): Deck | null {
-  return DECKS.find(({ days }) => days !== null && days > before && days <= best) ?? null;
+export function decksWon(before: number, { best }: Streak): readonly Deck[] {
+  return FAMILIES.flatMap(({ decks }) => decks.find(({ days }) => days !== null && days > before && days <= best) ?? []);
 }

@@ -1,5 +1,5 @@
-import { allWon, type Deck, deckWon } from './decks.ts';
-import { changeable, sample, tellDeck, wear } from './decking.ts';
+import { allWon, type Deck, decksWon } from './decks.ts';
+import { sample, tellDeck, wear } from './decking.ts';
 import { element, make, show } from './dom.ts';
 import { savedGrant } from './memory.ts';
 import { me, refreshMe, watchMe } from './social/me.ts';
@@ -8,12 +8,12 @@ import { changed } from './store.ts';
 const COUNTED = 1500;
 
 let before: number | null = null;
-let won: Deck | null = null;
+let won: readonly Deck[] = [];
 let worn = false;
 let asked = false;
 
 export function forgetPrize(): void {
-  if (!element('prize', HTMLElement).hidden) won = null;
+  if (!element('prize', HTMLElement).hidden) won = [];
   show('prize', false);
   worn = false;
   asked = false;
@@ -29,37 +29,40 @@ function ask(): void {
 export function renderPrize(over: boolean): void {
   if (over && !asked) ask();
   const place = element('prize', HTMLElement);
-  if (!over || won === null) {
+  const days = won[0]?.days;
+  if (!over || days === undefined) {
     show('prize', false);
     return;
   }
-  if (!place.hidden && place.dataset.deck === won.folder && place.dataset.worn === String(worn)) return;
-  const deck = won;
-  if (place.hidden) tellDeck('won', deck);
-  place.dataset.deck = deck.folder;
+  const decks = won;
+  if (!place.hidden && place.dataset.days === String(days) && place.dataset.worn === String(worn)) return;
+  if (place.hidden) for (const deck of decks) tellDeck('won', deck);
+  place.dataset.days = String(days);
   place.dataset.worn = String(worn);
   const line = make('p', '', 'hai sbloccato le ');
-  line.append(make('b', '', `${deck.region} ${deck.name}`));
-  const why = make('p', 'quiet small', `hai giocato ${String(deck.days)} giorni di fila`);
+  line.append(...decks.flatMap((deck, index) => [...(index === 0 ? [] : [' e le ']), make('b', '', `${deck.region} ${deck.name}`)]));
+  const why = make('p', 'quiet small', `hai giocato ${String(days)} giorni di fila`);
   const use = make('button', '', worn ? 'fatto' : 'usale');
   use.type = 'button';
   use.disabled = worn;
-  use.dataset.label = `usa ${deck.folder}`;
+  use.dataset.label = `usa ${decks.map(({ folder }) => folder).join(' ')}`;
   use.addEventListener('click', () => {
-    wear(deck);
+    decks.forEach(wear);
     worn = true;
     changed();
   });
-  place.replaceChildren(sample(deck), line, why, use);
-  if (!changeable()) place.append(make('p', 'quiet small', 'le trovi nei giochi con le carte italiane'));
+  const samples = make('div', 'samples', '');
+  samples.append(...decks.map(sample));
+  place.replaceChildren(samples, line, why, use);
   show('prize', true);
 }
 
 export function wirePrize(): void {
   watchMe(known => {
     const streak = known?.streak ?? null;
-    if (streak !== null && before !== null) won = deckWon(before, streak) ?? won;
+    const gained = streak === null || before === null ? [] : decksWon(before, streak);
+    if (gained.length > 0) won = gained;
     before = streak?.best ?? null;
-    if (won !== null) changed();
+    if (won.length > 0) changed();
   });
 }

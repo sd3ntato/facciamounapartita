@@ -1,13 +1,12 @@
 import type { Streak } from '../social.ts';
 import type { DeckAct } from '../visiting.ts';
-import { chosenDeck, condition, type Deck, deckNamed, DECKS, isOpen, saveDeck } from './decks.ts';
+import { chosenDeck, condition, type Deck, deckNamed, FAMILIES, type Family, familyOf, isOpen, saveDeck } from './decks.ts';
 import { element, make } from './dom.ts';
 import { savedGrant, saveLeft } from './memory.ts';
 import { me, refreshMe, watchMe } from './social/me.ts';
 import { tell } from './visits.ts';
 
 const WISH_KEY = 'scala40-wish';
-const SAMPLES = ['D10', 'C1', 'S8'];
 const DRESSED = '.fan img, .card img, .pile img';
 const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v9H5ZM8 11V7.5a4 4 0 0 1 8 0V11"/></svg>';
 
@@ -28,8 +27,10 @@ function whenBack(act: () => void): void {
 function dress(): void {
   for (const image of document.querySelectorAll<HTMLImageElement>(DRESSED)) {
     const [, folder, file] = new URL(image.src).pathname.split('/');
-    if (folder === undefined || file === undefined || deckNamed(folder) === null || folder === chosenDeck().folder) continue;
-    image.src = `/${chosenDeck().folder}/${file}`;
+    const shown = deckNamed(folder ?? null);
+    if (shown === null || file === undefined) continue;
+    const chosen = chosenDeck(familyOf(shown));
+    if (chosen !== shown) image.src = `/${chosen.folder}/${file}`;
   }
 }
 
@@ -43,20 +44,21 @@ function reread(): void {
 
 export function wear(deck: Deck): void {
   sessionStorage.removeItem(WISH_KEY);
-  if (deck !== chosenDeck()) tellDeck('chosen', deck);
+  if (deck !== chosenDeck(familyOf(deck))) tellDeck('chosen', deck);
   saveDeck(deck);
   dress();
 }
 
-export function sample({ folder }: Deck): HTMLSpanElement {
+export function sample(deck: Deck): HTMLSpanElement {
+  const { samples, height } = familyOf(deck);
   const trio = make('span', 'trio', '');
   trio.ariaHidden = 'true';
-  trio.append(...SAMPLES.map(card => {
+  trio.append(...samples.map(card => {
     const image = make('img', '', '');
     image.alt = '';
     image.width = 300;
-    image.height = 484;
-    image.src = `/${folder}/${card}.webp`;
+    image.height = height;
+    image.src = `/${deck.folder}/${card}.webp`;
     return image;
   }));
   return trio;
@@ -87,11 +89,12 @@ function grantWish(): void {
 
 function choice(deck: Deck, renew: () => void): HTMLLIElement {
   const known = streak();
-  const open = isOpen(deck, known) || deck === chosenDeck();
+  const chosen = deck === chosenDeck(familyOf(deck));
+  const open = isOpen(deck, known) || chosen;
   const button = make('button', '', '');
   button.type = 'button';
   button.dataset.label = `mazzo ${deck.folder}`;
-  button.ariaPressed = String(deck === chosenDeck());
+  button.ariaPressed = String(chosen);
   button.append(sample(deck), make('span', '', deck.name));
   if (!open) {
     button.classList.add('locked');
@@ -113,12 +116,13 @@ function choice(deck: Deck, renew: () => void): HTMLLIElement {
   return item;
 }
 
-export function renderDecks(place: HTMLElement): void {
+export function renderDecks(place: HTMLElement, families: readonly Family[]): void {
+  const decks = families.flatMap(family => family.decks);
   const focused = [...place.querySelectorAll('button')].findIndex(button => button === document.activeElement);
-  place.replaceChildren(...[...new Set(DECKS.map(({ region }) => region))].flatMap(region => {
+  place.replaceChildren(...[...new Set(decks.map(({ region }) => region))].flatMap(region => {
     const list = make('ul', 'decks', '');
     list.ariaLabel = region;
-    list.append(...DECKS.filter(deck => deck.region === region).map(deck => choice(deck, () => { renderDecks(place); })));
+    list.append(...decks.filter(deck => deck.region === region).map(deck => choice(deck, () => { renderDecks(place, families); })));
     return [make('h3', '', region), list];
   }));
   if (focused >= 0) place.querySelectorAll('button')[focused]?.focus({ preventScroll: true });
@@ -129,17 +133,24 @@ export function wireWishes(): void {
   whenBack(grantWish);
 }
 
-export function changeable(): boolean {
-  return document.getElementById('change-deck') !== null;
+export function dealtFamily(): Family | null {
+  const button = document.getElementById('change-deck');
+  if (button === null) return null;
+  const family = FAMILIES.find(({ name }) => name === button.dataset.family);
+  if (family === undefined) throw new Error('the page deals an unknown family of cards');
+  return family;
 }
 
 export function tellPlayed(): void {
-  if (changeable()) tellDeck('played', chosenDeck());
+  const family = dealtFamily();
+  if (family !== null) tellDeck('played', chosenDeck(family));
 }
 
 export function wireDecks(note: string): void {
   wireDress();
   wireWishes();
+  const family = dealtFamily();
+  if (family === null) return;
   const dialog = make('dialog', '', '');
   dialog.id = 'choosing';
   dialog.setAttribute('aria-labelledby', 'choosing-title');
@@ -153,9 +164,9 @@ export function wireDecks(note: string): void {
   dialog.append(title, close, place, make('p', 'quiet small', note));
   dialog.addEventListener('click', ({ target }) => { if (target === dialog) dialog.close(); });
   document.body.append(dialog);
-  watchMe(() => { if (dialog.open) renderDecks(place); });
+  watchMe(() => { if (dialog.open) renderDecks(place, [family]); });
   element('change-deck', HTMLButtonElement).addEventListener('click', () => {
-    renderDecks(place);
+    renderDecks(place, [family]);
     dialog.showModal();
     reread();
   });

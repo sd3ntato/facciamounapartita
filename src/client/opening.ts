@@ -4,7 +4,7 @@ import { statsWith } from './account.ts';
 import { moveBubbles } from './bubbles.ts';
 import { wireChallenge } from './challenging.ts';
 import { wire } from './controls.ts';
-import { changeable, wireDecks } from './decking.ts';
+import { wireDecks } from './decking.ts';
 import { element } from './dom.ts';
 import { wireDrag } from './drag.ts';
 import { announceFound } from './found.ts';
@@ -65,7 +65,7 @@ export function openPage(page: Page): void {
   wireAbsence();
   wireSound();
   wireHome();
-  if (changeable()) wireDecks('le vedi solo tu, gli altri tengono le loro');
+  wireDecks('le vedi solo tu, gli altri tengono le loro');
   wirePrize();
   wireChallenge();
   wireSeeking();
