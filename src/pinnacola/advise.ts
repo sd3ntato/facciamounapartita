@@ -1,13 +1,27 @@
 import { type Advice, type Naming, staging, told } from '../game/advice.ts';
 import { entry } from '../game/errors.ts';
 import { isJoker } from '../game/french.ts';
-import { cardsOf, withAnother, withGrown } from '../game/laid.ts';
+import { cardsOf, type Draft, withAnother, withGrown } from '../game/laid.ts';
 import { meldsOf, sideOf } from '../game/sides.ts';
 import { decide } from './decide.ts';
 import { makeMeld } from './meld.ts';
 import type { Play } from './moves.ts';
 import { stuck } from './play.ts';
 import type { TableView } from './table.ts';
+
+const ROOM = 2;
+
+function joined(groups: readonly Draft[], hand: readonly number[]): Draft[] | null {
+  for (const [index, { cards }] of groups.entries()) {
+    const id = hand.find(held => !isJoker(held) && makeMeld([...cards, held]) !== null);
+    if (id !== undefined) return withGrown(groups, index, [id]);
+  }
+  return null;
+}
+
+function unjoined(groups: readonly Draft[], at: number, card: number): Draft[] {
+  return withGrown(groups.map((group, index) => (index === at ? { ...group, cards: group.cards.filter(id => !isJoker(id)) } : group)), at, [card]);
+}
 
 export function suggested(table: TableView, seat: number): Play {
   if (table.phase === 'draw' || table.hand === null) return decide(table, seat, []);
@@ -26,7 +40,9 @@ export function suggested(table: TableView, seat: number): Play {
   const at = 'meld' in move ? move.meld - table.melds.length : -1;
   if (move.type === 'lay') return { type: 'stage', groups: withAnother(groups, move.cards, move.at), live: false };
   if (move.type === 'attach' && at >= 0) return { type: 'stage', groups: withGrown(groups, at, move.cards), live: false };
-  if (move.type === 'swap' && at >= 0) return { type: 'stage', groups: withGrown(groups.map((group, index) => (index === at ? { ...group, cards: group.cards.filter(id => !isJoker(id)) } : group)), at, [move.card]), live: false };
+  const more = move.type === 'discard' || (move.type === 'swap' && at >= 0) ? joined(groups, hand.length > ROOM ? hand : []) : null;
+  if (more !== null) return { type: 'stage', groups: more, live: false };
+  if (move.type === 'swap' && at >= 0) return { type: 'stage', groups: unjoined(groups, at, move.card), live: false };
   return (move.type === 'discard' || move.type === 'undo') && groups.length < table.draft.length ? { type: 'stage', groups, live: false } : move;
 }
 

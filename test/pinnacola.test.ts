@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Suit } from '../src/game/french.ts';
+import { advise } from '../src/pinnacola/advise.ts';
 import { makeMeld, pinnacolaOf } from '../src/pinnacola/meld.ts';
 import type { Play } from '../src/pinnacola/moves.ts';
 import { PINNACOLA_RULES } from '../src/pinnacola/rules.ts';
@@ -85,4 +86,16 @@ test('the hand ends with the turn that draws the last card', () => {
   const game = { ...table([LAST, SPARE], [], 'draw', [], 0), stock: [card(11, CLUBS)] };
   const ended = play(play(game, 0, { type: 'draw' }), 0, { type: 'discard', card: LAST });
   assert.deepEqual([ended.phase, ended.outcome?.closer], ['scored', null]);
+});
+
+test('the advice keeps its plan while a run with a joker is laid one card at a time', () => {
+  const clubs = row(7, 9, CLUBS).map(id => id + 52);
+  const whole = [JOKER, ...clubs];
+  const game = table([...whole, card(1, HEARTS), card(4, DIAMONDS), card(6, SPADES)], [], 'play', [], 0);
+  const plan = advise(PINNACOLA_RULES.table(game, 0), 0, String).cards;
+  assert.deepEqual([...plan].sort(), [...whole].sort());
+  for (let laid = 1; laid < plan.length; laid += 1) {
+    const staged = play(structuredClone(game), 0, staging([plan.slice(0, laid)]));
+    assert.deepEqual([...advise(PINNACOLA_RULES.table(staged, 0), 0, String).cards].sort(), [...whole].sort());
+  }
 });

@@ -47,7 +47,8 @@ export function renderHint(): void {
 
 export function wireHint(): void {
   element('hint', HTMLButtonElement).addEventListener('click', () => {
-    asked = !asked;
+    asked = !asked || store.notice !== null;
+    store.notice = null;
     changed();
   });
 }

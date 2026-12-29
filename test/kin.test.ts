@@ -12,7 +12,7 @@ test('whoever looks for a game is only sent to one with the same cards', () => {
 
 test('the other games start from the sister game and the ones with the same cards, and never name the game itself', () => {
   assert.deepEqual(othersThan('burraco'), ['pinnacola', 'canasta', 'scala40', 'ramino', 'machiavelli', 'briscola', 'scopa', 'tressette', ...VARIANTS, 'mercante-in-fiera']);
-  assert.deepEqual(othersThan('scopa'), ['scopone-scientifico', 'asso-piglia-tutto', 'cirulla', 'rubamazzo', 'briscola', 'tressette', 'tressette-a-perdere', 'stoppa', 'briscola-in-5', 'scala40', 'burraco', 'ramino', ...FRENCH, 'mercante-in-fiera']);
+  assert.deepEqual(othersThan('scopa'), ['scopone-scientifico', 'asso-piglia-tutto', 'cirulla', 'rubamazzo', 'briscola', 'tressette', 'tressette-a-perdere', 'stoppa', 'briscola-in-5', 'scala40', 'burraco', 'ramino', 'mercante-in-fiera', ...FRENCH]);
 });
 
 test('a game that begins with a vowel is played with the right preposition', () => {
