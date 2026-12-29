@@ -1,6 +1,6 @@
 import { invalid, refuse } from '../game/errors.ts';
 import { cardsOf, type Draft } from '../game/laid.ts';
-import { makeMeld } from '../scala40/combine.ts';
+import { makeMeld } from './meld.ts';
 import type { Play } from './moves.ts';
 import { settle } from './score.ts';
 import { type Game, type Player, playerAt } from './state.ts';

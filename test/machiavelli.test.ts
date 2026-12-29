@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { cardsOf } from '../src/game/laid.ts';
+import { ponder } from '../src/machiavelli/decide.ts';
 import type { Play } from '../src/machiavelli/moves.ts';
 import { MACHIAVELLI_RULES } from '../src/machiavelli/rules.ts';
 import { solve } from '../src/machiavelli/solve.ts';
 import type { Game } from '../src/machiavelli/state.ts';
-import { card, CLUBS, DIAMONDS, grouped, HEARTS, repeated, SPADES } from './support.ts';
+import { tableView } from '../src/machiavelli/table.ts';
+import { card, CLUBS, DIAMONDS, grouped, HEARTS, repeated, SPADES, twin } from './support.ts';
 
 const { play } = MACHIAVELLI_RULES;
 const RUN = [card(4, CLUBS), card(5, CLUBS), card(6, CLUBS), card(7, CLUBS)];
@@ -65,4 +67,13 @@ test('the solver takes the table apart to lay the most cards', () => {
   const groups = solve(RUN, [...SEVENS, OTHER]);
   assert.deepEqual([...groups?.flat() ?? []].sort(), [...RUN, ...SEVENS].sort());
   assert.equal(solve(RUN.slice(0, 2), [OTHER]), null);
+});
+
+test('a run goes from ace to ace, and the bot that grows it can end its turn', () => {
+  const run = Array.from({ length: 13 }, (_, index) => card(index + 1, SPADES));
+  const game = table([twin(1, SPADES), NEXT], [run], []);
+  const staged = play(game, 0, ponder(tableView(game, 0), 0, []));
+  assert.equal(cardsOf(staged.draft).length, 14);
+  assert.deepEqual(ponder(tableView(staged, 0), 0, []), { type: 'done' });
+  assert.equal(play(staged, 0, { type: 'done' }).turn, 1);
 });

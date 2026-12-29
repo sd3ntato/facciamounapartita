@@ -1,8 +1,8 @@
 import { DECK, isPlain } from '../../game/french.ts';
 import { advise } from '../../machiavelli/advise.ts';
+import { makeMeld } from '../../machiavelli/meld.ts';
 import { TARGET } from '../../machiavelli/score.ts';
 import type { TableView } from '../../machiavelli/table.ts';
-import { makeMeld } from '../../scala40/combine.ts';
 import { send } from '../channel.ts';
 import { element } from '../dom.ts';
 import { picture } from '../french.ts';

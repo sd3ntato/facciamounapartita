@@ -1,7 +1,7 @@
 import { cardsOf, type Draft } from '../game/laid.ts';
 import { type Sides, spots } from '../game/spots.ts';
 import { entry } from '../game/errors.ts';
-import { makeMeld } from '../scala40/combine.ts';
+import { makeMeld } from './meld.ts';
 import type { Play } from './moves.ts';
 import { sound } from './play.ts';
 import { solve } from './solve.ts';

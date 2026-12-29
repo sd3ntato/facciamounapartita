@@ -19,7 +19,7 @@ html:has(#game:not([hidden])){overflow:hidden;overscroll-behavior:none;touch-act
 #below{bottom:0}
 #left,#right{top:50%;transform:translateY(-50%);flex-direction:column}
 @media (max-height:600px){#left,#right{top:36%}}
-@media (max-height:400px){#left,#right{top:30%}}
+@media (max-height:400px){#left{top:30%}#right{top:38%}}
 #left{left:0}
 #right{right:0}
 .seat{display:flex;align-items:center;gap:8px}
@@ -31,6 +31,7 @@ html:has(#game:not([hidden])){overflow:hidden;overscroll-behavior:none;touch-act
 .tag span{color:var(--faint);margin-inline-start:6px}
 .turn .tag b{font-weight:600}
 #left .tag,#right .tag{display:flex;max-height:56vh}
+@media (max-height:400px){#right .tag{max-height:48vh}}
 #left .tag b,#right .tag b{overflow:hidden;text-overflow:ellipsis}
 #left .tag{writing-mode:vertical-rl;transform:rotate(180deg)}
 #right .tag{writing-mode:vertical-rl}

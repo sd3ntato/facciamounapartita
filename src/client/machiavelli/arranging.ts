@@ -2,10 +2,10 @@ import { alike } from '../../game/advice.ts';
 import { card, isPlain, positions } from '../../game/french.ts';
 import { cardsOf } from '../../game/laid.ts';
 import { clamp } from '../../geometry.ts';
+import { makeMeld } from '../../machiavelli/meld.ts';
 import { sound } from '../../machiavelli/play.ts';
 import { solve } from '../../machiavelli/solve.ts';
 import type { TableView } from '../../machiavelli/table.ts';
-import { makeMeld } from '../../scala40/combine.ts';
 import { laying, type Staged, stagedCards } from '../laying/laying.ts';
 import { rearrange } from '../laying/staging.ts';
 

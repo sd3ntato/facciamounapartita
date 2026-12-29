@@ -1,6 +1,6 @@
 import { SHORTEST_MELD } from '../../game/meld.ts';
+import { makeMeld } from '../../machiavelli/meld.ts';
 import type { TableView } from '../../machiavelli/table.ts';
-import { makeMeld } from '../../scala40/combine.ts';
 import { element } from '../dom.ts';
 import { standing } from '../french.ts';
 import { type Reading, renderLaid } from '../laying/board.ts';
