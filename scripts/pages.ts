@@ -393,7 +393,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
       'pesca dal mazzo, in due se ne pescano 2, oppure prendi tutto il pozzo se usi subito la carta in cima',
       'trascina sul tavolo almeno 3 carte uguali: si calano quando scarti, e toccandole tornano in mano',
       'jolly e 2 valgono come qualsiasi carta: al massimo 3 per combinazione, con almeno 2 carte vere',
-      'la prima volta servono 50 punti, 90 da 1500 e 120 da 3000',
+      'la prima volta servono 50 punti, 90 da 1500, 120 da 3000 e 15 se sei sotto zero',
       'finché non hai aperto, o se il pozzo è congelato da un jolly o un 2, per prenderlo servono due carte vere uguali a quella in cima',
       'sette carte uguali fanno una canasta: per chiudere ne serve una, in due ne servono 2',
       'i tre rossi si mettono giù da soli, 100 punti l’uno; un tre nero scartato ferma il pozzo per un turno',
