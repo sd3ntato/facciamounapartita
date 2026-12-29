@@ -43,7 +43,8 @@ function befriend(name: string): void {
   asking = name;
   opened = null;
   tell('');
-  request(name).then(() => { tell(me()?.friends.some(friend => friend.name === name) === true ? `tu e ${name} siete amici` : `richiesta mandata a ${name}`); }).catch((error: unknown) => {
+  request(name).then(() => { tell(me()?.friends.some(friend => friend.name === name) === true ? `tu e ${name} siete amici` : `richiesta mandata a ${name}`); }).catch(async (error: unknown) => {
+    if (savedGrant() === null) await refreshMe();
     if (unready()) opened = name;
     else tell(reason(error));
   }).finally(() => {
@@ -60,9 +61,10 @@ function leaving(name: string): void {
 
 export function resumeFriend(names: readonly string[]): void {
   const awaited = awaitedFriend();
-  if (awaited?.code !== tableCode() || me() === null || !names.includes(awaited.name)) return;
+  if (awaited?.code !== tableCode() || me() === null) return;
   forgetFriend();
-  if (unready()) opened = awaited.name;
+  if (unready() && names.includes(awaited.name)) opened = awaited.name;
+  else if (unready()) tell(`${awaited.name} non è più tra i primi`);
   else if (bondingWith(awaited.name) === 'none') befriend(awaited.name);
 }
 
@@ -71,12 +73,13 @@ export function friendButton(name: string): HTMLButtonElement {
   const made = bondingWith(name) === 'made';
   button.type = 'button';
   button.dataset.label = ADD;
-  button.disabled = made || asking === name;
+  button.ariaDisabled = String(made || asking === name);
   button.classList.toggle('made', made);
   button.ariaLabel = made ? `${name}: già fatto` : `aggiungi ${name} agli amici`;
   if (!made) button.title = ADD;
   if (unready()) button.ariaExpanded = String(opened === name);
   button.addEventListener('click', () => {
+    if (bondingWith(name) === 'made') return;
     if (!unready()) {
       befriend(name);
       return;

@@ -4,10 +4,9 @@ import { send } from './channel.ts';
 import { element, make, show } from './dom.ts';
 import { savedGrant, savedName, saveName } from './memory.ts';
 import { bondingWith, doorsFor, friendButton, resumeFriend } from './befriending.ts';
+import { renew } from './renewing.ts';
 import { me } from './social/me.ts';
 import { personLink } from './social/parts.ts';
-
-let drawn = '';
 
 function whoOf({ name, avatar }: Placed, yours: boolean): HTMLElement {
   if (avatar === null) return make('span', '', yours ? `${name} (tu)` : name);
@@ -20,6 +19,7 @@ function placeRows(one: Placed, yours: boolean): HTMLLIElement[] {
   const { place, name, avatar, own, other } = one;
   const bonding = avatar === null || yours ? 'self' : bondingWith(name);
   const line = make('li', yours ? 'yours' : '', '');
+  line.dataset.key = `${avatar === null ? 'written' : 'profile'} ${name}`;
   line.append(make('span', '', String(place)), whoOf(one, yours), make('b', '', `${String(own)} a ${String(other)}`), ...bonding === 'none' || bonding === 'made' ? [friendButton(name)] : []);
   const doors = bonding === 'none' ? doorsFor(name) : null;
   return doors === null ? [line] : [line, doors];
@@ -28,12 +28,10 @@ function placeRows(one: Placed, yours: boolean): HTMLLIElement[] {
 function renderBest(best: readonly Placed[], seated: boolean): void {
   resumeFriend(best.filter(({ avatar }) => avatar !== null).map(({ name }) => name));
   const list = element('best', HTMLOListElement);
-  const rows = make('ol', '', '');
-  rows.append(...best.flatMap(one => placeRows(one, seated && one.yours)));
-  list.classList.toggle('friendly', rows.querySelector('.befriend') !== null);
-  if (drawn === rows.innerHTML) return;
-  drawn = rows.innerHTML;
-  list.replaceChildren(...rows.children);
+  const held = document.activeElement?.closest<HTMLElement>('#best li')?.dataset.key;
+  renew(list, best.flatMap(one => placeRows(one, seated && one.yours)));
+  list.classList.toggle('friendly', list.querySelector('.befriend') !== null);
+  if (held !== undefined && !list.contains(document.activeElement)) list.querySelector<HTMLElement>(`[data-key="${CSS.escape(held)}"] .befriend`)?.focus();
 }
 
 function renderSignature({ name, best }: Ranking): void {
