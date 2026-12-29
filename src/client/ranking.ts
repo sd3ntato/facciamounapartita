@@ -36,7 +36,7 @@ function renderBest(best: readonly Placed[], seated: boolean): void {
 
 function renderSignature({ name, best }: Ranking): void {
   const profile = me()?.profile ?? null;
-  const vouched = best.some(({ yours, avatar }) => yours && avatar !== null);
+  const vouched = best.some(({ yours, name, avatar }) => avatar !== null && (yours || name === profile?.name));
   show('signature', profile === null ? name === null : !vouched);
   for (const id of ['signing-as', 'signing', 'signed']) show(id, profile === null);
   show('vouch', profile !== null);

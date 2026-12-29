@@ -73,7 +73,7 @@ export function friendButton(name: string): HTMLButtonElement {
   const made = bondingWith(name) === 'made';
   button.type = 'button';
   button.dataset.label = ADD;
-  button.ariaDisabled = String(made || asking === name);
+  button.ariaDisabled = String(made || asking !== null);
   button.classList.toggle('made', made);
   button.ariaLabel = made ? `${name}: già fatto` : `aggiungi ${name} agli amici`;
   if (!made) button.title = ADD;
@@ -99,6 +99,7 @@ function door(text: string, href: string, name: string): HTMLAnchorElement {
 export function doorsFor(name: string): HTMLLIElement | null {
   if (opened !== name || !unready()) return null;
   const doors = make('li', 'doors small', '');
+  doors.dataset.key = `doors ${name}`;
   if (savedGrant() !== null) {
     const naming = door('scegli un nome', '/profilo', name);
     naming.className = 'button';
