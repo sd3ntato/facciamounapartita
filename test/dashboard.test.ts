@@ -48,6 +48,11 @@ test('the games are counted over today, yesterday, everything or the days chosen
   for (const wrong of ['', 'domani', '2026-12-22..2026-12-21']) assert.throws(() => started(wrong));
 });
 
+test('who opens a table they already sit at is not counted as a friend with a link', () => {
+  const shown = summarise({ events: events([[2, 'a', 'entered', 'own-table'], [1, 'b', 'entered', 'own-table']]), plays: [] }, NOON, null);
+  assert.deepEqual(shown.sources, [{ name: 'torna al suo tavolo', today: 2, yesterday: 0, ever: 2 }]);
+});
+
 test('what people write is never read as page code', () => {
   const html = render(summarise({ events: events([[1, 'a', 'elsewhere', 'shown']]), plays: [PLAY] }, NOON, null), { feedback: [{ id: 1, at: NOON, game: 'scopa', text: '<img src=x onerror=alert(1)>' }], taps: [{ game: 'burraco', device: 'telefono', plays: 9, picked: 4, several: 2, aimed: 1, still: 0 }], primers: [{ arm: 'shown', plays: 8, stuck: 1, ended: 5 }], hands: [{ row: 1, game: 'scopa', bots: 'medium', ended: 1, won: 1 }, { row: 2, game: 'scopa', bots: 'medium', ended: 1, won: 0 }, { row: 3, game: 'scopa', bots: 'medium', ended: 0, won: null }], reported: [{ at: 0, name: 'Anna', text: '<script>', reports: 1 }] }, '', '', '');
   assert.ok(html.includes('<th>Burraco, telefono</th><td>9</td><td>4</td><td>2</td><td>1</td><td>0</td>'));

@@ -1,10 +1,10 @@
 import { GOOGLE_DOOR } from '../google.ts';
 import { writeMachine } from '../machine.ts';
 import { returning } from '../returning.ts';
-import { COUNTER, type Device, type Happening, type Kind, LONGEST_DETAIL } from '../visiting.ts';
+import { COUNTER, type Device, type Happening, type Kind, LONGEST_DETAIL, OWN_TABLE } from '../visiting.ts';
 import { deviceKind, installed, machine } from './device.ts';
 import { tableCode } from './link.ts';
-import { lastDay, saveDay } from './memory.ts';
+import { lastDay, savedSeat, saveDay } from './memory.ts';
 import { shownTheme } from './theme.ts';
 
 const IDLE = 30_000;
@@ -95,6 +95,12 @@ export function carryVisit(): void {
   if (visit !== null) history.replaceState({ visit }, '');
 }
 
+function opening(): string {
+  if (installed()) return 'app';
+  const code = tableCode();
+  return code !== null && savedSeat(code) !== null ? OWN_TABLE : '';
+}
+
 function arrive(): void {
   const view = crypto.randomUUID();
   const [navigation] = performance.getEntriesByType('navigation') as PerformanceNavigationTiming[];
@@ -104,7 +110,7 @@ function arrive(): void {
     return;
   }
   if (document.referrer === '') {
-    begin(view, 0, 'entered', installed() ? 'app' : '');
+    begin(view, 0, 'entered', opening());
     return;
   }
   const from = new URL(document.referrer);

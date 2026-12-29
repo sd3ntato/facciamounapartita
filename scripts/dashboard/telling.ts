@@ -1,6 +1,7 @@
 import { DECKS } from '../../src/client/decks.ts';
 import { atGame, GAMES, TITLES } from '../../src/game/kin.ts';
 import type { EventRow } from './rows.ts';
+import { OWN_TABLE } from '../../src/visiting.ts';
 
 const CLICKS = new Map([
   ['share', 'condivide il link'],
@@ -73,9 +74,14 @@ function began(detail: string): string {
   return people === '1 persone' ? `inizia contro ${bots ?? '?'}` : `inizia in ${detail}`;
 }
 
+function arrived(detail: string): string {
+  if (detail === OWN_TABLE) return 'torna al suo tavolo';
+  return detail === '' ? 'arriva' : `arriva da ${detail}`;
+}
+
 export function told({ kind, detail }: Pick<EventRow, 'kind' | 'detail'>): string | null {
   switch (kind) {
-    case 'entered': return detail === '' ? 'arriva' : `arriva da ${detail}`;
+    case 'entered': return arrived(detail);
     case 'familiar': return RETURNED.get(detail) ?? null;
     case 'opened': return opened(detail);
     case 'started': return began(detail);

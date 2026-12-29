@@ -5,7 +5,7 @@ import { GAMES } from '../../src/game/kin.ts';
 import { type Browser, readMachine, type System } from '../../src/machine.ts';
 import type { GameName } from '../../src/game/rules.ts';
 import type { Return } from '../../src/returning.ts';
-import { DECK_ACTS, type DeckAct } from '../../src/visiting.ts';
+import { DECK_ACTS, type DeckAct, OWN_TABLE } from '../../src/visiting.ts';
 import type { Device, Elsewhere, Theme } from '../../src/visiting.ts';
 import type { EventRow, Rows } from './rows.ts';
 import { told } from './telling.ts';
@@ -140,6 +140,7 @@ function totals(during: Stretch, game: GameName | null): Totals {
 function sourceOf({ detail, page }: EventRow): string {
   if (detail === '') return page.endsWith('#') ? 'link di un amico' : 'non si sa';
   if (detail === 'app') return 'sito installato';
+  if (detail === OWN_TABLE) return 'torna al suo tavolo';
   for (const name of ['Reddit', 'Google', 'GitHub', 'Facebook', 'Instagram', 'Bing', 'Telegram']) if (detail.includes(name.toLowerCase())) return name;
   return detail;
 }
