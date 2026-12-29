@@ -8,6 +8,13 @@ const LOWEST: readonly GameName[] = ['scala40', 'tressette-a-perdere', 'ramino',
 const FAMILIES: readonly (readonly GameName[])[] = [['scala40', 'burraco', 'ramino', 'machiavelli', 'pinnacola', 'canasta'], ['briscola', 'scopa', 'tressette', 'asso-piglia-tutto', 'tressette-a-perdere', 'scopone-scientifico', 'stoppa', 'briscola-in-5', 'cirulla', 'rubamazzo', 'marafone', 'bestia'], ['la-fiera']];
 const TWINS: readonly (readonly GameName[])[] = [['scala40', 'ramino', 'machiavelli'], ['burraco', 'pinnacola', 'canasta'], ['scopa', 'scopone-scientifico', 'asso-piglia-tutto', 'cirulla', 'rubamazzo'], ['tressette', 'marafone', 'tressette-a-perdere'], ['briscola', 'briscola-in-5'], ['stoppa', 'bestia']];
 
+const LONG: readonly GameName[] = ['scala40', 'burraco', 'ramino', 'machiavelli', 'pinnacola', 'canasta'];
+const SHORT_SINCE = '2026-12-30';
+
+export function oneHandDaily(game: GameName, day: string): boolean {
+  return LONG.includes(game) && day >= SHORT_SINCE;
+}
+
 export function lowestWins(game: GameName): boolean {
   return LOWEST.includes(game);
 }

@@ -16,9 +16,9 @@ export interface Standing {
   readonly margin: number;
 }
 
-export function challenged<G, P, T>(rules: Rules<G, P, T>, guest: Guest, daily: Daily): Room<G> {
+export function challenged<G, P, T>(rules: Rules<G, P, T>, guest: Guest, daily: Daily, quick: boolean): Room<G> {
   const size = smallestAmong(rules.seats);
-  const room: Room<G> = { size, quick: false, daily, cup: null, past: 0, seats: [], game: null, recording: null };
+  const room: Room<G> = { size, quick, daily, cup: null, past: 0, seats: [], game: null, recording: null };
   admit(room, guest.name, guest.account, null);
   while (room.seats.length < size) addBot(room, 'easy');
   start(rules, room);

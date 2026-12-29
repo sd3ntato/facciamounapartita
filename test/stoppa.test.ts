@@ -161,7 +161,7 @@ test('the server only takes the bets there are chips for', () => {
 });
 
 test('the daily challenge is measured against the richest of the others', () => {
-  const { game } = challenged(STOPPA, { name: 'Anna', account: null }, { id: 'x', day: '2026-12-28', seed: 's', shuffles: 0 });
+  const { game } = challenged(STOPPA, { name: 'Anna', account: null }, { id: 'x', day: '2026-12-28', seed: 's', shuffles: 0 }, false);
   if (game === null) throw new Error('there is no game');
   [120, 80, 150, 50].forEach((chips, seat) => { entry(game.players, seat, 'player').chips = chips; });
   assert.deepEqual(standing(STOPPA, single, game), { own: 120, other: 150, margin: -30 });
