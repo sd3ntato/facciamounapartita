@@ -3,6 +3,7 @@ import { dealt } from '../../solitaire/deal.ts';
 import { bestMove, DEALT, fits, isStuck, isWon, laidOut, type Move, moved, outer, PILES, type Table } from '../../solitaire/table.ts';
 import { wireDecks } from '../decking.ts';
 import { element } from '../dom.ts';
+import { wireSaving } from '../saving.ts';
 import { count } from '../shapes.ts';
 import { wireVisits } from '../visits.ts';
 import { cardButtons, drawn, glide } from './cards.ts';
@@ -21,6 +22,7 @@ interface Lift {
 }
 
 wireVisits();
+wireSaving();
 wireDecks('i giorni di fila contano nei giochi al tavolo, non nei solitari');
 const table = element('table', HTMLElement);
 const cardOf = cardButtons();

@@ -58,7 +58,7 @@ export const FRENCH: Family = {
     { folder: 'francesi-deco', region: 'francesi', name: 'déco', days: 2 },
     { folder: 'francesi-notte', region: 'francesi', name: 'notte', days: 3 },
   ],
-  samples: ['KH', 'AS', 'QD'],
+  samples: ['KH', 'AC', '7D'],
   height: 436,
 };
 

@@ -143,4 +143,4 @@ body:has(#game:not([hidden])) #calling{top:8px;bottom:auto;max-width:calc(100vw 
 dialog{border:0;background:var(--sheet);border-radius:16px;padding:16px 20px;box-shadow:0 2px 14px rgb(0 0 0/.08);color:inherit;font:inherit}
 dialog::backdrop{background:rgb(0 0 0/.12)}
 #absent[open]{display:flex;flex-direction:column;gap:12px;align-items:flex-start;max-width:320px}
-@supports (-webkit-touch-callout:none){@media (display-mode:standalone){:is(#others,#account,#in-cup),main:not(#game){margin-top:20px}}}
+@supports (-webkit-touch-callout:none){@media (display-mode:standalone){:is(#others,#account){margin-top:20px}body:not(:has(#game:not([hidden]))){box-sizing:border-box;padding-top:20px}}}
