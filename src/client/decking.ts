@@ -133,6 +133,10 @@ export function changeable(): boolean {
   return document.getElementById('change-deck') !== null;
 }
 
+export function tellPlayed(): void {
+  if (changeable()) tellDeck('played', chosenDeck());
+}
+
 export function wireDecks(note: string): void {
   wireDress();
   wireWishes();

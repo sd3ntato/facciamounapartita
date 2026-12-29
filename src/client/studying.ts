@@ -2,8 +2,6 @@ import type { Command } from '../protocol.ts';
 import { type Count, COUNTS, MOST_ATTEMPTS, type Play, PLAYS, type Zone, ZONES } from '../studying.ts';
 import type { AnyTable, AnyView } from '../views.ts';
 import { attempted, drafted } from './attempts.ts';
-import { changeable, tellDeck } from './decking.ts';
-import { chosenDeck } from './decks.ts';
 import { page } from './page.ts';
 import { onChange, store } from './store.ts';
 import { meant, type Tap } from './tapping.ts';
@@ -100,7 +98,6 @@ function follow(): void {
   if (study === null || study.counts.ended === 1) {
     if (ended) return;
     study = begun();
-    if (study.counts.resumed === 0 && changeable()) tellDeck('played', chosenDeck());
   }
   study.score = measure(study, view, view.table, view.you);
   if (!ended) return;

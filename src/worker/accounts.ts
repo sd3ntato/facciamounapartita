@@ -89,7 +89,7 @@ export async function count<G, P, T>({ env, kind, room }: Board<G, P, T>, before
   const tallies = kind.rules.tally(before, room);
   if (tallies.length === 0) return;
   try {
-    await env.DB.batch(tallies.flatMap(tally => [written(env.DB, kind.name, tally), ...tally.played > 0 ? [presentOn(env.DB, tally.account, Date.now())] : []]));
+    await env.DB.batch(tallies.flatMap(tally => [written(env.DB, kind.name, tally), ...tally.played > 0 && room.seats.some(({ account, covered }) => account === tally.account && !covered) ? [presentOn(env.DB, tally.account, Date.now())] : []]));
   } catch (error) {
     console.error(error);
   }

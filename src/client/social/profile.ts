@@ -89,7 +89,6 @@ onSubmit('renewing', async () => {
   say('password cambiata: sugli altri dispositivi devi rientrare');
 });
 
-wireWishes();
 openSocial(known => {
   renderDecks(element('decks', HTMLElement));
   element('renewing', HTMLFormElement).hidden = known?.locked !== true;
@@ -107,3 +106,4 @@ openSocial(known => {
   field.value = profile.name;
   for (const radio of document.querySelectorAll<HTMLInputElement>('#avatars input')) radio.checked = radio.value === profile.avatar;
 });
+wireWishes();
