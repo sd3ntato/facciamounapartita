@@ -19,8 +19,8 @@ const CLICKS = new Map([
   ['solitaire-won', 'vince il solitario'],
   ['pyramid-begun', 'comincia una piramide'],
   ['pyramid-won', 'vince la piramide'],
-  ['elsewhere-home', 'a fine partita va a vedere gli altri giochi'],
-  ...GAMES.map((game): [string, string] => [`elsewhere-${game}`, `a fine partita passa ${atGame(TITLES[game])}`]),
+  ['elsewhere-home', 'a fine mano o partita va a vedere gli altri giochi'],
+  ...GAMES.map((game): [string, string] => [`elsewhere-${game}`, `a fine mano o partita passa ${atGame(TITLES[game])}`]),
   ['unseek', 'smette di cercare'],
 ]);
 const WITH = new Map([

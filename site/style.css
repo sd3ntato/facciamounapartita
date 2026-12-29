@@ -141,7 +141,7 @@ body:has(main#game:not([hidden])) #calling{top:8px;bottom:auto;max-width:calc(10
 #prize .trio{--wide:46px}
 #prize p{text-wrap:balance}
 #prize b{font-weight:500}
-@media (max-height:500px){#prize .trio{--wide:36px}#outcome:has(#prize:not([hidden])){width:min(440px,calc(100vw - 32px))}}
+@media (max-height:500px){#prize .trio{--wide:36px}#outcome:has(:is(#prize,#elsewhere):not([hidden])){width:min(440px,calc(100vw - 32px))}}
 dialog{border:0;background:var(--sheet);border-radius:16px;padding:16px 20px;box-shadow:0 2px 14px rgb(0 0 0/.08);color:inherit;font:inherit}
 dialog::backdrop{background:rgb(0 0 0/.12)}
 #absent[open]{display:flex;flex-direction:column;gap:12px;align-items:flex-start;max-width:320px}
