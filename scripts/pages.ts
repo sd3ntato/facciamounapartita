@@ -453,6 +453,8 @@ function switched({ full, short }: Lengths): string {
 
 const LEVELS = '<p id="levels" class="switch"><label><input type="radio" name="level" checked><span>facile</span></label><label><input id="medium" type="radio" name="level"><span>medio</span></label></p>';
 
+const SAVING = '<div class="save quiet small" hidden><button type="button" class="link" data-label="save-app" aria-expanded="false">salva l’app sul telefono</button><ol hidden></ol></div>';
+
 function sizes(game: GameName): string {
   const [only, ...others] = sizesOf(game);
   if (others.length === 0) return `<p><button type="button" class="size" value="${String(only)}">gioca</button></p>`;
@@ -480,6 +482,7 @@ function parts(game: GameName, page: GamePage): Readonly<Record<string, string>>
     fan: `<span class="fan" aria-hidden="true">${page.cards.map(card => `<img src="/${folder}/${card}.${type}" alt="" ${size}>`).join('')}</span>`,
     lengths: page.lengths === null ? '' : switched(page.lengths),
     levels: page.leveled ? LEVELS : '',
+    saving: SAVING,
     sizes: sizes(game),
     pairs: company(game) === '' ? '' : `<p class="quiet small">${company(game)}</p>`,
     team: `${paired(game) ? '<p id="pairs" class="quiet"></p>\n' : ''}${page.lengths === null ? '' : '<p id="length" class="quiet"></p>\n'}`,
