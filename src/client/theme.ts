@@ -13,10 +13,19 @@ export function shownTheme(): Theme {
   return savedTheme() ?? (DARK.matches ? 'dark' : 'light');
 }
 
+function groundMeta(): HTMLMetaElement {
+  const known = document.querySelector<HTMLMetaElement>('meta[name=theme-color]');
+  if (known !== null) return known;
+  const made = document.createElement('meta');
+  made.name = 'theme-color';
+  document.head.append(made);
+  return made;
+}
+
 export function applyTheme(): void {
   const theme = shownTheme();
   document.documentElement.dataset.theme = theme;
-  document.querySelector('meta[name=theme-color]')?.setAttribute('content', GROUNDS[theme]);
+  groundMeta().content = GROUNDS[theme];
 }
 
 export function saveTheme(theme: Theme | null): void {

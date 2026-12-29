@@ -16,7 +16,7 @@ export function installed(): boolean {
 
 export function machine(): Machine {
   const { userAgent, maxTouchPoints } = navigator;
-  return { browser: browserOf(userAgent), system: systemOf(userAgent, maxTouchPoints), screen: { width: screen.width, height: screen.height }, page: { width: innerWidth, height: innerHeight } };
+  return { browser: installed() ? 'saved' : browserOf(userAgent), system: systemOf(userAgent, maxTouchPoints), screen: { width: screen.width, height: screen.height }, page: { width: innerWidth, height: innerHeight } };
 }
 
 export function device(): string {

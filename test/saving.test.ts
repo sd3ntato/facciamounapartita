@@ -8,7 +8,7 @@ test('saving the app is explained where it can be done, and nowhere else', () =>
   assert.equal(wayOf({ browser: 'firefox', system: 'ipad' }), 'share');
   assert.equal(wayOf({ browser: 'chrome', system: 'iphone' }), 'address');
   assert.equal(wayOf({ browser: 'chrome', system: 'android' }), 'menu');
-  for (const browser of ['facebook', 'instagram', 'google', 'app'] as const) for (const system of ['iphone', 'android'] as const) assert.equal(wayOf({ browser, system }), null);
+  for (const browser of ['saved', 'facebook', 'instagram', 'google', 'app'] as const) for (const system of ['iphone', 'ipad', 'android'] as const) assert.equal(wayOf({ browser, system }), null);
   for (const system of ['mac', 'windows', 'linux'] as const) assert.equal(wayOf({ browser: 'chrome', system }), null);
 });
 
