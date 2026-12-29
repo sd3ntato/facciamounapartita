@@ -1,12 +1,12 @@
 import type { GameName } from './rules.ts';
 
-export const TITLES: Readonly<Record<GameName, string>> = { scala40: 'Scala 40', briscola: 'Briscola', scopa: 'Scopa', burraco: 'Burraco', tressette: 'Tressette', 'asso-piglia-tutto': 'Asso piglia tutto', 'tressette-a-perdere': 'Tressette a perdere', 'scopone-scientifico': 'Scopone scientifico', ramino: 'Ramino', stoppa: 'Stoppa', 'briscola-in-5': 'Briscola in 5', cirulla: 'Cirulla', rubamazzo: 'Rubamazzo', 'mercante-in-fiera': 'Mercante in fiera', machiavelli: 'Machiavelli', pinnacola: 'Pinnacola', canasta: 'Canasta' };
+export const TITLES: Readonly<Record<GameName, string>> = { scala40: 'Scala 40', briscola: 'Briscola', scopa: 'Scopa', burraco: 'Burraco', tressette: 'Tressette', 'asso-piglia-tutto': 'Asso piglia tutto', 'tressette-a-perdere': 'Tressette a perdere', 'scopone-scientifico': 'Scopone scientifico', ramino: 'Ramino', stoppa: 'Stoppa', 'briscola-in-5': 'Briscola in 5', cirulla: 'Cirulla', rubamazzo: 'Rubamazzo', 'mercante-in-fiera': 'Mercante in fiera', machiavelli: 'Machiavelli', pinnacola: 'Pinnacola', canasta: 'Canasta', marafone: 'Marafone', bestia: 'Bestia' };
 
 export const GAMES = Object.keys(TITLES) as readonly GameName[];
 
 const LOWEST: readonly GameName[] = ['scala40', 'tressette-a-perdere', 'ramino', 'machiavelli'];
-const FAMILIES: readonly (readonly GameName[])[] = [['scala40', 'burraco', 'ramino', 'machiavelli', 'pinnacola', 'canasta'], ['briscola', 'scopa', 'tressette', 'asso-piglia-tutto', 'tressette-a-perdere', 'scopone-scientifico', 'stoppa', 'briscola-in-5', 'cirulla', 'rubamazzo'], ['mercante-in-fiera']];
-const TWINS: readonly (readonly GameName[])[] = [['scala40', 'ramino', 'machiavelli'], ['burraco', 'pinnacola', 'canasta'], ['scopa', 'scopone-scientifico', 'asso-piglia-tutto', 'cirulla', 'rubamazzo'], ['tressette', 'tressette-a-perdere'], ['briscola', 'briscola-in-5']];
+const FAMILIES: readonly (readonly GameName[])[] = [['scala40', 'burraco', 'ramino', 'machiavelli', 'pinnacola', 'canasta'], ['briscola', 'scopa', 'tressette', 'asso-piglia-tutto', 'tressette-a-perdere', 'scopone-scientifico', 'stoppa', 'briscola-in-5', 'cirulla', 'rubamazzo', 'marafone', 'bestia'], ['mercante-in-fiera']];
+const TWINS: readonly (readonly GameName[])[] = [['scala40', 'ramino', 'machiavelli'], ['burraco', 'pinnacola', 'canasta'], ['scopa', 'scopone-scientifico', 'asso-piglia-tutto', 'cirulla', 'rubamazzo'], ['tressette', 'marafone', 'tressette-a-perdere'], ['briscola', 'briscola-in-5'], ['stoppa', 'bestia']];
 
 export function lowestWins(game: GameName): boolean {
   return LOWEST.includes(game);

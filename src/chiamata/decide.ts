@@ -1,8 +1,8 @@
 import { throwFrom } from '../briscola/weighing.ts';
 import { entry } from '../game/errors.ts';
-import { card, DECK, type Suit, SUITS } from '../game/neapolitan.ts';
+import { card, cardAt, DECK, type Suit, SUITS } from '../game/neapolitan.ts';
 import { shuffledAs } from '../game/random.ts';
-import { cardAt, LOWEST, NEEDED, raisedTo, ranksUnder, roomOver } from './calling.ts';
+import { LOWEST, NEEDED, raisedTo, ranksUnder, roomOver } from './calling.ts';
 import { type Play, RAISES } from './moves.ts';
 import { perform, proceed } from './play.ts';
 import { bondIn } from './siding.ts';

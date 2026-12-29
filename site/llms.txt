@@ -80,6 +80,14 @@ In 2, o in 4 a coppie. Due mazzi con quattro jolly, tredici carte a testa. Si pe
 
 In 2, o in 4 a coppie. Due mazzi con quattro jolly, undici carte a testa, quindici in due. Si raccolgono carte uguali, con al massimo tre matte (jolly e 2) per combinazione. Per aprire servono 50 punti, 90 da 1500 e 120 da 3000. Il pozzo si prende tutto usando subito la carta in cima; se è congelato servono due carte vere uguali. Per chiudere serve una canasta, due se si gioca in due. Canasta naturale 500, mista 300, chiusura 100, tre rossi 100 l'uno. Si arriva a 5000 punti, o si gioca una mano sola.
 
+## Marafone
+
+Detto anche beccaccino, maraffone o maraffa: il tressette con la briscola che si gioca in Romagna, con le carte napoletane, in 4 a coppie, dieci carte a testa. Nella prima mano sceglie la briscola chi ha il 4 di denari, poi chi viene dopo il mazziere, e gioca per primo. Si deve rispondere al seme; chi non ce l'ha gioca quello che vuole. L'asso vale un punto, 3, 2 e figure un terzo, l'ultima presa un punto, e i terzi che avanzano non contano. Asso, 2 e 3 di briscola in una mano sono la maraffa, 3 punti. Chi apre la presa può dire busso, striscio o volo. Si arriva a 41, o si gioca una mano sola.
+
+## Bestia
+
+Carte napoletane, in 4 ognuno per sé, con 100 fiches finte a testa. A ogni mano tutti ne mettono 3 nel piatto, si danno 3 carte e se ne scopre una, la briscola. A turno si gioca o si passa; chi è passato può cambiare tutte e tre le carte, ma poi deve giocare. Si risponde al seme, se no si gioca una briscola. Ogni presa vale un terzo del piatto, e chi gioca senza prendere va in bestia: mette nel piatto dopo quanto c'era in questo, al massimo 30. Si giocano 3 giri da quattro mani, o uno solo. Le fiches non si comprano e non valgono soldi.
+
 ## Community
 
 Chi vuole accede, con Google o con username e password, e sceglie un nome: ha un profilo con le partite giocate e vinte, una lista di amici da invitare, una bacheca pubblica, una classifica a punti per ogni gioco (solo partite tra persone) e tornei online a eliminazione diretta che chiunque può organizzare. Per giocare non serve.
@@ -129,6 +137,10 @@ Chi vuole accede, con Google o con username e password, e sceglie un nome: ha un
 - [Regole della Pinnacola](https://facciamounapartita.it/pinnacola/regole)
 - [Gioca a Canasta](https://facciamounapartita.it/canasta)
 - [Regole della Canasta](https://facciamounapartita.it/canasta/regole)
+- [Gioca a Marafone](https://facciamounapartita.it/marafone)
+- [Regole del Marafone](https://facciamounapartita.it/marafone/regole)
+- [Gioca a Bestia](https://facciamounapartita.it/bestia)
+- [Regole della Bestia](https://facciamounapartita.it/bestia/regole)
 - [Quanto valgono le carte napoletane](https://facciamounapartita.it/carte-napoletane)
 - [Solitario di Napoleone con le carte napoletane](https://facciamounapartita.it/solitario)
 - [Solitario piramide con le carte napoletane](https://facciamounapartita.it/solitario/piramide)

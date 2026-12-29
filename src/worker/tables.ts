@@ -37,6 +37,12 @@ import type { TableView as PinnacolaView } from '../pinnacola/table.ts';
 import type { Play as MachiavelliPlay } from '../machiavelli/moves.ts';
 import type { Game as MachiavelliGame } from '../machiavelli/state.ts';
 import type { TableView as MachiavelliView } from '../machiavelli/table.ts';
+import type { Play as BestiaPlay } from '../bestia/moves.ts';
+import type { Game as BestiaGame } from '../bestia/state.ts';
+import type { TableView as BestiaView } from '../bestia/table.ts';
+import type { Play as MarafonePlay } from '../marafone/moves.ts';
+import type { Game as MarafoneGame } from '../marafone/state.ts';
+import type { TableView as MarafoneView } from '../marafone/table.ts';
 import { BRISCOLA_KIND } from './briscola.ts';
 import { BURRACO_KIND } from './burraco.ts';
 import { CHIAMATA_KIND } from './chiamata.ts';
@@ -46,6 +52,8 @@ import { MERCANTE_KIND } from './mercante.ts';
 import { CANASTA_KIND } from './canasta.ts';
 import { PINNACOLA_KIND } from './pinnacola.ts';
 import { MACHIAVELLI_KIND } from './machiavelli.ts';
+import { BESTIA_KIND } from './bestia.ts';
+import { MARAFONE_KIND } from './marafone.ts';
 import { WaitingRoom } from './queue.ts';
 import { RAMINO_KIND } from './ramino.ts';
 import { SCALA40_KIND } from './scala40.ts';
@@ -156,6 +164,18 @@ export class MachiavelliTable extends GameTable<MachiavelliGame, MachiavelliPlay
   }
 }
 
+export class BestiaTable extends GameTable<BestiaGame, BestiaPlay, BestiaView> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env, BESTIA_KIND);
+  }
+}
+
+export class MarafoneTable extends GameTable<MarafoneGame, MarafonePlay, MarafoneView> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env, MARAFONE_KIND);
+  }
+}
+
 export class Queue extends WaitingRoom {
   protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
     return this.env.TABLES.getByName(code).gather(guests, size, null);
@@ -255,5 +275,17 @@ export class PinnacolaQueue extends WaitingRoom {
 export class MachiavelliQueue extends WaitingRoom {
   protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
     return this.env.MACHIAVELLI_TABLES.getByName(code).gather(guests, size, null);
+  }
+}
+
+export class BestiaQueue extends WaitingRoom {
+  protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
+    return this.env.BESTIA_TABLES.getByName(code).gather(guests, size, null);
+  }
+}
+
+export class MarafoneQueue extends WaitingRoom {
+  protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
+    return this.env.MARAFONE_TABLES.getByName(code).gather(guests, size, null);
   }
 }

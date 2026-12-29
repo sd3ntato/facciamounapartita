@@ -104,6 +104,18 @@ Play classic Canasta online, two at a table or four in pairs, up to 5000 points 
 
 https://facciamounapartita.it/canasta
 
+## Marafone
+
+Play Marafone, or Beccaccino, the Tressette with trumps of Romagna: four in pairs, up to 41 points or a single hand.
+
+https://facciamounapartita.it/marafone
+
+## Bestia
+
+Play for a pot of play chips that cost nothing and are worth nothing: four at a table, three cards each, for three rounds of four hands or a single one.
+
+https://facciamounapartita.it/bestia
+
 ## Rules of Scala 40
 
 Two decks with four jokers, 13 cards each. The opening must total at least 40 points, and from that same turn a player can add cards to any meld; the ace counts low or high; a meld holds at most one joker. The top of the discard pile can be taken only to play it in the same turn. A hand closes by discarding the last card, and a player reaching 101 points is out.
@@ -172,6 +184,14 @@ Two decks with four jokers, 13 cards each. The discards lie in a row: a turn dra
 
 Two decks with four jokers, 11 cards each, or 15 with two players, who draw two cards and need two canastas to close. Melds are cards of a rank, at least two of them natural and at most three wild, and a side has one per rank. The first melds of a side in a hand need 50 points, 90 from 1500 and 120 from 3000, 15 below zero. The whole pile is taken by using its top card at once: with a natural pair from the hand, with a natural and a wild card, or on a meld of the side; only with a natural pair when a wild card froze it or the side has laid nothing yet. Red threes are laid by themselves for 100 points each, 800 all four, taken away from a side that has laid nothing; a black three stops the next player from taking the pile and is laid only to close. Seven cards make a canasta, 500 natural and 300 mixed; closing is worth 100, or 200 when a player lays the whole hand in one turn. The first side at 5000 wins, or the best one after a single hand.
 
+## Rules of Marafone
+
+Cards rank and count as in Tressette, ten each. The holder of the 4 of coins names the trumps of the first hand, then the player after the dealer, who also leads. Players follow suit when they can and are otherwise free. Ace, 2 and 3 of trumps in one hand are worth 3 points and are declared by themselves with the first card. Whoever leads a trick may say busso, striscio or volo; the last two only when they are true. Thirds left over at the end of a hand do not count. Two sides beyond 41 with the same points play another hand.
+
+## Rules of Bestia
+
+Everybody puts 3 chips in the pot, gets three cards, and a card is turned for the trumps. Players join or pass in turn; whoever passed may then take three new cards, and must play with them. A single player takes the pot, and with none it stays. Players follow suit, or else play a trump when they have one; they need not beat the trick. Each trick is worth a third of the pot, and whoever plays without taking any pays into the next one as much as this one held, at most 30 chips. A round is four hands, one for each dealer.
+
 ## Design notes
 
 A player who leaves during a game keeps their seat, and the table waits for them: the others see them as absent and get a notice where they can choose to wait or let a bot play for them. Nobody is skipped, because a hand makes no sense without every player at the table, and a player who comes back takes over from the bot. Before the game starts a dropped connection or another app in front keeps the seat too; only the door frees it.
@@ -200,13 +220,13 @@ The Machiavelli bots share a solver (`src/machiavelli/solve.ts`) that finds how 
 
 The Pinnacola and Canasta bots (`src/pinnacola/decide.ts` and `src/canasta/decide.ts`) try every move of a turn one after the other, keeping the one that improves their table the most (`src/game/greedy.ts`), and take the discards when that gives a better table than drawing.
 
-In Briscola and Tressette a full trick stays on the table for a moment before the server collects it, so that everybody sees who takes it.
+In Briscola, Tressette, Marafone and Bestia a full trick stays on the table for a moment before the server collects it, so that everybody sees who takes it.
 
 A hand nobody can close any more, because every meld is complete and nobody has enough cards for a new one, ends there and everyone counts their cards.
 
 ## Pages
 
-What every game shares lives in `src/game`, `src/worker` and `src/client`: seats, lobby, bots, spectators, reconnections, the queue, pointers, animations and sounds. A game adds its rules as one `Rules` object (`rules.ts` in `src/scala40`, `src/briscola`, `src/scopa`, `src/burraco`, `src/tressette`, `src/ramino`, `src/stoppa`, `src/chiamata`, `src/rubamazzo`, `src/fair`, `src/machiavelli`, `src/pinnacola` and `src/canasta`), how the server reads its moves (`src/worker/scala40.ts` and its siblings) and what its page shows as one `Page` object (`src/client/scala40/main.ts` and its siblings). Scala 40, Burraco, Ramino, Machiavelli, Pinnacola and Canasta are played on the same free table, where cards are dropped anywhere and groups are laid with the discard: `src/game/laid.ts`, `src/worker/laying.ts` and `src/client/laying`. Briscola, Tressette and Briscola in 5 share tricks: `src/game/trick.ts` and `src/client/trick`. Asso piglia tutto, Scopone scientifico and Tressette a perdere are the engines and pages of Scopa and Tressette under another name, which the rules and the view carry; Ramino (`src/ramino`) is played on the table of Scala 40 with its own turn and its own bot. How many can sit at each game is in `src/game/seating.ts`. Each game has its own Durable Objects for tables and queue.
+What every game shares lives in `src/game`, `src/worker` and `src/client`: seats, lobby, bots, spectators, reconnections, the queue, pointers, animations and sounds. A game adds its rules as one `Rules` object (`rules.ts` in `src/scala40`, `src/briscola`, `src/scopa`, `src/burraco`, `src/tressette`, `src/ramino`, `src/stoppa`, `src/chiamata`, `src/rubamazzo`, `src/fair`, `src/machiavelli`, `src/pinnacola`, `src/canasta`, `src/marafone` and `src/bestia`), how the server reads its moves (`src/worker/scala40.ts` and its siblings) and what its page shows as one `Page` object (`src/client/scala40/main.ts` and its siblings). Scala 40, Burraco, Ramino, Machiavelli, Pinnacola and Canasta are played on the same free table, where cards are dropped anywhere and groups are laid with the discard: `src/game/laid.ts`, `src/worker/laying.ts` and `src/client/laying`. Briscola, Tressette, Briscola in 5, Marafone and Bestia share tricks: `src/game/trick.ts` and `src/client/trick`. Asso piglia tutto, Scopone scientifico and Tressette a perdere are the engines and pages of Scopa and Tressette under another name, which the rules and the view carry; Ramino (`src/ramino`) is played on the table of Scala 40 with its own turn and its own bot. How many can sit at each game is in `src/game/seating.ts`. Each game has its own Durable Objects for tables and queue.
 
 `site/index.html` lists the games, and each game lives under its own path. The game pages come from one template, `scripts/game.html`, filled by `scripts/pages.ts` during the build. Table links sent before the games had their own paths (`/#code`) are forwarded to `/scala40` by `src/client/pages.ts`.
 

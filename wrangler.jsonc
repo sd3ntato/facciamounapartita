@@ -78,7 +78,11 @@
       { "name": "PINNACOLA_TABLES", "class_name": "PinnacolaTable" },
       { "name": "PINNACOLA_QUEUE", "class_name": "PinnacolaQueue" },
       { "name": "MACHIAVELLI_TABLES", "class_name": "MachiavelliTable" },
-      { "name": "MACHIAVELLI_QUEUE", "class_name": "MachiavelliQueue" }
+      { "name": "MACHIAVELLI_QUEUE", "class_name": "MachiavelliQueue" },
+      { "name": "BESTIA_TABLES", "class_name": "BestiaTable" },
+      { "name": "BESTIA_QUEUE", "class_name": "BestiaQueue" },
+      { "name": "MARAFONE_TABLES", "class_name": "MarafoneTable" },
+      { "name": "MARAFONE_QUEUE", "class_name": "MarafoneQueue" }
     ]
   },
   "migrations": [
@@ -92,7 +96,8 @@
     { "tag": "v8", "new_sqlite_classes": ["ScoponeTable", "ScoponeQueue", "RaminoTable", "RaminoQueue", "StoppaTable", "StoppaQueue"] },
     { "tag": "v9", "new_sqlite_classes": ["ChiamataTable", "ChiamataQueue"] },
     { "tag": "v10", "new_sqlite_classes": ["CirullaTable", "CirullaQueue", "RubamazzoTable", "RubamazzoQueue", "MercanteTable", "MercanteQueue"] },
-    { "tag": "v11", "new_sqlite_classes": ["CanastaTable", "CanastaQueue", "PinnacolaTable", "PinnacolaQueue", "MachiavelliTable", "MachiavelliQueue"] }
+    { "tag": "v11", "new_sqlite_classes": ["CanastaTable", "CanastaQueue", "PinnacolaTable", "PinnacolaQueue", "MachiavelliTable", "MachiavelliQueue"] },
+    { "tag": "v12", "new_sqlite_classes": ["BestiaTable", "BestiaQueue", "MarafoneTable", "MarafoneQueue"] }
   ],
   "d1_databases": [
     {

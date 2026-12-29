@@ -6,20 +6,18 @@ import type { AnyView } from '../../views.ts';
 import { forgetAnswer } from '../answering.ts';
 import { closing } from '../closing.ts';
 import { dealTo, handsOf } from '../dealing.ts';
-import { glide } from '../glide.ts';
 import { measured } from '../landing.ts';
-import { FLIGHT, launch, still } from '../motion.ts';
+import { FLIGHT, launch } from '../motion.ts';
 import { hold, waiting } from '../pacing.ts';
 import { sound } from '../sounds.ts';
 import { handOf } from '../source.ts';
 import { store } from '../store.ts';
-import { chips } from '../betting/chips.ts';
+import { pour, purse } from '../betting/pouring.ts';
 import { look } from './look.ts';
 import { keepStarted, started, takeBack } from './starting.ts';
 import { stoppaIn } from './tables.ts';
 
 const DEAL = 700;
-const PAYING = 600;
 
 interface Landing {
   readonly selector: string;
@@ -32,10 +30,6 @@ function cardOf(id: number): string {
 
 function spotOf(seat: number): string {
   return `.spot[data-key="${String(seat)}"]`;
-}
-
-function purse(seat: number): DOMRect {
-  return measured(`.seat[data-seat="${String(seat)}"] .tag`);
 }
 
 function flying(landings: readonly Landing[], cue: 'discard' | 'chip'): () => void {
@@ -69,13 +63,8 @@ function paying(old: TableView, { seat }: Award): () => void {
     { amount: potOf(old.contest, old.players.length), from: measured('#pots .now .chips') },
     ...old.players.flatMap(({ bet }, better) => (bet === 0 ? [] : [{ amount: bet, from: measured(`${spotOf(better)} .chips`) }])),
   ];
-  const { x, y, width, height } = purse(seat);
-  return () => {
-    if (still()) return;
-    for (const { amount, from } of piles) glide(chips(amount), from, new DOMRect(x + (width - from.width) / 2, y + (height - from.width) / 2, from.width, from.width), from.width, PAYING);
-    sound(['chip'], PAYING);
-    hold(PAYING);
-  };
+  const to = purse(seat);
+  return () => { pour(piles.map(pile => ({ ...pile, to }))); };
 }
 
 function dealt(old: TableView | null, now: TableView, you: number | null): string[][] {

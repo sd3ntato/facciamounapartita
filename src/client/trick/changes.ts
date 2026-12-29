@@ -7,6 +7,7 @@ export interface Changes {
   readonly drawn: readonly number[];
 }
 
+const REDEALT: readonly TrickTable['phase'][] = ['passed', 'settled'];
 const NOTHING: Changes = { thrown: [], taker: null, drawn: [] };
 
 export function changes(old: TrickTable | null, now: TrickTable | null): Changes {
@@ -22,7 +23,9 @@ export function changes(old: TrickTable | null, now: TrickTable | null): Changes
 }
 
 export function dealt(old: TrickTable | null, now: TrickTable | null): boolean {
-  if (now === null || (old?.outcome === null && old.phase !== 'passed')) return false;
+  if (now === null || (old?.outcome === null && !REDEALT.includes(old.phase))) return false;
+  if (now.game === 'bestia') return now.phase === 'speak' && now.players.every(({ standing }) => standing === 'waiting');
+  if (now.game === 'marafone') return now.phase === 'name';
   if ('best' in now) return now.phase === 'call' && now.best === null && now.players.every(({ passed }) => !passed);
   return now.phase === 'play' && now.trick.length === 0 && now.players.every(({ tricks }) => tricks === 0);
 }

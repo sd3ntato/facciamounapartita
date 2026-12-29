@@ -8,11 +8,11 @@ import { seatName } from '../seat.ts';
 import { handOver, victory } from '../sides.ts';
 import { written } from './written.ts';
 
-function lines(counts: readonly Count[], losing: boolean): HTMLTableRowElement[] {
+export function lines(counts: readonly Count[], bonus: string | null): HTMLTableRowElement[] {
   return [
     row('carte', counts.map(({ thirds }) => written(thirds))),
-    row('ultima presa', counts.map(({ last }) => (losing ? (last ? '✓' : '') : last ? '1' : '0'))),
-    ...losing ? [] : [row('accusi', counts.map(({ called }) => String(called)))],
+    row('ultima presa', counts.map(({ last }) => (bonus === null ? (last ? '✓' : '') : last ? '1' : '0'))),
+    ...bonus === null ? [] : [row(bonus, counts.map(({ called }) => String(called)))],
     row('mano', counts.map(({ points }) => `+${String(points)}`)),
   ];
 }
@@ -27,7 +27,7 @@ export function renderOutcome(view: AnyView, { game, outcome, phase, players, qu
   if (outcome === null) return;
   const losing = game === 'tressette-a-perdere';
   renderCounts(view, firsts => [
-    ...lines(firsts.map(seat => entry(outcome.counts, seat, 'count')), losing),
+    ...lines(firsts.map(seat => entry(outcome.counts, seat, 'count')), losing ? null : 'accusi'),
     ...quick ? [] : [row('totale', firsts.map(seat => String(entry(players, seat, 'player').score)))],
   ]);
   const final = { winners: outcome.winners, points: players.map(({ score }) => score) };

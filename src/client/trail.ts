@@ -20,6 +20,8 @@ export function onTable(table: AnyTable): number[] {
   switch (table.game) {
     case 'briscola':
     case 'briscola-in-5':
+    case 'marafone':
+    case 'bestia':
     case 'tressette':
     case 'tressette-a-perdere': return table.trick.map(({ card }) => card);
     case 'scopa':

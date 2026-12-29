@@ -3,6 +3,7 @@ import type { TableView } from '../../fair/table.ts';
 import type { AnyView } from '../../views.ts';
 import { forgetAnswer } from '../answering.ts';
 import { chips } from '../betting/chips.ts';
+import { middle, purse } from '../betting/pouring.ts';
 import { closing } from '../closing.ts';
 import { deal } from '../dealing.ts';
 import { back, face } from '../face.ts';
@@ -18,14 +19,6 @@ import { fairIn } from './tables.ts';
 const DEAL = 900;
 const MOVING = 600;
 const STAGGER = 60;
-
-function purse(seat: number): DOMRect {
-  return measured(`.seat[data-seat="${String(seat)}"] .tag`);
-}
-
-function middle({ x, y, width, height }: DOMRect, size: DOMRect): DOMRect {
-  return new DOMRect(x + (width - size.width) / 2, y + (height - size.height) / 2, size.width, size.height);
-}
 
 function goodsNow(): string {
   return [...document.querySelectorAll<HTMLElement>('#goods>*')].map(({ dataset }) => dataset.card ?? '-').join();
