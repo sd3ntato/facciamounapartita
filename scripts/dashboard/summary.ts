@@ -19,7 +19,7 @@ const BROWSER_NAMES: Readonly<Record<Browser, string>> = { saved: 'app salvata',
 const SYSTEM_NAMES: Readonly<Record<System, string>> = { ipad: 'iPad', iphone: 'iPhone', android: 'Android', windows: 'Windows', mac: 'Mac', chromeos: 'ChromeOS', linux: 'Linux', other: 'altro sistema' };
 export const SHARED: readonly string[] = ['share', 'copy', 'recommend', 'to-message', 'to-story', 'to-whatsapp', 'to-telegram', 'to-facebook', 'to-copy', 'to-picture'];
 const AGAIN = 'next';
-const LEAVING: readonly string[] = GAMES.map(game => `elsewhere-${game}`);
+const LEAVING: readonly string[] = ['elsewhere-home', ...GAMES.map(game => `elsewhere-${game}`)];
 export const FOLLOWED: readonly string[] = [AGAIN, ...LEAVING];
 const ARMS: readonly Elsewhere[] = ['shown', 'hidden'];
 const SINGLE_HAND: GameName = 'briscola';

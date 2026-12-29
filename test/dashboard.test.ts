@@ -62,9 +62,10 @@ test('what follows the end of a game is counted once for each ending, and only w
     [9, 'a', 'click', 'next'], [8, 'a', 'elsewhere', 'shown'], [7, 'a', 'click', 'elsewhere-scopa'], [6, 'a', 'click', 'elsewhere-burraco'],
     [8, 'b', 'elsewhere', 'shown'], [7, 'b', 'click', 'next'], [6, 'b', 'click', 'share'],
     [8, 'c', 'elsewhere', 'hidden'], [7, 'd', 'click', 'next'],
+    [8, 'e', 'elsewhere', 'shown'], [7, 'e', 'click', 'elsewhere-home'],
   ]);
   const shown = summarise({ events: rows, plays: [] }, NOON, null);
-  assert.deepEqual(shown.wanderings, [{ arm: 'shown', endings: 2, left: 1, again: 1 }, { arm: 'hidden', endings: 1, left: 0, again: 0 }]);
+  assert.deepEqual(shown.wanderings, [{ arm: 'shown', endings: 3, left: 2, again: 1 }, { arm: 'hidden', endings: 1, left: 0, again: 0 }]);
   assert.deepEqual(summarise({ events: [], plays: [] }, NOON, null).wanderings, []);
 });
 

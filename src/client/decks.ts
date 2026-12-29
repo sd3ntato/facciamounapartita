@@ -52,6 +52,7 @@ export const FRENCH: Family = {
     { folder: 'francesi-cotto', region: 'francesi', name: 'cotto', days: null },
     { folder: 'francesi-giardino', region: 'francesi', name: 'giardino', days: null },
     { folder: 'francesi-teatro', region: 'francesi', name: 'teatro', days: null },
+    { folder: 'francesi-bordo', region: 'francesi', name: 'bordò', days: null },
     { folder: 'francesi-animali', region: 'francesi', name: 'animali', days: null },
     { folder: 'francesi-liberty', region: 'francesi', name: 'liberty', days: null },
     { folder: 'francesi-maiolica', region: 'francesi', name: 'maiolica', days: 0 },

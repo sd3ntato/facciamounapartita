@@ -35,7 +35,7 @@ button:disabled{color:var(--faded);cursor:default}
 #bell.ringing{color:var(--ink);font-weight:600}
 #in-cup{position:fixed;top:12px;left:14px;z-index:5;max-width:30vw;overflow:hidden;color:var(--dim);white-space:nowrap;text-overflow:ellipsis}
 body:has(#corner) #calling{bottom:60px}
-body:has(#game:not([hidden])) #calling{top:8px;bottom:auto;max-width:calc(100vw - 180px)}
+body:has(main#game:not([hidden])) #calling{top:8px;bottom:auto;max-width:calc(100vw - 180px)}
 #met a{flex-basis:100%;color:inherit}
 :is(#inviting,#met){display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 #sit{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:center}
@@ -92,6 +92,7 @@ body:has(#game:not([hidden])) #calling{top:8px;bottom:auto;max-width:calc(100vw 
 #daily-note{text-wrap:balance}
 #support{display:grid;gap:4px}
 #support p{margin:0}
+.save{text-align:center}
 .save ol{box-sizing:border-box;width:fit-content;max-width:100%;margin:10px auto 0;padding:10px 14px 10px 30px;border-radius:10px;background:var(--tint);color:var(--ink);list-style:decimal;text-align:left;line-height:1.7}
 .sharing{display:inline-block;width:15px;height:15px;vertical-align:-2px;background:currentColor;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 9H5v13h14V9h-3M12 15V2M8 6l4-4 4 4'/%3E%3C/svg%3E") center/contain no-repeat}
 #challenge{min-width:112px}
@@ -143,4 +144,4 @@ body:has(#game:not([hidden])) #calling{top:8px;bottom:auto;max-width:calc(100vw 
 dialog{border:0;background:var(--sheet);border-radius:16px;padding:16px 20px;box-shadow:0 2px 14px rgb(0 0 0/.08);color:inherit;font:inherit}
 dialog::backdrop{background:rgb(0 0 0/.12)}
 #absent[open]{display:flex;flex-direction:column;gap:12px;align-items:flex-start;max-width:320px}
-@supports (-webkit-touch-callout:none){@media (display-mode:standalone){:is(#others,#account){margin-top:20px}body:not(:has(#game:not([hidden]))){box-sizing:border-box;padding-top:20px}}}
+@supports (-webkit-touch-callout:none){@media (display-mode:standalone){:is(#others,#account){margin-top:20px}body:not(:has(main#game:not([hidden]))){box-sizing:border-box;padding-top:20px}#lost{min-height:calc(100dvh - 20px)}}}
