@@ -74,6 +74,11 @@ test('what follows the end of a game is counted once for each ending, and only w
   assert.deepEqual(summarise({ events: [], plays: [] }, NOON, null).wanderings, []);
 });
 
+test('who leaves between the hands of the next game does not count for the end before it', () => {
+  const rows = events([[9, 'a', 'elsewhere', 'hidden'], [8, 'a', 'click', 'next'], [7, 'a', 'started', '1 persone, 1 bot'], [5, 'a', 'click', 'elsewhere-scopa']]);
+  assert.deepEqual(summarise({ events: rows, plays: [] }, NOON, null).wanderings, [{ arm: 'hidden', endings: 1, left: 0, again: 1 }]);
+});
+
 test('who comes back from another day is counted apart from who is new or was here today', () => {
   const rows = events([[1500, 'y', 'familiar', 'week'], [9, 'a', 'familiar', 'new'], [8, 'b', 'familiar', 'today'], [7, 'c', 'familiar', 'yesterday'], [6, 'd', 'familiar', 'longer'], [5, 'a', 'signed', ''], [9, 'a', 'theme', 'dark'], [8, 'b', 'theme', 'light']]);
   const { today, yesterday } = summarise({ events: rows, plays: [] }, NOON, null);

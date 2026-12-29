@@ -2,7 +2,7 @@ import { arrangeAs, moveInHand } from './arranging.ts';
 import { begin, holding } from './gesture.ts';
 import { carry, highlight, lower, raise } from './ghost.ts';
 import { page } from './page.ts';
-import { restAt } from './resting.ts';
+import { endRest, restAt } from './resting.ts';
 import { changed, store } from './store.ts';
 import { returned } from './studying.ts';
 import type { Spot } from './target.ts';
@@ -25,7 +25,10 @@ let lift: Lift | null = null;
 
 function follow(event: PointerEvent): void {
   if (lift === null || !holding(event)) return;
-  if (lift.ghost === null && Math.hypot(event.clientX - lift.x, event.clientY - lift.y) >= THRESHOLD) lift.ghost = raise(lift.id);
+  if (lift.ghost === null && Math.hypot(event.clientX - lift.x, event.clientY - lift.y) >= THRESHOLD) {
+    endRest(lift.id);
+    lift.ghost = raise(lift.id);
+  }
   if (lift.ghost === null) return;
   carry(lift.ghost, event.clientX - lift.dx, event.clientY - lift.dy);
   const carried = lift.ghost.getBoundingClientRect();

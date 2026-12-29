@@ -226,9 +226,13 @@ function figures(during: Stretch, game: GameName | null): Figures {
 function wanderings(events: readonly EventRow[]): Wandering[] {
   const pressed = events.filter(({ kind, detail }) => kind === 'click' && FOLLOWED.includes(detail));
   const endings = events.filter(({ kind }) => kind === 'elsewhere');
+  const begun = events.filter(({ kind }) => kind === 'started');
   return ARMS.flatMap(arm => {
     const ours = endings.filter(({ detail }) => detail === arm);
-    const followed = (wanted: readonly string[]): number => ours.filter(({ view, at }) => pressed.some(click => click.view === view && click.at >= at && wanted.includes(click.detail))).length;
+    const followed = (wanted: readonly string[]): number => ours.filter(({ view, at }) => {
+      const until = begun.find(start => start.view === view && start.at > at)?.at ?? Infinity;
+      return pressed.some(click => click.view === view && click.at >= at && click.at <= until && wanted.includes(click.detail));
+    }).length;
     return ours.length === 0 ? [] : [{ arm, endings: ours.length, left: followed(LEAVING), again: followed([AGAIN]) }];
   });
 }
