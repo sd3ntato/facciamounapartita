@@ -40,7 +40,7 @@ export interface Page {
   readonly picture: (id: number) => Picture;
   readonly weight: (id: number, order: Order) => number;
   readonly spotAt: (x: number, y: number, id: number, carried: DOMRect) => Spot | null;
-  readonly drop: (id: number, target: Target, from: DOMRect) => void;
+  readonly drop: (id: number, target: Target, from: DOMRect) => boolean;
   readonly tap: (id: number, from: DOMRect) => void;
   readonly look: (table: AnyTable) => Look;
   readonly arrive: (view: AnyView, before: AnyView | null, continuous: AnyView | null) => () => void;

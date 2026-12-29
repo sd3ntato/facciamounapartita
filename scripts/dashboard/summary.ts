@@ -5,7 +5,7 @@ import { GAMES } from '../../src/game/kin.ts';
 import { type Browser, readMachine, type System } from '../../src/machine.ts';
 import type { GameName } from '../../src/game/rules.ts';
 import type { Return } from '../../src/returning.ts';
-import { DECK_ACTS, type DeckAct } from '../../src/visiting.ts';
+import { DECK_ACTS, type DeckAct, OWN_TABLE } from '../../src/visiting.ts';
 import type { Device, Elsewhere, Theme } from '../../src/visiting.ts';
 import type { EventRow, Rows } from './rows.ts';
 import { told } from './telling.ts';
@@ -19,7 +19,7 @@ const BROWSER_NAMES: Readonly<Record<Browser, string>> = { saved: 'app salvata',
 const SYSTEM_NAMES: Readonly<Record<System, string>> = { ipad: 'iPad', iphone: 'iPhone', android: 'Android', windows: 'Windows', mac: 'Mac', chromeos: 'ChromeOS', linux: 'Linux', other: 'altro sistema' };
 export const SHARED: readonly string[] = ['share', 'copy', 'recommend', 'to-message', 'to-story', 'to-whatsapp', 'to-telegram', 'to-facebook', 'to-copy', 'to-picture'];
 const AGAIN = 'next';
-const LEAVING: readonly string[] = GAMES.map(game => `elsewhere-${game}`);
+const LEAVING: readonly string[] = ['elsewhere-home', ...GAMES.map(game => `elsewhere-${game}`)];
 export const FOLLOWED: readonly string[] = [AGAIN, ...LEAVING];
 const ARMS: readonly Elsewhere[] = ['shown', 'hidden'];
 const SINGLE_HAND: GameName = 'briscola';
@@ -140,6 +140,7 @@ function totals(during: Stretch, game: GameName | null): Totals {
 function sourceOf({ detail, page }: EventRow): string {
   if (detail === '') return page.endsWith('#') ? 'link di un amico' : 'non si sa';
   if (detail === 'app') return 'sito installato';
+  if (detail === OWN_TABLE) return 'torna al suo tavolo';
   for (const name of ['Reddit', 'Google', 'GitHub', 'Facebook', 'Instagram', 'Bing', 'Telegram']) if (detail.includes(name.toLowerCase())) return name;
   return detail;
 }
@@ -225,9 +226,13 @@ function figures(during: Stretch, game: GameName | null): Figures {
 function wanderings(events: readonly EventRow[]): Wandering[] {
   const pressed = events.filter(({ kind, detail }) => kind === 'click' && FOLLOWED.includes(detail));
   const endings = events.filter(({ kind }) => kind === 'elsewhere');
+  const begun = events.filter(({ kind }) => kind === 'started');
   return ARMS.flatMap(arm => {
     const ours = endings.filter(({ detail }) => detail === arm);
-    const followed = (wanted: readonly string[]): number => ours.filter(({ view, at }) => pressed.some(click => click.view === view && click.at >= at && wanted.includes(click.detail))).length;
+    const followed = (wanted: readonly string[]): number => ours.filter(({ view, at }) => {
+      const until = begun.find(start => start.view === view && start.at > at)?.at ?? Infinity;
+      return pressed.some(click => click.view === view && click.at >= at && click.at <= until && wanted.includes(click.detail));
+    }).length;
     return ours.length === 0 ? [] : [{ arm, endings: ours.length, left: followed(LEAVING), again: followed([AGAIN]) }];
   });
 }

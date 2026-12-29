@@ -52,13 +52,14 @@ export const FRENCH: Family = {
     { folder: 'francesi-cotto', region: 'francesi', name: 'cotto', days: null },
     { folder: 'francesi-giardino', region: 'francesi', name: 'giardino', days: null },
     { folder: 'francesi-teatro', region: 'francesi', name: 'teatro', days: null },
+    { folder: 'francesi-bordo', region: 'francesi', name: 'bordò', days: null },
     { folder: 'francesi-animali', region: 'francesi', name: 'animali', days: null },
     { folder: 'francesi-liberty', region: 'francesi', name: 'liberty', days: null },
     { folder: 'francesi-maiolica', region: 'francesi', name: 'maiolica', days: 0 },
     { folder: 'francesi-deco', region: 'francesi', name: 'déco', days: 2 },
     { folder: 'francesi-notte', region: 'francesi', name: 'notte', days: 3 },
   ],
-  samples: ['KH', 'AS', 'QD'],
+  samples: ['KH', 'AC', '7D'],
   height: 436,
 };
 

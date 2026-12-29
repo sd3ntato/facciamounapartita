@@ -12,21 +12,18 @@ export function stagedPoints(): number {
   }, 0);
 }
 
-function onJoker(id: number, index: number): void {
+function onJoker(id: number, index: number): boolean {
   const laid = current()?.melds[index];
   if (laid === undefined) throw new Error(`meld ${String(index)} is not on the table`);
-  if (swapJoker(laid, id) === null) send({ type: 'attach', meld: index, cards: [id] });
-  else send({ type: 'swap', meld: index, card: id });
+  return send(swapJoker(laid, id) === null ? { type: 'attach', meld: index, cards: [id] } : { type: 'swap', meld: index, card: id });
 }
 
-function throwAway(id: number): void {
+function throwAway(id: number): boolean {
   const table = current();
-  if (table !== null && holdingTaken(table) && table.taken === id) send({ type: 'undo' });
-  else send({ type: 'discard', card: id });
+  return send(table !== null && holdingTaken(table) && table.taken === id ? { type: 'undo' } : { type: 'discard', card: id });
 }
 
-export function act(id: number, target: Drop): void {
-  if (target.kind === 'meld') send({ type: 'attach', meld: target.index, cards: [id] });
-  if (target.kind === 'joker') onJoker(id, target.index);
-  if (target.kind === 'pile') throwAway(id);
+export function act(id: number, target: Drop): boolean {
+  if (target.kind === 'joker') return onJoker(id, target.index);
+  return target.kind === 'pile' ? throwAway(id) : send({ type: 'attach', meld: target.index, cards: [id] });
 }

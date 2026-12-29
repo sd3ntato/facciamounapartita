@@ -1,5 +1,5 @@
 import { allWon, type Deck, decksWon } from './decks.ts';
-import { sample, tellDeck, wear } from './decking.ts';
+import { dealtFamily, sample, tellDeck, wear } from './decking.ts';
 import { element, make, show } from './dom.ts';
 import { savedGrant } from './memory.ts';
 import { me, refreshMe, watchMe } from './social/me.ts';
@@ -41,7 +41,7 @@ export function renderPrize(over: boolean): void {
   place.dataset.worn = String(worn);
   const line = make('p', '', 'hai sbloccato le ');
   line.append(...decks.flatMap((deck, index) => [...(index === 0 ? [] : [' e le ']), make('b', '', `${deck.region} ${deck.name}`)]));
-  const why = make('p', 'quiet small', `hai giocato ${String(days)} giorni di fila`);
+  const why = make('p', 'quiet small', `hai giocato ${String(days)} giorni di fila${dealtFamily() === null ? ', le trovi negli altri giochi' : ''}`);
   const use = make('button', '', worn ? 'fatto' : 'usale');
   use.type = 'button';
   use.disabled = worn;

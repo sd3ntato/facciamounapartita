@@ -47,8 +47,11 @@ openPage({
   weight: weighing(() => false),
   ...input,
   drop: (id, target, from) => {
-    if (target.kind === 'hand' && lying(id)) changed();
-    else if (target.kind !== 'group' || !joinedTo(target.index, id)) input.drop(id, target, from);
+    if (target.kind === 'hand' && lying(id)) {
+      changed();
+      return false;
+    }
+    return (target.kind !== 'group' || !joinedTo(target.index, id)) && input.drop(id, target, from);
   },
   tap: (id, from) => {
     if (!lying(id)) input.tap(id, from);

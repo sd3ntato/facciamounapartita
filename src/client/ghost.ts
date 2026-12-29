@@ -3,10 +3,15 @@ import { face } from './face.ts';
 import type { Spot } from './target.ts';
 import { changed, store } from './store.ts';
 
-export function raise(id: number): HTMLElement {
+export function held(id: number): HTMLElement {
   const ghost = make('div', 'ghost', '');
   ghost.append(face(id));
   document.body.append(ghost);
+  return ghost;
+}
+
+export function raise(id: number): HTMLElement {
+  const ghost = held(id);
   store.lifted = id;
   changed();
   return ghost;

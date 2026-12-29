@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Solitario piramide con carte napoletane, online gratis</title>
 <meta name="description" content="Solitario piramide con le carte napoletane, online e gratis, senza registrazione e senza pubblicità: togli le coppie che fanno 10. Ogni partita si può vincere.">
 <link rel="canonical" href="https://facciamounapartita.it/solitario/piramide">
@@ -19,6 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/icons/favicon.png" sizes="96x96" type="image/png">
+<link rel="manifest" href="/app.webmanifest">
 <link rel="apple-touch-icon" href="/icons/touch.png">
 <script src="/theme.js"></script>
 <link rel="stylesheet" href="/style.css">
@@ -49,6 +50,7 @@
 <p>Tocca una carta e poi l'altra. Il fante vale 8 e il cavallo 9. Con le carte francesi si arriva a 13, con quelle napoletane a 10: qui ogni partita si può vincere.</p>
 <p><a href="/solitario">solitario di Napoleone</a> · <a href="/carte-napoletane">valore delle carte napoletane</a> · <a href="/privacy">privacy</a></p>
 </section>
+<div class="save quiet small" hidden><button type="button" class="link" data-label="save-app" aria-expanded="false">salva l’app sul telefono</button><ol hidden></ol></div>
 </main>
 <script type="module" src="/pyramid.js"></script>
 </body>

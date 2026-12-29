@@ -13,6 +13,7 @@ export function throwInput(can: () => boolean, act: (id: number, from: DOMRect) 
     drop: (id, target, from) => {
       if (target.kind === 'hand') changed();
       else act(id, from);
+      return false;
     },
     tap: act,
   };

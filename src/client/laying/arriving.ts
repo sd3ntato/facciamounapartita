@@ -46,6 +46,6 @@ export function settleIn(before: View<Handed> | null, view: View<Handed>, { fres
   if (gained.length === 1) store.drawn = { card: gained[0] ?? null, moved: false };
   else if (table?.turn !== you || gained.length > 1) store.drawn = null;
   const after = landings(departures(before, view), [...cues(before, view), ...heard]);
-  adoptLaid(view);
+  adoptLaid(view, before !== null);
   return after;
 }

@@ -1,6 +1,7 @@
 import { heads } from '../game/random.ts';
 import type { AnyView } from '../views.ts';
 import type { Elsewhere } from '../visiting.ts';
+import { onlyBots } from './alone.ts';
 import { show } from './dom.ts';
 import { send } from './visits.ts';
 
@@ -16,7 +17,7 @@ function draw(): Elsewhere {
   return lot;
 }
 
-export function renderElsewhere({ you, cup }: AnyView, over: boolean): void {
-  if (over && you !== null && cup === null) drawn ??= draw();
-  show('elsewhere', over && drawn === 'shown');
+export function renderElsewhere(view: AnyView, over: boolean): void {
+  if (over && view.you !== null && view.cup === null) drawn ??= draw();
+  show('elsewhere', over ? drawn === 'shown' : onlyBots(view));
 }

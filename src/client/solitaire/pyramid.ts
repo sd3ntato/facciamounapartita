@@ -2,6 +2,7 @@ import { CARDS, dealt, fits, isStuck, isWon, levelOf, type Move, moved, type Pyr
 import { wireDecks } from '../decking.ts';
 import { element, make } from '../dom.ts';
 import { still } from '../motion.ts';
+import { wireSaving } from '../saving.ts';
 import { count } from '../shapes.ts';
 import { wireVisits } from '../visits.ts';
 import { cardButtons, glide } from './cards.ts';
@@ -10,6 +11,7 @@ import { playing } from './playing.ts';
 const LEAVE = 200;
 
 wireVisits();
+wireSaving();
 wireDecks('i giorni di fila contano nei giochi al tavolo, non nei solitari');
 const cardOf = cardButtons();
 const lying = element('lying', HTMLElement);

@@ -6,7 +6,7 @@ import { rejectLaid } from './adopting.ts';
 import type { Maker } from './fitting.ts';
 import { wireSlide } from './slide.ts';
 import { spotting, type Welcome } from './spots.ts';
-import { type Drop, dropWith, takeBack } from './staging.ts';
+import { type Act, dropWith, takeBack } from './staging.ts';
 
 export function wireStock(): void {
   element('stock', HTMLButtonElement).addEventListener('click', event => { if (event.detail < 2) send({ type: 'draw' }); });
@@ -18,7 +18,7 @@ export function wireLaid(reach: () => void): void {
   element('pile', HTMLButtonElement).addEventListener('click', event => { if (event.detail < 2) reach(); });
 }
 
-export function laidInput(welcome: Welcome, act: (id: number, target: Drop) => void, make: Maker): Pick<Page, 'spotAt' | 'drop' | 'tap' | 'rejected'> {
+export function laidInput(welcome: Welcome, act: Act, make: Maker): Pick<Page, 'spotAt' | 'drop' | 'tap' | 'rejected'> {
   const drop = dropWith(act);
   const rejected = (reason: string): void => {
     rejectLaid();
