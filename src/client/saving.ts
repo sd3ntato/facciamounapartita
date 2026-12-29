@@ -1,6 +1,6 @@
 import { type Way, wayOf } from '../saving.ts';
 import { machine } from './device.ts';
-import { element, make, show } from './dom.ts';
+import { make } from './dom.ts';
 
 interface Offer extends Event {
   readonly prompt: () => Promise<unknown>;
@@ -20,20 +20,30 @@ function stepsFor(way: Way): HTMLLIElement[] {
   return [first, make('li', '', 'scegli «aggiungi alla schermata Home»')];
 }
 
-function unfold(open: boolean): void {
-  show('save-steps', open);
-  element('save-app', HTMLButtonElement).ariaExpanded = String(open);
+function entries(): HTMLElement[] {
+  return [...document.querySelectorAll<HTMLElement>('.save')];
+}
+
+function part<T extends HTMLElement>(entry: HTMLElement, type: new () => T): T {
+  const found = [...entry.children].find((child): child is T => child instanceof type);
+  if (found === undefined) throw new Error(`the entry to save the app has no ${type.name}`);
+  return found;
+}
+
+function unfold(entry: HTMLElement, open: boolean): void {
+  part(entry, HTMLOListElement).hidden = !open;
+  part(entry, HTMLButtonElement).ariaExpanded = String(open);
 }
 
 export function foldSteps(): void {
-  unfold(false);
+  for (const entry of entries()) unfold(entry, false);
 }
 
-function toggleSteps(way: Way): void {
-  const steps = element('save-steps', HTMLOListElement);
-  steps.replaceChildren(...stepsFor(way));
+function toggleSteps(entry: HTMLElement, way: Way): void {
+  const steps = part(entry, HTMLOListElement);
   const opening = steps.hidden !== false;
-  unfold(opening);
+  steps.replaceChildren(...stepsFor(way));
+  unfold(entry, opening);
   if (opening) steps.scrollIntoView({ block: 'nearest' });
 }
 
@@ -48,15 +58,17 @@ export function wireSaving(): void {
   });
   const way = wayOf(machine());
   if (way === null) return;
-  show('save', true);
-  element('save-app', HTMLButtonElement).addEventListener('click', () => {
-    if (offer === null) {
-      toggleSteps(way);
-      return;
-    }
-    offer.prompt().catch((error: unknown) => { console.error(error); });
-    offer = null;
-    foldSteps();
-  });
-  addEventListener('appinstalled', () => { show('save', false); });
+  for (const entry of entries()) {
+    entry.hidden = false;
+    part(entry, HTMLButtonElement).addEventListener('click', () => {
+      if (offer === null) {
+        toggleSteps(entry, way);
+        return;
+      }
+      offer.prompt().catch((error: unknown) => { console.error(error); });
+      offer = null;
+      foldSteps();
+    });
+  }
+  addEventListener('appinstalled', () => { for (const entry of entries()) entry.hidden = true; });
 }
