@@ -21,3 +21,11 @@ test('a table nobody asked for is taken as it is', () => {
   answered(second);
   assert.equal(overtaken(first), false);
 });
+
+test('a card laid right after another left its group stays when the answer about the first comes', () => {
+  const later: Draft[] = [{ key: 1, cards: [2], at: AT }];
+  answered(first);
+  awaitDraft([]);
+  awaitDraft(later);
+  assert.deepEqual([overtaken([]), overtaken(later)], [true, false]);
+});

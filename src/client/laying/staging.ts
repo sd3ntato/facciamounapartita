@@ -47,7 +47,10 @@ export function dropWith(act: Act): (id: number, target: Target) => boolean {
     laying.staged = groups.filter(group => group.cards.length > 0);
     const asking = target.kind !== 'table' && target.kind !== 'group' && target.kind !== 'hand';
     const asked = asking && act(id, target);
-    if (!asking && JSON.stringify(laying.staged) !== before) propose(false);
+    if (JSON.stringify(laying.staged) !== before) {
+      if (asked) awaitDraft(laying.staged);
+      if (!asking) propose(false);
+    }
     changed();
     return asked;
   };

@@ -3,6 +3,7 @@ import { element } from './dom.ts';
 import { draggable } from './drag.ts';
 import { face } from './face.ts';
 import { keepDrawn, raised } from './raised.ts';
+import { resting } from './resting.ts';
 import { rearrange } from './rearranging.ts';
 import { store } from './store.ts';
 
@@ -10,7 +11,7 @@ const ORDER_LABELS = { suit: 'ordina per valore', rank: 'ordina per seme' } as c
 
 export function own(shown: HTMLSpanElement, id: number): HTMLSpanElement {
   shown.classList.add('own');
-  shown.classList.toggle('lifted', store.lifted === id);
+  shown.classList.toggle('lifted', store.lifted === id || resting(id));
   draggable(shown, id);
   return shown;
 }

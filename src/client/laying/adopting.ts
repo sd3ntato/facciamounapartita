@@ -1,3 +1,4 @@
+import { cardsOf } from '../../game/laid.ts';
 import type { Place } from '../../geometry.ts';
 import type { View } from '../../views.ts';
 import { store } from '../store.ts';
@@ -26,7 +27,7 @@ function landed(table: LaidTable | null): void {
 }
 
 function ahead(table: LaidTable | null, you: number | null): boolean {
-  return table?.turn === you && stagedCards().every(id => table.hand?.includes(id) === true) && overtaken(table.draft);
+  return table?.turn === you && stagedCards().every(id => table.hand?.includes(id) === true || cardsOf(table.draft).includes(id)) && overtaken(table.draft);
 }
 
 export function adoptLaid({ table, you }: View<LaidTable>, continuous: boolean): void {

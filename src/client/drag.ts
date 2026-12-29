@@ -52,7 +52,10 @@ function release(event: PointerEvent, dropped: boolean): void {
     if (dropped) returned();
     changed();
   }
-  else if (page().drop(id, target, from)) restAt(id, from);
+  else if (page().drop(id, target, from)) {
+    restAt(id, from);
+    changed();
+  }
 }
 
 export function draggable(element: HTMLElement, id: number): void {

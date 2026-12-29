@@ -1,29 +1,28 @@
 import type { AnyView } from '../views.ts';
-import { carry, raise } from './ghost.ts';
-import { store } from './store.ts';
+import { carry, held } from './ghost.ts';
 
-interface Rest {
-  readonly id: number;
-  readonly ghost: HTMLElement;
+const rests = new Map<number, HTMLElement>();
+
+function end(id: number): void {
+  rests.get(id)?.remove();
+  rests.delete(id);
 }
 
-let rest: Rest | null = null;
+export function resting(id: number): boolean {
+  return rests.has(id);
+}
 
-export function endRest(): void {
-  if (rest === null) return;
-  rest.ghost.remove();
-  if (store.lifted === rest.id) store.lifted = null;
-  rest = null;
+export function endRests(): void {
+  for (const id of [...rests.keys()]) end(id);
 }
 
 export function restAt(id: number, at: DOMRect): void {
-  endRest();
-  const ghost = raise(id);
+  end(id);
+  const ghost = held(id);
   carry(ghost, at.left, at.top);
-  rest = { id, ghost };
+  rests.set(id, ghost);
 }
 
-export function keepRest({ table, you }: AnyView): void {
-  const waiting = rest !== null && table?.turn === you && table.hand?.includes(rest.id) === true;
-  if (!waiting) endRest();
+export function keepRests({ table, you }: AnyView): void {
+  for (const id of [...rests.keys()]) if (table?.turn !== you || !table.hand?.includes(id)) end(id);
 }
