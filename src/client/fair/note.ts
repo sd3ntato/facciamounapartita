@@ -20,7 +20,7 @@ function drawn(view: AnyView, { prizes, hand, fresh }: TableView): string {
   if (last !== undefined) return `${prizeName(prizes.length - 1)}: ${figureName(last.card)}, ${last.seat === null ? 'non ce l’ha nessuno' : `${amountOf(last.chips)} ${toSeat(view, last.seat)}`}`;
   const lost = fresh.filter(id => hand?.includes(id) === true);
   const mine = lost.length === 0 ? 'nessuna è tua' : lost.length === 1 ? `una è tua, ${figureName(entry(lost, 0, 'figure'))}` : `${String(lost.length)} sono tue`;
-  if (fresh.length === 1) return `${figureName(entry(fresh, 0, 'figure'))} non vince${lost.length === 1 ? ', era tua' : ''}`;
+  if (fresh.length === 1) return `${figureName(entry(fresh, 0, 'figure'))}: niente premio${lost.length === 1 ? ', e la carta era tua' : ''}`;
   return view.you === null ? 'queste non vincono' : `queste non vincono: ${mine}`;
 }
 

@@ -27,7 +27,8 @@
 #felt .spot{justify-self:center;gap:1px}
 .spot .chips{--chip:18px}
 #goods{gap:4px;max-width:none;flex-wrap:nowrap}
-#goods.left-over{flex-wrap:wrap}
+#goods.left-over{--goods:clamp(26px,min(9vw,5.4vh),36px);flex-wrap:wrap;max-width:calc(var(--goods)*6 + 28px)}
+#goods.left-over+#caption{display:none}
 }
 @media (max-width:640px) and (min-height:501px),(max-width:299px){
 #hand:has(.card:nth-child(11)){--each:clamp(34px,min(11.4vw,11.5vh),62px);gap:4px;padding-inline:max(10px,calc(50% - var(--each)*3.5 - 13px))}
@@ -39,5 +40,7 @@
 #felt{grid-template:1fr 1fr 44px/1fr auto auto 1fr;grid-template-areas:"early prizes goods late" "left prizes goods right" "bets bets bets bets";column-gap:14px}
 #prizes{gap:6px}
 #goods{gap:5px;max-width:none;flex-wrap:nowrap}
+#goods.left-over{--goods:clamp(26px,min(5.2vw,9vh),44px);flex-wrap:wrap;max-width:calc(var(--goods)*8 + 43px);margin-top:6px}
+#goods.left-over+#caption{display:none}
 .winner{display:none}
 }

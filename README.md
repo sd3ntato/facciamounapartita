@@ -130,6 +130,18 @@ Neapolitan cards, four players, everybody alone with 100 play chips. Each hand c
 
 Neapolitan cards, five players, eight cards each and no stock. In turn everybody calls a rank lower than the last one, from ace, three, king, knight, jack, 7, 6, 5, 4 down to 2, or passes for good; after the two a call can only promise more points, from 61 up to 120. The last one left names the trump suit, and whoever holds the called card is the partner, unknown to the others until that card is played; a caller who holds it plays alone. The tricks are those of Briscola, and the player after the dealer leads. The caller's side needs 61 points or what was promised: the caller wins 2, the partner 1, and the others lose 1 each, or the other way round; alone the caller stakes 4. A promise above 70 counts double, above 80 three times, above 90 four, above 100 five, and taking every trick doubles again. When everybody passes the same dealer deals again. After five hands the most points win, and a tie is shared.
 
+## Rules of Cirulla
+
+The cards and points of Scopa, up to 51. A card takes one of its rank, cards that add up to it, or cards that add up to 15 with it; an ace takes the whole table unless another ace lies there. Three cards in hand that add up to 9 at most are worth 3 sweeps, three of a kind 10, and both are declared by themselves; the 7 of cups counts as whatever is needed there. A table dealt with 15 points is a sweep for the dealer, with 30 two. Ace, 2 and 3 of coins are worth 3 points, plus one for each that follows up to the 6; jack, knight and king of coins 5. Whoever takes every coin wins the match.
+
+## Rules of Rubamazzo
+
+A 40 card deck, two or four players, everybody alone. A card takes one of its rank, otherwise cards that add up to it. What is taken lies in a pile with the last card on top, and a card of that rank steals the whole pile. The cards left on the table go to the last player who took, and the biggest pile wins.
+
+## Rules of Mercante in fiera
+
+Forty figures drawn for this site, five players with 100 play chips each. Everybody pays 10 into the pot and gets three figures, then five lots of five are auctioned, two of them face down. The figures that win nothing are drawn in groups, with two markets where everybody may auction a card, and the last four take 10, 20, 30 and 40 per cent of the pot. The most chips win.
+
 ## Design notes
 
 A player who leaves during a game keeps their seat, and the table waits for them: the others see them as absent and get a notice where they can choose to wait or let a bot play for them. Nobody is skipped, because a hand makes no sense without every player at the table, and a player who comes back takes over from the bot. Before the game starts a dropped connection or another app in front keeps the seat too; only the door frees it.

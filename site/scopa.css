@@ -33,9 +33,18 @@
 }
 .fan:has(.card){position:relative;z-index:2}
 #across .fan:has(.card),#below .fan:has(.card){margin-block:4px 0}
+:is(#left,#right) .seat:has(.fan .card){flex-direction:column}
+#left .seat:has(.fan .card){align-items:flex-start}
+#right .seat:has(.fan .card){align-items:flex-end}
 #left .fan:has(.card){margin-left:4px}
 #right .fan:has(.card){margin-right:4px}
 .seats .fan .card{width:calc(var(--back)*1.1)}
 :is(#across,#below) .fan .card+.card{margin-left:calc(var(--back)*-.35)}
 :is(#left,#right) .fan .card+.card{margin-top:calc(var(--back)*-.9)}
 #game:has(.fan .card) #cheer{top:34px}
+@media (max-height:500px) and (min-width:480px){
+#across .seat:has(.fan .card){flex-direction:row}
+#across .fan .card{width:calc((var(--half) + 11px)/var(--tall))}
+#across .fan:has(.card){margin-top:2px}
+}
+@media (max-height:400px) and (min-width:480px){#right{top:37%}}

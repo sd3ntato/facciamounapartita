@@ -1,6 +1,6 @@
 :root{--heap:clamp(46px,min(13.5vw,11.5vh),84px)}
 #heaps{position:absolute;inset:0;pointer-events:none}
-.heap{position:absolute;width:var(--heap);height:calc(var(--heap)*var(--tall));transition:opacity .2s}
+.heap{position:absolute;pointer-events:auto;width:var(--heap);height:calc(var(--heap)*var(--tall));transition:opacity .2s}
 .heap.empty{box-sizing:border-box;border:1px dashed var(--faded);border-radius:8%/5.5%}
 .heap>*{position:absolute;inset:0;width:auto}
 .heap>:nth-child(2){translate:1.5px -1.5px}
