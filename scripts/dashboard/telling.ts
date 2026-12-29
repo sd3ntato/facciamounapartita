@@ -6,6 +6,7 @@ const CLICKS = new Map([
   ['copy', 'copia il link'],
   ['/donazioni', 'apre le donazioni'],
   ['recommend', 'condivide il sito'],
+  ['save-app', 'vuole salvare l’app'],
   ['to-message', 'condivide il risultato con un messaggio'],
   ['to-story', 'condivide il risultato in una storia'],
   ['to-whatsapp', 'condivide il risultato su WhatsApp'],

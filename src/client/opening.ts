@@ -16,6 +16,7 @@ import { tableCode } from './link.ts';
 import { savedName, stillSaved } from './memory.ts';
 import { replay } from './motion.ts';
 import { type Page, usePage } from './page.ts';
+import { wireSaving } from './saving.ts';
 import { paint } from './screens.ts';
 import { keepSeeking, wireSeeking } from './seeking.ts';
 import { wireCursor } from './sharing.ts';
@@ -50,7 +51,7 @@ export function openPage(page: Page): void {
     changed();
     moveBubbles();
   });
-  addEventListener('beforeinstallprompt', event => { event.preventDefault(); });
+  wireSaving();
   onChange(paint);
   onChange(replay);
   onChange(renderTalk);

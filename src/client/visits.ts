@@ -2,7 +2,7 @@ import { GOOGLE_DOOR } from '../google.ts';
 import { writeMachine } from '../machine.ts';
 import { returning } from '../returning.ts';
 import { COUNTER, type Device, type Happening, type Kind, LONGEST_DETAIL } from '../visiting.ts';
-import { deviceKind, machine } from './device.ts';
+import { deviceKind, installed, machine } from './device.ts';
 import { tableCode } from './link.ts';
 import { lastDay, saveDay } from './memory.ts';
 import { shownTheme } from './theme.ts';
@@ -104,7 +104,7 @@ function arrive(): void {
     return;
   }
   if (document.referrer === '') {
-    begin(view, 0, 'entered', matchMedia('(display-mode: standalone)').matches ? 'app' : '');
+    begin(view, 0, 'entered', installed() ? 'app' : '');
     return;
   }
   const from = new URL(document.referrer);
