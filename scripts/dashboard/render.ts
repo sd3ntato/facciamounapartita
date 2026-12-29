@@ -4,7 +4,7 @@ import type { Presence } from './presence.ts';
 import type { Hander } from '../../src/game/recording.ts';
 import type { HandRow, PlayRow, PrimerRow, Rows, TapRow } from './rows.ts';
 import type { GameName } from '../../src/game/rules.ts';
-import { type Figures, gameOf, type GameTotals, type Summary, type Trend, type Wandering } from './summary.ts';
+import { type Counted, type Figures, gameOf, type GameTotals, type Summary, type Trend, type Wandering } from './summary.ts';
 import { CLOSEST, slotLabel, type Span, tickEvery, tickLabel, WIDEST } from './zoom.ts';
 
 const NAMES = new Map([...Object.entries(TITLES), ['', 'pagina iniziale'], ['tornei', 'Tornei']]);
@@ -41,6 +41,10 @@ function shownAs(key: keyof Figures, figures: Figures): string {
 
 function byDay(title: string, rows: readonly string[]): string {
   return `<table><thead><tr><th>${title}</th><th>oggi</th><th>ieri</th><th>totale</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+}
+
+function counting(title: string, rows: readonly Counted[]): string {
+  return byDay(title, rows.map(({ name, today, yesterday, ever }) => `<tr><th>${safe(name)}</th>${[today, yesterday, ever].map(count => `<td>${String(count)}</td>`).join('')}</tr>`));
 }
 
 function compared(title: string, pairs: readonly Pair[], { today, yesterday, ever }: Pick<Summary, 'today' | 'yesterday' | 'ever'>): string {
@@ -150,8 +154,9 @@ ${figures}
 ${trend}
 <div class="columns" id="halves">
 ${games}
-<section class="kpi" id="sources"><h2>da dove arrivano</h2>${byDay('', shown.sources.map(({ name, today, yesterday, ever }) => `<tr><th>${safe(name)}</th>${[today, yesterday, ever].map(count => `<td>${String(count)}</td>`).join('')}</tr>`))}</section>
+<section class="kpi" id="sources"><h2>da dove arrivano</h2>${counting('', shown.sources)}</section>
 </div>
+<section id="machines"><h2>con cosa arrivano</h2>${shown.browsers.length === 0 ? '<p class="quiet">ancora nessuno contato</p>' : `<div class="columns kpi">${counting('browser', shown.browsers)}${counting('finestra', shown.windows)}${counting('schermo', shown.screens)}</div>`}</section>
 <section><h2>persone contro bot</h2>${rivals(hands)}</section>
 <section><h2>toccare o trascinare, ultimi 30 giorni</h2>${tapping(taps)}</section>
 <section><h2>spiegazione, alla prima partita</h2>${priming(primers)}</section>

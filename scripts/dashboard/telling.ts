@@ -76,6 +76,7 @@ export function told({ kind, detail }: Pick<EventRow, 'kind' | 'detail'>): strin
     case 'click': return CLICKS.get(detail) ?? null;
     case 'elsewhere':
     case 'theme':
+    case 'machine':
     case 'moved':
     case 'returned':
     case 'seeking':

@@ -1,6 +1,7 @@
 import { type Days, dayOf, daysAsked, daysBefore, wallMinute } from './days.ts';
 import { type Presence, present } from './presence.ts';
 import { GAMES } from '../../src/game/kin.ts';
+import { type Browser, readMachine, type System } from '../../src/machine.ts';
 import type { GameName } from '../../src/game/rules.ts';
 import type { Return } from '../../src/returning.ts';
 import type { Device, Elsewhere, Theme } from '../../src/visiting.ts';
@@ -10,6 +11,10 @@ import { comebacks, stayed } from './visits.ts';
 import { slotted, type Span, spanAt } from './zoom.ts';
 
 const FEED = 30;
+const COMMONEST = 12;
+const WINDOW_STEP = 100;
+const BROWSER_NAMES: Readonly<Record<Browser, string>> = { facebook: 'dentro Facebook', instagram: 'dentro Instagram', google: 'dentro l’app di Google', samsung: 'Samsung', edge: 'Edge', opera: 'Opera', duckduckgo: 'DuckDuckGo', firefox: 'Firefox', app: 'dentro un’altra app', chrome: 'Chrome', safari: 'Safari', other: 'altro browser' };
+const SYSTEM_NAMES: Readonly<Record<System, string>> = { ipad: 'iPad', iphone: 'iPhone', android: 'Android', windows: 'Windows', mac: 'Mac', chromeos: 'ChromeOS', linux: 'Linux', other: 'altro sistema' };
 export const SHARED: readonly string[] = ['share', 'copy', 'recommend', 'to-message', 'to-story', 'to-whatsapp', 'to-telegram', 'to-facebook', 'to-copy', 'to-picture'];
 const AGAIN = 'next';
 const LEAVING: readonly string[] = GAMES.map(game => `elsewhere-${game}`);
@@ -50,7 +55,7 @@ export interface GameTotals extends Totals {
   readonly game: string;
 }
 
-export interface Source {
+export interface Counted {
   readonly name: string;
   readonly today: number;
   readonly yesterday: number;
@@ -84,7 +89,10 @@ export interface Summary {
   readonly yesterday: Figures;
   readonly ever: Figures;
   readonly since: string | null;
-  readonly sources: readonly Source[];
+  readonly sources: readonly Counted[];
+  readonly browsers: readonly Counted[];
+  readonly screens: readonly Counted[];
+  readonly windows: readonly Counted[];
   readonly feed: readonly Told[];
   readonly wanderings: readonly Wandering[];
 }
@@ -129,11 +137,42 @@ function sourceOf({ detail, page }: EventRow): string {
   return detail;
 }
 
-function sources(events: readonly EventRow[], today: string): Source[] {
+function sized(width: number, height: number): string {
+  return `${String(width)}×${String(height)}`;
+}
+
+function browserIn({ detail }: EventRow): string | null {
+  const machine = readMachine(detail);
+  return machine === null ? null : `${BROWSER_NAMES[machine.browser]}, ${SYSTEM_NAMES[machine.system]}`;
+}
+
+function screenIn({ detail, device }: EventRow): string | null {
+  const machine = readMachine(detail);
+  if (machine === null) return null;
+  const { width, height } = machine.screen;
+  return device === 'computer' ? `${device} ${sized(width, height)}` : `${device} ${sized(Math.min(width, height), Math.max(width, height))}`;
+}
+
+function rounded(length: number): number {
+  return Math.round(length / WINDOW_STEP) * WINDOW_STEP;
+}
+
+function windowIn({ detail, device }: EventRow): string | null {
+  const machine = readMachine(detail);
+  if (machine === null) return null;
+  const { width, height } = machine.page;
+  if (device === 'computer') return `${device} ~${sized(rounded(width), rounded(height))}`;
+  return `${device} ${sized(width, height)}, ${width > height ? 'orizzontale' : 'verticale'}`;
+}
+
+function counted(events: readonly EventRow[], today: string, asked: EventRow['kind'], naming: (row: EventRow) => string | null): Counted[] {
   const yesterday = daysBefore(today, 1);
-  const entered = events.filter(({ kind }) => kind === 'entered').map(row => ({ name: sourceOf(row), day: row.day }));
-  return [...new Set(entered.map(({ name }) => name))].map(name => {
-    const from = entered.filter(row => row.name === name);
+  const named = events.filter(({ kind }) => kind === asked).flatMap(row => {
+    const name = naming(row);
+    return name === null ? [] : [{ name, day: row.day }];
+  });
+  return [...new Set(named.map(({ name }) => name))].map(name => {
+    const from = named.filter(row => row.name === name);
     const on = (wanted: string): number => from.filter(({ day }) => day === wanted).length;
     return { name, today: on(today), yesterday: on(yesterday), ever: from.length };
   }).sort((a, b) => b.ever - a.ever);
@@ -202,7 +241,10 @@ export function summarise({ events, plays }: Pick<Rows, 'events' | 'plays'>, now
     yesterday: figures(stretch(events, daysAsked('ieri', day), back, game), game),
     ever: figures(stretch(events, null, back, game), game),
     since: events[0]?.day ?? null,
-    sources: sources(events, day),
+    sources: counted(events, day, 'entered', sourceOf),
+    browsers: counted(events, day, 'machine', browserIn).slice(0, COMMONEST),
+    screens: counted(events, day, 'machine', screenIn).slice(0, COMMONEST),
+    windows: counted(events, day, 'machine', windowIn).slice(0, COMMONEST),
     feed: [...today].reverse().flatMap(row => {
       const text = told(row);
       return text === null ? [] : [{ at: row.at, device: row.device, game: gameOf(row.page), text }];
