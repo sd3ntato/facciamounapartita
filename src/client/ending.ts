@@ -6,6 +6,7 @@ import { hideBoast, renderBoast } from './boasting.ts';
 import { element, make, show } from './dom.ts';
 import { forgetElsewhere, renderElsewhere } from './elsewhere.ts';
 import { page } from './page.ts';
+import { forgetPrize, renderPrize } from './prize.ts';
 import { renderRanking } from './ranking.ts';
 import { renderCup, renderNext, renderReplay } from './replay.ts';
 import { foldSteps } from './saving.ts';
@@ -62,6 +63,7 @@ export function showOutcome(shown: boolean): void {
   if (shown) return;
   hideBoast();
   forgetElsewhere();
+  forgetPrize();
   foldSteps();
 }
 
@@ -77,6 +79,7 @@ export function renderEnding(view: AnyView, { title, detail }: Headline, final: 
   show('counts', !challenge || store.ranking === null);
   show('acts', view.you !== null);
   renderElsewhere(view, final !== null);
+  renderPrize(final !== null && view.you !== null);
   show('support', final !== null);
   show('boast', final !== null && (!challenge || store.ranking !== null));
   if (final === null || view.you === null || (challenge && store.ranking === null)) hideBoast();

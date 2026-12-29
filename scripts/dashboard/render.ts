@@ -4,7 +4,7 @@ import type { Presence } from './presence.ts';
 import type { Hander } from '../../src/game/recording.ts';
 import type { HandRow, PlayRow, PrimerRow, Rows, TapRow } from './rows.ts';
 import type { GameName } from '../../src/game/rules.ts';
-import { type Counted, type Figures, gameOf, type GameTotals, type Summary, type Trend, type Wandering } from './summary.ts';
+import { type Counted, type DeckUse, type Figures, gameOf, type GameTotals, type Summary, type Trend, type Wandering } from './summary.ts';
 import { CLOSEST, slotLabel, type Span, tickEvery, tickLabel, WIDEST } from './zoom.ts';
 
 const NAMES = new Map([...Object.entries(TITLES), ['', 'pagina iniziale'], ['tornei', 'Tornei']]);
@@ -133,6 +133,12 @@ function wandering(wanderings: readonly Wandering[]): string {
   return `<table><thead><tr><th></th>${['partite finite', 'passano a un altro gioco', 'giocano ancora'].map(title => `<th>${title}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 
+function dealing(decks: readonly DeckUse[]): string {
+  if (decks.length === 0) return '<p class="quiet">ancora nessuna partita contata</p>';
+  const rows = decks.map(({ name, played, chosen, wanted, won }) => `<tr><th>${name}</th>${[played, chosen, wanted, won].map(count => `<td>${String(count)}</td>`).join('')}</tr>`);
+  return `<table><thead><tr><th></th>${['partite giocate', 'scelto', 'toccato quando è bloccato, da chi non è entrato', 'sbloccato a fine partita'].map(title => `<th>${title}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+}
+
 const LEVEL_NAMES: Readonly<Record<Hander, string>> = { easy: 'facile', medium: 'medio', person: 'persone' };
 
 function rivals(hands: readonly HandRow[]): string {
@@ -160,6 +166,7 @@ ${games}
 <section><h2>persone contro bot</h2>${rivals(hands)}</section>
 <section><h2>toccare o trascinare, ultimi 30 giorni</h2>${tapping(taps)}</section>
 <section><h2>spiegazione, alla prima partita</h2>${priming(primers)}</section>
+<section><h2>carte italiane</h2>${dealing(shown.decks)}</section>
 <section><h2>altri giochi, a fine partita</h2>${wandering(shown.wanderings)}</section>
 <div class="columns wide">
 <section><h2>in diretta</h2>${listed(shown.feed.map(({ at, device, game, text }) => `<time>${clock(at)}</time> <b>${named(game)}</b> <span>${safe(text)}</span><small>${device}</small>`), 'ancora niente, oggi')}</section>

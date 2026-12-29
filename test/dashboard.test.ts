@@ -78,6 +78,15 @@ test('who comes back from another day is counted apart from who is new or was he
   assert.equal(summarise({ events: [], plays: [] }, NOON, null).today.back, null);
 });
 
+test('decks are counted by what is done with them, the most played first', () => {
+  const rows = events([[1500, 'y', 'deck', 'played napoletane'], [9, 'a', 'deck', 'played siciliane-blu'], [8, 'b', 'deck', 'played siciliane-blu'], [7, 'b', 'deck', 'chosen siciliane-blu'], [6, 'c', 'deck', 'wanted siciliane-notte'], [5, 'd', 'deck', 'won siciliane-notte'], [4, 'd', 'deck', 'played <b>']]);
+  assert.deepEqual(summarise({ events: rows, plays: [] }, NOON, null).decks, [
+    { name: 'siciliane blu', played: 2, chosen: 1, wanted: 0, won: 0 },
+    { name: 'napoletane classiche', played: 1, chosen: 0, wanted: 0, won: 0 },
+    { name: 'siciliane notte', played: 0, chosen: 0, wanted: 1, won: 1 },
+  ]);
+});
+
 test('browsers and screens are counted by day, a turned phone is the same phone, and nonsense is left out', () => {
   const rows = events([[1500, 'y', 'machine', 'safari iphone 390x844 390x664'], [9, 'a', 'machine', 'safari iphone 390x844 750x340'], [8, 'b', 'machine', 'chrome android 844x390 780x300'], [7, 'c', 'machine', 'mosaic amiga 1x1 1x1'], [6, 'd', 'machine', '<b>']]);
   const { browsers, screens, windows } = summarise({ events: rows, plays: [] }, NOON, null);

@@ -77,6 +77,11 @@ export interface Match {
   readonly against: string;
 }
 
+export interface Streak {
+  readonly days: number;
+  readonly best: number;
+}
+
 export interface Me {
   readonly profile: Person | null;
   readonly friends: readonly Friend[];
@@ -87,6 +92,7 @@ export interface Me {
   readonly matches: readonly Match[];
   readonly unread: number;
   readonly locked: boolean;
+  readonly streak: Streak;
 }
 
 export interface Standing {

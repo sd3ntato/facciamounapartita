@@ -2,6 +2,7 @@ import type { AnyView } from '../views.ts';
 import { noticeAbsence } from './absence.ts';
 import { clearTheWay, hideWords } from './bubbles.ts';
 import { previous } from './continuity.ts';
+import { tellPlayed } from './decking.ts';
 import { milestones } from './milestones.ts';
 import { page } from './page.ts';
 import { teach } from './primer/teaching.ts';
@@ -20,7 +21,10 @@ function outdated(notice: Notice, before: AnyView | null, after: AnyView): boole
 export function receive(view: AnyView): void {
   const before = store.view;
   noticeAbsence(before, view);
-  for (const { kind, detail, people } of milestones(before, view, page().reached)) send(kind, detail, people);
+  for (const { kind, detail, people } of milestones(before, view, page().reached)) {
+    send(kind, detail, people);
+    if (kind === 'started') tellPlayed();
+  }
   if (store.notice !== null && outdated(store.notice, before, view)) store.notice = null;
   if (view.table === null && before !== null && before.table !== null) refreshAccount();
   const last = previous(before);

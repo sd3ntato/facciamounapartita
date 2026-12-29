@@ -4,11 +4,13 @@ import { wireAccount } from './signin.ts';
 import { read } from './social/asking.ts';
 import { linked, whenOf } from './social/parts.ts';
 import { cupsOf } from './social/shapes.ts';
+import { wireDress } from './decking.ts';
 import { element } from './dom.ts';
 import { ofGame, TITLES } from '../game/kin.ts';
 import { wireSaving } from './saving.ts';
 import { titleOf } from './tallied.ts';
 
+wireDress();
 startPulse();
 wireSaving();
 wireAccount(grant => Promise.resolve(titleOf(grant)));

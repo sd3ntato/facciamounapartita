@@ -1,6 +1,7 @@
 import { NAME_RULE, validName } from '../../game/naming.ts';
 import { TOO_WEAK, weak } from '../../password.ts';
 import { AVATARS } from '../../social.ts';
+import { renderDecks, wireWishes } from '../decking.ts';
 import { element, make } from '../dom.ts';
 import { forgetGrant, leftFrom, saveGrant } from '../memory.ts';
 import { reason, write } from './asking.ts';
@@ -89,6 +90,7 @@ onSubmit('renewing', async () => {
 });
 
 openSocial(known => {
+  renderDecks(element('decks', HTMLElement));
   element('renewing', HTMLFormElement).hidden = known?.locked !== true;
   element('profile', HTMLFormElement).hidden = known === null;
   element('goodbye', HTMLElement).hidden = known === null;
@@ -104,3 +106,4 @@ openSocial(known => {
   field.value = profile.name;
   for (const radio of document.querySelectorAll<HTMLInputElement>('#avatars input')) radio.checked = radio.value === profile.avatar;
 });
+wireWishes();

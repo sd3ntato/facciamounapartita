@@ -5,6 +5,11 @@ import type { GameName, Tally } from '../game/rules.ts';
 import type { Stats } from '../protocol.ts';
 import type { Board } from './board.ts';
 import { EXPIRED } from './sessions.ts';
+import type { Streak } from '../social.ts';
+import { dayOf } from './visits.ts';
+
+const DAY = 24 * 60 * 60 * 1000;
+const RUN = 'CASE last_day WHEN ?2 THEN days + 1 ELSE 1 END';
 
 interface Columns {
   readonly played: string;
@@ -34,10 +39,25 @@ const COLUMNS: Readonly<Record<GameName, Columns>> = {
   cirulla: { played: 'cirulla_played', won: 'cirulla_won', closed: null },
 };
 
+function dayBefore(day: string): string {
+  return new Date(Date.parse(day) - DAY).toISOString().slice(0, 10);
+}
+
 function written(db: D1Database, game: GameName, tally: Tally): D1PreparedStatement {
   const { played, won, closed } = COLUMNS[game];
   const added = [{ column: played, value: tally.played }, { column: won, value: tally.won }, ...closed === null ? [] : [{ column: closed, value: tally.closed }]];
   return db.prepare(`UPDATE accounts SET ${added.map(({ column }) => `${column} = ${column} + ?`).join(', ')} WHERE id = ?`).bind(...added.map(({ value }) => value), tally.account);
+}
+
+export function presentOn(db: D1Database, account: string, now: number): D1PreparedStatement {
+  const today = dayOf(now);
+  return db.prepare(`UPDATE accounts SET days = ${RUN}, best_days = MAX(best_days, ${RUN}), last_day = ?1 WHERE id = ?3 AND last_day IS NOT ?1`).bind(today, dayBefore(today), account);
+}
+
+export async function streakOf(db: D1Database, account: string, now: number): Promise<Streak> {
+  const today = dayOf(now);
+  const row = await db.prepare('SELECT CASE WHEN last_day >= ? THEN days ELSE 0 END AS days, best_days AS best FROM accounts WHERE id = ?').bind(dayBefore(today), account).first<Streak>();
+  return present(row, EXPIRED);
 }
 
 export async function enrol(db: D1Database, account: string): Promise<void> {
@@ -69,7 +89,7 @@ export async function count<G, P, T>({ env, kind, room }: Board<G, P, T>, before
   const tallies = kind.rules.tally(before, room);
   if (tallies.length === 0) return;
   try {
-    await env.DB.batch(tallies.map(tally => written(env.DB, kind.name, tally)));
+    await env.DB.batch(tallies.flatMap(tally => [written(env.DB, kind.name, tally), ...tally.played > 0 && room.seats.some(({ account, covered }) => account === tally.account && !covered) ? [presentOn(env.DB, tally.account, Date.now())] : []]));
   } catch (error) {
     console.error(error);
   }

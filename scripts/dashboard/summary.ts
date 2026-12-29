@@ -1,9 +1,11 @@
+import { DECKS } from '../../src/client/decks.ts';
 import { type Days, dayOf, daysAsked, daysBefore, wallMinute } from './days.ts';
 import { type Presence, present } from './presence.ts';
 import { GAMES } from '../../src/game/kin.ts';
 import { type Browser, readMachine, type System } from '../../src/machine.ts';
 import type { GameName } from '../../src/game/rules.ts';
 import type { Return } from '../../src/returning.ts';
+import { DECK_ACTS, type DeckAct } from '../../src/visiting.ts';
 import type { Device, Elsewhere, Theme } from '../../src/visiting.ts';
 import type { EventRow, Rows } from './rows.ts';
 import { told } from './telling.ts';
@@ -76,6 +78,10 @@ export interface Wandering {
   readonly again: number;
 }
 
+export interface DeckUse extends Readonly<Record<DeckAct, number>> {
+  readonly name: string;
+}
+
 export interface Trend {
   readonly span: Span;
   readonly visits: readonly number[];
@@ -95,6 +101,7 @@ export interface Summary {
   readonly windows: readonly Counted[];
   readonly feed: readonly Told[];
   readonly wanderings: readonly Wandering[];
+  readonly decks: readonly DeckUse[];
 }
 
 export function gameOf(page: string): string {
@@ -225,6 +232,14 @@ function wanderings(events: readonly EventRow[]): Wandering[] {
   });
 }
 
+function decksIn(events: readonly EventRow[]): DeckUse[] {
+  const dealt = events.filter(({ kind }) => kind === 'deck');
+  return DECKS.map(({ folder, region, name }) => {
+    const times = (act: DeckAct): number => dealt.filter(({ detail }) => detail === `${act} ${folder}`).length;
+    return { name: `${region} ${name}`, played: times('played'), chosen: times('chosen'), wanted: times('wanted'), won: times('won') };
+  }).filter(use => DECK_ACTS.some(act => use[act] > 0)).sort((a, b) => b.played - a.played);
+}
+
 export function gamesDuring(events: readonly EventRow[], days: Days | null): GameTotals[] {
   const back = comebacks(events);
   return GAMES.map(game => ({ game, ...totals(stretch(events, days, back, game), game) }));
@@ -250,6 +265,7 @@ export function summarise({ events, plays }: Pick<Rows, 'events' | 'plays'>, now
       return text === null ? [] : [{ at: row.at, device: row.device, game: gameOf(row.page), text }];
     }).slice(0, FEED),
     wanderings: wanderings(events),
+    decks: decksIn(events),
   };
 }
 

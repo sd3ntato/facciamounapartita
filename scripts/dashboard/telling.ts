@@ -1,3 +1,4 @@
+import { DECKS } from '../../src/client/decks.ts';
 import { atGame, GAMES, TITLES } from '../../src/game/kin.ts';
 import type { EventRow } from './rows.ts';
 
@@ -42,6 +43,11 @@ const RETURNED = new Map([
   ['week', 'era già passato in settimana'],
   ['longer', 'era già passato più di una settimana fa'],
 ]);
+const DEALT = new Map([
+  ['chosen', 'sceglie le carte'],
+  ['wanted', 'vorrebbe le carte'],
+  ['won', 'sblocca le carte'],
+]);
 const CLOSERS = new Map([
   ['io', 'chiude una mano'],
   ['bot', 'il bot chiude una mano'],
@@ -52,6 +58,13 @@ function opened(detail: string): string {
   if (detail.startsWith('daily ')) return 'apre la sfida del giorno';
   const [mode, size] = detail.split(' ');
   return `${WITH.get(mode ?? '') ?? detail}, in ${size ?? '?'}`;
+}
+
+function dealt(detail: string): string | null {
+  const [act, folder] = detail.split(' ');
+  const deck = DECKS.find(one => one.folder === folder);
+  const does = DEALT.get(act ?? '');
+  return deck === undefined || does === undefined ? null : `${does} ${deck.region} ${deck.name}`;
 }
 
 function began(detail: string): string {
@@ -75,6 +88,7 @@ export function told({ kind, detail }: Pick<EventRow, 'kind' | 'detail'>): strin
     case 'signed': return 'accede';
     case 'error': return `errore: ${detail}`;
     case 'click': return CLICKS.get(detail) ?? null;
+    case 'deck': return dealt(detail);
     case 'elsewhere':
     case 'theme':
     case 'machine':

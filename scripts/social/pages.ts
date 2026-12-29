@@ -82,6 +82,7 @@ ${strangers('Per avere un profilo').replace(/<p id="nameless".*/u, '<p id="namel
 <p class="joined"><input id="called" type="text" maxlength="16" placeholder="il tuo nome" aria-label="nome" autocomplete="nickname" required><button class="solid">salva</button></p>
 <fieldset id="avatars" aria-label="carta"></fieldset></form>
 <p data-member hidden><a id="public" href="/profilo">come ti vedono gli altri</a></p>
+<section><h2>carte</h2><div id="decks"></div></section>
 <section><h2>tema</h2><p id="themes" class="switch" role="radiogroup" aria-label="tema"><label><input type="radio" name="theme" value="" checked><span>automatico</span></label><label><input type="radio" name="theme" value="light"><span>chiaro</span></label><label><input type="radio" name="theme" value="dark"><span>scuro</span></label></p></section>
 <form id="renewing" class="fields" hidden><h2>password</h2><p class="grey small">Il nome qui sopra è il tuo username: se lo cambi, entri con quello nuovo.</p>
 <label><span class="grey small">adesso</span><input id="current" type="password" autocomplete="current-password" maxlength="128" required></label><label><span class="grey small">nuova</span><input id="renewed" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label><button class="solid">cambia password</button><button id="recover" type="button" class="link grey small">nuovo codice di recupero</button></form>
