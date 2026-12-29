@@ -318,14 +318,14 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     ],
     table: RUBAMAZZO_TABLE,
   },
-  'mercante-in-fiera': {
-    heading: 'Mercante in fiera online gratis, con amici, senza pubblicità',
-    description: 'Mercante in fiera online gratis, senza registrazione e senza pubblicità: aste, carte al buio e quattro premi, con fiches finte, in 5 con gli amici o contro il computer.',
-    art: 'Carte figurate a ventaglio e la scritta mercante in fiera',
+  'la-fiera': {
+    heading: 'La fiera online gratis, con amici, senza pubblicità',
+    description: 'La fiera online gratis, senza registrazione e senza pubblicità: aste, carte al buio e quattro premi, con fiches finte, in 5 con gli amici o contro il computer.',
+    art: 'Carte figurate a ventaglio e la scritta la fiera',
     tagline: 'il gioco delle feste, online, gratis e senza pubblicità: si comprano le carte all’asta e si aspetta che escano i premi. Le fiches sono finte, il mercante lo fa il sito',
     deck: 'figures',
     cards: ['luna', 'gatto', 'lanterna'],
-    styles: ['neapolitan.css', 'ten.css', 'chips.css', 'stoppa.css', 'mercante.css'],
+    styles: ['neapolitan.css', 'ten.css', 'chips.css', 'stoppa.css', 'fiera.css'],
     lengths: null,
     leveled: false,
     guide: [

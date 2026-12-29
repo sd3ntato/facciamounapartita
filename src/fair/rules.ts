@@ -15,7 +15,7 @@ const SOLD = 1800;
 const DRAWN = 2200;
 const AWARDED = 3000;
 
-export const MERCANTE: Rules<Game, Play, TableView> = {
+export const FIERA: Rules<Game, Play, TableView> = {
   ...COMMON,
   begin: newGame,
   play: perform,
@@ -31,8 +31,8 @@ export const MERCANTE: Rules<Game, Play, TableView> = {
   ponder: null,
   table: tableView,
   scores: ({ players }) => players.map(({ chips }) => chips),
-  fewest: lowestWins('mercante-in-fiera'),
-  seats: seatsOf('mercante-in-fiera'),
+  fewest: lowestWins('la-fiera'),
+  seats: seatsOf('la-fiera'),
   winners: winnersOf,
   tally: tallyOver<Game>(winnersOf),
 };

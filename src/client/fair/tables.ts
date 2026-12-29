@@ -2,7 +2,7 @@ import type { TableView } from '../../fair/table.ts';
 import type { AnyTable, AnyView } from '../../views.ts';
 import { tableOf } from '../tables.ts';
 
-export const GAME = 'mercante-in-fiera';
+export const GAME = 'la-fiera';
 
 export function fairTable(table: AnyTable): TableView {
   return tableOf(GAME, table);

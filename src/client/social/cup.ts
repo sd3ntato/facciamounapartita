@@ -1,5 +1,5 @@
 import { lastRound } from '../../game/bracket.ts';
-import { TITLES } from '../../game/kin.ts';
+import { ofGame, TITLES } from '../../game/kin.ts';
 import type { GameName } from '../../game/rules.ts';
 import { CHECK_IN, type Cup, POLLING, slugOf, type Tie, WALKOVER } from '../../social.ts';
 import { element, make, show } from '../dom.ts';
@@ -83,7 +83,7 @@ function status(cup: Cup): string {
 }
 
 function invitation({ title, game, starts }: Cup): string {
-  return `${title}, torneo di ${TITLES[game].toLowerCase()}: ${whenOf(starts)}. Chi viene?`;
+  return `${title}, torneo ${ofGame(TITLES[game].toLowerCase())}: ${whenOf(starts)}. Chi viene?`;
 }
 
 function saveDate({ title, starts }: Cup): void {

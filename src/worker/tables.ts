@@ -25,9 +25,9 @@ import type { TableView as TressetteView } from '../tressette/table.ts';
 import type { Play as RubamazzoPlay } from '../rubamazzo/moves.ts';
 import type { Game as RubamazzoGame } from '../rubamazzo/state.ts';
 import type { TableView as RubamazzoView } from '../rubamazzo/table.ts';
-import type { Play as MercantePlay } from '../fair/moves.ts';
-import type { Game as MercanteGame } from '../fair/state.ts';
-import type { TableView as MercanteView } from '../fair/table.ts';
+import type { Play as FieraPlay } from '../fair/moves.ts';
+import type { Game as FieraGame } from '../fair/state.ts';
+import type { TableView as FieraView } from '../fair/table.ts';
 import type { Play as CanastaPlay } from '../canasta/moves.ts';
 import type { Game as CanastaGame } from '../canasta/state.ts';
 import type { TableView as CanastaView } from '../canasta/table.ts';
@@ -48,7 +48,7 @@ import { BURRACO_KIND } from './burraco.ts';
 import { CHIAMATA_KIND } from './chiamata.ts';
 import type { Env } from './env.ts';
 import { RUBAMAZZO_KIND } from './rubamazzo.ts';
-import { MERCANTE_KIND } from './mercante.ts';
+import { FIERA_KIND } from './fiera.ts';
 import { CANASTA_KIND } from './canasta.ts';
 import { PINNACOLA_KIND } from './pinnacola.ts';
 import { MACHIAVELLI_KIND } from './machiavelli.ts';
@@ -140,9 +140,9 @@ export class RubamazzoTable extends GameTable<RubamazzoGame, RubamazzoPlay, Ruba
   }
 }
 
-export class MercanteTable extends GameTable<MercanteGame, MercantePlay, MercanteView> {
+export class FieraTable extends GameTable<FieraGame, FieraPlay, FieraView> {
   constructor(ctx: DurableObjectState, env: Env) {
-    super(ctx, env, MERCANTE_KIND);
+    super(ctx, env, FIERA_KIND);
   }
 }
 
@@ -254,9 +254,9 @@ export class RubamazzoQueue extends WaitingRoom {
   }
 }
 
-export class MercanteQueue extends WaitingRoom {
+export class FieraQueue extends WaitingRoom {
   protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
-    return this.env.MERCANTE_TABLES.getByName(code).gather(guests, size, null);
+    return this.env.FIERA_TABLES.getByName(code).gather(guests, size, null);
   }
 }
 

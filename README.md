@@ -80,11 +80,11 @@ Play the capturing game where a matching card steals a whole pile: two or four a
 
 https://facciamounapartita.it/rubamazzo
 
-## Mercante in fiera
+## La fiera
 
-Play the Christmas auction game with play chips that cost nothing and are worth nothing: five at a table, with the site as the merchant and forty figures drawn for it.
+Play the Italian Christmas auction game with play chips that cost nothing and are worth nothing: five at a table, with the site as the merchant and forty figures drawn for it.
 
-https://facciamounapartita.it/mercante-in-fiera
+https://facciamounapartita.it/la-fiera
 
 ## Machiavelli
 
@@ -168,9 +168,9 @@ The cards and points of Scopa, up to 51. A card takes one of its rank, cards tha
 
 A 40 card deck, two or four players, everybody alone. A card takes one of its rank, otherwise cards that add up to it. What is taken lies in a pile with the last card on top, and a card of that rank steals the whole pile. The cards left on the table go to the last player who took, and the biggest pile wins.
 
-## Rules of Mercante in fiera
+## Rules of La fiera
 
-Forty figures drawn for this site, five players with 100 play chips each. Everybody pays 10 into the pot and gets three figures, then five lots of five are auctioned, two of them face down. The figures that win nothing are drawn in groups, with two markets where everybody may auction a card, and the last four take 10, 20, 30 and 40 per cent of the pot. The most chips win.
+The traditional mercante in fiera. Forty figures drawn for this site, five players with 100 play chips each. Everybody pays 10 into the pot and gets three figures, then five lots of five are auctioned, two of them face down. The figures that win nothing are drawn in groups, with two markets where everybody may auction a card, and the last four take 10, 20, 30 and 40 per cent of the pot. The most chips win.
 
 ## Rules of Machiavelli
 

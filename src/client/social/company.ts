@@ -1,4 +1,4 @@
-import { TITLES } from '../../game/kin.ts';
+import { ofGame, TITLES } from '../../game/kin.ts';
 import { slugOf } from '../../social.ts';
 import type { AnyView } from '../../views.ts';
 import { element, make, show } from '../dom.ts';
@@ -39,7 +39,7 @@ function calling(code: string): HTMLButtonElement[] {
   if ((me()?.profile ?? null) === null || invited.has(code)) return [];
   const game = page().game;
   return [offer('cerca compagni in bacheca', 'scritto in bacheca', 'cerca compagni in bacheca', async () => {
-    await publish({ text: `C’è posto al mio tavolo di ${TITLES[game].toLowerCase()}: chi viene?`, game, cup: null, code });
+    await publish({ text: `C’è posto al mio tavolo ${ofGame(TITLES[game].toLowerCase())}: chi viene?`, game, cup: null, code });
     invited.add(code);
   })];
 }

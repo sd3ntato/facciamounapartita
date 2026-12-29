@@ -1,4 +1,4 @@
-import { TITLES } from '../game/kin.ts';
+import { ofGame, TITLES } from '../game/kin.ts';
 import { CUP_ID, slugOf, validSlug } from '../social.ts';
 import type { Env } from './env.ts';
 import { cupLine } from './social/cups.ts';
@@ -59,5 +59,5 @@ export async function cupPage(request: Request, env: Env): Promise<Response> {
   const found = CUP_ID.test(id) ? await cupLine(env.DB, id) : null;
   if (found === null) return missing(env, url.origin);
   const when = new Date(found.starts).toLocaleString('it-IT', { timeZone: 'Europe/Rome', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' });
-  return filled(env, url.origin, '/torneo', { path: `${CUP}${id}`, title: `${found.title}, torneo di ${TITLES[found.game].toLowerCase()}`, heading: found.title, description: `Torneo online di ${TITLES[found.game].toLowerCase()}, ${when}. Gratis, senza pubblicità, dal browser.` });
+  return filled(env, url.origin, '/torneo', { path: `${CUP}${id}`, title: `${found.title}, torneo ${ofGame(TITLES[found.game].toLowerCase())}`, heading: found.title, description: `Torneo online ${ofGame(TITLES[found.game].toLowerCase())}, ${when}. Gratis, senza pubblicità, dal browser.` });
 }

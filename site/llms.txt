@@ -58,9 +58,9 @@ La scopa di Genova, con le carte napoletane, in 2 o in 4 a coppie. Una carta pre
 
 Detto anche rubamazzetto, con le carte napoletane, in 2 o in 4, ognuno per sé. Si prende la carta uguale, o più carte che sommate fanno il valore di quella giocata. Le carte prese restano in un mazzo con l'ultima scoperta in cima: chi gioca una carta uguale a quella ruba tutto il mazzo. Le carte rimaste in tavola vanno a chi ha preso per ultimo, e vince chi ne ha di più.
 
-## Mercante in fiera
+## La fiera
 
-In 5, con due mazzi uguali di 40 figure disegnate per il sito e 100 fiches finte a testa; il mercante lo fa il sito. Ognuno mette 10 fiches nel piatto e riceve 3 carte, le altre 25 vanno all'asta in cinque lotti da 5, due al buio. Poi si girano le carte del secondo mazzo: le figure che escono non vincono, e le ultime quattro sono i premi, 10, 20, 30 e 40 per cento del piatto. A 24 e a 32 carte uscite i giocatori possono mettere all'asta una delle loro. Vince chi ha più fiches. Le fiches non si comprano e non valgono soldi.
+Con le regole del mercante in fiera, il gioco delle feste. In 5, con due mazzi uguali di 40 figure disegnate per il sito e 100 fiches finte a testa; il mercante lo fa il sito. Ognuno mette 10 fiches nel piatto e riceve 3 carte, le altre 25 vanno all'asta in cinque lotti da 5, due al buio. Poi si girano le carte del secondo mazzo: le figure che escono non vincono, e le ultime quattro sono i premi, 10, 20, 30 e 40 per cento del piatto. A 24 e a 32 carte uscite i giocatori possono mettere all'asta una delle loro. Vince chi ha più fiches. Le fiches non si comprano e non valgono soldi.
 
 ## Burraco
 
@@ -129,8 +129,8 @@ Chi vuole accede, con Google o con username e password, e sceglie un nome: ha un
 - [Regole della Cirulla](https://facciamounapartita.it/cirulla/regole)
 - [Gioca a Rubamazzo](https://facciamounapartita.it/rubamazzo)
 - [Regole di Rubamazzo](https://facciamounapartita.it/rubamazzo/regole)
-- [Gioca a Mercante in fiera](https://facciamounapartita.it/mercante-in-fiera)
-- [Regole di Mercante in fiera](https://facciamounapartita.it/mercante-in-fiera/regole)
+- [Gioca alla fiera](https://facciamounapartita.it/la-fiera)
+- [Regole della fiera](https://facciamounapartita.it/la-fiera/regole)
 - [Gioca a Machiavelli](https://facciamounapartita.it/machiavelli)
 - [Regole di Machiavelli](https://facciamounapartita.it/machiavelli/regole)
 - [Gioca a Pinnacola](https://facciamounapartita.it/pinnacola)

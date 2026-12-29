@@ -29,7 +29,7 @@ const COLUMNS: Readonly<Record<GameName, Columns>> = {
   machiavelli: { played: 'machiavelli_played', won: 'machiavelli_won', closed: null },
   pinnacola: { played: 'pinnacola_played', won: 'pinnacola_won', closed: null },
   canasta: { played: 'canasta_played', won: 'canasta_won', closed: null },
-  'mercante-in-fiera': { played: 'mercante_played', won: 'mercante_won', closed: null },
+  'la-fiera': { played: 'fiera_played', won: 'fiera_won', closed: null },
   rubamazzo: { played: 'rubamazzo_played', won: 'rubamazzo_won', closed: null },
   cirulla: { played: 'cirulla_played', won: 'cirulla_won', closed: null },
 };

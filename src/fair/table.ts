@@ -15,7 +15,7 @@ export interface LotView {
 }
 
 export interface TableView {
-  readonly game: 'mercante-in-fiera';
+  readonly game: 'la-fiera';
   readonly phase: Phase;
   readonly quick: boolean;
   readonly dealer: number;
@@ -36,7 +36,7 @@ export interface TableView {
 export function tableView(game: Game, seat: number | null): TableView {
   const { lot } = game;
   return {
-    game: 'mercante-in-fiera',
+    game: 'la-fiera',
     phase: game.phase,
     quick: game.quick,
     dealer: game.dealer,
