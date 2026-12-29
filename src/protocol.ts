@@ -1,6 +1,9 @@
 import type { Play as BriscolaPlay } from './briscola/moves.ts';
 import type { Play as BurracoPlay } from './burraco/moves.ts';
 import type { Play as ChiamataPlay } from './chiamata/moves.ts';
+import type { Play as CanastaPlay } from './canasta/moves.ts';
+import type { Play as MachiavelliPlay } from './machiavelli/moves.ts';
+import type { Play as PinnacolaPlay } from './pinnacola/moves.ts';
 import type { Level } from './game/level.ts';
 import type { Size } from './game/room.ts';
 import type { Play as FairPlay } from './fair/moves.ts';
@@ -58,7 +61,7 @@ export interface Speech {
   readonly talk: Talk;
 }
 
-export type Command = Lobby | Progress | Seating | Challenge | Signature | Cover | Rewind | Speech | ScalaPlay | BriscolaPlay | ScopaPlay | BurracoPlay | StoppaPlay | ChiamataPlay | RubamazzoPlay | FairPlay;
+export type Command = Lobby | Progress | Seating | Challenge | Signature | Cover | Rewind | Speech | ScalaPlay | BriscolaPlay | ScopaPlay | BurracoPlay | StoppaPlay | ChiamataPlay | RubamazzoPlay | FairPlay | MachiavelliPlay | PinnacolaPlay | CanastaPlay;
 
 export type Inbound<Play> = Move<Play> | Seating | Challenge | Signature | Cover | Rewind | Cursor | Speech;
 
@@ -71,7 +74,7 @@ export type Message<Table> =
   | { readonly type: 'talk'; readonly seat: number; readonly talk: Talk }
   | { readonly type: 'error'; readonly message: string };
 
-export const MAX_MESSAGE = 2048;
+export const MAX_MESSAGE = 8192;
 export const CLOSED_FOR_ROOM = 4001;
 
 export const SESSION = '/api/session';

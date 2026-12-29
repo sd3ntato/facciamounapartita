@@ -37,7 +37,7 @@ export function openScopa(game: ScopaName): void {
       const table = scopaTable(shown);
       renderBoard(view, table);
       renderOutcome(view, table);
-      renderHand(table.hand ?? [], laying.laid === null ? [] : [laying.laid.card], laying.choice?.card ?? null);
+      renderHand(table.hand ?? [], laying.laid === null ? [] : [laying.laid.card], laying.choice === null ? [] : [laying.choice.card]);
     },
     advise: (table, _, naming) => {
       const { card, take } = decide(scopaTable(table));

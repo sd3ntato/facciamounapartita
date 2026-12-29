@@ -1,0 +1,8 @@
+#finishing{display:grid;justify-items:center;gap:6px}
+#finishing button{pointer-events:auto}
+#finishing #done{display:block;padding:6px 14px;border:1px solid var(--edge);border-radius:999px;background:var(--sheet);color:var(--ink);font-size:13px}
+#finishing #done:not(:disabled){background:var(--ink);border-color:var(--ink);color:var(--sheet)}
+#finishing :disabled{opacity:.45}
+.group{border-color:transparent}
+.group:has(>span:not(:empty)){border-color:var(--faded)}
+.group>span:empty{display:none}

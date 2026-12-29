@@ -43,7 +43,7 @@ export function openFair(): void {
       const table = fairTable(shown);
       renderBoard(view, table);
       renderOutcome(view, table);
-      renderHand(table.hand ?? [], [], null);
+      renderHand(table.hand ?? [], [], []);
       renderLost(table);
       renderOffers(view, table);
     },

@@ -40,7 +40,7 @@ export function openStoppa(): void {
       const own = started();
       renderBoard(view, table);
       renderOutcome(view, table);
-      renderHand(table.hand ?? [], own === null ? [] : [own], null);
+      renderHand(table.hand ?? [], own === null ? [] : [own], []);
       renderCounted(table);
       renderBets(view, table);
     },

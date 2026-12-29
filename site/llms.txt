@@ -68,6 +68,18 @@ Si gioca con gli amici mandando il link, contro il computer o con chi cerca una 
 
 Due mazzi con quattro jolly, undici carte a testa e due pozzetti. Si pesca una carta o si prendono tutti gli scarti. Jolly e pinelle (i 2) sostituiscono qualsiasi carta, uno per combinazione. Per chiudere servono il pozzetto, un burraco di almeno sette carte e uno scarto finale. Burraco pulito 200, sporco 100, chiusura 100, pozzetto non preso 100 in meno. Si arriva a 2005 punti, o si gioca una mano sola.
 
+## Machiavelli
+
+In 2 o in 4, ognuno per sé. Due mazzi senza jolly, tredici carte a testa. A ogni turno si cala almeno una carta oppure se ne pesca una. Le carte sul tavolo sono di tutti e si possono smontare e rifare, purché alla fine del turno ogni gruppo sia una scala dello stesso seme o un tris o poker di semi diversi. Chi finisce le carte vince la mano, gli altri prendono un punto a carta. Si finisce a 20 e vince chi ne ha meno, o si gioca una mano sola.
+
+## Pinnacola
+
+In 2, o in 4 a coppie. Due mazzi con quattro jolly, tredici carte a testa. Si pesca una carta, oppure se ne sceglie una dalla fila degli scarti e la si prende con tutte quelle scartate dopo, usandola subito. Per chiudere servono una pinnacola (sette carte in scala), un poker senza jolly e uno scarto finale. La pinnacola senza jolly raddoppia le carte calate, i poker valgono 40, 80, 120 o 500, la chiusura 100, il pinnacolone 1500. Si arriva a 1500 punti, a 1000 in due, o si gioca una mano sola.
+
+## Canasta
+
+In 2, o in 4 a coppie. Due mazzi con quattro jolly, undici carte a testa, quindici in due. Si raccolgono carte uguali, con al massimo tre matte (jolly e 2) per combinazione. Per aprire servono 50 punti, 90 da 1500 e 120 da 3000. Il pozzo si prende tutto usando subito la carta in cima; se è congelato servono due carte vere uguali. Per chiudere serve una canasta, due se si gioca in due. Canasta naturale 500, mista 300, chiusura 100, tre rossi 100 l'uno. Si arriva a 5000 punti, o si gioca una mano sola.
+
 ## Community
 
 Chi vuole accede, con Google o con username e password, e sceglie un nome: ha un profilo con le partite giocate e vinte, una lista di amici da invitare, una bacheca pubblica, una classifica a punti per ogni gioco (solo partite tra persone) e tornei online a eliminazione diretta che chiunque può organizzare. Per giocare non serve.
@@ -111,6 +123,12 @@ Chi vuole accede, con Google o con username e password, e sceglie un nome: ha un
 - [Regole di Rubamazzo](https://facciamounapartita.it/rubamazzo/regole)
 - [Gioca a Mercante in fiera](https://facciamounapartita.it/mercante-in-fiera)
 - [Regole di Mercante in fiera](https://facciamounapartita.it/mercante-in-fiera/regole)
+- [Gioca a Machiavelli](https://facciamounapartita.it/machiavelli)
+- [Regole di Machiavelli](https://facciamounapartita.it/machiavelli/regole)
+- [Gioca a Pinnacola](https://facciamounapartita.it/pinnacola)
+- [Regole della Pinnacola](https://facciamounapartita.it/pinnacola/regole)
+- [Gioca a Canasta](https://facciamounapartita.it/canasta)
+- [Regole della Canasta](https://facciamounapartita.it/canasta/regole)
 - [Quanto valgono le carte napoletane](https://facciamounapartita.it/carte-napoletane)
 - [Solitario di Napoleone con le carte napoletane](https://facciamounapartita.it/solitario)
 - [Solitario piramide con le carte napoletane](https://facciamounapartita.it/solitario/piramide)

@@ -1,11 +1,12 @@
-import { send } from '../channel.ts';
 import { dismissible } from '../dismissing.ts';
 import { element, show } from '../dom.ts';
 import { face } from '../face.ts';
 import { measured } from '../landing.ts';
 import { launch } from '../motion.ts';
 import { renew } from '../renewing.ts';
+import { laidTurn } from '../../game/laid.ts';
 import { changed } from '../store.ts';
+import type { LaidTable } from './laying.ts';
 
 let open = false;
 
@@ -31,8 +32,9 @@ function close(): void {
   for (const [card, box] of from) if (document.querySelector(`#pile ${card}`) !== null) launch(`#pile ${card}`, box, 0);
 }
 
-export function foldSpread(): void {
-  open = false;
+export function foldSpread(before: LaidTable | null, now: LaidTable | null, fresh: boolean, you: number | null): void {
+  const drew = before?.phase === 'draw' && now?.phase === 'play' && before.turn === you;
+  if (fresh || drew || (now !== null && laidTurn(now) === null)) open = false;
 }
 
 export function turnSpread(): void {
@@ -40,16 +42,14 @@ export function turnSpread(): void {
   else unfold();
 }
 
-export function wireSpread(): void {
-  dismissible(spreadOpen, '#take,#pile', close);
-  element('take', HTMLButtonElement).addEventListener('click', event => { if (event.detail < 2) send({ type: 'take' }); });
+export function wireSpread(kept: string): void {
+  dismissible(spreadOpen, `${kept},#pile`, close);
 }
 
-export function renderSpread(pile: readonly number[], drawing: boolean): void {
+export function renderSpread(pile: readonly number[]): void {
   open &&= pile.length > 0;
   const fan = element('fan', HTMLElement);
   fan.style.setProperty('--count', String(pile.length));
   renew(fan, open ? pile.map(face) : []);
-  show('take', drawing);
   show('spread', open);
 }

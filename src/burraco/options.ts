@@ -1,6 +1,7 @@
-import { ACE, card, HIGH_ACE, isPlain, positions, type Suit, SUITS } from '../game/french.ts';
+import { card, isPlain, isWild, SUITS } from '../game/french.ts';
 import type { Meld } from '../game/meld.ts';
-import { extendMeld, isWild, makeMeld } from './meld.ts';
+import { rowsIn } from '../game/rows.ts';
+import { extendMeld, makeMeld } from './meld.ts';
 import { stuck } from './play.ts';
 
 export interface Position {
@@ -40,31 +41,11 @@ function alike(naturals: readonly number[], wild: number | null): number[][] {
   return [...ranks.values()].filter(ids => ids.length >= FEWEST_ALIKE).flatMap(ids => (wild === null ? [ids] : [ids, [...ids, wild]]));
 }
 
-function inRow(hand: readonly number[], suit: Suit, wild: number | null): number[][] {
-  const slots = new Map(hand.flatMap(id => {
-    const held = card(id);
-    return isPlain(held) && held.suit === suit ? positions(held.rank).map((at): [number, number] => [at, id]) : [];
-  }));
-  const found: number[][] = [];
-  for (let start = ACE; start <= HIGH_ACE; start += 1) {
-    const chosen: number[] = [];
-    let spare = wild;
-    for (let at = start; at <= HIGH_ACE; at += 1) {
-      const id = slots.get(at) ?? spare;
-      if (id === null || chosen.includes(id)) break;
-      if (id === spare) spare = null;
-      chosen.push(id);
-      found.push([...chosen]);
-    }
-  }
-  return found;
-}
-
 function laid(position: Position): Option[] {
   const { hand, melds } = position;
   const wilds = hand.filter(isWild).sort((a, b) => a - b);
   const wild = wilds[0] ?? null;
-  const groups = [...alike(hand.filter(id => !isWild(id)), wild), ...SUITS.flatMap(suit => inRow(hand, suit, wild))];
+  const groups = [...alike(hand.filter(id => !isWild(id)), wild), ...SUITS.flatMap(suit => rowsIn(hand, suit, wild))];
   return groups.flatMap((cards): Option[] => {
     const meld = makeMeld(cards);
     if (meld === null || (meld.kind === 'set' && melds.some(other => other.kind === 'set' && other.rank === meld.rank))) return [];

@@ -5,7 +5,7 @@ import { fanOf, measured } from './landing.ts';
 import { FLIGHT, launch, still } from './motion.ts';
 import { hold } from './pacing.ts';
 import { sound } from './sounds.ts';
-import { type Step, undone } from './trail.ts';
+import { pileOf as openPile, type Step, undone } from './trail.ts';
 import { pileOf } from './won.ts';
 
 const ZONES = ['hand', 'area', 'pile', 'trick', 'lying', 'run'] as const;
@@ -47,7 +47,7 @@ function first({ boxes }: Moment, spots: readonly string[]): DOMRect | null {
 }
 
 function piled(table: AnyTable, card: number): boolean {
-  return table.game === 'burraco' && table.pile.includes(card);
+  return openPile(table).includes(card);
 }
 
 function potsOf(table: AnyTable): number {

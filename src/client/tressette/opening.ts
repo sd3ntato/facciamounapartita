@@ -60,7 +60,7 @@ export function openTressette(game: TressetteName): void {
       const sent = thrown();
       renderBoard(view, table);
       renderOutcome(view, table);
-      renderHand(table.hand ?? [], sent === null ? [] : [sent], null);
+      renderHand(table.hand ?? [], sent === null ? [] : [sent], []);
       renderBarred(table);
     },
     advise: (table, seat, naming) => throwing(decide(tressetteTable(table), seat), naming),

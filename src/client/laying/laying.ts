@@ -5,7 +5,7 @@ import type { AnyTable } from '../../views.ts';
 import { shownTable } from '../store.ts';
 
 export interface LaidTable extends Laid {
-  readonly game: 'scala40' | 'ramino' | 'burraco';
+  readonly game: 'scala40' | 'ramino' | 'burraco' | 'machiavelli' | 'pinnacola' | 'canasta';
   readonly melds: readonly Meld[];
   readonly phase: 'draw' | 'play' | 'scored' | 'over';
   readonly turn: number;
@@ -34,6 +34,7 @@ export interface Laying {
 export const laying: Laying = { staged: [], keys: 0, sliding: null };
 
 export function laidTable(table: AnyTable): LaidTable {
+  if (table.game === 'machiavelli') return { ...table, melds: [], places: [], discard: null };
   if (!('places' in table)) throw new Error(`nothing is laid on a ${table.game} table`);
   return table;
 }
@@ -44,6 +45,10 @@ export function currentLaid(): LaidTable | null {
 }
 
 export const UNFINISHED = 'servono almeno 3 carte: toccale per riprenderle';
+
+export function arranging({ game, phase }: LaidTable): boolean {
+  return phase === 'play' || (game === 'canasta' && phase === 'draw');
+}
 
 export function unfinished(): boolean {
   return laying.staged.some(({ cards }) => cards.length < SHORTEST_MELD);

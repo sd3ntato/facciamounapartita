@@ -2,6 +2,9 @@ import type { TableView as BriscolaTable } from './briscola/table.ts';
 import type { TableView as BurracoTable } from './burraco/table.ts';
 import type { TableView as ChiamataTable } from './chiamata/table.ts';
 import type { TableView as FairTable } from './fair/table.ts';
+import type { TableView as CanastaTable } from './canasta/table.ts';
+import type { TableView as MachiavelliTable } from './machiavelli/table.ts';
+import type { TableView as PinnacolaTable } from './pinnacola/table.ts';
 import type { RoomCup, Size } from './game/room.ts';
 import type { TableView as RubamazzoTable } from './rubamazzo/table.ts';
 import type { TableView as ScalaTable } from './scala40/table.ts';
@@ -17,7 +20,7 @@ export interface SeatView {
   readonly profile: string | null;
 }
 
-export type AnyTable = ScalaTable | BriscolaTable | ScopaTable | BurracoTable | TressetteTable | StoppaTable | ChiamataTable | RubamazzoTable | FairTable;
+export type AnyTable = ScalaTable | BriscolaTable | ScopaTable | BurracoTable | TressetteTable | StoppaTable | ChiamataTable | RubamazzoTable | FairTable | MachiavelliTable | PinnacolaTable | CanastaTable;
 
 export interface View<Table> {
   readonly you: number | null;

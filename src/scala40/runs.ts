@@ -4,6 +4,11 @@ import { jokerCount, MAX_JOKERS } from './meld.ts';
 
 export const LONGEST = 13;
 
+interface Runs {
+  readonly makeRun: (ids: readonly number[]) => RunMeld | null;
+  readonly extendRun: (meld: RunMeld, ids: readonly number[]) => RunMeld | null;
+}
+
 function suit(ids: readonly number[]): Suit | null {
   const plains = ids.map(card).filter(isPlain);
   const [first] = plains;
@@ -11,8 +16,8 @@ function suit(ids: readonly number[]): Suit | null {
   return first.suit;
 }
 
-function fits(ids: readonly number[]): boolean {
-  return ids.length >= SHORTEST_MELD && ids.length <= LONGEST && jokerCount(ids) <= MAX_JOKERS;
+function fits(ids: readonly number[], longest: number): boolean {
+  return ids.length >= SHORTEST_MELD && ids.length <= longest && jokerCount(ids) <= MAX_JOKERS;
 }
 
 function place(start: number, length: number, fixed: ReadonlyMap<number, number>, ids: readonly number[]): number[] | null {
@@ -33,9 +38,9 @@ function place(start: number, length: number, fixed: ReadonlyMap<number, number>
   return filled.length === length && jokers.length === 0 ? filled : null;
 }
 
-function layout(ids: readonly number[], length: number, fixed: ReadonlyMap<number, number>, lowest: number, highest: number): RunMeld | null {
+function layout(ids: readonly number[], length: number, fixed: ReadonlyMap<number, number>, lowest: number, highest: number, longest: number): RunMeld | null {
   const colour = suit([...fixed.values(), ...ids]);
-  if (colour === null || !fits([...fixed.values(), ...ids])) return null;
+  if (colour === null || !fits([...fixed.values(), ...ids], longest)) return null;
   for (let start = Math.min(highest, HIGH_ACE - length + 1); start >= Math.max(lowest, ACE); start -= 1) {
     const cards = place(start, length, fixed, ids);
     if (cards !== null) return { kind: 'run', suit: colour, start, cards };
@@ -43,12 +48,15 @@ function layout(ids: readonly number[], length: number, fixed: ReadonlyMap<numbe
   return null;
 }
 
-export function makeRun(ids: readonly number[]): RunMeld | null {
-  return layout(ids, ids.length, new Map(), ACE, HIGH_ACE);
+export function runsUpTo(longest: number): Runs {
+  return {
+    makeRun: ids => layout(ids, ids.length, new Map(), ACE, HIGH_ACE, longest),
+    extendRun: (meld, ids) => {
+      const fixed = new Map(meld.cards.map((id, index) => [meld.start + index, id]));
+      const extended = layout(ids, meld.cards.length + ids.length, fixed, meld.start - ids.length, meld.start, longest);
+      return extended?.suit === meld.suit ? extended : null;
+    },
+  };
 }
 
-export function extendRun(meld: RunMeld, ids: readonly number[]): RunMeld | null {
-  const fixed = new Map(meld.cards.map((id, index) => [meld.start + index, id]));
-  const extended = layout(ids, meld.cards.length + ids.length, fixed, meld.start - ids.length, meld.start);
-  return extended?.suit === meld.suit ? extended : null;
-}
+export const { makeRun, extendRun } = runsUpTo(LONGEST);

@@ -35,7 +35,7 @@ openPage({
     const own = thrown();
     renderBoard(view, table);
     renderOutcome(view, table);
-    renderHand(table.hand ?? [], own === null ? [] : [own], null);
+    renderHand(table.hand ?? [], own === null ? [] : [own], []);
   },
   advise: (table, seat, naming) => throwing(decide(tableOf(GAME, table), seat), naming),
   note: (view, table) => note(view, tableOf(GAME, table), 'gioca una carta'),

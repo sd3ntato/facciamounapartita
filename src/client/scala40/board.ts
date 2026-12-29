@@ -7,6 +7,7 @@ import { make } from '../dom.ts';
 import { type Reading, renderLaid } from '../laying/board.ts';
 import { marked } from '../laying/spots.ts';
 import { standing } from './face.ts';
+import { owing } from './laying.ts';
 import { renderPiles } from './piles.ts';
 
 function laid(meld: Meld, index: number): HTMLElement {
@@ -27,5 +28,5 @@ function read(cards: readonly number[], scored: boolean): Reading {
 export function renderBoard(table: TableView, mine: boolean, seated: boolean): void {
   const scored = table.game === 'scala40';
   renderPiles(table, mine && table.phase === 'draw');
-  renderLaid(table, mine, seated, { meld: laid, group: cards => read(cards, scored), must: scored ? table.taken : null });
+  renderLaid(table, mine, seated, { meld: laid, group: cards => read(cards, scored), must: scored ? owing(table) : [] });
 }

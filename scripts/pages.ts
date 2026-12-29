@@ -26,6 +26,9 @@ const SHARED_STYLES = ['style.css', 'table.css', 'cards.css', 'phone.css', 'seek
 const DECKS = { french: { folder: 'cards', type: 'webp', size: 'width="180" height="262"' }, neapolitan: { folder: 'napoletane', type: 'webp', size: 'width="300" height="484"' }, figures: { folder: 'figure', type: 'svg', size: 'width="300" height="484"' } } as const;
 
 const LAID_TABLE = '<section id="table"><section id="area"></section><section id="piles"><button id="stock" type="button"></button><button id="pile" type="button" data-drop="pile"></button></section></section>';
+const MACHIAVELLI_TABLE = '<section id="table"><section id="area"></section><section id="piles"><button id="stock" type="button"></button><div id="finishing"><button id="done" type="button">fine turno</button><button id="restore" type="button" class="link quiet small">rimetti a posto</button></div></section></section>';
+const PINNACOLA_TABLE = `${LAID_TABLE}
+<section id="spread" data-drop="pile" hidden><div id="fan"></div><p class="small">tocca una carta: la prendi insieme a tutte quelle dopo</p></section>`;
 const SCOPA_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="left-over"></p></section><section id="lying"></section><p id="cheer" hidden>scopa!</p></section>
 <section id="choice" hidden><div id="options"></div><button id="undo" type="button" class="link quiet small">annulla</button></section>`;
 const RUBAMAZZO_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="left-over"></p></section><section id="heaps"></section><section id="lying"></section></section>
@@ -327,6 +330,67 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
       'vince chi alla fine ha più fiches',
     ],
     table: FAIR_TABLE,
+  },
+  machiavelli: {
+    heading: 'Machiavelli online gratis, gioco di carte senza pubblicità',
+    description: 'Machiavelli, il gioco di carte, online gratis e senza registrazione: si risistemano scale e tris sul tavolo per finire le carte. In 2 o in 4, con gli amici o contro il computer.',
+    art: 'Carte da gioco a ventaglio e la scritta machiavelli',
+    tagline: 'il gioco di carte, online, gratis e senza pubblicità: tutto quello che è sul tavolo si può smontare e rifare, e vince chi finisce le carte',
+    deck: 'french',
+    cards: ['6H', '7H', '8H'],
+    styles: ['laid.css', 'machiavelli.css'],
+    full: '20 punti',
+    leveled: true,
+    guide: [
+      'a ogni turno cali almeno una carta, oppure ne peschi una dal mazzo e tocca al prossimo',
+      'valgono le scale dello stesso seme e i tris o poker di semi diversi, da 3 carte in su',
+      'le carte sul tavolo sono di tutti: trascinale da un gruppo all’altro per far posto alle tue',
+      'tocca una carta sul tavolo per dividere il gruppo in quel punto',
+      'quando ogni gruppo è valido premi fine turno; con rimetti a posto il tavolo torna com’era',
+      'chi finisce le carte vince la mano, gli altri prendono un punto per ogni carta rimasta',
+    ],
+    table: MACHIAVELLI_TABLE,
+  },
+  pinnacola: {
+    heading: 'Pinnacola online gratis senza pubblicità, con amici',
+    description: 'Pinnacola online gratis, senza registrazione e senza pubblicità: tredici carte, la fila degli scarti, poker e pinnacola. In 2 o in 4 a coppie, con gli amici o contro il computer.',
+    art: 'Carte da gioco a ventaglio e la scritta pinnacola',
+    tagline: 'il gioco di carte, online, gratis e senza pubblicità: dagli scarti si prende la carta che serve con tutte quelle dopo, e per chiudere servono una pinnacola e un poker',
+    deck: 'french',
+    cards: ['JD', 'QD', 'KD'],
+    styles: ['laid.css', 'burraco.css', 'pinnacola.css'],
+    full: '1500 punti, 1000 in due',
+    leveled: false,
+    guide: [
+      'pesca dal mazzo, oppure tocca gli scarti e scegli una carta: la prendi con tutte quelle scartate dopo, e quella scelta va usata subito',
+      'trascina le carte sul tavolo per fare scale dello stesso seme o carte uguali di semi diversi: si calano quando scarti, e toccandole tornano in mano',
+      'il jolly vale qualsiasi carta, al massimo uno per combinazione; con la carta vera puoi prenderlo, anche agli avversari, e va rigiocato subito',
+      'sette carte in scala fanno una pinnacola: se è senza jolly raddoppia le carte calate',
+      'quattro carte uguali senza jolly fanno un poker',
+      'per chiudere servono una pinnacola, un poker e un’ultima carta da scartare',
+    ],
+    table: PINNACOLA_TABLE,
+  },
+  canasta: {
+    heading: 'Canasta online gratis senza pubblicità, con amici',
+    description: 'Canasta online gratis, senza registrazione e senza pubblicità: due mazzi, jolly e pinelle, il pozzo congelato e i tre rossi. In 2 o in 4 a coppie, con gli amici o contro il computer.',
+    art: 'Carte da gioco a ventaglio e la scritta canasta',
+    tagline: 'il gioco di carte, online, gratis e senza pubblicità: si raccolgono carte uguali, sette fanno una canasta, e il pozzo si prende tutto insieme',
+    deck: 'french',
+    cards: ['QC', 'QH', '2S'],
+    styles: ['laid.css', 'burraco.css'],
+    full: '5000 punti',
+    leveled: false,
+    guide: [
+      'pesca dal mazzo, in due se ne pescano 2, oppure prendi tutto il pozzo se usi subito la carta in cima',
+      'trascina sul tavolo almeno 3 carte uguali: si calano quando scarti, e toccandole tornano in mano',
+      'jolly e 2 valgono come qualsiasi carta: al massimo 3 per combinazione, con almeno 2 carte vere',
+      'la prima volta servono 50 punti, 90 da 1500 e 120 da 3000',
+      'finché non hai aperto, o se il pozzo è congelato da un jolly o un 2, per prenderlo servono due carte vere uguali a quella in cima',
+      'sette carte uguali fanno una canasta: per chiudere ne serve una, in due ne servono 2',
+      'i tre rossi si mettono giù da soli, 100 punti l’uno; un tre nero scartato ferma il pozzo per un turno',
+    ],
+    table: LAID_TABLE,
   },
 };
 

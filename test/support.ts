@@ -1,6 +1,7 @@
 import type { Suit } from '../src/game/french.ts';
 import { botTurn as anyBotTurn } from '../src/game/bots.ts';
 import { apply as applyAny, sit } from '../src/game/command.ts';
+import type { Draft } from '../src/game/laid.ts';
 import { cover as coverAny } from '../src/game/covering.ts';
 import { type Shuffle, shuffledAs } from '../src/game/random.ts';
 import type { Held, Room as AnyRoom } from '../src/game/room.ts';
@@ -78,4 +79,8 @@ export function cover(room: Room, seat: number | null, held: Held): void {
 
 export function tally(before: Room, after: Room): Tally[] {
   return SCALA40.tally(before, after);
+}
+
+export function grouped(groups: readonly (readonly number[])[]): Draft[] {
+  return groups.map((cards, key) => ({ key, cards: [...cards], at: { x: 0.5, y: 0.5 } }));
 }

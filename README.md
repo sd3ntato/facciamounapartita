@@ -86,6 +86,24 @@ Play the Christmas auction game with play chips that cost nothing and are worth 
 
 https://facciamounapartita.it/mercante-in-fiera
 
+## Machiavelli
+
+Play the rummy where everything on the table can be taken apart and laid again: two or four at a table, up to 20 penalty points or a single hand.
+
+https://facciamounapartita.it/machiavelli
+
+## Pinnacola
+
+Play the Italian rummy with the discards in a row, two at a table or four in pairs, up to 1500 points (1000 with two) or a single hand.
+
+https://facciamounapartita.it/pinnacola
+
+## Canasta
+
+Play classic Canasta online, two at a table or four in pairs, up to 5000 points or a single hand.
+
+https://facciamounapartita.it/canasta
+
 ## Rules of Scala 40
 
 Two decks with four jokers, 13 cards each. The opening must total at least 40 points, and from that same turn a player can add cards to any meld; the ace counts low or high; a meld holds at most one joker. The top of the discard pile can be taken only to play it in the same turn. A hand closes by discarding the last card, and a player reaching 101 points is out.
@@ -142,6 +160,18 @@ A 40 card deck, two or four players, everybody alone. A card takes one of its ra
 
 Forty figures drawn for this site, five players with 100 play chips each. Everybody pays 10 into the pot and gets three figures, then five lots of five are auctioned, two of them face down. The figures that win nothing are drawn in groups, with two markets where everybody may auction a card, and the last four take 10, 20, 30 and 40 per cent of the pot. The most chips win.
 
+## Rules of Machiavelli
+
+Two decks without jokers, 13 cards each. A turn either plays at least one card or draws one. Every card on the table belongs to everybody: melds can be split, joined and laid again, as long as each one is valid when the turn ends, a run of a suit or three or four cards of a rank in different suits. Cards already on the table never go back to a hand. With no stock left a player who cannot play passes, and the hand ends when everybody passes in a row. Who runs out of cards wins the hand, the others write a point for each card held; at 20 the game ends and the fewest points win.
+
+## Rules of Pinnacola
+
+Two decks with four jokers, 13 cards each. The discards lie in a row: a turn draws a card, or picks one of the row together with all the later ones and must meld it at once, and ends with a discard. Melds are runs of a suit and cards of a rank in different suits, one joker each at most, or jokers alone; a joker on the table, whoever laid it, can be swapped for the real card and must be laid again. Seven cards in a run make a pinnacola, four of a rank without jokers a poker. Closing needs both and a last discard. The cards laid count double with a pinnacola without jokers; pokers are worth 40, 80 from the 6 up, 120 with aces and 500 with jokers, closing 100. The whole suit from ace to ace is worth 1500 and wins the game. The hand also ends with the turn that draws the last card.
+
+## Rules of Canasta
+
+Two decks with four jokers, 11 cards each, or 15 with two players, who draw two cards and need two canastas to close. Melds are cards of a rank, at least two of them natural and at most three wild, and a side has one per rank. The first melds of a side in a hand need 50 points, 90 from 1500 and 120 from 3000, 15 below zero. The whole pile is taken by using its top card at once: with a natural pair from the hand, with a natural and a wild card, or on a meld of the side; only with a natural pair when a wild card froze it or the side has laid nothing yet. Red threes are laid by themselves for 100 points each, 800 all four, taken away from a side that has laid nothing; a black three stops the next player from taking the pile and is laid only to close. Seven cards make a canasta, 500 natural and 300 mixed; closing is worth 100, or 200 when a player lays the whole hand in one turn. The first side at 5000 wins, or the best one after a single hand.
+
 ## Design notes
 
 A player who leaves during a game keeps their seat, and the table waits for them: the others see them as absent and get a notice where they can choose to wait or let a bot play for them. Nobody is skipped, because a hand makes no sense without every player at the table, and a player who comes back takes over from the bot. Before the game starts a dropped connection or another app in front keeps the seat too; only the door frees it.
@@ -166,13 +196,17 @@ Every hand is kept in the `hands` table, without names: the cards dealt, every m
 
 The Burraco bot (`src/burraco/decide.ts`) values a table by the cards laid and how close each meld is to a burraco. It takes the discard pile when that gives a better table, saves its wild cards until somebody threatens to close, and avoids discards the rivals can use.
 
+The Machiavelli bots share a solver (`src/machiavelli/solve.ts`) that finds how to lay the most cards given everything on the table. The easy one only uses it on its own hand and adds single cards to the table; the medium one rearranges everything.
+
+The Pinnacola and Canasta bots (`src/pinnacola/decide.ts` and `src/canasta/decide.ts`) try every move of a turn one after the other, keeping the one that improves their table the most (`src/game/greedy.ts`), and take the discards when that gives a better table than drawing.
+
 In Briscola and Tressette a full trick stays on the table for a moment before the server collects it, so that everybody sees who takes it.
 
 A hand nobody can close any more, because every meld is complete and nobody has enough cards for a new one, ends there and everyone counts their cards.
 
 ## Pages
 
-What every game shares lives in `src/game`, `src/worker` and `src/client`: seats, lobby, bots, spectators, reconnections, the queue, pointers, animations and sounds. A game adds its rules as one `Rules` object (`rules.ts` in `src/scala40`, `src/briscola`, `src/scopa`, `src/burraco`, `src/tressette`, `src/ramino`, `src/stoppa`, `src/chiamata`, `src/rubamazzo` and `src/fair`), how the server reads its moves (`src/worker/scala40.ts` and its siblings) and what its page shows as one `Page` object (`src/client/scala40/main.ts` and its siblings). Scala 40 and Burraco are played on the same free table, where cards are dropped anywhere and groups are laid with the discard: `src/game/laid.ts`, `src/worker/laying.ts` and `src/client/laying`. Briscola, Tressette and Briscola in 5 share tricks: `src/game/trick.ts` and `src/client/trick`. Asso piglia tutto, Scopone scientifico and Tressette a perdere are the engines and pages of Scopa and Tressette under another name, which the rules and the view carry; Ramino (`src/ramino`) is played on the table of Scala 40 with its own turn and its own bot. How many can sit at each game is in `src/game/seating.ts`. Each game has its own Durable Objects for tables and queue.
+What every game shares lives in `src/game`, `src/worker` and `src/client`: seats, lobby, bots, spectators, reconnections, the queue, pointers, animations and sounds. A game adds its rules as one `Rules` object (`rules.ts` in `src/scala40`, `src/briscola`, `src/scopa`, `src/burraco`, `src/tressette`, `src/ramino`, `src/stoppa`, `src/chiamata`, `src/rubamazzo`, `src/fair`, `src/machiavelli`, `src/pinnacola` and `src/canasta`), how the server reads its moves (`src/worker/scala40.ts` and its siblings) and what its page shows as one `Page` object (`src/client/scala40/main.ts` and its siblings). Scala 40, Burraco, Ramino, Machiavelli, Pinnacola and Canasta are played on the same free table, where cards are dropped anywhere and groups are laid with the discard: `src/game/laid.ts`, `src/worker/laying.ts` and `src/client/laying`. Briscola, Tressette and Briscola in 5 share tricks: `src/game/trick.ts` and `src/client/trick`. Asso piglia tutto, Scopone scientifico and Tressette a perdere are the engines and pages of Scopa and Tressette under another name, which the rules and the view carry; Ramino (`src/ramino`) is played on the table of Scala 40 with its own turn and its own bot. How many can sit at each game is in `src/game/seating.ts`. Each game has its own Durable Objects for tables and queue.
 
 `site/index.html` lists the games, and each game lives under its own path. The game pages come from one template, `scripts/game.html`, filled by `scripts/pages.ts` during the build. Table links sent before the games had their own paths (`/#code`) are forwarded to `/scala40` by `src/client/pages.ts`.
 

@@ -8,10 +8,14 @@ import { wireSlide } from './slide.ts';
 import { spotting, type Welcome } from './spots.ts';
 import { type Drop, dropWith, takeBack } from './staging.ts';
 
-export function wireLaid(reach: () => void): void {
+export function wireStock(): void {
   element('stock', HTMLButtonElement).addEventListener('click', event => { if (event.detail < 2) send({ type: 'draw' }); });
-  element('pile', HTMLButtonElement).addEventListener('click', event => { if (event.detail < 2) reach(); });
   wireSlide();
+}
+
+export function wireLaid(reach: () => void): void {
+  wireStock();
+  element('pile', HTMLButtonElement).addEventListener('click', event => { if (event.detail < 2) reach(); });
 }
 
 export function laidInput(welcome: Welcome, act: (id: number, target: Drop) => void, make: Maker): Pick<Page, 'spotAt' | 'drop' | 'tap' | 'rejected'> {

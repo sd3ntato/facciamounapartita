@@ -43,7 +43,7 @@ export function openRubamazzo(): void {
       const table = tableOf(GAME, shown);
       renderBoard(view, table);
       renderOutcome(view, table);
-      renderHand(table.hand ?? [], laying.laid === null ? [] : [laying.laid.card], laying.choice?.card ?? null);
+      renderHand(table.hand ?? [], laying.laid === null ? [] : [laying.laid.card], laying.choice === null ? [] : [laying.choice.card]);
     },
     advise: (shown, seat, naming) => {
       const table = tableOf(GAME, shown);

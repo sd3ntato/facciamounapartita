@@ -15,14 +15,14 @@ export function own(shown: HTMLSpanElement, id: number): HTMLSpanElement {
   return shown;
 }
 
-export function renderHand(cards: readonly number[], gone: readonly number[], must: number | null): void {
+export function renderHand(cards: readonly number[], gone: readonly number[], must: readonly number[]): void {
   const held = inOrder(cards).filter(id => !gone.includes(id));
   const hand = element('hand', HTMLElement);
   hand.style.setProperty('--count', String(held.length));
   keepDrawn(held);
   rearrange(hand, held.map(id => {
     const shown = raised(own(face(id), id), id);
-    shown.classList.toggle('must', id === must);
+    shown.classList.toggle('must', must.includes(id));
     return shown;
   }));
   const order = element('order', HTMLButtonElement);

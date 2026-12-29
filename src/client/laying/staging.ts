@@ -3,7 +3,7 @@ import { send } from '../channel.ts';
 import { changed } from '../store.ts';
 import type { Target } from '../target.ts';
 import { fitting, type Maker } from './fitting.ts';
-import { laying } from './laying.ts';
+import { laying, type Staged } from './laying.ts';
 
 export type Drop = Exclude<Target, { readonly kind: 'table' | 'hand' | 'group' }>;
 
@@ -12,6 +12,12 @@ export function takeBack(make: Maker): void {
   if (kept.length === laying.staged.length) return;
   laying.staged = kept;
   send({ type: 'stage', groups: kept, live: false });
+}
+
+export function rearrange(groups: Staged[]): void {
+  laying.staged = groups;
+  send({ type: 'stage', groups, live: false });
+  changed();
 }
 
 export function restage(key: number, at: Place, live: boolean): void {

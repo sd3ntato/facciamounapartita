@@ -11,7 +11,7 @@ import { BURRACO_RULES } from '../src/burraco/rules.ts';
 import type { Game } from '../src/burraco/state.ts';
 import { tableView } from '../src/burraco/table.ts';
 import { DECK } from '../src/game/french.ts';
-import { parse } from '../src/worker/burraco.ts';
+import { collecting as parse } from '../src/worker/laying.ts';
 import type { Place } from '../src/geometry.ts';
 import { card, CLUBS, DIAMONDS, HEARTS, JOKER, OTHER_JOKER, SPADES, twin } from './support.ts';
 

@@ -2,6 +2,7 @@ import { entry } from '../game/errors.ts';
 import type { Draft } from '../game/laid.ts';
 import type { Place } from '../geometry.ts';
 import type { Meld } from '../game/meld.ts';
+import { sideOf } from '../game/sides.ts';
 
 export type Phase = 'draw' | 'play' | 'scored' | 'over';
 
@@ -50,25 +51,10 @@ export interface Game {
   ready: number[];
 }
 
-interface Spread {
-  readonly melds: readonly Meld[];
-  readonly owners: readonly number[];
-}
-
-export const SIDES = 2;
-
-export function sideOf(seat: number): number {
-  return seat % SIDES;
-}
-
 export function playerAt(game: Game, seat: number): Player {
   return entry(game.players, seat, 'player');
 }
 
 export function sideAt(game: Game, seat: number): Side {
   return entry(game.sides, sideOf(seat), 'side');
-}
-
-export function meldsOf({ melds, owners }: Spread, side: number): Meld[] {
-  return melds.filter((_, index) => owners[index] === side);
 }

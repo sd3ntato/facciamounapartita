@@ -75,7 +75,7 @@ export function openChiamata(): void {
       const own = thrown();
       renderBoard(view, table);
       renderOutcome(view, table);
-      renderHand(table.hand ?? [], own === null ? [] : [own], null);
+      renderHand(table.hand ?? [], own === null ? [] : [own], []);
       renderAnswers(view, table);
     },
     advise: (shown, seat, naming) => {

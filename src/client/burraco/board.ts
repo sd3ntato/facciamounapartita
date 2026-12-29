@@ -5,8 +5,8 @@ import { type Meld, represented, SHORTEST_MELD } from '../../game/meld.ts';
 import { make } from '../dom.ts';
 import { standing } from '../french.ts';
 import { type Reading, renderLaid } from '../laying/board.ts';
+import { ownSide } from '../laying/siding.ts';
 import { renderPiles } from './piles.ts';
-import { ownSide } from './tables.ts';
 
 const NAMES = { clean: 'pulito', dirty: 'sporco' } as const;
 
@@ -34,5 +34,5 @@ function read(cards: readonly number[]): Reading {
 
 export function renderBoard(table: TableView, mine: boolean, you: number | null): void {
   renderPiles(table, mine && table.phase === 'draw');
-  renderLaid(table, mine, you !== null, { meld: (meld, index) => laid(meld, table.owners[index] === ownSide(you)), group: read, must: null });
+  renderLaid(table, mine, you !== null, { meld: (meld, index) => laid(meld, table.owners[index] === ownSide(you)), group: read, must: [] });
 }

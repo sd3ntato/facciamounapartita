@@ -1,4 +1,4 @@
-import type { AssoQueue, AssoTable, BriscolaQueue, BriscolaTable, BurracoQueue, BurracoTable, ChiamataQueue, ChiamataTable, CirullaQueue, CirullaTable, MercanteQueue, MercanteTable, PerdereQueue, PerdereTable, Queue, RaminoQueue, RaminoTable, RubamazzoQueue, RubamazzoTable, ScopaQueue, ScopaTable, ScoponeQueue, ScoponeTable, StoppaQueue, StoppaTable, Table, TressetteQueue, TressetteTable } from './tables.ts';
+import type { AssoQueue, AssoTable, BriscolaQueue, BriscolaTable, BurracoQueue, BurracoTable, CanastaQueue, CanastaTable, ChiamataQueue, ChiamataTable, CirullaQueue, CirullaTable, MachiavelliQueue, MachiavelliTable, MercanteQueue, MercanteTable, PerdereQueue, PerdereTable, PinnacolaQueue, PinnacolaTable, Queue, RaminoQueue, RaminoTable, RubamazzoQueue, RubamazzoTable, ScopaQueue, ScopaTable, ScoponeQueue, ScoponeTable, StoppaQueue, StoppaTable, Table, TressetteQueue, TressetteTable } from './tables.ts';
 
 export interface Env {
   readonly TABLES: DurableObjectNamespace<Table>;
@@ -29,6 +29,12 @@ export interface Env {
   readonly RUBAMAZZO_QUEUE: DurableObjectNamespace<RubamazzoQueue>;
   readonly MERCANTE_TABLES: DurableObjectNamespace<MercanteTable>;
   readonly MERCANTE_QUEUE: DurableObjectNamespace<MercanteQueue>;
+  readonly CANASTA_TABLES: DurableObjectNamespace<CanastaTable>;
+  readonly CANASTA_QUEUE: DurableObjectNamespace<CanastaQueue>;
+  readonly PINNACOLA_TABLES: DurableObjectNamespace<PinnacolaTable>;
+  readonly PINNACOLA_QUEUE: DurableObjectNamespace<PinnacolaQueue>;
+  readonly MACHIAVELLI_TABLES: DurableObjectNamespace<MachiavelliTable>;
+  readonly MACHIAVELLI_QUEUE: DurableObjectNamespace<MachiavelliQueue>;
   readonly LIMITER: RateLimit;
   readonly MOVES: RateLimit;
   readonly VISITS: RateLimit;

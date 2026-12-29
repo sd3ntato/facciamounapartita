@@ -2,7 +2,13 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { advise as adviseBurraco, suggested as burracoMove } from '../src/burraco/advise.ts';
 import { BURRACO_RULES } from '../src/burraco/rules.ts';
+import { advise as adviseCanasta, suggested as canastaMove } from '../src/canasta/advise.ts';
+import { CANASTA_RULES } from '../src/canasta/rules.ts';
 import type { Rules } from '../src/game/rules.ts';
+import { advise as adviseMachiavelli, suggested as machiavelliMove } from '../src/machiavelli/advise.ts';
+import { MACHIAVELLI_RULES } from '../src/machiavelli/rules.ts';
+import { advise as advisePinnacola, suggested as pinnacolaMove } from '../src/pinnacola/advise.ts';
+import { PINNACOLA_RULES } from '../src/pinnacola/rules.ts';
 import { advise as adviseScala, suggested as scalaMove } from '../src/scala40/advise.ts';
 import { makeMeld } from '../src/scala40/combine.ts';
 import { SCALA40 } from '../src/scala40/rules.ts';
@@ -36,6 +42,18 @@ for (const seats of [2, 4]) {
 
   test(`following the advice ends every hand of burraco in ${String(seats)}`, () => {
     for (let hand = 0; hand < 12; hand += 1) followed(BURRACO_RULES, `burraco ${String(hand)}`, seats, burracoMove, (table, seat) => adviseBurraco(table, seat, String).text);
+  });
+
+  test(`following the advice ends every hand of pinnacola in ${String(seats)}`, () => {
+    for (let hand = 0; hand < 12; hand += 1) followed(PINNACOLA_RULES, `pinnacola ${String(hand)}`, seats, pinnacolaMove, (table, seat) => advisePinnacola(table, seat, String).text);
+  });
+
+  test(`following the advice ends every hand of canasta in ${String(seats)}`, () => {
+    for (let hand = 0; hand < 12; hand += 1) followed(CANASTA_RULES, `canasta ${String(hand)}`, seats, canastaMove, (table, seat) => adviseCanasta(table, seat, String).text);
+  });
+
+  test(`following the advice ends every hand of machiavelli in ${String(seats)}`, () => {
+    for (let hand = 0; hand < 6; hand += 1) followed(MACHIAVELLI_RULES, `machiavelli ${String(hand)}`, seats, machiavelliMove, (table, seat) => adviseMachiavelli(table, seat, String).text);
   });
 }
 

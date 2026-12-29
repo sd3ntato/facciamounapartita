@@ -15,6 +15,7 @@ export interface Joker {
 export type Card = Plain | Joker;
 
 export const ACE = 1;
+const DEUCE = 2;
 export const KING = 13;
 export const HIGH_ACE = 14;
 export const SUITS: readonly Suit[] = [0, 1, 2, 3];
@@ -54,6 +55,11 @@ export function isPlain(candidate: Card): candidate is Plain {
 
 export function isJoker(id: number): boolean {
   return card(id).kind === 'joker';
+}
+
+export function isWild(id: number): boolean {
+  const held = card(id);
+  return held.kind === 'joker' || held.rank === DEUCE;
 }
 
 export function positions(rank: number): readonly number[] {

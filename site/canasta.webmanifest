@@ -1,0 +1,17 @@
+{
+  "id": "/canasta",
+  "name": "Canasta",
+  "short_name": "Canasta",
+  "description": "Canasta online, gratis e senza pubblicità",
+  "lang": "it",
+  "start_url": "/canasta",
+  "scope": "/canasta",
+  "display": "standalone",
+  "background_color": "#fafafa",
+  "theme_color": "#fafafa",
+  "icons": [
+    { "src": "/icons/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icons/512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icons/512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
