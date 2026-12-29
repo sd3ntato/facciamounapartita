@@ -5,6 +5,7 @@ import { OFFICIAL } from '../../social.ts';
 import { signedIn, signIn } from '../account.ts';
 import { element, show } from '../dom.ts';
 import { leftFrom, savedGrant } from '../memory.ts';
+import { awaitedFriend } from './awaited.ts';
 import { broughtByGoogle, goToGoogle } from './google.ts';
 import { openSocial } from './opening.ts';
 import { onSubmit, say } from './parts.ts';
@@ -15,6 +16,10 @@ const password = element('password', HTMLInputElement);
 let coded = false;
 
 function leave(): void {
+  if (awaitedFriend() !== null) {
+    location.replace(leftFrom() ?? '/');
+    return;
+  }
   const from = document.referrer === '' ? null : new URL(document.referrer);
   if (from?.origin === location.origin && from.pathname !== location.pathname && history.length > 1) history.back();
   else location.replace('/');

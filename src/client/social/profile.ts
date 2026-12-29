@@ -2,8 +2,9 @@ import { NAME_RULE, validName } from '../../game/naming.ts';
 import { TOO_WEAK, weak } from '../../password.ts';
 import { AVATARS } from '../../social.ts';
 import { element, make } from '../dom.ts';
-import { forgetGrant, saveGrant } from '../memory.ts';
+import { forgetGrant, leftFrom, saveGrant } from '../memory.ts';
 import { reason, write } from './asking.ts';
+import { awaitedFriend } from './awaited.ts';
 import { savedDraft } from './drafts.ts';
 import { me, refreshMe } from './me.ts';
 import { openSocial } from './opening.ts';
@@ -41,9 +42,11 @@ onSubmit('profile', async () => {
   const name = field.value.trim();
   field.setCustomValidity(validName(name) ? '' : NAME_RULE);
   if (!field.reportValidity()) return;
+  const newcomer = filled === '';
   await write('profile', { name, avatar: chosen() }, profileOf);
   await refreshMe();
   if (savedDraft() !== null) location.assign('/bacheca');
+  else if (newcomer && awaitedFriend() !== null) location.assign(leftFrom() ?? '/');
   say('salvato');
 });
 for (const radio of document.querySelectorAll<HTMLInputElement>('#themes input')) {

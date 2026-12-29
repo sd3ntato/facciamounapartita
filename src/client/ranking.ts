@@ -2,12 +2,47 @@ import { NAME_RULE, validName } from '../game/naming.ts';
 import type { Placed, Ranking } from '../ranking.ts';
 import { send } from './channel.ts';
 import { element, make, show } from './dom.ts';
-import { savedName, saveName } from './memory.ts';
+import { savedGrant, savedName, saveName } from './memory.ts';
+import { bondingWith, doorsFor, friendButton, resumeFriend } from './befriending.ts';
+import { me } from './social/me.ts';
+import { personLink } from './social/parts.ts';
 
-function placeRow({ place, name, own, other }: Placed, yours: boolean): HTMLLIElement {
+let drawn = '';
+
+function whoOf({ name, avatar }: Placed, yours: boolean): HTMLElement {
+  if (avatar === null) return make('span', '', yours ? `${name} (tu)` : name);
+  const who = make('span', 'who', '');
+  who.append(personLink({ name, avatar }), ...yours ? [make('span', '', '(tu)')] : []);
+  return who;
+}
+
+function placeRows(one: Placed, yours: boolean): HTMLLIElement[] {
+  const { place, name, avatar, own, other } = one;
+  const bonding = avatar === null || yours ? 'self' : bondingWith(name);
   const line = make('li', yours ? 'yours' : '', '');
-  line.append(make('span', '', String(place)), make('span', '', yours ? `${name} (tu)` : name), make('b', '', `${String(own)} a ${String(other)}`));
-  return line;
+  line.append(make('span', '', String(place)), whoOf(one, yours), make('b', '', `${String(own)} a ${String(other)}`), ...bonding === 'none' || bonding === 'made' ? [friendButton(name)] : []);
+  const doors = bonding === 'none' ? doorsFor(name) : null;
+  return doors === null ? [line] : [line, doors];
+}
+
+function renderBest(best: readonly Placed[], seated: boolean): void {
+  resumeFriend(best.filter(({ avatar }) => avatar !== null).map(({ name }) => name));
+  const list = element('best', HTMLOListElement);
+  const rows = make('ol', '', '');
+  rows.append(...best.flatMap(one => placeRows(one, seated && one.yours)));
+  list.classList.toggle('friendly', rows.querySelector('.befriend') !== null);
+  if (drawn === rows.innerHTML) return;
+  drawn = rows.innerHTML;
+  list.replaceChildren(...rows.children);
+}
+
+function renderSignature({ name, best }: Ranking): void {
+  const profile = me()?.profile ?? null;
+  const vouched = best.some(({ yours, avatar }) => yours && avatar !== null);
+  show('signature', profile === null ? name === null : !vouched);
+  for (const id of ['signing-as', 'signing', 'signed']) show(id, profile === null);
+  show('vouch', profile !== null);
+  element('vouch', HTMLButtonElement).textContent = profile === null ? '' : `compari come ${profile.name}`;
 }
 
 export function placed(place: number, players: number): string {
@@ -18,9 +53,10 @@ export function renderRanking(ranking: Ranking | null, seated: boolean): void {
   show('ranking', ranking !== null);
   if (ranking === null) return;
   element('reached', HTMLParagraphElement).textContent = `${String(ranking.own)} a ${String(ranking.other)}`;
-  element('best', HTMLOListElement).replaceChildren(...ranking.best.map(one => placeRow(one, seated && one.yours)));
+  renderBest(ranking.best, seated);
   show('best', ranking.best.length > 0);
-  show('signature', seated && ranking.name === null);
+  if (seated) renderSignature(ranking);
+  else show('signature', false);
   element('placed', HTMLParagraphElement).textContent = seated ? `${placed(ranking.place, ranking.players)} · domani carte nuove` : 'domani carte nuove';
 }
 
@@ -39,6 +75,10 @@ export function wireSignature(): void {
     event.preventDefault();
     const name = field.value.trim();
     field.setCustomValidity(validName(name) ? '' : NAME_RULE);
-    if (field.reportValidity() && send({ type: 'sign', name })) saveName(name);
+    if (field.reportValidity() && send({ type: 'sign', name, session: null })) saveName(name);
+  });
+  element('vouch', HTMLButtonElement).addEventListener('click', () => {
+    unsigned('');
+    send({ type: 'sign', name: null, session: savedGrant()?.session ?? null });
   });
 }

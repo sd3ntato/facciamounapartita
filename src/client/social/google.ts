@@ -2,11 +2,12 @@ import { token } from '../../game/random.ts';
 import { credentialIn, doorOf, tripOf } from './door.ts';
 
 const TRIP_KEY = 'scala40-google';
+const BACK = '/accedi';
 
 export function goToGoogle(): void {
   const trip = { state: token(), nonce: token() };
   sessionStorage.setItem(TRIP_KEY, JSON.stringify(trip));
-  location.assign(doorOf(`${location.origin}${location.pathname}`, trip));
+  location.assign(doorOf(`${location.origin}${BACK}`, trip));
 }
 
 export function broughtByGoogle(): string | null {
