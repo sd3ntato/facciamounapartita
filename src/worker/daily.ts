@@ -1,6 +1,7 @@
 import { CHALLENGER, challenged, standing } from '../game/daily.ts';
 import { insistDecency } from '../game/decency.ts';
 import { entry, present, refuse } from '../game/errors.ts';
+import { oneHandDaily } from '../game/kin.ts';
 import { bondOf } from '../game/pairing.ts';
 import { token } from '../game/random.ts';
 import type { GameName } from '../game/rules.ts';
@@ -43,7 +44,7 @@ export async function challenge<G, P, T>(board: Board<G, P, T>, socket: WebSocke
   await afford(board.env, address);
   const now = Date.now();
   const daily = { id: token(), day: dayOf(now), seed: await seedOf(board.env.DB, board.kind.name, now), shuffles: 0 };
-  const draft = challenged(board.kind.rules, { name: order.name, account }, daily);
+  const draft = challenged(board.kind.rules, { name: order.name, account }, daily, oneHandDaily(board.kind.name, daily.day));
   await charge(board, draft, address);
   board.sockets.seat(socket, entry(draft.seats, CHALLENGER, 'seat').token);
   show(board, null);

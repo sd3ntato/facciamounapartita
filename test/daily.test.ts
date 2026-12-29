@@ -5,21 +5,27 @@ import { BURRACO_RULES } from '../src/burraco/rules.ts';
 import { challengeBoast } from '../src/client/boast.ts';
 import { apply } from '../src/game/command.ts';
 import { challenged, standing } from '../src/game/daily.ts';
+import { present } from '../src/game/errors.ts';
+import { GAMES, oneHandDaily } from '../src/game/kin.ts';
 import { decent } from '../src/game/decency.ts';
 import { bondOf } from '../src/game/pairing.ts';
 import { shuffledAs } from '../src/game/random.ts';
 import type { Room } from '../src/game/room.ts';
 import type { Rules } from '../src/game/rules.ts';
+import { CANASTA_RULES } from '../src/canasta/rules.ts';
+import { MACHIAVELLI_RULES } from '../src/machiavelli/rules.ts';
+import { PINNACOLA_RULES } from '../src/pinnacola/rules.ts';
+import { RAMINO } from '../src/ramino/rules.ts';
 import { SCALA40 } from '../src/scala40/rules.ts';
 import { SCOPA } from '../src/scopa/rules.ts';
 import { TRESSETTE } from '../src/tressette/rules.ts';
 
-function room<G, P, T>(rules: Rules<G, P, T>, seed: string): Room<G> {
-  return challenged(rules, { name: 'Anna', account: null }, { id: 'x', day: '2026-12-24', seed, shuffles: 0 });
+function room<G, P, T>(rules: Rules<G, P, T>, seed: string, quick: boolean): Room<G> {
+  return challenged(rules, { name: 'Anna', account: null }, { id: 'x', day: '2026-12-24', seed, shuffles: 0 }, quick);
 }
 
-function playedOut<G, P, T>(rules: Rules<G, P, T>, seed: string): Room<G> {
-  const played = room(rules, seed);
+function playedOut<G, P, T>(rules: Rules<G, P, T>, seed: string, quick: boolean): Room<G> {
+  const played = room(rules, seed, quick);
   for (;;) {
     const { game } = played;
     if (game === null) throw new Error('the challenge has no game');
@@ -32,9 +38,9 @@ function playedOut<G, P, T>(rules: Rules<G, P, T>, seed: string): Room<G> {
 }
 
 function repeats<G, P, T>(rules: Rules<G, P, T>): void {
-  assert.deepEqual(room(rules, 'a').game, room(rules, 'a').game);
-  assert.notDeepEqual(room(rules, 'a').game, room(rules, 'b').game);
-  const [one, two] = [playedOut(rules, 'a'), playedOut(rules, 'a')];
+  assert.deepEqual(room(rules, 'a', false).game, room(rules, 'a', false).game);
+  assert.notDeepEqual(room(rules, 'a', false).game, room(rules, 'b', false).game);
+  const [one, two] = [playedOut(rules, 'a', false), playedOut(rules, 'a', false)];
   assert.deepEqual(one.game, two.game);
   assert.throws(() => { apply(rules, one, 0, { type: 'next' }, () => true); }, /una volta sola/);
 }
@@ -46,8 +52,8 @@ test('the same day has the same cards to the end of the match, in every game', (
 });
 
 test('the first hand of the day is the same in the games with two decks', () => {
-  assert.deepEqual(room(SCALA40, 'a').game, room(SCALA40, 'a').game);
-  assert.deepEqual(room(BURRACO_RULES, 'a').game, room(BURRACO_RULES, 'a').game);
+  assert.deepEqual(room(SCALA40, 'a', false).game, room(SCALA40, 'a', false).game);
+  assert.deepEqual(room(BURRACO_RULES, 'a', false).game, room(BURRACO_RULES, 'a', false).game);
 });
 
 test('a repeated shuffle keeps every card and moves each one everywhere', () => {
@@ -62,8 +68,8 @@ test('a repeated shuffle keeps every card and moves each one everywhere', () => 
 });
 
 test('who is ahead by more is better, and at scala 40 the points are penalties', () => {
-  const briscola = playedOut(BRISCOLA, 'a').game;
-  const scala = room(SCALA40, 'a').game;
+  const briscola = playedOut(BRISCOLA, 'a', false).game;
+  const scala = room(SCALA40, 'a', false).game;
   if (briscola === null || scala === null) throw new Error('there is no game');
   const { own, other, margin } = standing(BRISCOLA, bondOf('briscola'), briscola);
   assert.deepEqual([own + other, margin], [120, own - other]);
@@ -80,4 +86,19 @@ test('the shared challenge tells the day, the score and the place', () => {
   const ranking = { day: '2026-12-24', place: 3, players: 43, own: 74, other: 46, margin: 28, name: null, best: [] };
   assert.equal(challengeBoast('briscola', ranking).text, 'Sfida del 24 dicembre a briscola: 74 a 46, 3° su 43. Con le stesse carte sai fare di meglio?');
   assert.equal(challengeBoast('briscola', { ...ranking, place: 1, players: 1 }).text, 'Sfida del 24 dicembre a briscola: 74 a 46. Con le stesse carte sai fare di meglio?');
+});
+
+function endsInOneHand<G, P, T>(rules: Rules<G, P, T>): void {
+  for (const seed of ['a', 'b', 'c']) assert.equal(present(playedOut(rules, seed, true).daily, 'the challenge has no day').shuffles, 1);
+}
+
+test('the long games are challenged on one hand, from the day it was announced', () => {
+  endsInOneHand(SCALA40);
+  endsInOneHand(BURRACO_RULES);
+  endsInOneHand(RAMINO);
+  endsInOneHand(MACHIAVELLI_RULES);
+  endsInOneHand(PINNACOLA_RULES);
+  endsInOneHand(CANASTA_RULES);
+  assert.deepEqual(GAMES.filter(game => oneHandDaily(game, '2026-12-30')), ['scala40', 'burraco', 'ramino', 'machiavelli', 'pinnacola', 'canasta']);
+  assert.deepEqual(GAMES.filter(game => oneHandDaily(game, '2026-12-29')), []);
 });

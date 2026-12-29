@@ -1,3 +1,4 @@
+import { oneHandDaily } from '../game/kin.ts';
 import { token } from '../game/random.ts';
 import { smallest } from '../game/seating.ts';
 import type { Ranking, Today } from '../ranking.ts';
@@ -41,7 +42,7 @@ function render(known: Today): void {
   show('daily-place', place !== null);
   const button = element('challenge', HTMLButtonElement);
   button.textContent = finish !== null ? 'classifica' : kept === null ? 'gioca' : 'riprendi';
-  element('daily-note', HTMLParagraphElement).textContent = finish === null ? crowd(players) : 'domani carte nuove';
+  element('daily-note', HTMLParagraphElement).textContent = finish === null ? [...oneHandDaily(page().game, known.day) ? ['una mano sola'] : [], crowd(players)].join(' · ') : 'domani carte nuove';
   element('daily', HTMLElement).classList.remove('loading');
 }
 
