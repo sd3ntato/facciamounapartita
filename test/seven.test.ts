@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { CHIPS } from '../src/game/betting.ts';
 import { entry } from '../src/game/errors.ts';
 import { cardAt } from '../src/game/neapolitan.ts';
 import { shuffledAs } from '../src/game/random.ts';
@@ -9,7 +10,7 @@ import type { Play } from '../src/seven/moves.ts';
 import { perform, proceed } from '../src/seven/play.ts';
 import { beatsBank, isBust, isRoyal, pointsOf, WILD } from '../src/seven/points.ts';
 import { SETTE_E_MEZZO } from '../src/seven/rules.ts';
-import { CHIPS, mostFor } from '../src/seven/stakes.ts';
+import { mostFor } from '../src/seven/stakes.ts';
 import type { Game } from '../src/seven/state.ts';
 import { tableView } from '../src/seven/table.ts';
 

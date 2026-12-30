@@ -1,5 +1,6 @@
 import type { TableView } from '../../dubito/table.ts';
 import type { AnyView } from '../../views.ts';
+import { cardsOf } from '../counting.ts';
 import { element, make, show } from '../dom.ts';
 import { back, face } from '../face.ts';
 import { renew } from '../renewing.ts';
@@ -8,11 +9,6 @@ import { claimed } from './names.ts';
 import { pickedCards } from './picking.ts';
 
 const ROW = 16;
-
-function countOf(cards: number): string {
-  if (cards === 0) return '';
-  return cards === 1 ? '1 carta' : `${String(cards)} carte`;
-}
 
 function saying(view: AnyView, { claim }: TableView): string {
   if (claim === null) return '';
@@ -23,7 +19,7 @@ export function renderBoard(view: AnyView, table: TableView): void {
   const { claim, stock, outcome, hand } = table;
   const pile = make('span', stock === 0 ? 'back none' : 'back', '');
   renew(element('stock', HTMLElement), [pile]);
-  element('left-over', HTMLElement).textContent = countOf(stock);
+  element('left-over', HTMLElement).textContent = stock === 0 ? '' : cardsOf(stock);
   renew(element('claimed', HTMLElement), claim === null || outcome !== null ? [] : claim.cards?.map(face) ?? Array.from({ length: claim.count }, back));
   element('said', HTMLElement).textContent = outcome === null ? saying(view, table) : '';
   const held = element('hand', HTMLElement);

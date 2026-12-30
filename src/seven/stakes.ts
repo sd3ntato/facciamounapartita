@@ -1,7 +1,6 @@
 import { entry } from '../game/errors.ts';
 import type { Player } from './state.ts';
 
-export const CHIPS = 100;
 export const DOUBLE = 2;
 export const HIGHEST_STAKE = 10;
 export const HAND = 3;

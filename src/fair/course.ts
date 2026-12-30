@@ -1,6 +1,5 @@
 import { FIGURES } from './figures.ts';
 
-export const CHIPS = 100;
 export const ENTRY = 10;
 export const HAND = 3;
 export const LOT = 5;

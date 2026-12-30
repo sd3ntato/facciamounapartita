@@ -45,7 +45,7 @@ export function renderBoard(view: AnyView, table: TableView): void {
   const { you } = view;
   const { outcome, players, stock } = table;
   renew(element('stock', HTMLElement), [back()]);
-  element('left-over', HTMLElement).textContent = stock === 1 ? '1 carta' : `${String(stock)} carte`;
+  element('left-over', HTMLElement).textContent = `mazzo ${String(stock)}`;
   renew(element('spots', HTMLElement), outcome === null ? players.map((_, seat) => spot(view, table, seat)) : []);
   renew(element('own-won', HTMLElement), you === null ? [] : [chips(entry(players, you, 'player').chips)]);
 }

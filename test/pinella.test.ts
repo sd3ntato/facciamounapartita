@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CARDS, isPinella, type Suit } from '../src/game/french.ts';
+import { seatsOf } from '../src/game/seating.ts';
 import { swapJoker, longRunOf, makeMeld } from '../src/pinnacola/meld.ts';
 import { PINELLA_RULES } from '../src/pinnacola/rules.ts';
 import { countOf } from '../src/pinnacola/score.ts';
@@ -56,6 +57,10 @@ test('a joker is taken from anybody, a black two only from your own side', () =>
   assert.deepEqual([swapJoker(PINELLA, joker, card(8, HEARTS), false), swapJoker(PINELLA, two, card(8, HEARTS), true), swapJoker(PINELLA, two, card(8, HEARTS), false), swapJoker(PINELLA, joker, OTHER_WILD ?? 0, true)].map(freed => freed?.cards), [row([6, 7, 8], HEARTS), row([6, 7, 8], HEARTS), undefined, undefined]);
   const game = { ...table([card(8, HEARTS), card(9, CLUBS), card(3, CLUBS)], [[card(6, HEARTS), card(7, HEARTS), pinella()]], 1), phase: 'play' as const };
   assert.throws(() => play(game, 0, { type: 'swap', meld: 0, card: card(8, HEARTS) }), /pinella degli avversari/);
+});
+
+test('nobody can start in three, since sides are made of two', () => {
+  assert.deepEqual(seatsOf('pinella'), [2, 4]);
 });
 
 test('when nobody closes, whoever laid nothing pays only the cards in hand', () => {

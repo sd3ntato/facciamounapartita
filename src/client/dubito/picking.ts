@@ -40,6 +40,7 @@ export function renderPicked(): void {
   for (const shown of element('hand', HTMLElement).querySelectorAll<HTMLElement>('.card')) {
     const chosen = picked.includes(Number(shown.dataset.card));
     shown.classList.toggle('picked', chosen);
+    shown.role = 'button';
     shown.ariaPressed = String(chosen);
   }
 }

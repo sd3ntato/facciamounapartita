@@ -22,7 +22,7 @@ export const DUBITO: Rules<Game, Play, TableView> = {
   active: () => true,
   turn: ({ phase, turn }) => (phase === 'play' ? turn : null),
   watching: WATCHING,
-  opening: ({ phase }) => phase === 'play',
+  opening: ({ phase, claim }) => phase === 'play' && claim !== null,
   rest: ({ phase }) => (phase === 'shown' ? SHOWN : null),
   proceed,
   relinquish: same,

@@ -1,8 +1,9 @@
+import { CHIPS } from '../game/betting.ts';
 import { dealtOnce, nextDealer } from '../game/common.ts';
 import { entry } from '../game/errors.ts';
 import { DECK } from '../game/neapolitan.ts';
 import { type Shuffle, shuffledAs } from '../game/random.ts';
-import { CHIPS, DOUBLE, HAND } from './stakes.ts';
+import { DOUBLE, HAND } from './stakes.ts';
 import type { Game, Player } from './state.ts';
 
 export function seatsAfter({ dealer, players }: { readonly dealer: number; readonly players: readonly unknown[] }): number[] {

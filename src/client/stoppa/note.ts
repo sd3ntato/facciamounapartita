@@ -5,13 +5,14 @@ import { nextRank } from '../../stoppa/run.ts';
 import type { Award } from '../../stoppa/state.ts';
 import type { TableView } from '../../stoppa/table.ts';
 import type { AnyView } from '../../views.ts';
+import { cardsOf } from '../counting.ts';
 import { seatName, seatStatus } from '../seat.ts';
 import { countedNow } from './board.ts';
 
 function described(group: readonly number[]): string {
   const [first] = group;
   if (first === undefined) throw new Error('there is no point to describe');
-  return `${group.length === 1 ? '1 carta' : `${String(group.length)} carte`} di ${suitName(card(first).suit)}, ${String(pointsOf(group))} punti`;
+  return `${cardsOf(group.length)} di ${suitName(card(first).suit)}, ${String(pointsOf(group))} punti`;
 }
 
 function won(view: AnyView, { seat, shown }: Award): string {

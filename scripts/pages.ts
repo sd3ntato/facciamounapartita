@@ -560,7 +560,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
 };
 
 function switched({ full, short }: Lengths): string {
-  return `<p id="lengths" class="switch"><label><input type="radio" name="length" checked><span>${full}</span></label><label><input id="quick" type="radio" name="length"><span>${short}</span></label></p><p id="brisk" class="quiet small" hidden>con chi cerca si gioca ${short}, poi c’è la rivincita</p>`;
+  return `<p id="lengths" class="switch"><label><input type="radio" name="length" checked><span>${full}</span></label><label><input id="quick" type="radio" name="length"><span>${short}</span></label></p><p id="brisk" class="quiet small" hidden>con chi cerca: ${short}, poi c’è la rivincita</p>`;
 }
 
 const LEVELS = '<p id="levels" class="switch"><label><input type="radio" name="level" checked><span>facile</span></label><label><input id="medium" type="radio" name="level"><span>medio</span></label></p>';
