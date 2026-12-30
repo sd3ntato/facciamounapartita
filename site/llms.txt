@@ -84,6 +84,10 @@ In 2, o in 4 a coppie. Due mazzi con quattro jolly, undici carte a testa, quindi
 
 Detto anche beccaccino, maraffone o maraffa: il tressette con la briscola che si gioca in Romagna, con le carte napoletane, in 4 a coppie, dieci carte a testa. Nella prima mano sceglie la briscola chi ha il 4 di denari, poi chi viene dopo il mazziere, e gioca per primo. Si deve rispondere al seme; chi non ce l'ha gioca quello che vuole. L'asso vale un punto, 3, 2 e figure un terzo, l'ultima presa un punto, e i terzi che avanzano non contano. Asso, 2 e 3 di briscola in una mano sono la maraffa, 3 punti. Chi apre la presa può dire busso, striscio o volo. Si arriva a 41, o si gioca una mano sola.
 
+## Sette e mezzo
+
+Carte napoletane, in 2 o in 4, con 100 fiches finte a testa. Uno tiene il banco. Arriva una carta coperta, si puntano 1, 5 o 10 fiches e poi la si guarda; si chiedono carte scoperte finché si vuole. Dal 2 al 7 le carte valgono il loro numero, l'asso 1, le figure mezzo; il re di denari è la matta e vale quello che conviene, da solo mezzo. Oltre 7 e mezzo si è sballato e si paga subito. Il banco gioca per ultimo, a pari punti vince lui, e se sballa paga chi è ancora in gioco. Sette e mezzo con due carte è pagato doppio e fa prendere il banco, che passa anche a fine mazzo. Si gioca un mazzo a testa, o uno solo. Le fiches non si comprano e non valgono soldi.
+
 ## Bestia
 
 Carte napoletane, in 4 ognuno per sé, con 100 fiches finte a testa. A ogni mano tutti ne mettono 3 nel piatto, si danno 3 carte e se ne scopre una, la briscola. A turno si gioca o si passa; chi è passato può cambiare tutte e tre le carte, ma poi deve giocare. Si risponde al seme, se no si gioca una briscola. Ogni presa vale un terzo del piatto, e chi gioca senza prendere va in bestia: mette nel piatto dopo quanto c'era in questo, al massimo 30. Si giocano 3 giri da quattro mani, o uno solo. Le fiches non si comprano e non valgono soldi.
@@ -141,6 +145,8 @@ Chi vuole accede, con Google o con username e password, e sceglie un nome: ha un
 - [Regole del Marafone](https://facciamounapartita.it/marafone/regole)
 - [Gioca a Bestia](https://facciamounapartita.it/bestia)
 - [Regole della Bestia](https://facciamounapartita.it/bestia/regole)
+- [Gioca a Sette e mezzo](https://facciamounapartita.it/sette-e-mezzo)
+- [Regole del Sette e mezzo](https://facciamounapartita.it/sette-e-mezzo/regole)
 - [Quanto valgono le carte napoletane](https://facciamounapartita.it/carte-napoletane)
 - [Solitario di Napoleone con le carte napoletane](https://facciamounapartita.it/solitario)
 - [Solitario piramide con le carte napoletane](https://facciamounapartita.it/solitario/piramide)

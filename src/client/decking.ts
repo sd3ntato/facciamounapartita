@@ -9,7 +9,7 @@ import { me, refreshMe, watchMe } from './social/me.ts';
 import { tell } from './visits.ts';
 
 const WISH_KEY = 'scala40-wish';
-const DRESSED = '.fan img, .card img, .pile img';
+const DRESSED = '.fan img, .card img, .pile img, #done img';
 const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v9H5ZM8 11V7.5a4 4 0 0 1 8 0V11"/></svg>';
 
 function streak(): Streak | null {

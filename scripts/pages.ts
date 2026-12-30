@@ -42,6 +42,7 @@ const TRESSETTE_TABLE = `<section id="table"><section id="area"></section><secti
 
 const RAISING = `<span id="raising"></span>${RAISES.map(by => `<button id="raise-${String(by)}" type="button" class="bet"><img src="/fiches/${String(by)}.svg" alt="" width="64" height="64"></button>`).join('')}`;
 const STOPPA_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div></section><section id="felt"><div id="spots"></div><div id="middle"><div id="pots"></div><p id="pot-name"></p><div id="run"></div></div><div id="bets" hidden><button id="fold" type="button"></button><button id="see" type="button"></button>${RAISING}</div></section></section>`;
+const SEVEN_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="left-over"></p></section><section id="felt"><div id="spots"></div><div id="bets" hidden><button id="more" type="button">carta</button><button id="enough" type="button">sto</button>${RAISING}</div></section></section>`;
 const FAIR_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div></section><section id="felt"><div id="spots"></div><div id="prizes"></div><div id="middle"><div id="goods"></div><p id="caption"></p></div><div id="bets" hidden><button id="fold" type="button"></button>${RAISING}</div></section></section>`;
 
 const ANSWERS = '<section id="asking" hidden><p id="question" class="quiet small"></p><div id="answers"></div></section>';
@@ -444,6 +445,29 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
       'un giro sono 4 mani: vince chi ha più fiches alla fine',
     ],
     table: BESTIA_TABLE,
+  },
+  'sette-e-mezzo': {
+    heading: 'Sette e mezzo online gratis con fiches finte, senza pubblicità',
+    description: 'Sette e mezzo online gratis con fiches finte, senza registrazione e senza pubblicità: in 2 o in 4, con gli amici mandando il link o contro il computer.',
+    art: 'Carte napoletane a ventaglio e la scritta sette e mezzo',
+    tagline: 'il gioco di carte di Natale, online, gratis e senza pubblicità: si chiedono carte per arrivare a sette e mezzo senza sballare. Le fiches sono finte',
+    deck: 'neapolitan',
+    cards: ['D7', 'D10', 'C9'],
+    styles: ['neapolitan.css', 'ten.css', 'chips.css', 'stoppa.css', 'seven.css'],
+    lengths: { full: 'un mazzo a testa', short: 'un mazzo' },
+    leveled: false,
+    guide: [
+      'uno tiene il banco, gli altri giocano contro di lui. Si parte con 100 fiches finte',
+      'arriva una carta coperta. Prima punti 1, 5 o 10 fiches, e poi la guardi',
+      'dal 2 al 7 le carte valgono il loro numero, l’asso vale 1 e le figure mezzo punto',
+      'il re di denari è la matta: vale quello che ti conviene, da mezzo a 7. Da solo vale mezzo',
+      'chiedi carta quante volte vuoi, oppure stai. Oltre il sette e mezzo hai sballato, e paghi subito',
+      'per ultimo gioca il banco: vince chi ha più punti di lui, e a pari punti vince lui',
+      'sette e mezzo con due carte vale doppio, e chi lo fa prende il banco',
+      'il banco passa anche quando finisce il mazzo',
+      'alla fine vince chi ha più fiches',
+    ],
+    table: SEVEN_TABLE,
   },
 };
 

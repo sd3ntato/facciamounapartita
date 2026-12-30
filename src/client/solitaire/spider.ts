@@ -48,7 +48,7 @@ function render(now: Spider): void {
       return card;
     }));
   }
-  stock.disabled = !dealable(now);
+  stock.disabled = now.stock.length === 0;
   stock.classList.toggle('spent', now.stock.length === 0);
   element('left', HTMLElement).textContent = String(now.stock.length / COLUMNS);
   done.replaceChildren(...now.done.map(id => drawn(id + KING - 1, DRAWING)));
@@ -89,6 +89,10 @@ function play(move: Move, cards: readonly HTMLElement[], boxes: readonly DOMRect
 }
 
 function deal(): void {
+  if (!dealable(match.table())) {
+    element('end', HTMLElement).textContent = 'prima riempi le colonne vuote';
+    return;
+  }
   const from = stock.getBoundingClientRect();
   const dealing = match.table().stock.slice(0, COLUMNS);
   match.play(DEAL);

@@ -2,7 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { atGame, kinOf, ofGame, othersThan, TITLES } from '../src/game/kin.ts';
 
-const VARIANTS = ['asso-piglia-tutto', 'tressette-a-perdere', 'scopone-scientifico', 'stoppa', 'briscola-in-5', 'cirulla', 'rubamazzo', 'marafone', 'bestia'] as const;
+const NEWEST = ['marafone', 'bestia', 'sette-e-mezzo'] as const;
+const OLDER = ['asso-piglia-tutto', 'tressette-a-perdere', 'scopone-scientifico', 'stoppa', 'briscola-in-5', 'cirulla', 'rubamazzo'] as const;
+const VARIANTS = [...OLDER, ...NEWEST];
 const FRENCH = ['machiavelli', 'pinnacola', 'canasta'] as const;
 
 test('whoever looks for a game is only sent to one with the same cards', () => {
@@ -11,8 +13,8 @@ test('whoever looks for a game is only sent to one with the same cards', () => {
 });
 
 test('the other games start from the sister game and the ones with the same cards, and never name the game itself', () => {
-  assert.deepEqual(othersThan('burraco'), ['pinnacola', 'canasta', 'scala40', 'ramino', 'machiavelli', 'briscola', 'scopa', 'tressette', ...VARIANTS.filter(game => game !== 'marafone' && game !== 'bestia'), 'la-fiera', 'marafone', 'bestia']);
-  assert.deepEqual(othersThan('scopa'), ['scopone-scientifico', 'asso-piglia-tutto', 'cirulla', 'rubamazzo', 'briscola', 'tressette', 'tressette-a-perdere', 'stoppa', 'briscola-in-5', 'marafone', 'bestia', 'scala40', 'burraco', 'ramino', 'la-fiera', ...FRENCH]);
+  assert.deepEqual(othersThan('burraco'), ['pinnacola', 'canasta', 'scala40', 'ramino', 'machiavelli', 'briscola', 'scopa', 'tressette', ...OLDER, 'la-fiera', ...NEWEST]);
+  assert.deepEqual(othersThan('scopa'), ['scopone-scientifico', 'asso-piglia-tutto', 'cirulla', 'rubamazzo', 'briscola', 'tressette', 'tressette-a-perdere', 'stoppa', 'briscola-in-5', ...NEWEST, 'scala40', 'burraco', 'ramino', 'la-fiera', ...FRENCH]);
 });
 
 test('a game that begins with a vowel is played with the right preposition', () => {

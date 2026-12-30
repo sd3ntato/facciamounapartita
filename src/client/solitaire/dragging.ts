@@ -39,7 +39,7 @@ export function wireDragging(table: HTMLElement, { lifts, fits, put, tap }: Drag
 
   const targetAt = (event: PointerEvent, card: HTMLButtonElement): number | null => {
     const under = document.elementsFromPoint(event.clientX, event.clientY).map(item => item.closest<HTMLElement>('[data-spot]')).find(item => item !== null);
-    if (under === undefined) return null;
+    if (under === undefined || !card.isConnected) return null;
     const to = spotOf(under);
     return fits(card, to) ? to : null;
   };
@@ -61,7 +61,7 @@ export function wireDragging(table: HTMLElement, { lifts, fits, put, tap }: Drag
     if (to !== null) put(card, to, boxes);
     else cards.forEach((item, index) => {
       const box = boxes[index];
-      if (box !== undefined) glide(item, box);
+      if (box !== undefined && item.isConnected) glide(item, box);
     });
   };
 

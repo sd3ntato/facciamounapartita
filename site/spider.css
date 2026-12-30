@@ -1,4 +1,4 @@
-:root{--tall:1.453;--w:min(calc((100vw - 16px)/10.45),92px);--room:max(calc(var(--w)*3.4),calc(100dvh - var(--w)*var(--tall) - 280px))}
+:root{--tall:1.453;--w:min(calc((100vw - 16px)/10.45),max(56px,calc((100dvh - 150px)/6.2)),92px);--room:max(calc(var(--w)*3.4),calc(100dvh - var(--w)*var(--tall) - 280px))}
 #table{display:grid;grid-template-columns:1fr auto;gap:12px 0;width:calc(var(--w)*10.45)}
 #table>*{height:auto}
 #table img,#table .card,#table .back{border-radius:6%/4.2%}
@@ -9,7 +9,7 @@
 #table #stock.spent .back{opacity:.25}
 #left{position:absolute;right:calc(100% + 6px);bottom:0;font-size:12px;color:var(--dim)}
 #columns{grid-column:1/-1;display:grid;grid-template-columns:repeat(10,var(--w));justify-content:space-between;align-items:start}
-#columns>div{--under:calc(var(--w)*.16);--fall:min(calc(var(--w)*.56),calc((var(--room) - var(--w)*var(--tall) - var(--under)*var(--covered))/var(--gaps)));height:var(--room);border-radius:6px}
+#columns>div{--under:calc(var(--w)*.16);--fall:clamp(calc(var(--w)*.33),calc((var(--room) - var(--w)*var(--tall) - var(--under)*var(--covered))/var(--gaps)),calc(var(--w)*.56));min-height:var(--room);border-radius:6px}
 #columns>div:empty{background:linear-gradient(var(--line),var(--line)) no-repeat 0 0/100% calc(var(--w)*var(--tall))}
 #table #columns>.over{outline:0}
 #columns>.over>:last-child,#columns>.over:empty{outline:2px solid var(--mark);outline-offset:1px}

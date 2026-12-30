@@ -116,6 +116,12 @@ Play for a pot of play chips that cost nothing and are worth nothing: four at a 
 
 https://facciamounapartita.it/bestia
 
+## Sette e mezzo
+
+Play Sette e mezzo, the Italian cousin of blackjack, with play chips that cost nothing and are worth nothing: two or four at a table, for one deck each or a single one.
+
+https://facciamounapartita.it/sette-e-mezzo
+
 ## Rules of Scala 40
 
 Two decks with four jokers, 13 cards each. The opening must total at least 40 points, and from that same turn a player can add cards to any meld; the ace counts low or high; a meld holds at most one joker. The top of the discard pile can be taken only to play it in the same turn. A hand closes by discarding the last card, and a player reaching 101 points is out.
@@ -192,6 +198,10 @@ Cards rank and count as in Tressette, ten each. The holder of the 4 of coins nam
 
 Everybody puts 3 chips in the pot, gets three cards, and a card is turned for the trumps. Players join or pass in turn; whoever passed may then take three new cards, and must play with them. A single player takes the pot, and with none it stays. Players follow suit, or else play a trump when they have one; they need not beat the trick. Each trick is worth a third of the pot, and whoever plays without taking any pays into the next one as much as this one held, at most 30 chips. A round is four hands, one for each dealer.
 
+## Rules of Sette e mezzo
+
+Everybody gets one card face down, stakes 1, 5 or 10 chips before looking at it, and then asks for cards face up. Cards from ace to seven are worth their number and figures a half; the king of coins is worth whatever helps the most, or a half alone. Beyond seven and a half the stake is lost at once. The bank plays last, wins the ties, and pays whoever is still in when it goes over. Seven and a half with two cards is paid double and takes the bank, which otherwise passes when the deck is over. The match is one deck for each player.
+
 ## Design notes
 
 A player who leaves during a game keeps their seat, and the table waits for them: the others see them as absent and get a notice where they can choose to wait or let a bot play for them. Nobody is skipped, because a hand makes no sense without every player at the table, and a player who comes back takes over from the bot. Before the game starts a dropped connection or another app in front keeps the seat too; only the door frees it.
@@ -220,13 +230,15 @@ The Machiavelli bots share a solver (`src/machiavelli/solve.ts`) that finds how 
 
 The Pinnacola and Canasta bots (`src/pinnacola/decide.ts` and `src/canasta/decide.ts`) try every move of a turn one after the other, keeping the one that improves their table the most (`src/game/greedy.ts`), and take the discards when that gives a better table than drawing.
 
+The Sette e mezzo bot (`src/seven/decide.ts`) asks for a card while it is likely enough to stay within seven and a half; with the bank it compares what it would win by stopping and by asking, against the hands the others may have.
+
 In Briscola, Tressette, Marafone and Bestia a full trick stays on the table for a moment before the server collects it, so that everybody sees who takes it.
 
 A hand nobody can close any more, because every meld is complete and nobody has enough cards for a new one, ends there and everyone counts their cards.
 
 ## Pages
 
-What every game shares lives in `src/game`, `src/worker` and `src/client`: seats, lobby, bots, spectators, reconnections, the queue, pointers, animations and sounds. A game adds its rules as one `Rules` object (`rules.ts` in `src/scala40`, `src/briscola`, `src/scopa`, `src/burraco`, `src/tressette`, `src/ramino`, `src/stoppa`, `src/chiamata`, `src/rubamazzo`, `src/fair`, `src/machiavelli`, `src/pinnacola`, `src/canasta`, `src/marafone` and `src/bestia`), how the server reads its moves (`src/worker/scala40.ts` and its siblings) and what its page shows as one `Page` object (`src/client/scala40/main.ts` and its siblings). Scala 40, Burraco, Ramino, Machiavelli, Pinnacola and Canasta are played on the same free table, where cards are dropped anywhere and groups are laid with the discard: `src/game/laid.ts`, `src/worker/laying.ts` and `src/client/laying`. Briscola, Tressette, Briscola in 5, Marafone and Bestia share tricks: `src/game/trick.ts` and `src/client/trick`. Asso piglia tutto, Scopone scientifico and Tressette a perdere are the engines and pages of Scopa and Tressette under another name, which the rules and the view carry; Ramino (`src/ramino`) is played on the table of Scala 40 with its own turn and its own bot. How many can sit at each game is in `src/game/seating.ts`. Each game has its own Durable Objects for tables and queue.
+What every game shares lives in `src/game`, `src/worker` and `src/client`: seats, lobby, bots, spectators, reconnections, the queue, pointers, animations and sounds. A game adds its rules as one `Rules` object (`rules.ts` in `src/scala40`, `src/briscola`, `src/scopa`, `src/burraco`, `src/tressette`, `src/ramino`, `src/stoppa`, `src/chiamata`, `src/rubamazzo`, `src/fair`, `src/machiavelli`, `src/pinnacola`, `src/canasta`, `src/marafone`, `src/bestia` and `src/seven`), how the server reads its moves (`src/worker/scala40.ts` and its siblings) and what its page shows as one `Page` object (`src/client/scala40/main.ts` and its siblings). Scala 40, Burraco, Ramino, Machiavelli, Pinnacola and Canasta are played on the same free table, where cards are dropped anywhere and groups are laid with the discard: `src/game/laid.ts`, `src/worker/laying.ts` and `src/client/laying`. Briscola, Tressette, Briscola in 5, Marafone and Bestia share tricks: `src/game/trick.ts` and `src/client/trick`. Asso piglia tutto, Scopone scientifico and Tressette a perdere are the engines and pages of Scopa and Tressette under another name, which the rules and the view carry; Ramino (`src/ramino`) is played on the table of Scala 40 with its own turn and its own bot. How many can sit at each game is in `src/game/seating.ts`. Each game has its own Durable Objects for tables and queue.
 
 `site/index.html` lists the games, and each game lives under its own path. The game pages come from one template, `scripts/game.html`, filled by `scripts/pages.ts` during the build. Table links sent before the games had their own paths (`/#code`) are forwarded to `/scala40` by `src/client/pages.ts`.
 
