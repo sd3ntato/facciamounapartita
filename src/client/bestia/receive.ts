@@ -19,8 +19,9 @@ function tableIn(view: AnyView | null): TableView | null {
   return view === null ? null : viewOf('bestia', view).table;
 }
 
-function paid(old: TableView | null, now: TableView | null, pot: DOMRect | null): Pouring[] {
-  if (old?.result !== null || now === null || now.result === null || pot === null) return [];
+function paid(old: TableView | null, now: TableView | null): Pouring[] {
+  if (old?.result !== null || now === null || now.result === null || old.pot === 0) return [];
+  const pot = measured(POT);
   return now.result.changes.flatMap((change, seat): Pouring[] => {
     if (change === 0) return [];
     const own = purse(seat);
@@ -42,7 +43,7 @@ export function arrive(shown: AnyView, last: AnyView | null, continuous: AnyView
   const now = tableIn(shown);
   const old = tableIn(continuous);
   const settle = settling(shown, last, continuous);
-  const pays = paid(old, now, old === null || old.pot === 0 ? null : measured(POT));
+  const pays = paid(old, now);
   const seat = changer(old, now);
   const before = tableIn(last);
   const opens = now !== null && dealt(before, now);
