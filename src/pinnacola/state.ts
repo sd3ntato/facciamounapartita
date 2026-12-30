@@ -21,6 +21,7 @@ export interface Count {
   readonly grand: number;
   readonly closing: number;
   readonly held: number;
+  readonly unlaid: number;
   readonly points: number;
 }
 

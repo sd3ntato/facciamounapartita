@@ -1,5 +1,5 @@
 import { entry, refuse } from '../game/errors.ts';
-import type { Raise } from '../stoppa/moves.ts';
+import type { Raise } from '../game/betting.ts';
 import { isHidden, LOT } from './course.ts';
 import type { Game, Lot } from './state.ts';
 

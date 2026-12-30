@@ -1,4 +1,5 @@
 import { COMMON, same } from '../game/common.ts';
+import { entry } from '../game/errors.ts';
 import type { Rules } from '../game/rules.ts';
 import { seatsOf } from '../game/seating.ts';
 import { tallyOver, winnersOf } from '../game/tally.ts';
@@ -17,6 +18,7 @@ export const RAMINO_POKERATO: Rules<Game, Play, TableView> = {
   next: nextHand,
   again: rematch,
   active: () => true,
+  folded: ({ players }, seat) => entry(players, seat, 'player').standing === 'out',
   turn: ({ phase, turn }) => (phase === 'bet' || phase === 'draw' || phase === 'play' ? turn : null),
   opening: ({ phase }) => phase === 'draw',
   rest: () => null,

@@ -1,10 +1,9 @@
-import { ceilingOf, topOf } from '../game/betting.ts';
+import { type Bet, ceilingOf, type Raise, RAISES, topOf } from '../game/betting.ts';
 import { entry } from '../game/errors.ts';
 import { isJoker } from '../game/french.ts';
 import { decide as decideRamino } from '../ramino/decide.ts';
 import { melded } from '../ramino/plan.ts';
-import type { Raise } from '../stoppa/moves.ts';
-import type { Bet, Play } from './moves.ts';
+import type { Play } from './moves.ts';
 import { potOf } from './stakes.ts';
 import { laidOf, type TableView } from './table.ts';
 
@@ -21,19 +20,20 @@ function chanceOf(hand: readonly number[], { players }: TableView, seat: number)
   return own / (own + rivals.reduce<number>((sum, weight) => sum + weight, 0));
 }
 
-function bet(table: TableView, seat: number, hand: readonly number[]): Bet {
-  const { players } = table;
+export function bet(table: TableView, seat: number): Bet {
+  const { players, hand } = table;
+  if (hand === null) throw new Error('a bot cannot bet without its hand');
   const own = entry(players, seat, 'player');
   const chance = chanceOf(hand, table, seat);
   const top = topOf(players);
   const fair = chance * players.filter(({ standing }) => standing !== 'out').length;
   const raised = own.standing === 'waiting' ? FIRM.find(({ by, over }) => fair >= over && top + by <= ceilingOf(players)) : undefined;
   if (raised !== undefined) return { type: 'raise', by: raised.by };
+  if (top === 0 && ceilingOf(players) >= RAISES[0]) return { type: 'raise', by: RAISES[0] };
   const owed = top - own.bet;
   return top > 0 && chance * (potOf(players) + owed) > owed * MARGIN ? { type: 'stay' } : { type: 'pass' };
 }
 
 export function decide(table: TableView, seat: number, watching: readonly number[]): Play {
-  if (table.hand === null) throw new Error('a bot cannot play without its hand');
-  return table.phase === 'bet' ? bet(table, seat, table.hand) : decideRamino(laidOf(table), seat, watching);
+  return table.phase === 'bet' ? bet(table, seat) : decideRamino(laidOf(table), seat, watching);
 }

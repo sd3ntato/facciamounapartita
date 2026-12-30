@@ -4,7 +4,7 @@ import type { Play } from '../seven/moves.ts';
 import { SETTE_E_MEZZO } from '../seven/rules.ts';
 import type { Game } from '../seven/state.ts';
 import type { TableView } from '../seven/table.ts';
-import { RAISES } from '../stoppa/moves.ts';
+import { RAISES } from '../game/betting.ts';
 import type { Kind } from './kind.ts';
 
 function parse(body: Record<string, unknown>): Play {

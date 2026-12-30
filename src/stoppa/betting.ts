@@ -1,6 +1,5 @@
-import { afterDealer, ceilingOf, contenders, nextBetter, stake, topOf } from '../game/betting.ts';
+import { afterDealer, ceilingOf, contenders, nextBetter, type Raise, stake, topOf } from '../game/betting.ts';
 import { entry, refuse } from '../game/errors.ts';
-import type { Raise } from './moves.ts';
 import { pointOf, worthOf } from './point.ts';
 import { isBig, potOf } from './stakes.ts';
 import type { Game } from './state.ts';

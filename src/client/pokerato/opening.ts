@@ -1,5 +1,5 @@
 import { DECK } from '../../game/french.ts';
-import { decide } from '../../pokerato/decide.ts';
+import { bet } from '../../pokerato/decide.ts';
 import { laidOf, type TableView } from '../../pokerato/table.ts';
 import { advise } from '../../ramino/advise.ts';
 import { makeMeld } from '../../scala40/combine.ts';
@@ -57,8 +57,7 @@ export function openPokerato(): void {
     },
     advise: (shown, seat, naming) => {
       const table = own(shown);
-      const play = decide(table, seat, []);
-      if (play.type === 'pass' || play.type === 'stay' || play.type === 'raise') return betAdvice(play, table.players);
+      if (table.phase === 'bet') return betAdvice(bet(table, seat), table.players);
       return advise({ ...laidOf(table), draft: laying.staged }, seat, naming);
     },
     note: (view, table) => note(view, own(table)),

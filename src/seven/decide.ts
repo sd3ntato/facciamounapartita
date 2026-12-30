@@ -1,6 +1,6 @@
 import { entry } from '../game/errors.ts';
 import { DECK } from '../game/neapolitan.ts';
-import { RAISES } from '../stoppa/moves.ts';
+import { RAISES } from '../game/betting.ts';
 import type { Play } from './moves.ts';
 import { beatsBank, halvesOf, isBust, isRoyal } from './points.ts';
 import { DOUBLE, mostFor } from './stakes.ts';

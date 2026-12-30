@@ -9,7 +9,7 @@ import { RAMINO_POKERATO } from '../src/pokerato/rules.ts';
 import { ENTRY } from '../src/pokerato/stakes.ts';
 import type { Game } from '../src/pokerato/state.ts';
 import { tableView } from '../src/pokerato/table.ts';
-import { CHIPS } from '../src/stoppa/stakes.ts';
+import { CHIPS } from '../src/game/betting.ts';
 import { card, CLUBS, grouped, HEARTS, JOKER, SPADES } from './support.ts';
 
 const LAST = card(2, CLUBS);
@@ -59,6 +59,16 @@ test('who leaves is skipped, and the first after the dealer who stayed begins', 
   const [thrown] = drawn.laid.players[1]?.hand ?? [];
   assert.ok(thrown !== undefined);
   assert.equal(perform(drawn, 1, { type: 'discard', card: thrown }).turn, 2);
+});
+
+test('with somebody left without chips nobody can bet, and the hand is played at once', () => {
+  const game = start(4, false, 'corto');
+  game.phase = 'scored';
+  game.players.forEach((player, seat) => { player.chips = seat === 1 ? ENTRY : CHIPS; });
+  const dealt = nextHand(game, cards => shuffledAs(cards, 'dopo'));
+  assert.deepEqual([dealt.phase, dealt.turn, chipsOf(dealt)], ['draw', 1, [95, 0, 95, 95]]);
+  assert.equal(nextHand(dealt, cards => shuffledAs(cards, 'ancora')), dealt);
+  assert.equal(perform(dealt, 1, { type: 'draw' }).phase, 'play');
 });
 
 test('the last one left takes the pot without playing', () => {

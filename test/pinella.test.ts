@@ -47,7 +47,7 @@ test('six in a row and four of a kind count twice, but only without wild cards',
   const dirty = makeMeld(PINELLA, [...row([3, 4, 5, 6, 7], CLUBS), pinella()]);
   assert.ok(run !== null && four !== null && dirty !== null);
   assert.deepEqual([longRunOf(PINELLA, run), longRunOf(PINELLA, dirty)], ['clean', 'dirty']);
-  assert.deepEqual(countOf(PINELLA, [run, four, dirty], [JOKER, card(1, SPADES)], 100), { cards: 40 + 40 + 50, doubled: 40, pokers: 40, grand: 0, closing: 100, held: 40, points: 130 + 80 + 100 - 40 });
+  assert.deepEqual(countOf(PINELLA, [run, four, dirty], [JOKER, card(1, SPADES)], 100, true), { cards: 40 + 40 + 50, doubled: 40, pokers: 40, grand: 0, closing: 100, held: 40, unlaid: 0, points: 130 + 80 + 100 - 40 });
 });
 
 test('a joker is taken from anybody, a black two only from your own side', () => {
@@ -58,10 +58,15 @@ test('a joker is taken from anybody, a black two only from your own side', () =>
   assert.throws(() => play(game, 0, { type: 'swap', meld: 0, card: card(8, HEARTS) }), /pinella degli avversari/);
 });
 
+test('when nobody closes, whoever laid nothing pays only the cards in hand', () => {
+  const { held, unlaid, points } = countOf(PINELLA, [], [JOKER, card(1, SPADES)], 0, false);
+  assert.deepEqual([held, unlaid, points], [40, 0, -40]);
+});
+
 test('closing asks for nothing, pays double in one go, and costs 200 to whoever laid nothing', () => {
   const first = table(row([5, 6, 7], HEARTS), [], 0);
   const ended = play(play(play(first, 0, { type: 'draw' }), 0, { type: 'stage', groups: grouped([row([5, 6, 7], HEARTS)]), live: false }), 0, { type: 'discard', card: card(13, CLUBS) });
-  assert.deepEqual(ended.outcome?.counts.map(({ closing, held, points }) => [closing, held, points]), [[200, 0, 220], [0, 200, -200]]);
+  assert.deepEqual(ended.outcome?.counts.map(({ closing, held, unlaid, points }) => [closing, held, unlaid, points]), [[200, 0, 0, 220], [0, 0, 200, -200]]);
   const later = play(play(table([card(8, HEARTS)], [row([5, 6, 7], HEARTS)], 0), 0, { type: 'draw' }), 0, { type: 'attach', meld: 0, cards: [card(8, HEARTS)] });
   assert.equal(play(later, 0, { type: 'discard', card: card(13, CLUBS) }).outcome?.counts[0]?.closing, 100);
 });

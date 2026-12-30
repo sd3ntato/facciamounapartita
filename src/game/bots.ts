@@ -48,8 +48,8 @@ export function othersWatch<G, P, T>(rules: Rules<G, P, T>, room: Room<G>, seat:
   const { game, seats } = room;
   if (game === null || !rules.opening(game)) return false;
   const others = seats.slice(1).map((_, step) => (seat - step - 1 + seats.length) % seats.length);
-  const before = others.find(other => rules.active(game, other));
-  return before !== undefined && seats.some((held, other) => other !== before && !automatic(held));
+  const before = others.find(other => rules.active(game, other) && !rules.folded(game, other));
+  return before !== undefined && seats.some((held, other) => other !== before && !automatic(held) && !rules.folded(game, other));
 }
 
 export function endWithoutPeople<G, P, T>(rules: Rules<G, P, T>, room: Room<G>): void {

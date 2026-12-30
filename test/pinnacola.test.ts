@@ -68,8 +68,8 @@ test('closing needs a pinnacola and a poker', () => {
   const ended = play(table([LAST], [], 'play', [row(3, 9, HEARTS), NINES], 0), 0, { type: 'discard', card: LAST });
   const cards = 3 * 5 + 4 * 10 + 4 * 10;
   assert.deepEqual(ended.outcome?.counts, [
-    { cards, doubled: cards, pokers: 80, grand: 0, closing: 100, held: 0, points: 2 * cards + 180 },
-    { cards: 0, doubled: 0, pokers: 0, grand: 0, closing: 0, held: 20, points: -20 },
+    { cards, doubled: cards, pokers: 80, grand: 0, closing: 100, held: 0, unlaid: 0, points: 2 * cards + 180 },
+    { cards: 0, doubled: 0, pokers: 0, grand: 0, closing: 0, held: 20, unlaid: 0, points: -20 },
   ]);
 });
 

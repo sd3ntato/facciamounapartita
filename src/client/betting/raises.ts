@@ -1,4 +1,4 @@
-import { type Raise, RAISES } from '../../stoppa/moves.ts';
+import { type Raise, RAISES } from '../../game/betting.ts';
 import { answer } from '../answering.ts';
 import { element, show } from '../dom.ts';
 

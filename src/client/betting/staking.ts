@@ -1,5 +1,5 @@
 import { type Advice, told } from '../../game/advice.ts';
-import { type Better, ceilingOf, topOf } from '../../game/betting.ts';
+import { type Bet, type Better, ceilingOf, topOf } from '../../game/betting.ts';
 import { entry } from '../../game/errors.ts';
 import type { AnyView } from '../../views.ts';
 import { answer } from '../answering.ts';
@@ -11,8 +11,6 @@ interface Bets {
   readonly turn: number;
   readonly players: readonly Readonly<Better>[];
 }
-
-type Bet = { readonly type: 'pass' | 'stay' } | { readonly type: 'raise'; readonly by: number };
 
 export function betAdvice(play: Bet, players: Bets['players']): Advice {
   const opened = topOf(players) > 0;

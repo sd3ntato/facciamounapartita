@@ -1,10 +1,10 @@
-import { ceilingOf, contenders, nextBetter, stake, topOf } from '../game/betting.ts';
+import { type Bet, ceilingOf, contenders, nextBetter, stake, topOf } from '../game/betting.ts';
 import { entry, refuse } from '../game/errors.ts';
 import { isJoker } from '../game/french.ts';
 import { leadersOf, single } from '../game/pairing.ts';
 import { perform as performRamino } from '../ramino/perform.ts';
-import { following } from '../scala40/turns.ts';
-import type { Bet, Play } from './moves.ts';
+import { begin } from './deal.ts';
+import type { Play } from './moves.ts';
 import { ENTRY, extraFor, potOf, ROUNDS } from './stakes.ts';
 import type { Game } from './state.ts';
 
@@ -30,21 +30,15 @@ function settle(game: Game, closer: number | null, folded: boolean): void {
 }
 
 function advance(game: Game, seat: number): void {
-  const { players, laid } = game;
+  const { players } = game;
   const [only, ...others] = contenders(players);
   if (only !== undefined && others.length === 0) {
     settle(game, only, true);
     return;
   }
   const next = nextBetter(players, seat);
-  if (next !== null) {
-    game.turn = next;
-    return;
-  }
-  laid.players.forEach((held, other) => { held.out = entry(players, other, 'player').standing === 'out'; });
-  laid.turn = following(laid.players, laid.dealer);
-  game.turn = laid.turn;
-  game.phase = laid.phase;
+  if (next === null) begin(game);
+  else game.turn = next;
 }
 
 function bet(game: Game, seat: number, play: Bet): void {

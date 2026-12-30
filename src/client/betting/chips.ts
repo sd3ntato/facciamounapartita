@@ -1,6 +1,5 @@
-import type { Better } from '../../game/betting.ts';
+import { type Better, chipsIn } from '../../game/betting.ts';
 import { entry } from '../../game/errors.ts';
-import { chipsIn } from '../../stoppa/stakes.ts';
 import { make } from '../dom.ts';
 
 function chip(value: number): HTMLImageElement {

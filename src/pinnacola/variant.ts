@@ -5,6 +5,8 @@ const PINNACOLA_ROW = 7;
 const SESTA = 6;
 const WITHOUT_DEUCES = 13;
 
+export const TARGET = 1500;
+
 export interface Variant {
   readonly name: 'pinnacola' | 'pinella';
   readonly cards: readonly number[];
@@ -14,6 +16,11 @@ export interface Variant {
   readonly runs: Runs;
   readonly jokerSets: boolean;
   readonly freeClosing: boolean;
+  readonly duelTarget: number;
+  readonly lowestHigh: number;
+  readonly pokersByCards: boolean;
+  readonly doubles: 'clean' | 'all';
+  readonly nothingLaid: number | null;
   readonly worth: { readonly row: number; readonly poker: number };
 }
 
@@ -26,6 +33,11 @@ export const PINNACOLA: Variant = {
   runs: runsOn({ low: ACE, longest: HIGH_ACE }),
   jokerSets: true,
   freeClosing: false,
+  duelTarget: 1000,
+  lowestHigh: 6,
+  pokersByCards: false,
+  doubles: 'all',
+  nothingLaid: null,
   worth: { row: 120, poker: 60 },
 };
 
@@ -38,6 +50,11 @@ export const PINELLA: Variant = {
   runs: runsOn({ low: DEUCE, longest: WITHOUT_DEUCES }),
   jokerSets: false,
   freeClosing: true,
+  duelTarget: TARGET,
+  lowestHigh: 7,
+  pokersByCards: true,
+  doubles: 'clean',
+  nothingLaid: 200,
   worth: { row: 40, poker: 30 },
 };
 

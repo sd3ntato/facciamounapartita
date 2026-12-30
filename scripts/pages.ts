@@ -3,7 +3,7 @@ import { othersThan, TITLES } from '../src/game/kin.ts';
 import { paired } from '../src/game/pairing.ts';
 import type { GameName } from '../src/game/rules.ts';
 import { sizesOf } from '../src/game/seating.ts';
-import { RAISES } from '../src/stoppa/moves.ts';
+import { RAISES } from '../src/game/betting.ts';
 import { filled } from './template.ts';
 
 interface Lengths {
@@ -536,7 +536,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     table: PINNACOLA_TABLE,
   },
   'ramino-pokerato': {
-    heading: 'Ramino pokerato online gratis con fiches finte',
+    heading: 'Ramino pokerato online gratis con fiches finte, senza pubblicità',
     description: 'Ramino pokerato online gratis con fiches finte, senza registrazione e senza pubblicità: prima si punta come a poker, poi si gioca a ramino. In 2 o in 4, con gli amici o contro il computer.',
     art: 'Carte da gioco a ventaglio e la scritta ramino pokerato',
     tagline: 'il gioco di carte, online, gratis e senza pubblicità: si guardano le dieci carte, si punta come a poker e chi chiude per primo prende il piatto. Le fiches sono finte',
@@ -546,7 +546,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     lengths: { full: 'quattro mani', short: 'una mano' },
     leveled: false,
     guide: [
-      'si parte con 100 fiches finte: a ogni mano ognuno ne mette 5 nel piatto e riceve 10 carte',
+      'si gioca in 2 o in 4, ognuno per sé, e si parte con 100 fiches finte: a ogni mano ognuno ne mette 5 nel piatto e riceve 10 carte',
       'prima si punta: puoi passare, puntare, vedere, rilanciare o lasciare. Se resta uno solo prende il piatto senza giocare',
       'poi chi è rimasto gioca a ramino: pesca dal mazzo o dal pozzo e scarta',
       'tieni in mano scale dello stesso seme e tris: non si cala niente finché non chiudi',

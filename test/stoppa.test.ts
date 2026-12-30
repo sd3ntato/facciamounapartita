@@ -8,7 +8,7 @@ import type { Play } from '../src/stoppa/moves.ts';
 import { pointOf, pointsOf, worthOf } from '../src/stoppa/point.ts';
 import { STOPPA } from '../src/stoppa/rules.ts';
 import type { Game } from '../src/stoppa/state.ts';
-import { chipsIn } from '../src/stoppa/stakes.ts';
+import { chipsIn } from '../src/game/betting.ts';
 import { STOPPA_KIND } from '../src/worker/stoppa.ts';
 import { repeated } from './support.ts';
 

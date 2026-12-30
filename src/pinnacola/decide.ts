@@ -37,7 +37,7 @@ function promised(variant: Variant, melds: readonly Meld[]): number {
 
 function valueOf(variant: Variant, position: Position, kept: number): number {
   const own = ownMelds(position);
-  return countOf(variant, own, [], 0).points + promised(variant, own) + position.hand.reduce((sum, id) => sum + (isJoker(id) ? kept : 0) - HELD, 0);
+  return countOf(variant, own, [], 0, false).points + promised(variant, own) + position.hand.reduce((sum, id) => sum + (isJoker(id) ? kept : 0) - HELD, 0);
 }
 
 function forced(variant: Variant, position: Position, value: Value): Option | null {

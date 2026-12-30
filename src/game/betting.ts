@@ -10,7 +10,13 @@ export interface Better {
 
 type Seen = Readonly<Better>;
 
+export const CHIPS = 100;
+export const RAISES = [1, 5, 10] as const;
+export type Raise = (typeof RAISES)[number];
+export type Bet = { readonly type: 'pass' | 'stay' } | { readonly type: 'raise'; readonly by: Raise };
+
 const CEILING = 24;
+const VALUES = [25, 10, 5, 1] as const;
 
 export function afterDealer({ dealer, players }: { readonly dealer: number; readonly players: readonly unknown[] }): number[] {
   return players.map((_, step) => (dealer + step + 1) % players.length);
@@ -38,4 +44,13 @@ export function stake(player: Better, bet: number): void {
   player.chips -= bet - player.bet;
   player.bet = bet;
   player.standing = 'in';
+}
+
+export function chipsIn(amount: number): number[][] {
+  let left = amount;
+  return VALUES.map(value => {
+    const count = Math.floor(left / value);
+    left -= count * value;
+    return Array.from({ length: count }, () => value);
+  }).filter(pile => pile.length > 0);
 }
