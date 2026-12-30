@@ -4,7 +4,7 @@ import type { Play } from '../../chiamata/moves.ts';
 import type { TableView } from '../../chiamata/table.ts';
 import { type Advice, type Naming, throwing, told } from '../../game/advice.ts';
 import { DECK, suitName } from '../../game/neapolitan.ts';
-import type { AnyTable, AnyView } from '../../views.ts';
+import type { AnyTable } from '../../views.ts';
 import { forgetAnswer } from '../answering.ts';
 import { wireAnswers } from '../asking.ts';
 import { weight } from '../briscola/weight.ts';
@@ -14,7 +14,7 @@ import { fanOf } from '../landing.ts';
 import { reachedByHands } from '../milestones.ts';
 import { picture } from '../neapolitan.ts';
 import { openPage } from '../opening.ts';
-import { tableOf, viewOf } from '../tables.ts';
+import { tableOf, tableIn } from '../tables.ts';
 import { arriving } from '../trick/receive.ts';
 import { canThrow, takeBack, throwCard, thrown } from '../trick/throwing.ts';
 import { announce } from './announcing.ts';
@@ -31,10 +31,6 @@ const settling = arriving([], (_, seat) => fanOf(seat));
 
 function chiamataTable(table: AnyTable): TableView {
   return tableOf(GAME, table);
-}
-
-function tableIn(view: AnyView | null): TableView | null {
-  return view === null ? null : viewOf(GAME, view).table;
 }
 
 function advised(play: Play, { best }: TableView, naming: Naming): Advice {
@@ -64,7 +60,7 @@ export function openChiamata(): void {
       forgetAnswer();
       return () => {
         settle();
-        announce(view, tableIn(continuous), tableIn(view));
+        announce(view, tableIn(GAME, continuous), tableIn(GAME, view));
       };
     },
     rejected: () => {

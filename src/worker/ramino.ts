@@ -1,4 +1,5 @@
 import { below } from '../fields.ts';
+import { same } from '../game/common.ts';
 import { invalid } from '../game/errors.ts';
 import { DECK } from '../game/french.ts';
 import { fleeting } from '../game/laid.ts';
@@ -25,4 +26,4 @@ function parse(body: Record<string, unknown>): Play {
   return move;
 }
 
-export const RAMINO_KIND: Kind<Game, Play, TableView> = { name: 'ramino', rules: RAMINO, parse, fleeting, mended: room => room };
+export const RAMINO_KIND: Kind<Game, Play, TableView> = { name: 'ramino', rules: RAMINO, parse, fleeting, mended: same };

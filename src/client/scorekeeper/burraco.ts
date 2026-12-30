@@ -1,7 +1,8 @@
 import { blankRound, blankSheet, isBlank, type Tally, totalsOf, winnerOf, worth } from '../../burraco/reckoning.ts';
 import { record, reopen } from '../../game/ledger.ts';
 import { element, show } from '../dom.ts';
-import { button, fillName, fillPoints, input, keep, onPoints, signed, write } from './keep.ts';
+import { button, fillName, fillPoints, input, keep, onPoints, write } from './keep.ts';
+import { negative } from '../signed.ts';
 import { burracoSheet } from './saved.ts';
 
 const COUNTED = ['clean', 'half', 'dirty'] as const;
@@ -24,7 +25,7 @@ const { change } = keep({
   lines: ({ rounds }) => rounds.map((round, index) => ({ label: `mano ${String(index + 1)}`, undo: index === rounds.length - 1 ? { id: 'correct', label: 'correggi', act: reopen } : null, points: round.map(worth) })),
   render: ({ names, rounds, draft }) => {
     for (const side of SIDES) fillName(`name-${String(side)}`, names[side]);
-    totalsOf(rounds).forEach((total, side) => { write(`total-${String(side)}`, signed(total)); });
+    totalsOf(rounds).forEach((total, side) => { write(`total-${String(side)}`, negative(total)); });
     draft.forEach(renderTally);
     element('current', HTMLElement).textContent = `mano ${String(rounds.length + 1)}`;
     show('draft', winnerOf(rounds) === null);
@@ -38,7 +39,7 @@ function renderTally(tally: Tally, side: number): void {
   }
   for (const key of TYPED) fillPoints(`${key}-${String(side)}`, tally[key]);
   for (const key of TICKED) input(`${key}-${String(side)}`).checked = tally[key];
-  write(`round-${String(side)}`, signed(worth(tally)));
+  write(`round-${String(side)}`, negative(worth(tally)));
 }
 
 function wireSide(side: 0 | 1): void {

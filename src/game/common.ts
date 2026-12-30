@@ -47,4 +47,6 @@ function nobodyFolded(): boolean {
   return false;
 }
 
-export const COMMON = { folded: nobodyFolded, agree, agreed, over, unattended } as const;
+const WATCHING = 2000;
+
+export const COMMON = { watching: WATCHING, folded: nobodyFolded, agree, agreed, over, unattended } as const;

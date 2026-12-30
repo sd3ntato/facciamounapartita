@@ -1,4 +1,5 @@
 import { oneOf } from '../fields.ts';
+import { same } from '../game/common.ts';
 import { invalid } from '../game/errors.ts';
 import type { Play } from '../seven/moves.ts';
 import { SETTE_E_MEZZO } from '../seven/rules.ts';
@@ -16,4 +17,4 @@ function parse(body: Record<string, unknown>): Play {
   }
 }
 
-export const SEVEN_KIND: Kind<Game, Play, TableView> = { name: 'sette-e-mezzo', rules: SETTE_E_MEZZO, parse, fleeting: () => false, mended: room => room };
+export const SEVEN_KIND: Kind<Game, Play, TableView> = { name: 'sette-e-mezzo', rules: SETTE_E_MEZZO, parse, fleeting: () => false, mended: same };

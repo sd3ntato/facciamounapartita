@@ -3,7 +3,7 @@ import type { Award } from '../../stoppa/state.ts';
 import type { TableView } from '../../stoppa/table.ts';
 import type { AnyView } from '../../views.ts';
 import { forgetAnswer } from '../answering.ts';
-import { flying, type Landing, spotOf, staked } from '../betting/flying.ts';
+import { betsOf, flying, type Landing, spotOf, staked } from '../betting/flying.ts';
 import { pour, purse } from '../betting/pouring.ts';
 import { closing } from '../closing.ts';
 import { dealTo, handsOf } from '../dealing.ts';
@@ -60,7 +60,7 @@ export function arrive(shown: AnyView, last: AnyView | null, continuous: AnyView
   const going = old !== null && now !== null && old.outcome === null;
   const won = going ? settled(old, now) : null;
   const pay = going && won !== null ? paying(old, won) : null;
-  const flights = going ? [flying(staked(old.players, now.players), 'chip'), flying(laid(old, now, you), 'discard')] : [];
+  const flights = going ? [flying(staked(betsOf(old.players), betsOf(now.players)), 'chip'), flying(laid(old, now, you), 'discard')] : [];
   const reveals = fresh || (going && (old.award === null || won !== null));
   const shared = going && now.stock < old.stock;
   if (fresh || shared) store.arranged = null;

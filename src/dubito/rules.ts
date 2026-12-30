@@ -11,6 +11,7 @@ import type { Game } from './state.ts';
 import { type TableView, tableView } from './table.ts';
 
 const SHOWN = 3500;
+const WATCHING = 3000;
 
 export const DUBITO: Rules<Game, Play, TableView> = {
   ...COMMON,
@@ -20,6 +21,7 @@ export const DUBITO: Rules<Game, Play, TableView> = {
   again: rematch,
   active: () => true,
   turn: ({ phase, turn }) => (phase === 'play' ? turn : null),
+  watching: WATCHING,
   opening: ({ phase }) => phase === 'play',
   rest: ({ phase }) => (phase === 'shown' ? SHOWN : null),
   proceed,

@@ -1,4 +1,5 @@
 import { below, oneOf } from '../fields.ts';
+import { same } from '../game/common.ts';
 import { invalid } from '../game/errors.ts';
 import { DECK } from '../game/neapolitan.ts';
 import { RAISES } from '../game/betting.ts';
@@ -18,4 +19,4 @@ function parse(body: Record<string, unknown>): Play {
   }
 }
 
-export const STOPPA_KIND: Kind<Game, Play, TableView> = { name: 'stoppa', rules: STOPPA, parse, fleeting: () => false, mended: room => room };
+export const STOPPA_KIND: Kind<Game, Play, TableView> = { name: 'stoppa', rules: STOPPA, parse, fleeting: () => false, mended: same };

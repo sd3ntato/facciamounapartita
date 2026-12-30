@@ -1,4 +1,5 @@
 import { below, list } from '../fields.ts';
+import { same } from '../game/common.ts';
 import { invalid } from '../game/errors.ts';
 import { DECK } from '../game/neapolitan.ts';
 import type { Room } from '../game/room.ts';
@@ -26,4 +27,4 @@ export const ASSO_KIND: Kind<Game, Play, TableView> = { name: 'asso-piglia-tutto
 
 export const SCOPONE_KIND: Kind<Game, Play, TableView> = { name: 'scopone-scientifico', rules: SCOPONE, parse, fleeting: () => false, mended };
 
-export const CIRULLA_KIND: Kind<Game, Play, TableView> = { name: 'cirulla', rules: CIRULLA, parse, fleeting: () => false, mended: room => room };
+export const CIRULLA_KIND: Kind<Game, Play, TableView> = { name: 'cirulla', rules: CIRULLA, parse, fleeting: () => false, mended: same };

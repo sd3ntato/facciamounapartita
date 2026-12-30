@@ -4,6 +4,7 @@ import { DUBITO } from '../dubito/rules.ts';
 import type { Game } from '../dubito/state.ts';
 import type { TableView } from '../dubito/table.ts';
 import { below, list } from '../fields.ts';
+import { same } from '../game/common.ts';
 import { invalid } from '../game/errors.ts';
 import { KING } from '../game/french.ts';
 import type { Kind } from './kind.ts';
@@ -16,4 +17,4 @@ function parse(body: Record<string, unknown>): Play {
   }
 }
 
-export const DUBITO_KIND: Kind<Game, Play, TableView> = { name: 'dubito', rules: DUBITO, parse, fleeting: () => false, mended: room => room };
+export const DUBITO_KIND: Kind<Game, Play, TableView> = { name: 'dubito', rules: DUBITO, parse, fleeting: () => false, mended: same };

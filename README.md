@@ -278,7 +278,7 @@ The Dubito bot (`src/dubito/decide.ts`) weighs how likely the last claim is, fro
 
 Pinella runs on the Pinnacola engine: `src/pinnacola/variant.ts` holds what is different between the two.
 
-The hand itself is played by the Ramino engine: `src/pokerato` adds the bets, which it shares with Stoppa (`src/game/betting.ts`). Its bot weighs how much of the hand is already combined, how many jokers it holds and how many players are left.
+The hand of Ramino pokerato is played by the Ramino engine: `src/pokerato` adds the bets, which it shares with Stoppa (`src/game/betting.ts`). Its bot weighs how much of the hand is already combined, how many jokers it holds and how many players are left.
 
 In Briscola, Tressette, Marafone and Bestia a full trick stays on the table for a moment before the server collects it, so that everybody sees who takes it.
 

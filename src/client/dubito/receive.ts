@@ -13,16 +13,12 @@ import { FLIGHT, launchAll, still } from '../motion.ts';
 import { hold, waiting } from '../pacing.ts';
 import { sound } from '../sounds.ts';
 import { store } from '../store.ts';
-import { viewOf } from '../tables.ts';
+import { tableIn } from '../tables.ts';
 import { look } from './look.ts';
 
 const DEAL = 1100;
 const TAKING = 600;
 const LAID = '#claimed>:first-child';
-
-function tableIn(view: AnyView | null): TableView | null {
-  return view === null ? null : viewOf('dubito', view).table;
-}
 
 function laid(old: TableView, now: TableView, you: number | null): (() => void) | null {
   const { claim } = now;
@@ -56,9 +52,9 @@ function taken(old: TableView, now: TableView, you: number | null): (() => void)
 
 export function arrive(shown: AnyView, last: AnyView | null, continuous: AnyView | null): () => void {
   const { you } = shown;
-  const now = tableIn(shown);
-  const old = tableIn(continuous);
-  const before = tableIn(last);
+  const now = tableIn('dubito', shown);
+  const old = tableIn('dubito', continuous);
+  const before = tableIn('dubito', last);
   forgetAnswer();
   if (now === null) return () => undefined;
   const fresh = before?.outcome !== null && untouched({ ...now, pile: now.stock });

@@ -4,6 +4,7 @@ import { FIERA } from '../fair/rules.ts';
 import type { Game } from '../fair/state.ts';
 import type { TableView } from '../fair/table.ts';
 import { below, oneOf } from '../fields.ts';
+import { same } from '../game/common.ts';
 import { invalid } from '../game/errors.ts';
 import { RAISES } from '../game/betting.ts';
 import type { Kind } from './kind.ts';
@@ -17,4 +18,4 @@ function parse(body: Record<string, unknown>): Play {
   }
 }
 
-export const FIERA_KIND: Kind<Game, Play, TableView> = { name: 'la-fiera', rules: FIERA, parse, fleeting: () => false, mended: room => room };
+export const FIERA_KIND: Kind<Game, Play, TableView> = { name: 'la-fiera', rules: FIERA, parse, fleeting: () => false, mended: same };

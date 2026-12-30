@@ -4,14 +4,13 @@ import type { Room } from '../game/room.ts';
 import type { Rules } from '../game/rules.ts';
 
 const PACE = 900;
-const WATCHED = 2000;
 
 export function pauseOf<G, P, T>(rules: Rules<G, P, T>, room: Room<G>): number | null {
   const rest = room.game === null ? null : rules.rest(room.game);
   if (rest !== null) return rest;
   const seat = botTurn(rules, room);
   if (seat === null) return null;
-  return othersWatch(rules, room, seat) ? WATCHED : PACE;
+  return othersWatch(rules, room, seat) ? rules.watching : PACE;
 }
 
 export function rested<G, P, T>(rules: Rules<G, P, T>, room: Room<G>): Room<G> {

@@ -4,6 +4,7 @@ import type { AnyView } from '../../views.ts';
 import type { Final } from '../boast.ts';
 import { type Headline, renderCounts, renderEnding, row, showOutcome } from '../ending.ts';
 import { closedBy, victory } from '../sides.ts';
+import { negative, signed } from '../signed.ts';
 
 export interface Line<Count> {
   readonly label: string;
@@ -23,10 +24,6 @@ export interface Reading {
   readonly target: number;
 }
 
-function signed(value: number): string {
-  return value > 0 ? `+${String(value)}` : String(value);
-}
-
 function headline(view: AnyView, closer: number | null, over: boolean, final: Final, { unclosed, target }: Reading): Headline {
   const closed = closer === null ? unclosed : closedBy(view, closer);
   if (over) return { title: victory(view, final), detail: closer === null ? closed : '' };
@@ -38,11 +35,8 @@ export function renderTally<Count>(view: AnyView, { outcome, phase, quick, ready
   if (outcome === null) return;
   const { counts, closer, winners } = outcome;
   renderCounts(view, firsts => [
-    ...lines.map(({ label, read }) => row(label, firsts.map(seat => {
-      const value = read(entry(counts, sideOf(seat), 'count'));
-      return value === 0 ? '0' : signed(value);
-    }))),
-    ...quick ? [] : [row('totale', firsts.map(seat => String(entry(sides, sideOf(seat), 'side').score)))],
+    ...lines.map(({ label, read }) => row(label, firsts.map(seat => signed(read(entry(counts, sideOf(seat), 'count')))))),
+    ...quick ? [] : [row('totale', firsts.map(seat => negative(entry(sides, sideOf(seat), 'side').score)))],
   ]);
   const final = { winners, points: view.seats.map((_, seat) => entry(sides, sideOf(seat), 'side').score) };
   const over = phase === 'over';

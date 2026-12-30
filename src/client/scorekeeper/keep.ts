@@ -1,5 +1,6 @@
 import { isDropped, isStarted, type Ledger } from '../../game/ledger.ts';
 import { element, make, show } from '../dom.ts';
+import { negative } from '../signed.ts';
 import { wireVisits } from '../visits.ts';
 
 const ASKING = 4000;
@@ -31,10 +32,6 @@ interface Keeping<T, S extends Ledger<T>> {
 export interface Kept<S> {
   readonly sheet: () => S;
   readonly change: (alter: (sheet: S) => void) => void;
-}
-
-export function signed(points: number): string {
-  return points < 0 ? `−${String(-points)}` : String(points);
 }
 
 export function input(id: string): HTMLInputElement {
@@ -91,7 +88,7 @@ export function keep<T, S extends Ledger<T>>(keeping: Keeping<T, S>): Kept<S> {
       correct.addEventListener('click', () => { change(undo.act); });
       name.append(correct);
     }
-    return [name, ...points.map(own => make('span', '', signed(own)))];
+    return [name, ...points.map(own => make('span', '', negative(own)))];
   }
 
   function render(): void {

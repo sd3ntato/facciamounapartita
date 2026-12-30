@@ -22,6 +22,7 @@ export interface Rules<Game, Play, Table> {
   readonly folded: (game: Game, seat: number) => boolean;
   readonly turn: (game: Game) => number | null;
   readonly opening: (game: Game) => boolean;
+  readonly watching: number;
   readonly rest: (game: Game) => number | null;
   readonly proceed: (game: Game) => Game;
   readonly unattended: (game: Game) => Game;
