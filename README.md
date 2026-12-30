@@ -122,6 +122,12 @@ Play Sette e mezzo, the Italian cousin of blackjack, with play chips that cost n
 
 https://facciamounapartita.it/sette-e-mezzo
 
+## Cucù
+
+Play Cucù, the game of one card each where the lowest loses a life: two or four at a table, with five lives or three.
+
+https://facciamounapartita.it/cucu
+
 ## Rules of Scala 40
 
 Two decks with four jokers, 13 cards each. The opening must total at least 40 points, and from that same turn a player can add cards to any meld; the ace counts low or high; a meld holds at most one joker. The top of the discard pile can be taken only to play it in the same turn. A hand closes by discarding the last card, and a player reaching 101 points is out.
@@ -202,6 +208,10 @@ Everybody puts 3 chips in the pot, gets three cards, and a card is turned for th
 
 Everybody gets one card face down, stakes 1, 5 or 10 chips before looking at it, and then asks for cards face up. Cards from ace to seven are worth their number and figures a half; the king of coins is worth whatever helps the most, or a half alone. Beyond seven and a half the stake is lost at once. The bank plays last, wins the ties, and pays whoever is still in when it goes over. Seven and a half with two cards is paid double and takes the bank, which otherwise passes when the deck is over. The match is one deck for each player.
 
+## Rules of Cucù
+
+Everybody gets one card face down, from the ace, the lowest, to the king. In turn, starting after the dealer, each player keeps it or swaps it with the next one, who cannot refuse. A king says cucù: it is shown, nothing is swapped, and its player is skipped. The dealer goes last and may draw from the deck instead. Then the cards are shown and the lowest loses a life, all of them when they are equal. The last player left wins; a hand that would leave nobody does not count.
+
 ## Design notes
 
 A player who leaves during a game keeps their seat, and the table waits for them: the others see them as absent and get a notice where they can choose to wait or let a bot play for them. Nobody is skipped, because a hand makes no sense without every player at the table, and a player who comes back takes over from the bot. Before the game starts a dropped connection or another app in front keeps the seat too; only the door frees it.
@@ -232,13 +242,15 @@ The Pinnacola and Canasta bots (`src/pinnacola/decide.ts` and `src/canasta/decid
 
 The Sette e mezzo bot (`src/seven/decide.ts`) asks for a card while it is likely enough to stay within seven and a half; with the bank it compares what it would win by stopping and by asking, against the hands the others may have.
 
+The Cucù bot (`src/cucu/decide.ts`) keeps any card above the middle, and otherwise swaps; when somebody has just taken its card it only looks at whether the new one is higher.
+
 In Briscola, Tressette, Marafone and Bestia a full trick stays on the table for a moment before the server collects it, so that everybody sees who takes it.
 
 A hand nobody can close any more, because every meld is complete and nobody has enough cards for a new one, ends there and everyone counts their cards.
 
 ## Pages
 
-What every game shares lives in `src/game`, `src/worker` and `src/client`: seats, lobby, bots, spectators, reconnections, the queue, pointers, animations and sounds. A game adds its rules as one `Rules` object (`rules.ts` in `src/scala40`, `src/briscola`, `src/scopa`, `src/burraco`, `src/tressette`, `src/ramino`, `src/stoppa`, `src/chiamata`, `src/rubamazzo`, `src/fair`, `src/machiavelli`, `src/pinnacola`, `src/canasta`, `src/marafone`, `src/bestia` and `src/seven`), how the server reads its moves (`src/worker/scala40.ts` and its siblings) and what its page shows as one `Page` object (`src/client/scala40/main.ts` and its siblings). Scala 40, Burraco, Ramino, Machiavelli, Pinnacola and Canasta are played on the same free table, where cards are dropped anywhere and groups are laid with the discard: `src/game/laid.ts`, `src/worker/laying.ts` and `src/client/laying`. Briscola, Tressette, Briscola in 5, Marafone and Bestia share tricks: `src/game/trick.ts` and `src/client/trick`. Asso piglia tutto, Scopone scientifico and Tressette a perdere are the engines and pages of Scopa and Tressette under another name, which the rules and the view carry; Ramino (`src/ramino`) is played on the table of Scala 40 with its own turn and its own bot. How many can sit at each game is in `src/game/seating.ts`. Each game has its own Durable Objects for tables and queue.
+What every game shares lives in `src/game`, `src/worker` and `src/client`: seats, lobby, bots, spectators, reconnections, the queue, pointers, animations and sounds. A game adds its rules as one `Rules` object (`rules.ts` in `src/scala40`, `src/briscola`, `src/scopa`, `src/burraco`, `src/tressette`, `src/ramino`, `src/stoppa`, `src/chiamata`, `src/rubamazzo`, `src/fair`, `src/machiavelli`, `src/pinnacola`, `src/canasta`, `src/marafone`, `src/bestia`, `src/seven` and `src/cucu`), how the server reads its moves (`src/worker/scala40.ts` and its siblings) and what its page shows as one `Page` object (`src/client/scala40/main.ts` and its siblings). Scala 40, Burraco, Ramino, Machiavelli, Pinnacola and Canasta are played on the same free table, where cards are dropped anywhere and groups are laid with the discard: `src/game/laid.ts`, `src/worker/laying.ts` and `src/client/laying`. Briscola, Tressette, Briscola in 5, Marafone and Bestia share tricks: `src/game/trick.ts` and `src/client/trick`. Asso piglia tutto, Scopone scientifico and Tressette a perdere are the engines and pages of Scopa and Tressette under another name, which the rules and the view carry; Ramino (`src/ramino`) is played on the table of Scala 40 with its own turn and its own bot. How many can sit at each game is in `src/game/seating.ts`. Each game has its own Durable Objects for tables and queue.
 
 `site/index.html` lists the games, and each game lives under its own path. The game pages come from one template, `scripts/game.html`, filled by `scripts/pages.ts` during the build. Table links sent before the games had their own paths (`/#code`) are forwarded to `/scala40` by `src/client/pages.ts`.
 

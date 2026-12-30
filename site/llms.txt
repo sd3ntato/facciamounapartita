@@ -88,6 +88,10 @@ Detto anche beccaccino, maraffone o maraffa: il tressette con la briscola che si
 
 Carte napoletane, in 2 o in 4, con 100 fiches finte a testa. Uno tiene il banco. Arriva una carta coperta, si puntano 1, 5 o 10 fiches e poi la si guarda; si chiedono carte scoperte finché si vuole. Dal 2 al 7 le carte valgono il loro numero, l'asso 1, le figure mezzo; il re di denari è la matta e vale quello che conviene, da solo mezzo. Oltre 7 e mezzo si è sballato e si paga subito. Il banco gioca per ultimo, a pari punti vince lui, e se sballa paga chi è ancora in gioco. Sette e mezzo con due carte è pagato doppio e fa prendere il banco, che passa anche a fine mazzo. Si gioca un mazzo a testa, o uno solo. Le fiches non si comprano e non valgono soldi.
 
+## Cucù
+
+Carte napoletane, in 2 o in 4, ognuno per sé, con 5 vite a testa o 3. Una carta ciascuno, coperta. A turno, da chi sta dopo il mazziere, la si tiene o la si cambia con quella di chi gioca dopo, che non può rifiutare. Chi ha un re però dice cucù, lo mostra, non cambia e salta il turno. Il mazziere gioca per ultimo, e se vuole cambiare pesca dal mazzo. Poi si scoprono le carte: chi ha la più bassa (l'asso è la più bassa di tutte, il re la più alta) perde una vita, e a pari carta la perdono tutti. Vince l'ultimo che resta. Se una mano farebbe uscire tutti, non conta.
+
 ## Bestia
 
 Carte napoletane, in 4 ognuno per sé, con 100 fiches finte a testa. A ogni mano tutti ne mettono 3 nel piatto, si danno 3 carte e se ne scopre una, la briscola. A turno si gioca o si passa; chi è passato può cambiare tutte e tre le carte, ma poi deve giocare. Si risponde al seme, se no si gioca una briscola. Ogni presa vale un terzo del piatto, e chi gioca senza prendere va in bestia: mette nel piatto dopo quanto c'era in questo, al massimo 30. Si giocano 3 giri da quattro mani, o uno solo. Le fiches non si comprano e non valgono soldi.
@@ -145,6 +149,8 @@ Chi vuole accede, con Google o con username e password, e sceglie un nome: ha un
 - [Regole del Marafone](https://facciamounapartita.it/marafone/regole)
 - [Gioca a Bestia](https://facciamounapartita.it/bestia)
 - [Regole della Bestia](https://facciamounapartita.it/bestia/regole)
+- [Gioca a Cucù](https://facciamounapartita.it/cucu)
+- [Regole del Cucù](https://facciamounapartita.it/cucu/regole)
 - [Gioca a Sette e mezzo](https://facciamounapartita.it/sette-e-mezzo)
 - [Regole del Sette e mezzo](https://facciamounapartita.it/sette-e-mezzo/regole)
 - [Quanto valgono le carte napoletane](https://facciamounapartita.it/carte-napoletane)

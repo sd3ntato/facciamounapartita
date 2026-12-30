@@ -81,6 +81,8 @@
       { "name": "MACHIAVELLI_QUEUE", "class_name": "MachiavelliQueue" },
       { "name": "SEVEN_TABLES", "class_name": "SevenTable" },
       { "name": "SEVEN_QUEUE", "class_name": "SevenQueue" },
+      { "name": "CUCU_TABLES", "class_name": "CucuTable" },
+      { "name": "CUCU_QUEUE", "class_name": "CucuQueue" },
       { "name": "BESTIA_TABLES", "class_name": "BestiaTable" },
       { "name": "BESTIA_QUEUE", "class_name": "BestiaQueue" },
       { "name": "MARAFONE_TABLES", "class_name": "MarafoneTable" },
@@ -100,7 +102,7 @@
     { "tag": "v10", "new_sqlite_classes": ["CirullaTable", "CirullaQueue", "RubamazzoTable", "RubamazzoQueue", "FieraTable", "FieraQueue"] },
     { "tag": "v11", "new_sqlite_classes": ["CanastaTable", "CanastaQueue", "PinnacolaTable", "PinnacolaQueue", "MachiavelliTable", "MachiavelliQueue"] },
     { "tag": "v12", "new_sqlite_classes": ["BestiaTable", "BestiaQueue", "MarafoneTable", "MarafoneQueue"] },
-    { "tag": "v13", "new_sqlite_classes": ["SevenTable", "SevenQueue"] }
+    { "tag": "v13", "new_sqlite_classes": ["SevenTable", "SevenQueue", "CucuTable", "CucuQueue"] }
   ],
   "d1_databases": [
     {

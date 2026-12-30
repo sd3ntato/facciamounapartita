@@ -40,6 +40,9 @@ import type { TableView as MachiavelliView } from '../machiavelli/table.ts';
 import type { Play as BestiaPlay } from '../bestia/moves.ts';
 import type { Game as BestiaGame } from '../bestia/state.ts';
 import type { TableView as BestiaView } from '../bestia/table.ts';
+import type { Play as CucuPlay } from '../cucu/moves.ts';
+import type { Game as CucuGame } from '../cucu/state.ts';
+import type { TableView as CucuView } from '../cucu/table.ts';
 import type { Play as SevenPlay } from '../seven/moves.ts';
 import type { Game as SevenGame } from '../seven/state.ts';
 import type { TableView as SevenView } from '../seven/table.ts';
@@ -56,6 +59,7 @@ import { CANASTA_KIND } from './canasta.ts';
 import { PINNACOLA_KIND } from './pinnacola.ts';
 import { MACHIAVELLI_KIND } from './machiavelli.ts';
 import { BESTIA_KIND } from './bestia.ts';
+import { CUCU_KIND } from './cucu.ts';
 import { SEVEN_KIND } from './seven.ts';
 import { MARAFONE_KIND } from './marafone.ts';
 import { WaitingRoom } from './queue.ts';
@@ -186,6 +190,12 @@ export class SevenTable extends GameTable<SevenGame, SevenPlay, SevenView> {
   }
 }
 
+export class CucuTable extends GameTable<CucuGame, CucuPlay, CucuView> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env, CUCU_KIND);
+  }
+}
+
 export class Queue extends WaitingRoom {
   protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
     return this.env.TABLES.getByName(code).gather(guests, size, null);
@@ -303,5 +313,11 @@ export class MarafoneQueue extends WaitingRoom {
 export class SevenQueue extends WaitingRoom {
   protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
     return this.env.SEVEN_TABLES.getByName(code).gather(guests, size, null);
+  }
+}
+
+export class CucuQueue extends WaitingRoom {
+  protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
+    return this.env.CUCU_TABLES.getByName(code).gather(guests, size, null);
   }
 }

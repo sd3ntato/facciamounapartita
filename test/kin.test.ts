@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { atGame, kinOf, ofGame, othersThan, TITLES } from '../src/game/kin.ts';
 
-const NEWEST = ['marafone', 'bestia', 'sette-e-mezzo'] as const;
+const NEWEST = ['marafone', 'bestia', 'sette-e-mezzo', 'cucu'] as const;
 const OLDER = ['asso-piglia-tutto', 'tressette-a-perdere', 'scopone-scientifico', 'stoppa', 'briscola-in-5', 'cirulla', 'rubamazzo'] as const;
 const VARIANTS = [...OLDER, ...NEWEST];
 const FRENCH = ['machiavelli', 'pinnacola', 'canasta'] as const;

@@ -43,6 +43,7 @@ const TRESSETTE_TABLE = `<section id="table"><section id="area"></section><secti
 const RAISING = `<span id="raising"></span>${RAISES.map(by => `<button id="raise-${String(by)}" type="button" class="bet"><img src="/fiches/${String(by)}.svg" alt="" width="64" height="64"></button>`).join('')}`;
 const STOPPA_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div></section><section id="felt"><div id="spots"></div><div id="middle"><div id="pots"></div><p id="pot-name"></p><div id="run"></div></div><div id="bets" hidden><button id="fold" type="button"></button><button id="see" type="button"></button>${RAISING}</div></section></section>`;
 const SEVEN_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="left-over"></p></section><section id="felt"><div id="spots"></div><div id="bets" hidden><button id="more" type="button">carta</button><button id="enough" type="button">sto</button>${RAISING}</div></section></section>`;
+const CUCU_TABLE = '<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div></section><section id="felt"><div id="spots"></div><div id="bets" hidden><button id="keep" type="button">tengo</button><button id="exchange" type="button"></button></div></section></section>';
 const FAIR_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div></section><section id="felt"><div id="spots"></div><div id="prizes"></div><div id="middle"><div id="goods"></div><p id="caption"></p></div><div id="bets" hidden><button id="fold" type="button"></button>${RAISING}</div></section></section>`;
 
 const ANSWERS = '<section id="asking" hidden><p id="question" class="quiet small"></p><div id="answers"></div></section>';
@@ -453,7 +454,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     tagline: 'il gioco di carte di Natale, online, gratis e senza pubblicità: si chiedono carte per arrivare a sette e mezzo senza sballare. Le fiches sono finte',
     deck: 'neapolitan',
     cards: ['D7', 'D10', 'C9'],
-    styles: ['neapolitan.css', 'ten.css', 'chips.css', 'stoppa.css', 'seven.css'],
+    styles: ['neapolitan.css', 'ten.css', 'chips.css', 'stoppa.css', 'centre.css'],
     lengths: { full: 'un mazzo a testa', short: 'un mazzo' },
     leveled: false,
     guide: [
@@ -468,6 +469,27 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
       'alla fine vince chi ha più fiches',
     ],
     table: SEVEN_TABLE,
+  },
+  cucu: {
+    heading: 'Cucù online gratis, il gioco di carte, senza pubblicità',
+    description: 'Cucù online gratis, il gioco di carte in cui chi ha la più bassa perde una vita: senza registrazione e senza pubblicità, in 2 o in 4, con gli amici o contro il computer.',
+    art: 'Carte napoletane a ventaglio e la scritta cucù',
+    tagline: 'il gioco di carte, online, gratis e senza pubblicità: una carta a testa, la tieni o la cambi col vicino, e chi ha la più bassa perde una vita',
+    deck: 'neapolitan',
+    cards: ['C1', 'B10', 'S4'],
+    styles: ['neapolitan.css', 'ten.css', 'chips.css', 'stoppa.css', 'centre.css'],
+    lengths: { full: '5 vite', short: '3 vite' },
+    leveled: false,
+    guide: [
+      'una carta a testa, e la vedi solo tu. La più bassa è l’asso, la più alta il re',
+      'al tuo turno la tieni, oppure la cambi con chi gioca dopo di te. Non può dire di no',
+      'se però ha un re dice cucù e lo mostra: ti tieni la tua, e lui salta il turno',
+      'il mazziere gioca per ultimo, e se vuole cambiare pesca dal mazzo',
+      'poi si scoprono le carte: chi ha la più bassa perde una vita. Se sono in due, la perdono tutti e due',
+      'chi finisce le vite è fuori, e vince l’ultimo che resta',
+      'se con una mano uscirebbero tutti quelli rimasti, quella mano non conta',
+    ],
+    table: CUCU_TABLE,
   },
 };
 
