@@ -11,7 +11,7 @@ import { savedChallenge, saveChallenge, savedSeat } from './memory.ts';
 import { ownName } from './naming.ts';
 import { page } from './page.ts';
 import { savePlan } from './plan.ts';
-import { placed, wireSignature } from './ranking.ts';
+import { placed, standings, wireSignature } from './ranking.ts';
 import { type Challenge, todayOf } from './shapes.ts';
 import { changed, shownTable, store } from './store.ts';
 import { tell } from './visits.ts';
@@ -58,13 +58,17 @@ async function refresh(): Promise<void> {
   render(today);
 }
 
-async function challenge(): Promise<void> {
+async function challenge(showStandings: ReturnType<typeof standings>): Promise<void> {
   const button = element('challenge', HTMLButtonElement);
   const offered = button.textContent;
   await refresh();
   if (today === null) throw new Error('the challenge of today is not known yet');
   if (button.textContent !== offered) return;
   const kept = current();
+  if (kept !== null && kept.finish !== null) {
+    showStandings(today, kept.finish);
+    return;
+  }
   if (kept !== null) {
     openTable(page().game, kept.code);
     return;
@@ -109,10 +113,11 @@ export function playAgain(): void {
 
 export function wireChallenge(): void {
   wireSignature();
+  const showStandings = standings();
   const button = element('challenge', HTMLButtonElement);
   button.addEventListener('click', () => {
     button.disabled = true;
-    challenge().catch((error: unknown) => {
+    challenge(showStandings).catch((error: unknown) => {
       console.error(error);
       element('daily-note', HTMLParagraphElement).textContent = 'non riesce, riprova';
     }).finally(() => { button.disabled = false; });

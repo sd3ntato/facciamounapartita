@@ -31,6 +31,11 @@ article p{margin:0}
 .text{overflow-wrap:anywhere}
 .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;max-width:520px;margin:4px 0}
 .shots img{display:block;box-sizing:border-box;width:100%;border:1px solid var(--edge);border-radius:12px}
+.shots a{cursor:zoom-in}
+#enlarged{max-width:none;max-height:none;padding:0 0 4px;background:none;box-shadow:none;text-align:center;cursor:zoom-out}
+#enlarged img{display:block;max-width:calc(100vw - 24px);max-height:calc(100dvh - 84px);margin:0 auto 12px;border-radius:12px}
+#enlarged button{padding:7px 18px;border-radius:99px;background:var(--sheet);color:inherit;text-decoration:none}
+#enlarged::backdrop{background:rgb(0 0 0/.6)}
 .foot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font-size:12px}
 .replies{display:flex;flex-direction:column;gap:14px;margin:14px 0 0 46px}
 #ranked td:not(:nth-child(2)),#standings td{font-variant-numeric:tabular-nums}

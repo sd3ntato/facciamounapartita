@@ -3,6 +3,7 @@ import type { DeckAct } from '../visiting.ts';
 import { chosenDeck, condition, type Deck, deckNamed, FAMILIES, type Family, familyOf, isOpen, saveDeck } from './decks.ts';
 import { element, make } from './dom.ts';
 import { savedGrant, saveLeft } from './memory.ts';
+import { modal } from './modal.ts';
 import { me, refreshMe, watchMe } from './social/me.ts';
 import { tell } from './visits.ts';
 
@@ -151,19 +152,8 @@ export function wireDecks(note: string): void {
   wireWishes();
   const family = dealtFamily();
   if (family === null) return;
-  const dialog = make('dialog', '', '');
-  dialog.id = 'choosing';
-  dialog.setAttribute('aria-labelledby', 'choosing-title');
-  const title = make('h2', '', 'cambia le carte');
-  title.id = 'choosing-title';
-  const close = make('button', 'link quiet small', 'chiudi');
-  close.type = 'button';
-  close.dataset.label = 'chiudi i mazzi';
-  close.addEventListener('click', () => { dialog.close(); });
   const place = make('div', '', '');
-  dialog.append(title, close, place, make('p', 'quiet small', note));
-  dialog.addEventListener('click', ({ target }) => { if (target === dialog) dialog.close(); });
-  document.body.append(dialog);
+  const dialog = modal('choosing', 'cambia le carte', 'chiudi i mazzi', [place, make('p', 'quiet small', note)]);
   watchMe(() => { if (dialog.open) renderDecks(place, [family]); });
   element('change-deck', HTMLButtonElement).addEventListener('click', () => {
     renderDecks(place, [family]);

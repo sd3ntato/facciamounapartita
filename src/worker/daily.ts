@@ -50,12 +50,20 @@ export async function challenge<G, P, T>(board: Board<G, P, T>, socket: WebSocke
   show(board, null);
 }
 
+function namedAmong(rows: readonly Row[], mine: string | null): Placed[] {
+  return rows.flatMap(({ id, name, avatar, place, own, other }): Placed[] => (name === null ? [] : [{ place, name, avatar, own, other, yours: id === mine }]));
+}
+
+async function bestOf(db: D1Database, game: GameName, day: string): Promise<Placed[]> {
+  const { results } = await db.prepare(`WITH ranked AS (${RANKED}) SELECT * FROM ranked WHERE name IS NOT NULL ORDER BY place LIMIT ?`).bind(game, day, BEST).all<Row>();
+  return namedAmong(results, null);
+}
+
 export async function rankingOf(db: D1Database, game: GameName, { id: own, day }: Pick<Daily, 'id' | 'day'>): Promise<Ranking> {
   const { results } = await db.prepare(`WITH ranked AS (${RANKED}) SELECT * FROM ranked WHERE name IS NOT NULL OR id = ? ORDER BY place, id = ? DESC`).bind(game, day, own, own).all<Row>();
   const mine = results.find(({ id }) => id === own);
   if (mine === undefined) throw new Error('a finished challenge has no result');
-  const named = results.flatMap(({ id, name, avatar, place, own: points, other }): Placed[] => (name === null ? [] : [{ place, name, avatar, own: points, other, yours: id === own }]));
-  const best = named.filter(({ yours }, index) => yours || index < BEST);
+  const best = namedAmong(results, own).filter(({ yours }, index) => yours || index < BEST);
   return { day, place: mine.place, players: mine.players, own: mine.own, other: mine.other, margin: mine.margin, name: mine.name, best };
 }
 
@@ -65,6 +73,7 @@ async function rank<G, P, T>({ env, kind, room, sockets }: Board<G, P, T>): Prom
   const { own, other, margin } = standing(kind.rules, bondOf(kind.name), game);
   const { DB } = env;
   await DB.prepare('INSERT OR IGNORE INTO results (id, game, day, at, name, own, other, margin) VALUES (?, ?, ?, ?, NULL, ?, ?, ?)').bind(daily.id, kind.name, daily.day, Date.now(), own, other, margin).run();
+  await vouch(DB, daily, entry(room.seats, CHALLENGER, 'seat').account, Date.now());
   sockets.announce(await rankingOf(DB, kind.name, daily));
 }
 
@@ -80,11 +89,9 @@ export async function conclude<G, P, T>(board: Board<G, P, T>, before: Room<G>):
   if (before.game === null || !board.kind.rules.over(before.game)) await tellRanking(board);
 }
 
-export async function vouch(db: D1Database, id: string, account: string | null): Promise<void> {
-  refuse(account === null, 'prima accedi');
-  refuse(await db.prepare('SELECT 1 FROM profiles WHERE account = ?').bind(account).first() === null, 'prima scegli il nome del tuo profilo');
-  const { meta } = await db.prepare('UPDATE OR IGNORE results SET account = ?, name = NULL WHERE id = ?').bind(account, id).run();
-  refuse(meta.changes === 0, 'oggi sei già in classifica');
+export async function vouch(db: D1Database, { id, day }: Pick<Daily, 'id' | 'day'>, account: string | null, now: number): Promise<void> {
+  if (account === null || day < dayOf(now - NAMES_LAST)) return;
+  await db.prepare('UPDATE OR IGNORE results SET account = ?, name = NULL WHERE id = ? AND account IS NULL AND EXISTS (SELECT 1 FROM profiles WHERE account = ?)').bind(account, id, account).run();
 }
 
 export async function sign<G, P, T>(board: Board<G, P, T>, socket: WebSocket, order: Signature, address: string): Promise<void> {
@@ -93,10 +100,9 @@ export async function sign<G, P, T>(board: Board<G, P, T>, socket: WebSocket, or
   const { id } = present(daily, 'questa non è la sfida del giorno');
   refuse(game === null || !board.kind.rules.over(game), 'la partita non è ancora finita');
   const { name } = order;
-  if (name !== null) insistDecency(name);
+  insistDecency(name);
   await afford(board.env, address);
-  if (name === null) await vouch(board.env.DB, id, await identify(board.env, order));
-  else await board.env.DB.prepare('UPDATE results SET name = ?, account = NULL WHERE id = ?').bind(name, id).run();
+  await board.env.DB.prepare('UPDATE results SET name = ?, account = NULL WHERE id = ?').bind(name, id).run();
   await rank(board);
 }
 
@@ -112,5 +118,5 @@ export async function todayOf(request: Request, env: Env, game: GameName): Promi
   const day = dayOf(Date.now());
   const found = await env.DB.prepare('SELECT COUNT(*) AS players, COUNT(CASE WHEN margin > ? THEN 1 END) AS ahead FROM results WHERE game = ? AND day = ?').bind(margin ?? 0, game, day).first<{ readonly players: number; readonly ahead: number }>();
   if (found === null) throw new Error('the database did not count the challenges');
-  return { day, players: found.players, place: margin === null ? null : found.ahead + 1 };
+  return { day, players: found.players, place: margin === null ? null : found.ahead + 1, best: margin === null ? [] : await bestOf(env.DB, game, day) };
 }

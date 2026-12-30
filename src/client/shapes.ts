@@ -1,5 +1,5 @@
 import type { Grant, Stats } from '../protocol.ts';
-import type { Today } from '../ranking.ts';
+import type { Placed, Today } from '../ranking.ts';
 
 export function count(value: unknown): number {
   if (typeof value !== 'number' || !Number.isInteger(value) || value < 0) throw new Error('a count from the server is malformed');
@@ -47,7 +47,14 @@ export function challengeOf(value: unknown): Challenge {
   return { day, code, finish: finish === null ? null : finishOf(finish) };
 }
 
+function placedOf(value: unknown): Placed {
+  if (typeof value !== 'object' || value === null || !('place' in value) || !('name' in value) || !('avatar' in value) || !('own' in value) || !('other' in value) || !('yours' in value)) throw new Error('a place in the ranking is malformed');
+  const { place, name, avatar, own, other, yours } = value;
+  if (typeof name !== 'string' || (typeof avatar !== 'string' && avatar !== null) || typeof yours !== 'boolean') throw new Error('a place in the ranking is malformed');
+  return { place: count(place), name, avatar, own: whole(own), other: whole(other), yours };
+}
+
 export function todayOf(value: unknown): Today {
-  if (typeof value !== 'object' || value === null || !('day' in value) || !('players' in value) || !('place' in value) || typeof value.day !== 'string') throw new Error('the challenge of today is malformed');
-  return { day: value.day, players: count(value.players), place: value.place === null ? null : count(value.place) };
+  if (typeof value !== 'object' || value === null || !('day' in value) || !('players' in value) || !('place' in value) || !('best' in value) || typeof value.day !== 'string' || !Array.isArray(value.best)) throw new Error('the challenge of today is malformed');
+  return { day: value.day, players: count(value.players), place: value.place === null ? null : count(value.place), best: value.best.map(placedOf) };
 }
