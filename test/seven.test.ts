@@ -103,6 +103,19 @@ test('a match that ends even is won by nobody', () => {
   assert.deepEqual(SETTE_E_MEZZO.winners(proceed(game)), []);
 });
 
+test('when whoever is not a bot runs out of chips the match ends with that hand', () => {
+  const game = dealtTo([cardAt(7, COPPE), cardAt(5, COPPE), cardAt(4, COPPE), cardAt(6, SPADE)], [cardAt(2, COPPE)]);
+  entry(game.players, 0, 'player').chips = 5;
+  played(game, FIVE, MORE, FIVE, STAY, FIVE, STAY, STAY);
+  assert.deepEqual([game.phase, SETTE_E_MEZZO.active(game, 0), SETTE_E_MEZZO.active(game, 1)], ['settled', false, true]);
+  const ended = proceed(SETTE_E_MEZZO.unattended({ ...game, quick: false }));
+  assert.deepEqual([ended.phase, SETTE_E_MEZZO.winners(ended)], ['over', [3]]);
+});
+
+test('the order of a deck shuffled again cannot be told from what is on the table', () => {
+  assert.equal('seed' in tableView(start(4, false, 'segreto'), 0), false);
+});
+
 test('bots end every match, no chip is lost and each deck gives the bank to another player', () => {
   for (const [seats, seed] of [[2, 'due'], [4, 'quattro'], [4, 'altri'], [2, 'ancora']] as const) {
     let game = start(seats, false, seed);

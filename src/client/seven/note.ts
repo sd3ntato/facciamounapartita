@@ -19,7 +19,7 @@ function gained(view: AnyView, { changes }: Result, dealer: number): string {
 function settled(view: AnyView, result: Result, table: TableView): string {
   const { heir } = result;
   const { dealer, stock, players } = table;
-  const ending = isBroke(players) || (isDeckSpent(stock, players) && isLast(table));
+  const ending = table.last || isBroke(players) || (isDeckSpent(stock, players) && isLast(table));
   const passing = heir === null || ending ? '' : heir === view.you ? ', e prendi il banco' : `, ${seatName(view, heir)} prende il banco`;
   return `${gained(view, result, dealer)}${passing}`;
 }

@@ -1,4 +1,5 @@
 import { COMMON, same } from '../game/common.ts';
+import { entry } from '../game/errors.ts';
 import type { Rules } from '../game/rules.ts';
 import { seatsOf } from '../game/seating.ts';
 import { tallyOver, winnersOf } from '../game/tally.ts';
@@ -17,7 +18,11 @@ export const SETTE_E_MEZZO: Rules<Game, Play, TableView> = {
   play: perform,
   next: nextHand,
   again: rematch,
-  active: () => true,
+  active: ({ phase, players }, seat) => {
+    const { chips, standing } = entry(players, seat, 'player');
+    return phase === 'settled' || phase === 'scored' || phase === 'over' ? chips > 0 : standing !== 'absent';
+  },
+  unattended: game => (game.phase === 'settled' ? { ...game, last: true } : game),
   turn: ({ phase, turn }) => (phase === 'stake' || phase === 'draw' || phase === 'bank' ? turn : null),
   opening: () => false,
   rest: ({ phase }) => (phase === 'settled' ? SETTLED : null),

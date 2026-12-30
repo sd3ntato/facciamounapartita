@@ -14,6 +14,7 @@ export interface TableView {
   readonly game: 'sette-e-mezzo';
   readonly phase: Phase;
   readonly quick: boolean;
+  readonly last: boolean;
   readonly round: number;
   readonly deal: number;
   readonly dealer: number;
@@ -38,10 +39,10 @@ function handOf({ dealer, players }: Game, seat: number): readonly number[] {
 }
 
 export function tableView(game: Game, seat: number | null): TableView {
-  const { phase, quick, round, deal, dealer, turn, players, stock, gone, result, outcome, ready } = game;
+  const { phase, quick, last, round, deal, dealer, turn, players, stock, gone, result, outcome, ready } = game;
   return {
     game: 'sette-e-mezzo',
-    phase, quick, round, deal, dealer, turn, gone, result, outcome, ready,
+    phase, quick, last, round, deal, dealer, turn, gone, result, outcome, ready,
     players: players.map((player, at) => {
       const covered = revealed(game, player, at) ? 0 : Math.min(1, player.hand.length);
       return { covered, open: player.hand.slice(covered), chips: player.chips, stake: player.stake, standing: player.standing };

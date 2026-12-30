@@ -29,6 +29,8 @@ export interface Game {
   players: Player[];
   readonly quick: boolean;
   readonly round: number;
+  readonly seed: string;
+  last: boolean;
   deal: number;
   dealer: number;
   turn: number;

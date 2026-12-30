@@ -12,7 +12,7 @@ export function seatsAfter({ dealer, players }: { readonly dealer: number; reado
 
 export function takeCard(game: Game, player: Player): void {
   if (game.stock.length === 0) {
-    game.stock = shuffledAs(game.gone, `${game.gone.join(' ')} ${String(game.deal)}`);
+    game.stock = shuffledAs(game.gone, `${game.seed} ${String(game.deal)}`);
     game.gone = [];
   }
   player.hand.push(...game.stock.splice(-1));
@@ -35,7 +35,8 @@ export function dealHand(game: Game, wanted: number): Game {
 
 function begun(chips: readonly number[], quick: boolean, round: number, dealer: number, shuffle: Shuffle): Game {
   const players = chips.map((before): Player => ({ hand: [], chips: before, stake: 0, standing: 'waiting', royals: 0, before }));
-  return dealHand({ players, quick, round, deal: 1, dealer, turn: dealer, phase: 'stake', stock: shuffle(DECK.map(({ id }) => id)), gone: [], result: null, outcome: null, ready: [] }, dealer);
+  const stock = shuffle(DECK.map(({ id }) => id));
+  return dealHand({ players, quick, round, seed: stock.join(), last: false, deal: 1, dealer, turn: dealer, phase: 'stake', stock, gone: [], result: null, outcome: null, ready: [] }, dealer);
 }
 
 export function newGame(seats: number, quick: boolean, shuffle: Shuffle): Game {
@@ -67,6 +68,6 @@ export function isBroke(players: readonly Pick<Player, 'chips'>[]): boolean {
   return players.filter(({ chips }) => chips > 0).length < 2;
 }
 
-export function isLast({ quick, round, players }: Pick<Game, 'quick' | 'round'> & { readonly players: readonly Pick<Player, 'chips'>[] }): boolean {
-  return quick || round === players.length || isBroke(players);
+export function isLast({ quick, last, round, players }: Pick<Game, 'quick' | 'last' | 'round'> & { readonly players: readonly Pick<Player, 'chips'>[] }): boolean {
+  return quick || last || round === players.length || isBroke(players);
 }

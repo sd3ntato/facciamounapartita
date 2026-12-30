@@ -7,8 +7,9 @@ import { seatName } from '../seat.ts';
 import { victory } from '../sides.ts';
 import { signed } from '../signed.ts';
 
-function broke(view: AnyView, { players, quick, round }: TableView): string {
-  if (quick || round === players.length || !isBroke(players)) return '';
+function broke(view: AnyView, { players, quick, last, round }: TableView): string {
+  if (quick || round === players.length) return '';
+  if (!isBroke(players)) return last ? 'hanno ancora fiches solo i bot' : '';
   const left = players.findIndex(({ chips }) => chips > 0);
   return left === view.you ? 'gli altri non hanno più fiches' : `solo ${seatName(view, left)} ha ancora fiches`;
 }

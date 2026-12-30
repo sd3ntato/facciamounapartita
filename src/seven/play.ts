@@ -86,7 +86,7 @@ function finish(game: Game): void {
 export function proceed(game: Game): Game {
   if (game.phase !== 'settled') throw new Error('nothing is resting on this table');
   game.gone.push(...game.players.flatMap(({ hand }) => hand));
-  if (isDeckSpent(game.stock.length, game.players) || isBroke(game.players)) {
+  if (game.last || isDeckSpent(game.stock.length, game.players) || isBroke(game.players)) {
     finish(game);
     return game;
   }
