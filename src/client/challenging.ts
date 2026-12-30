@@ -7,12 +7,14 @@ import { body } from './account.ts';
 import { element, show } from './dom.ts';
 import { startTable } from './entering.ts';
 import { apiPath, openTable, tableCode } from './link.ts';
-import { savedChallenge, saveChallenge, savedSeat } from './memory.ts';
+import { savedChallenge, saveChallenge, savedGrant, savedSeat } from './memory.ts';
 import { ownName } from './naming.ts';
 import { page } from './page.ts';
 import { savePlan } from './plan.ts';
 import { placed, wireSignature } from './ranking.ts';
 import { type Challenge, todayOf } from './shapes.ts';
+import { friendAwaitedHere } from './social/awaited.ts';
+import { type Standings, wireStandings } from './standings.ts';
 import { changed, shownTable, store } from './store.ts';
 import { tell } from './visits.ts';
 
@@ -58,13 +60,17 @@ async function refresh(): Promise<void> {
   render(today);
 }
 
-async function challenge(): Promise<void> {
+async function challenge(showStandings: Standings): Promise<void> {
   const button = element('challenge', HTMLButtonElement);
   const offered = button.textContent;
   await refresh();
   if (today === null) throw new Error('the challenge of today is not known yet');
   if (button.textContent !== offered) return;
   const kept = current();
+  if (kept !== null && kept.finish !== null) {
+    await showStandings(kept.code);
+    return;
+  }
   if (kept !== null) {
     openTable(page().game, kept.code);
     return;
@@ -109,15 +115,22 @@ export function playAgain(): void {
 
 export function wireChallenge(): void {
   wireSignature();
+  if (tableCode() !== null) return;
+  const showStandings = wireStandings(ranked);
   const button = element('challenge', HTMLButtonElement);
   button.addEventListener('click', () => {
     button.disabled = true;
-    challenge().catch((error: unknown) => {
+    challenge(showStandings).catch((error: unknown) => {
       console.error(error);
       element('daily-note', HTMLParagraphElement).textContent = 'non riesce, riprova';
     }).finally(() => { button.disabled = false; });
   });
-  const look = (): void => { if (tableCode() === null) refresh().catch((error: unknown) => { console.error(error); }); };
-  look();
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - shown > FRESH) look(); });
+  const look = async (): Promise<void> => {
+    await refresh();
+    const kept = current();
+    if (kept !== null && kept.finish !== null && friendAwaitedHere() !== null && savedGrant() !== null) await showStandings(kept.code);
+  };
+  const glance = (): void => { look().catch((error: unknown) => { console.error(error); }); };
+  glance();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - shown > FRESH) glance(); });
 }

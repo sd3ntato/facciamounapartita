@@ -4,6 +4,7 @@ import { element, make, show } from '../dom.ts';
 import { read, write } from './asking.ts';
 import { forgetDraft, savedDraft } from './drafts.ts';
 import { me } from './me.ts';
+import { enlarge, wireEnlarging } from './enlarging.ts';
 import { openSocial } from './opening.ts';
 import { picturesIn, sendPictures } from './pictures.ts';
 import { agoOf, attempt, button, certain, linked, onSubmit, personLink, quiet, say } from './parts.ts';
@@ -90,6 +91,11 @@ function shots(pictures: readonly number[]): HTMLElement {
     shot.src = link.href;
     shot.alt = 'immagine del messaggio';
     link.append(shot);
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      enlarge(shot.src, shot.alt);
+    });
     return link;
   }));
   return box;
@@ -165,6 +171,7 @@ function countPicked(): void {
   element('picked', HTMLElement).textContent = picked === 0 ? '' : picked === 1 ? '1 immagine' : `${String(picked)} immagini`;
 }
 
+wireEnlarging();
 files.addEventListener('change', countPicked);
 field.maxLength = LONGEST_POST;
 field.value = draft?.text ?? '';

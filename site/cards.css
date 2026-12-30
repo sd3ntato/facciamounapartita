@@ -82,7 +82,6 @@
 #best .doors :is(button,.button){background:var(--sheet)}
 #best .doors a:not(.button){color:inherit}
 #befriended:empty{display:none}
-#vouch{grid-column:1/-1}
 #best .yours{background:var(--tint);font-weight:500}
 #best .yours b{font-weight:500}
 #signature{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px}

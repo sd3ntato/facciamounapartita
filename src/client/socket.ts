@@ -56,6 +56,11 @@ export class Connection {
     this.socket = socket;
   }
 
+  close(): void {
+    this.excluded = true;
+    this.leave();
+  }
+
   private leave(): void {
     if (this.retrying !== null) clearTimeout(this.retrying);
     this.retrying = null;

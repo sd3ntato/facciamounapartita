@@ -113,12 +113,12 @@ body:has(main#game:not([hidden])) #calling{top:8px;bottom:auto;max-width:calc(10
 #corner{position:fixed;right:14px;bottom:14px;z-index:3;display:flex;gap:8px}
 #change-deck{align-self:center;margin-top:-10px;color:var(--dim)}
 #solitaire #change-deck{margin:0}
-#choosing{box-sizing:border-box;width:min(362px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;padding:14px 16px;text-align:left}
-#choosing[open]{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:baseline}
-#choosing>button{padding:0 6px;color:var(--dim)}
-#choosing h2{margin:0;font-size:15px;font-weight:500}
-#choosing>:is(div,p){grid-column:1/-1}
-@media (max-width:640px){#choosing{margin-bottom:10px}}
+.modal{box-sizing:border-box;width:min(362px,calc(100vw - 20px));max-height:calc(100dvh - 20px);overflow:auto;padding:14px 16px;text-align:left}
+.modal[open]{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:baseline}
+.modal>button{padding:0 6px;color:var(--dim)}
+.modal h2{margin:0;font-size:15px;font-weight:500}
+.modal>:is(div,p){grid-column:1/-1}
+@media (max-width:640px){.modal{margin-bottom:10px}}
 :is(#choosing,#decks) h3{margin:8px 0 2px;color:var(--dim);font-size:12px;font-weight:300}
 :is(#choosing,#decks) ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0;padding:0;list-style:none}
 :is(#choosing,#decks) li button{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;box-sizing:border-box;width:100%;padding:9px 2px 7px;border:0;border-radius:12px;background:none;color:inherit;font-size:12px;line-height:1.25}
