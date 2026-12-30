@@ -1,26 +1,9 @@
+import { afterDealer, ceilingOf, contenders, nextBetter, stake, topOf } from '../game/betting.ts';
 import { entry, refuse } from '../game/errors.ts';
 import type { Raise } from './moves.ts';
 import { pointOf, worthOf } from './point.ts';
-import { CEILING, isBig, potOf } from './stakes.ts';
-import type { Game, Player } from './state.ts';
-
-type Better = Pick<Player, 'chips' | 'bet' | 'standing'>;
-
-export function afterDealer({ dealer, players }: Pick<Game, 'dealer'> & { readonly players: readonly unknown[] }): number[] {
-  return players.map((_, step) => (dealer + step + 1) % players.length);
-}
-
-export function topOf(players: readonly Better[]): number {
-  return Math.max(...players.map(({ bet }) => bet));
-}
-
-export function ceilingOf(players: readonly Better[]): number {
-  return Math.min(CEILING, ...players.filter(({ standing }) => standing !== 'out').map(({ chips, bet }) => chips + bet));
-}
-
-function contenders({ players }: Game): number[] {
-  return players.flatMap(({ standing }, seat) => (standing === 'out' ? [] : [seat]));
-}
+import { isBig, potOf } from './stakes.ts';
+import type { Game } from './state.ts';
 
 function award(game: Game, seat: number, shown: readonly (readonly number[])[]): void {
   const bets = game.players.reduce((sum, { bet }) => sum + bet, 0);
@@ -29,7 +12,7 @@ function award(game: Game, seat: number, shown: readonly (readonly number[])[]):
 }
 
 function compare(game: Game): void {
-  const staying = contenders(game);
+  const staying = contenders(game.players);
   const shown = game.players.map(({ hand, fresh }, seat) => (staying.includes(seat) ? pointOf(isBig(game.contest) ? hand : fresh) : []));
   const worth = (seat: number): number => worthOf(entry(shown, seat, 'point'));
   const winner = afterDealer(game).filter(seat => staying.includes(seat)).reduce((best, seat) => (worth(seat) > worth(best) ? seat : best));
@@ -46,22 +29,15 @@ export function contend(game: Game): void {
 
 function advance(game: Game, seat: number): void {
   const { players } = game;
-  const staying = contenders(game);
+  const staying = contenders(game.players);
   const [only, ...others] = staying;
   if (only !== undefined && others.length === 0) {
     award(game, only, players.map(() => []));
     return;
   }
-  const top = topOf(players);
-  const next = players.map((_, step) => (seat + step + 1) % players.length).find(other => staying.includes(other) && (top === 0 || entry(players, other, 'player').bet < top));
-  if (next === undefined) compare(game);
+  const next = nextBetter(players, seat);
+  if (next === null) compare(game);
   else game.turn = next;
-}
-
-function stake(player: Player, bet: number): void {
-  player.chips -= bet - player.bet;
-  player.bet = bet;
-  player.standing = 'in';
 }
 
 export function pass(game: Game, seat: number): void {

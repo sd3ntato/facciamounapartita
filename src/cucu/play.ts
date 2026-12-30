@@ -1,5 +1,6 @@
 import { entry, refuse } from '../game/errors.ts';
 import { card } from '../game/neapolitan.ts';
+import { leadersOf, single } from '../game/pairing.ts';
 import { dealAgain, isCucu, nextAlive, takeCard } from './deal.ts';
 import type { Play } from './moves.ts';
 import type { Game } from './state.ts';
@@ -67,8 +68,8 @@ export function perform(game: Game, seat: number, { type }: Play): Game {
 export function proceed(game: Game): Game {
   if (game.phase !== 'shown') throw new Error('nothing is resting on this table');
   const alive = aliveIn(game);
-  if (alive.length > 1) return dealAgain(game);
-  game.outcome = { winners: alive };
+  if (alive.length > 1 && !game.last) return dealAgain(game);
+  game.outcome = { winners: leadersOf(game.players.map(({ lives }) => lives), single) };
   game.phase = 'over';
   return game;
 }

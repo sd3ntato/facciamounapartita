@@ -1,8 +1,8 @@
 import { best } from '../game/best.ts';
+import { afterDealer, ceilingOf, topOf } from '../game/betting.ts';
 import { entry } from '../game/errors.ts';
 import { card, DECK } from '../game/neapolitan.ts';
 import { shuffledAs } from '../game/random.ts';
-import { afterDealer, ceilingOf, topOf } from './betting.ts';
 import { type Play, type Raise, RAISES } from './moves.ts';
 import { pointOf, worthOf } from './point.ts';
 import { laidWith, nextRank } from './run.ts';

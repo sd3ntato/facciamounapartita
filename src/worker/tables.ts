@@ -40,6 +40,9 @@ import type { TableView as MachiavelliView } from '../machiavelli/table.ts';
 import type { Play as BestiaPlay } from '../bestia/moves.ts';
 import type { Game as BestiaGame } from '../bestia/state.ts';
 import type { TableView as BestiaView } from '../bestia/table.ts';
+import type { Play as PokeratoPlay } from '../pokerato/moves.ts';
+import type { Game as PokeratoGame } from '../pokerato/state.ts';
+import type { TableView as PokeratoView } from '../pokerato/table.ts';
 import type { Play as DubitoPlay } from '../dubito/moves.ts';
 import type { Game as DubitoGame } from '../dubito/state.ts';
 import type { TableView as DubitoView } from '../dubito/table.ts';
@@ -62,6 +65,7 @@ import { CANASTA_KIND } from './canasta.ts';
 import { PINELLA_KIND, PINNACOLA_KIND } from './pinnacola.ts';
 import { MACHIAVELLI_KIND } from './machiavelli.ts';
 import { BESTIA_KIND } from './bestia.ts';
+import { POKERATO_KIND } from './pokerato.ts';
 import { DUBITO_KIND } from './dubito.ts';
 import { CUCU_KIND } from './cucu.ts';
 import { SEVEN_KIND } from './seven.ts';
@@ -212,6 +216,12 @@ export class PinellaTable extends GameTable<PinnacolaGame, PinnacolaPlay, Pinnac
   }
 }
 
+export class PokeratoTable extends GameTable<PokeratoGame, PokeratoPlay, PokeratoView> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env, POKERATO_KIND);
+  }
+}
+
 export class Queue extends WaitingRoom {
   protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
     return this.env.TABLES.getByName(code).gather(guests, size, null);
@@ -347,5 +357,11 @@ export class DubitoQueue extends WaitingRoom {
 export class PinellaQueue extends WaitingRoom {
   protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
     return this.env.PINELLA_TABLES.getByName(code).gather(guests, size, null);
+  }
+}
+
+export class PokeratoQueue extends WaitingRoom {
+  protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
+    return this.env.POKERATO_TABLES.getByName(code).gather(guests, size, null);
   }
 }

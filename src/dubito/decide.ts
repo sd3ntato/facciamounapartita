@@ -6,8 +6,8 @@ import type { Play } from './moves.ts';
 import type { ClaimView, TableView } from './table.ts';
 
 const COPIES = SUITS.length;
-const TIMID = 0.62;
-const FORCED = 0.5;
+const TIMID = 0.8;
+const FORCED = 0.7;
 const TELLING: readonly number[] = [0.75, 0.2, 0.05, 0];
 
 function chosen(from: number, count: number): number {
@@ -38,7 +38,7 @@ export function decide(table: TableView): Play {
   const { hand, claim, rank, players } = table;
   if (hand === null) throw new Error('a bot cannot play without its hand');
   const right = hand.filter(id => rankOf(id) === rank);
-  if (claim !== null && lying(claim, table, hand) > (right.length === 0 ? FORCED : TIMID)) return { type: 'doubt' };
+  if (claim !== null && lying(claim, table, hand) > (right.length === 0 ? FORCED : TIMID)) return { type: 'doubt', rank: claim.rank };
   if (right.length > 0) return { type: 'claim', cards: right };
   const spare = best(hand, id => turnsUntil(rankOf(id), rank, players.length));
   if (spare === null) throw new Error('a player without cards is still playing');

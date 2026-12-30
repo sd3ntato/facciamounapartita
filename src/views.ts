@@ -1,4 +1,5 @@
 import type { TableView as BestiaTable } from './bestia/table.ts';
+import type { TableView as PokeratoTable } from './pokerato/table.ts';
 import type { TableView as DubitoTable } from './dubito/table.ts';
 import type { TableView as CucuTable } from './cucu/table.ts';
 import type { TableView as SevenTable } from './seven/table.ts';
@@ -25,7 +26,7 @@ export interface SeatView {
   readonly profile: string | null;
 }
 
-export type AnyTable = ScalaTable | BriscolaTable | ScopaTable | BurracoTable | TressetteTable | StoppaTable | ChiamataTable | RubamazzoTable | FairTable | MachiavelliTable | PinnacolaTable | CanastaTable | MarafoneTable | BestiaTable | DubitoTable | CucuTable | SevenTable;
+export type AnyTable = ScalaTable | BriscolaTable | ScopaTable | BurracoTable | TressetteTable | StoppaTable | ChiamataTable | RubamazzoTable | FairTable | MachiavelliTable | PinnacolaTable | CanastaTable | MarafoneTable | BestiaTable | PokeratoTable | DubitoTable | CucuTable | SevenTable;
 
 export interface View<Table> {
   readonly you: number | null;

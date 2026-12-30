@@ -1,0 +1,5 @@
+#piles{inset:8px;transform:none;visibility:visible}
+#pot{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:var(--pile)}
+#pot:empty{display:none}
+#felt[hidden]{display:none}
+@media (max-width:640px){.spot:is(.left,.right){align-self:start;margin-top:32px}}

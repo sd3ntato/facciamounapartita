@@ -7,7 +7,7 @@ import { listed } from '../listing.ts';
 import { seatName, seatStatus } from '../seat.ts';
 
 function lost(view: AnyView, { lowest, counts }: Result): string {
-  if (!counts) return 'uscireste tutti: la mano non conta';
+  if (!counts) return 'uscirebbero tutti: la mano non conta';
   const names = listed(lowest.map(seat => seatName(view, seat)));
   if (lowest.length > 1) return `${names} perdono una vita`;
   return lowest[0] === view.you ? 'perdi una vita' : `${names} perde una vita`;

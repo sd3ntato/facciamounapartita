@@ -33,7 +33,9 @@ export function perform(game: Game, seat: number, play: Play): Game {
     lay(game, seat, play.cards);
     return game;
   }
-  show(game, present(game.claim?.seat === seat ? null : game.claim, 'non c’è niente da dubitare'), seat);
+  const claim = present(game.claim?.seat === seat ? null : game.claim, 'non c’è niente da dubitare');
+  refuse(claim.rank !== play.rank, 'troppo tardi: hanno già calato altre carte');
+  show(game, claim, seat);
   return game;
 }
 

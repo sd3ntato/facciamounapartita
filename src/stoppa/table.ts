@@ -1,6 +1,7 @@
+import type { Standing } from '../game/betting.ts';
 import { entry } from '../game/errors.ts';
 import type { Thrown } from '../game/trick.ts';
-import type { Award, Game, Outcome, Phase, Standing } from './state.ts';
+import type { Award, Game, Outcome, Phase } from './state.ts';
 
 export interface PlayerView {
   readonly cards: number;

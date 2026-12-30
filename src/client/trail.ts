@@ -40,6 +40,7 @@ export function onTable(table: AnyTable): number[] {
     case 'pinella':
     case 'pinnacola': return [...[...table.melds, ...table.draft].flatMap(({ cards }) => cards), ...table.pile];
     case 'scala40':
+    case 'ramino-pokerato':
     case 'ramino': return [...[...table.melds, ...table.draft].flatMap(({ cards }) => cards), ...[table.beneath, table.discard].filter(card => card !== null)];
   }
 }

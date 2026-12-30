@@ -40,18 +40,26 @@ test('claimed cards are told to nobody until somebody doubts', () => {
   assert.throws(() => perform(game, 0, { type: 'claim', cards: [] }), /da 1 a 4/);
   perform(game, 0, { type: 'claim', cards: [one, two] });
   assert.deepEqual(tableView(game, 1).claim, { seat: 0, rank: 1, count: 2, cards: null });
-  assert.throws(() => perform(game, 0, { type: 'doubt' }), /niente da dubitare/);
-  perform(game, 3, { type: 'doubt' });
+  assert.throws(() => perform(game, 0, { type: 'doubt', rank: 1 }), /niente da dubitare/);
+  perform(game, 3, { type: 'doubt', rank: 1 });
   assert.deepEqual([tableView(game, 1).claim?.cards, game.doubt], [[one, two], { seat: 3, honest: true }]);
   proceed(game);
   assert.deepEqual([counts(game), game.turn, game.rank, game.claim, game.pile], [[1, 2, 2, 4], 1, 2, null, []]);
+});
+
+test('a doubt that arrives after the next claim is refused', () => {
+  const game = holding(held(1, 1, 9), held(5, 6), held(7, 8), held(9, 10));
+  perform(game, 0, { type: 'claim', cards: held(1) });
+  perform(game, 1, { type: 'claim', cards: held(5) });
+  assert.throws(() => perform(game, 3, { type: 'doubt', rank: 1 }), /troppo tardi/);
+  assert.equal(game.phase, 'play');
 });
 
 test('a single false card costs the whole pile, to whoever laid it', () => {
   const game = holding(held(1, 4), held(2, 5, 6), held(7, 8), held(9, 10));
   perform(game, 0, { type: 'claim', cards: held(1) });
   perform(game, 1, { type: 'claim', cards: entry(game.players, 1, 'player').hand.slice(0, 2) });
-  perform(game, 2, { type: 'doubt' });
+  perform(game, 2, { type: 'doubt', rank: 2 });
   proceed(game);
   assert.deepEqual([counts(game), game.turn, game.rank], [[1, 4, 2, 2], 2, 3]);
 });
@@ -70,7 +78,7 @@ test('the last cards are always shown, and win only when they are true', () => {
 test('a bot doubts what it knows to be false, and lays what it is asked for when it can', () => {
   const game = holding(held(3, 4, 5), held(2, 1, 1, 1, 2), held(7, 8), held(9, 10));
   perform(game, 0, { type: 'claim', cards: held(3, 4, 5).slice(0, 2) });
-  assert.deepEqual(decide(tableView(game, 1)), { type: 'doubt' });
+  assert.deepEqual(decide(tableView(game, 1)), { type: 'doubt', rank: 1 });
   const free = holding(held(1, 1, 5), held(5, 6), held(7, 8), held(9, 10));
   const play = decide(tableView(free, 0));
   assert.deepEqual(play.type === 'claim' ? play.cards.map(rankOf) : [], [1, 1]);

@@ -20,6 +20,7 @@ export interface Outcome {
 export interface Game {
   players: Player[];
   readonly quick: boolean;
+  last: boolean;
   deal: number;
   dealer: number;
   turn: number;

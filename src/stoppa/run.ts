@@ -1,7 +1,7 @@
+import { afterDealer } from '../game/betting.ts';
 import { entry, refuse } from '../game/errors.ts';
 import { card, DECK, RANKS } from '../game/neapolitan.ts';
 import { leadersOf, single } from '../game/pairing.ts';
-import { afterDealer } from './betting.ts';
 import { ENTRY, owedFor } from './stakes.ts';
 import type { Game, Special } from './state.ts';
 

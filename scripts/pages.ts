@@ -45,6 +45,7 @@ const STOPPA_TABLE = `<section id="table"><section id="area"></section><section 
 const SEVEN_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="left-over"></p></section><section id="felt"><div id="spots"></div><div id="bets" hidden><button id="more" type="button">carta</button><button id="enough" type="button">sto</button>${RAISING}</div></section></section>`;
 const CUCU_TABLE = '<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div></section><section id="felt"><div id="spots"></div><div id="bets" hidden><button id="keep" type="button">tengo</button><button id="exchange" type="button"></button></div></section></section>';
 const DUBITO_TABLE = '<section id="table"><section id="area"></section><section id="piles"><div id="heap"><div id="stock"></div><p id="left-over"></p></div><div id="claimed"></div><p id="said"></p></section><div id="bets" hidden><button id="doubt" type="button">dubito</button><button id="lay" type="button"></button></div></section>';
+const POKERATO_TABLE = `<section id="table"><section id="area"></section><section id="piles"><button id="stock" type="button"></button><button id="pile" type="button" data-drop="pile"></button><div id="pot"></div></section><section id="felt"><div id="spots"></div><div id="bets" hidden><button id="fold" type="button"></button><button id="see" type="button"></button>${RAISING}</div></section></section>`;
 const FAIR_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div></section><section id="felt"><div id="spots"></div><div id="prizes"></div><div id="middle"><div id="goods"></div><p id="caption"></p></div><div id="bets" hidden><button id="fold" type="button"></button>${RAISING}</div></section></section>`;
 
 const ANSWERS = '<section id="asking" hidden><p id="question" class="quiet small"></p><div id="answers"></div></section>';
@@ -533,6 +534,28 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
       'chi non ha calato niente quando un altro chiude perde 200 punti',
     ],
     table: PINNACOLA_TABLE,
+  },
+  'ramino-pokerato': {
+    heading: 'Ramino pokerato online gratis con fiches finte',
+    description: 'Ramino pokerato online gratis con fiches finte, senza registrazione e senza pubblicità: prima si punta come a poker, poi si gioca a ramino. In 2 o in 4, con gli amici o contro il computer.',
+    art: 'Carte da gioco a ventaglio e la scritta ramino pokerato',
+    tagline: 'il gioco di carte, online, gratis e senza pubblicità: si guardano le dieci carte, si punta come a poker e chi chiude per primo prende il piatto. Le fiches sono finte',
+    deck: 'french',
+    cards: ['QH', 'KH', 'AH'],
+    styles: ['laid.css', 'chips.css', 'stoppa.css', 'pokerato.css'],
+    lengths: { full: 'quattro mani', short: 'una mano' },
+    leveled: false,
+    guide: [
+      'si parte con 100 fiches finte: a ogni mano ognuno ne mette 5 nel piatto e riceve 10 carte',
+      'prima si punta: puoi passare, puntare, vedere, rilanciare o lasciare. Se resta uno solo prende il piatto senza giocare',
+      'poi chi è rimasto gioca a ramino: pesca dal mazzo o dal pozzo e scarta',
+      'tieni in mano scale dello stesso seme e tris: non si cala niente finché non chiudi',
+      'per chiudere cala tutte le carte insieme e scarta l’ultima: il piatto è tuo',
+      'con due sole combinazioni gli altri rimettono quello che avevano messo, con una sola lo rimettono 3 volte, 4 se è senza jolly',
+      'il jolly vale qualsiasi carta, al massimo uno per combinazione',
+      'dopo quattro mani vince chi ha più fiches',
+    ],
+    table: POKERATO_TABLE,
   },
 };
 

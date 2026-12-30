@@ -1,3 +1,5 @@
+import type { Better } from '../../game/betting.ts';
+import { entry } from '../../game/errors.ts';
 import { chipsIn } from '../../stoppa/stakes.ts';
 import { make } from '../dom.ts';
 
@@ -17,6 +19,12 @@ export function chips(amount: number): HTMLSpanElement {
     return stack;
   }));
   return shown;
+}
+
+export function saidBy(players: readonly Readonly<Better>[], seat: number): string {
+  const { bet, standing } = entry(players, seat, 'player');
+  if (standing === 'out') return bet > 0 ? 'lascia' : 'passa';
+  return bet > 0 ? String(bet) : '';
 }
 
 export function amountOf(count: number): string {

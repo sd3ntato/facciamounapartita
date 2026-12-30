@@ -47,7 +47,7 @@ export function dealAgain(game: Game): Game {
 
 function begun(seats: number, quick: boolean, shuffle: Shuffle, dealer: number): Game {
   const players = Array.from({ length: seats }, (): Player => ({ card: null, lives: livesFor(quick), said: null, taken: null }));
-  return dealHand({ players, quick, deal: 1, dealer, turn: dealer, phase: 'play', stock: shuffle(DECK.map(({ id }) => id)), result: null, outcome: null, ready: [] });
+  return dealHand({ players, quick, last: false, deal: 1, dealer, turn: dealer, phase: 'play', stock: shuffle(DECK.map(({ id }) => id)), result: null, outcome: null, ready: [] });
 }
 
 export function newGame(seats: number, quick: boolean, shuffle: Shuffle): Game {

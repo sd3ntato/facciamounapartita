@@ -12,7 +12,7 @@ import { renderHand } from '../hand.ts';
 import { reachedGame } from '../milestones.ts';
 import { openPage } from '../opening.ts';
 import { weight } from '../scala40/weight.ts';
-import { store } from '../store.ts';
+import { shownTable, store } from '../store.ts';
 import { tableOf } from '../tables.ts';
 import { renderBoard, renderChoices } from './board.ts';
 import { look } from './look.ts';
@@ -28,9 +28,15 @@ function mine(table: AnyTable): TableView {
   return tableOf(GAME, table);
 }
 
+function doubt(): void {
+  const table = shownTable();
+  const claim = table === null ? null : mine(table).claim;
+  if (claim !== null) answer({ type: 'doubt', rank: claim.rank });
+}
+
 export function openDubito(): void {
   store.order = 'rank';
-  element('doubt', HTMLButtonElement).addEventListener('click', () => { answer({ type: 'doubt' }); });
+  element('doubt', HTMLButtonElement).addEventListener('click', doubt);
   element('lay', HTMLButtonElement).addEventListener('click', layPicked);
   openPage({
     game: GAME,
@@ -54,13 +60,13 @@ export function openDubito(): void {
       renderPicked();
       renderChoices(view, table);
     },
-    advise: (shown, _seat, naming) => {
+    advise: shown => {
       const table = mine(shown);
       const play = decide(table);
       if (play.type === 'doubt') return told('dubita', []);
       const first = entry(play.cards, 0, 'card');
       if (rankOf(first) === table.rank) return told(`cala ${claimed(table.rank, play.cards.length)}`, play.cards);
-      return told(`cala ${naming(first)} e di’ ${rankName(table.rank, 1)}`, play.cards);
+      return told(`cala la carta segnata e di’ ${rankName(table.rank, 1)}`, play.cards);
     },
     note: (view, table) => note(view, mine(table)),
     reached: (before, after, view) => reachedGame(mine(before), mine(after), view),

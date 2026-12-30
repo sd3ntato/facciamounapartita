@@ -41,5 +41,5 @@ export function renderChoices({ you }: AnyView, { phase, turn, claim, rank }: Ta
   const count = pickedCards().length;
   const lay = element('lay', HTMLButtonElement);
   lay.disabled = count === 0;
-  lay.textContent = count === 0 ? 'cala' : `cala ${claimed(rank, count)}`;
+  lay.textContent = count === 0 ? 'calo' : `calo ${claimed(rank, count)}`;
 }

@@ -3,7 +3,6 @@ export const DEALS = [3, 3, 3, 1] as const;
 const SMALL = 1;
 const BIG = 6;
 export const ENTRY = SMALL * DEALS.length + BIG;
-export const CEILING = 24;
 const FOR_TWO = 2;
 const VALUES = [25, 10, 5, 1] as const;
 

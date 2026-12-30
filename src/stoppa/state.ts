@@ -1,15 +1,12 @@
+import type { Better } from '../game/betting.ts';
 import type { Thrown } from '../game/trick.ts';
 
 export type Phase = 'bet' | 'shown' | 'open' | 'run' | 'scored' | 'over';
-export type Standing = 'waiting' | 'in' | 'out';
 export type Special = 'kings' | 'poor';
 
-export interface Player {
+export interface Player extends Better {
   hand: number[];
   fresh: number[];
-  chips: number;
-  bet: number;
-  standing: Standing;
   small: number;
   big: number;
   readonly before: number;

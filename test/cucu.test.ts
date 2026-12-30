@@ -70,6 +70,19 @@ test('whoever is out is skipped, by the turns, the swaps and the deal', () => {
   assert.equal(new Set([...game.stock, ...game.players.flatMap(({ card }) => (card === null ? [] : [card]))]).size, DECK.length);
 });
 
+test('when only bots are left the match ends after the hand, and most lives win', () => {
+  const game = played(holding(cardAt(2, COPPE), cardAt(3, SPADE), cardAt(4, SPADE), cardAt(6, BASTONI)), 'hold', 'hold', 'hold');
+  assert.equal(CUCU.unattended(game), game);
+  const [out, bot] = game.players;
+  assert.ok(out !== undefined && bot !== undefined);
+  out.lives = 1;
+  bot.lives = 2;
+  assert.deepEqual(CUCU.winners(proceed(CUCU.unattended(played(game, 'hold')))), []);
+  const alone = played(holding(cardAt(2, COPPE), cardAt(3, SPADE), cardAt(4, SPADE)), 'hold', 'hold', 'hold');
+  entry(alone.players, 1, 'player').lives = 5;
+  assert.deepEqual(CUCU.winners(proceed(CUCU.unattended(alone))), [1]);
+});
+
 test('bots end every match with one player left', () => {
   for (const seats of [2, 4]) {
     for (const seed of ['uno', 'due', 'tre']) {

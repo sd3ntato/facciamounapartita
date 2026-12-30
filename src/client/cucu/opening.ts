@@ -50,7 +50,7 @@ export function openCucu(): void {
     advise: shown => {
       const table = mine(shown);
       if (decide(table).type === 'hold') return told('tieni la tua carta', []);
-      return told(table.turn === table.dealer ? 'pesca dal mazzo' : 'cambia la carta', []);
+      return table.turn === table.dealer ? { text: 'pesca dal mazzo', cards: [], spot: 'stock' } : told('cambia la carta', []);
     },
     note: (view, table) => note(view, mine(table)),
     reached: (before, after, view) => reachedGame(mine(before), mine(after), view),

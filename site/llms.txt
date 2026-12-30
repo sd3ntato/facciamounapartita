@@ -100,6 +100,10 @@ Un mazzo francese da 52 senza jolly, in 4 ognuno per sé, 13 carte a testa. Si v
 
 Due mazzi francesi con quattro jolly e senza i 2 rossi, 104 carte. I 2 neri si chiamano pinelle e, come i jolly, valgono qualsiasi carta: al massimo uno per combinazione. In 2 o in 4 a coppie, 13 carte a testa. Si pesca dal mazzo, oppure si sceglie una carta degli scarti e la si prende con tutte quelle dopo, usandola subito. Si calano scale dello stesso seme (dopo l'asso viene il 3) e carte uguali di semi diversi. Una scala di almeno sei carte (sesta) o quattro carte uguali, senza jolly e pinelle, valgono il doppio. Jolly 25, pinella 20, asso 15, dal 7 al re 10, dal 3 al 6 5. Si chiude quando si vuole, scartando l'ultima carta: 100 punti, 200 in un colpo solo. Chi non ha calato niente quando un altro chiude perde 200. Si arriva a 1500, oppure una mano sola.
 
+## Ramino pokerato
+
+Due mazzi francesi con quattro jolly, in 2 o in 4 ognuno per sé, con 100 fiches finte a testa. A ogni mano ognuno mette 5 fiches nel piatto e riceve 10 carte. Prima un giro di puntate come a poker: si passa, si punta 1, 5 o 10, si vede, si rilancia, si lascia. Se resta uno solo prende il piatto. Altrimenti chi è rimasto gioca a ramino: pesca dal mazzo o dal pozzo, scarta, e chiude calando tutte le carte in una volta, in scale dello stesso seme e carte uguali di semi diversi, al massimo un jolly per combinazione. Chi chiude prende il piatto; con due sole combinazioni gli altri pagano un'altra volta quello che avevano messo, con una sola 3 volte, 4 se è senza jolly. Dopo quattro mani vince chi ha più fiches.
+
 ## Bestia
 
 Carte napoletane, in 4 ognuno per sé, con 100 fiches finte a testa. A ogni mano tutti ne mettono 3 nel piatto, si danno 3 carte e se ne scopre una, la briscola. A turno si gioca o si passa; chi è passato può cambiare tutte e tre le carte, ma poi deve giocare. Si risponde al seme, se no si gioca una briscola. Ogni presa vale un terzo del piatto, e chi gioca senza prendere va in bestia: mette nel piatto dopo quanto c'era in questo, al massimo 30. Si giocano 3 giri da quattro mani, o uno solo. Le fiches non si comprano e non valgono soldi.
@@ -157,6 +161,8 @@ Chi vuole accede, con Google o con username e password, e sceglie un nome: ha un
 - [Regole del Marafone](https://facciamounapartita.it/marafone/regole)
 - [Gioca a Bestia](https://facciamounapartita.it/bestia)
 - [Regole della Bestia](https://facciamounapartita.it/bestia/regole)
+- [Gioca a Ramino pokerato](https://facciamounapartita.it/ramino-pokerato)
+- [Regole del Ramino pokerato](https://facciamounapartita.it/ramino-pokerato/regole)
 - [Gioca a Pinella](https://facciamounapartita.it/pinella)
 - [Regole della Pinella](https://facciamounapartita.it/pinella/regole)
 - [Gioca a Dubito](https://facciamounapartita.it/dubito)

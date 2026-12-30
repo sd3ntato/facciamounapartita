@@ -19,6 +19,7 @@ export const CUCU: Rules<Game, Play, TableView> = {
   play: perform,
   next: nextHand,
   again: rematch,
+  unattended: game => (game.phase === 'shown' ? { ...game, last: true } : game),
   active: ({ players }, seat) => entry(players, seat, 'player').lives > 0,
   turn: ({ phase, turn }) => (phase === 'play' ? turn : null),
   opening: () => false,
