@@ -5,7 +5,7 @@ import { atGame, kinOf, ofGame, othersThan, TITLES } from '../src/game/kin.ts';
 const NEWEST = ['marafone', 'bestia', 'sette-e-mezzo', 'cucu'] as const;
 const OLDER = ['asso-piglia-tutto', 'tressette-a-perdere', 'scopone-scientifico', 'stoppa', 'briscola-in-5', 'cirulla', 'rubamazzo'] as const;
 const VARIANTS = [...OLDER, ...NEWEST];
-const FRENCH = ['machiavelli', 'pinnacola', 'canasta', 'dubito'] as const;
+const FRENCH = ['machiavelli', 'pinnacola', 'canasta', 'dubito', 'pinella'] as const;
 
 test('whoever looks for a game is only sent to one with the same cards', () => {
   assert.deepEqual([kinOf('scala40'), kinOf('burraco'), kinOf('ramino')], [['burraco', 'ramino', ...FRENCH], ['scala40', 'ramino', ...FRENCH], ['scala40', 'burraco', ...FRENCH]]);
@@ -13,7 +13,7 @@ test('whoever looks for a game is only sent to one with the same cards', () => {
 });
 
 test('the other games start from the sister game and the ones with the same cards, and never name the game itself', () => {
-  assert.deepEqual(othersThan('burraco'), ['pinnacola', 'canasta', 'scala40', 'ramino', 'machiavelli', 'dubito', 'briscola', 'scopa', 'tressette', ...OLDER, 'la-fiera', ...NEWEST]);
+  assert.deepEqual(othersThan('burraco'), ['pinnacola', 'canasta', 'pinella', 'scala40', 'ramino', 'machiavelli', 'dubito', 'briscola', 'scopa', 'tressette', ...OLDER, 'la-fiera', ...NEWEST]);
   assert.deepEqual(othersThan('scopa'), ['scopone-scientifico', 'asso-piglia-tutto', 'cirulla', 'rubamazzo', 'briscola', 'tressette', 'tressette-a-perdere', 'stoppa', 'briscola-in-5', ...NEWEST, 'scala40', 'burraco', 'ramino', 'la-fiera', ...FRENCH]);
 });
 

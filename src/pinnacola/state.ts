@@ -44,6 +44,7 @@ export interface Game {
   owners: number[];
   draft: Draft[];
   must: number[];
+  fresh: boolean;
   before: Game | null;
   outcome: Outcome | null;
   ready: number[];

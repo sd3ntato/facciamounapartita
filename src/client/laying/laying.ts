@@ -5,7 +5,7 @@ import type { AnyTable } from '../../views.ts';
 import { shownTable } from '../store.ts';
 
 export interface LaidTable extends Laid {
-  readonly game: 'scala40' | 'ramino' | 'burraco' | 'machiavelli' | 'pinnacola' | 'canasta';
+  readonly game: 'scala40' | 'ramino' | 'burraco' | 'machiavelli' | 'pinnacola' | 'canasta' | 'pinella';
   readonly melds: readonly Meld[];
   readonly phase: 'draw' | 'play' | 'scored' | 'over';
   readonly turn: number;

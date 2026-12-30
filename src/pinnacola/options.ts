@@ -2,10 +2,10 @@ import { card, isJoker, isPlain, SUITS } from '../game/french.ts';
 import type { Meld } from '../game/meld.ts';
 import { rowsIn } from '../game/rows.ts';
 import { sideOf } from '../game/sides.ts';
-import { swapJoker } from '../scala40/combine.ts';
-import { extendMeld, makeMeld } from './meld.ts';
+import { extendMeld, makeMeld, swapJoker } from './meld.ts';
 import type { Play } from './moves.ts';
 import { stuck } from './play.ts';
+import type { Variant } from './variant.ts';
 
 export interface Position {
   readonly seat: number;
@@ -32,28 +32,28 @@ function changed(position: Position, index: number, meld: Meld, hand: readonly n
   return { ...position, melds: position.melds.map((other, at) => (at === index ? meld : other)), hand, must };
 }
 
-function reached(act: Act, after: Position): Option[] {
-  return stuck(after.hand, ownMelds(after)) === null ? [{ act, after }] : [];
+function reached(variant: Variant, act: Act, after: Position): Option[] {
+  return stuck(variant, after.hand, ownMelds(after)) === null ? [{ act, after }] : [];
 }
 
-function attached(position: Position): Option[] {
+function attached(variant: Variant, position: Position): Option[] {
   const { hand, must, seat, melds, owners } = position;
   return melds.flatMap((meld, index) => (owners[index] === sideOf(seat) ? hand : []).flatMap((id): Option[] => {
-    const grown = extendMeld(meld, [id]);
+    const grown = extendMeld(variant, meld, [id]);
     const without = (ids: readonly number[]): number[] => ids.filter(other => other !== id);
-    return grown === null ? [] : reached({ type: 'attach', meld: index, cards: [id] }, changed(position, index, grown, without(hand), without(must)));
+    return grown === null ? [] : reached(variant, { type: 'attach', meld: index, cards: [id] }, changed(position, index, grown, without(hand), without(must)));
   }));
 }
 
-function swapped(position: Position): Option[] {
-  const { hand, must, melds } = position;
+function swapped(variant: Variant, position: Position): Option[] {
+  const { hand, must, seat, melds, owners } = position;
   return melds.flatMap((meld, index) => {
     const joker = meld.cards.find(isJoker);
     return joker === undefined ? [] : hand.flatMap((id): Option[] => {
-      const freed = swapJoker(meld, id);
+      const freed = swapJoker(variant, meld, id, owners[index] === sideOf(seat));
       if (freed === null) return [];
       const after = changed(position, index, freed, [...hand.filter(other => other !== id), joker], [...must.filter(other => other !== id), joker]);
-      return withoutSwaps(after).some(({ after: { must: left } }) => !left.includes(joker)) ? [{ act: { type: 'swap', meld: index, card: id }, after }] : [];
+      return withoutSwaps(variant, after).some(({ after: { must: left } }) => !left.includes(joker)) ? [{ act: { type: 'swap', meld: index, card: id }, after }] : [];
     });
   });
 }
@@ -70,23 +70,23 @@ function alike(hand: readonly number[], joker: number | null): number[][] {
   return [...ranks.values()].filter(ids => ids.length >= FEWEST_ALIKE).flatMap(ids => (joker === null ? [ids] : [ids, [...ids, joker]]));
 }
 
-function laid(position: Position): Option[] {
+function laid(variant: Variant, position: Position): Option[] {
   const { hand, must, seat, melds, owners } = position;
   const first = [...must, ...hand];
   const joker = first.find(isJoker) ?? null;
-  const groups = [...alike(first, joker), hand.filter(isJoker), ...SUITS.flatMap(suit => rowsIn(first, suit, joker))];
+  const groups = [...alike(first, joker), hand.filter(isJoker), ...SUITS.flatMap(suit => rowsIn(first, suit, joker, variant.low))];
   return groups.flatMap((cards): Option[] => {
-    const meld = makeMeld(cards);
+    const meld = makeMeld(variant, cards);
     if (meld === null) return [];
     const without = (ids: readonly number[]): number[] => ids.filter(id => !cards.includes(id));
-    return reached({ type: 'lay', cards }, { ...position, melds: [...melds, meld], owners: [...owners, sideOf(seat)], hand: without(hand), must: without(must) });
+    return reached(variant, { type: 'lay', cards }, { ...position, melds: [...melds, meld], owners: [...owners, sideOf(seat)], hand: without(hand), must: without(must) });
   });
 }
 
-function withoutSwaps(position: Position): Option[] {
-  return [...attached(position), ...laid(position)];
+function withoutSwaps(variant: Variant, position: Position): Option[] {
+  return [...attached(variant, position), ...laid(variant, position)];
 }
 
-export function optionsOf(position: Position): Option[] {
-  return [...withoutSwaps(position), ...swapped(position)];
+export function optionsOf(variant: Variant, position: Position): Option[] {
+  return [...withoutSwaps(variant, position), ...swapped(variant, position)];
 }

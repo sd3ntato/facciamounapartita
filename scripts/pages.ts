@@ -513,6 +513,27 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     ],
     table: DUBITO_TABLE,
   },
+  pinella: {
+    heading: 'Pinella online gratis, il gioco di carte, senza pubblicità',
+    description: 'Pinella online gratis, senza registrazione e senza pubblicità: tredici carte, i due neri che valgono tutto, la fila degli scarti e la sesta. In 2 o in 4 a coppie, con gli amici o contro il computer.',
+    art: 'Carte da gioco a ventaglio e la scritta pinella',
+    tagline: 'il gioco di carte, online, gratis e senza pubblicità: è una pinnacola più veloce, dove i due neri valgono qualsiasi carta e si chiude quando si vuole',
+    deck: 'french',
+    cards: ['2S', 'AH', '2C'],
+    styles: ['laid.css', 'burraco.css', 'pinnacola.css'],
+    lengths: { full: '1500 punti', short: 'una mano' },
+    leveled: false,
+    guide: [
+      'pesca dal mazzo, oppure tocca gli scarti e scegli una carta: la prendi con tutte quelle scartate dopo, e quella scelta va usata subito',
+      'trascina le carte sul tavolo per fare scale dello stesso seme o carte uguali di semi diversi: si calano quando scarti, e toccandole tornano in mano',
+      'i 2 neri sono le pinelle: come i jolly valgono qualsiasi carta, al massimo uno per combinazione. I 2 rossi non ci sono, quindi dopo l’asso viene il 3',
+      'con la carta vera riprendi un jolly da qualsiasi combinazione, una pinella solo dalle tue. Poi va rigiocato subito',
+      'sei carte di fila e quattro carte uguali valgono il doppio, se non c’è un jolly o una pinella',
+      'si chiude calando tutto e scartando l’ultima carta: 100 punti, 200 se lo fai in un colpo solo',
+      'chi non ha calato niente quando un altro chiude perde 200 punti',
+    ],
+    table: PINNACOLA_TABLE,
+  },
 };
 
 function switched({ full, short }: Lengths): string {

@@ -1,16 +1,16 @@
-import { ACE, card, HIGH_ACE, isPlain, positions, type Suit } from './french.ts';
+import { ACE, card, HIGH_ACE, isPlain, positionsFrom, type Suit } from './french.ts';
 
-export function rowsIn(hand: readonly number[], suit: Suit, wild: number | null): number[][] {
+export function rowsIn(hand: readonly number[], suit: Suit, wild: number | null, low: number): number[][] {
   const slots = new Map<number, number>();
   for (const id of hand) {
     const held = card(id);
     if (!isPlain(held) || held.suit !== suit) continue;
-    const free = positions(held.rank).filter(at => !slots.has(at));
+    const free = positionsFrom(low, held.rank).filter(at => !slots.has(at));
     if (free.length > 0) for (const at of free) slots.set(at, id);
     else if (held.rank === ACE) slots.set(HIGH_ACE, id);
   }
   const found: number[][] = [];
-  for (let start = ACE; start <= HIGH_ACE; start += 1) {
+  for (let start = low; start <= HIGH_ACE; start += 1) {
     const chosen: number[] = [];
     let spare = wild;
     for (let at = start; at <= HIGH_ACE; at += 1) {

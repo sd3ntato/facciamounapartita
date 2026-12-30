@@ -59,7 +59,7 @@ import type { Env } from './env.ts';
 import { RUBAMAZZO_KIND } from './rubamazzo.ts';
 import { FIERA_KIND } from './fiera.ts';
 import { CANASTA_KIND } from './canasta.ts';
-import { PINNACOLA_KIND } from './pinnacola.ts';
+import { PINELLA_KIND, PINNACOLA_KIND } from './pinnacola.ts';
 import { MACHIAVELLI_KIND } from './machiavelli.ts';
 import { BESTIA_KIND } from './bestia.ts';
 import { DUBITO_KIND } from './dubito.ts';
@@ -206,6 +206,12 @@ export class DubitoTable extends GameTable<DubitoGame, DubitoPlay, DubitoView> {
   }
 }
 
+export class PinellaTable extends GameTable<PinnacolaGame, PinnacolaPlay, PinnacolaView> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env, PINELLA_KIND);
+  }
+}
+
 export class Queue extends WaitingRoom {
   protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
     return this.env.TABLES.getByName(code).gather(guests, size, null);
@@ -335,5 +341,11 @@ export class CucuQueue extends WaitingRoom {
 export class DubitoQueue extends WaitingRoom {
   protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
     return this.env.DUBITO_TABLES.getByName(code).gather(guests, size, null);
+  }
+}
+
+export class PinellaQueue extends WaitingRoom {
+  protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
+    return this.env.PINELLA_TABLES.getByName(code).gather(guests, size, null);
   }
 }

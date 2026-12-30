@@ -15,7 +15,7 @@ export interface Joker {
 export type Card = Plain | Joker;
 
 export const ACE = 1;
-const DEUCE = 2;
+export const DEUCE = 2;
 export const KING = 13;
 export const HIGH_ACE = 14;
 export const SUITS: readonly Suit[] = [0, 1, 2, 3];
@@ -37,8 +37,16 @@ export const DECK: readonly Card[] = [
   ...Array.from({ length: JOKERS }, (_, index): Joker => ({ id: PLAINS.length + index, kind: 'joker' })),
 ];
 
+const PINELLE = 4;
+
+export const CARDS: readonly Card[] = [...DECK, ...Array.from({ length: PINELLE }, (_, index): Joker => ({ id: DECK.length + index, kind: 'joker' }))];
+
+export function isPinella(id: number): boolean {
+  return id >= DECK.length;
+}
+
 export function card(id: number): Card {
-  const found = DECK[id];
+  const found = CARDS[id];
   if (found === undefined) throw new Error(`there is no card ${String(id)}`);
   return found;
 }
@@ -62,6 +70,10 @@ export function isWild(id: number): boolean {
   return held.kind === 'joker' || held.rank === DEUCE;
 }
 
+export function positionsFrom(low: number, rank: number): readonly number[] {
+  return rank === ACE ? [low, HIGH_ACE] : [rank];
+}
+
 export function positions(rank: number): readonly number[] {
-  return rank === ACE ? [ACE, HIGH_ACE] : [rank];
+  return positionsFrom(ACE, rank);
 }

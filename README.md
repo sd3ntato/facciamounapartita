@@ -134,6 +134,12 @@ Play Dubito, the Italian Cheat: four players lay cards face down, say what they 
 
 https://facciamounapartita.it/dubito
 
+## Pinella
+
+Play Pinella, the quick cousin of Pinnacola where the black twos are wild.
+
+https://facciamounapartita.it/pinella
+
 ## Rules of Scala 40
 
 Two decks with four jokers, 13 cards each. The opening must total at least 40 points, and from that same turn a player can add cards to any meld; the ace counts low or high; a meld holds at most one joker. The top of the discard pile can be taken only to play it in the same turn. A hand closes by discarding the last card, and a player reaching 101 points is out.
@@ -222,6 +228,10 @@ Everybody gets one card face down, from the ace, the lowest, to the king. In tur
 
 One deck of 52 without jokers, thirteen cards each. The ranks go in order from the aces to the kings and start again: on a turn a player lays one to four cards face down as the rank that is due. Anybody may doubt until the next player has played; then the cards are shown, and the pile goes to whoever lied, or to whoever doubted when all of them were true. The turn passes on anyway, with the next rank. The last cards of a hand are always shown, and win only when they are true.
 
+## Rules of Pinella
+
+Two decks with four jokers and without the red twos, thirteen cards each. The black twos, the pinelle, are wild like the jokers, one wild card for each combination, and the three follows the ace. Runs of six or more and four of a kind count twice when they are clean. Anybody may close at any time by discarding the last card: 100 points, or 200 when everything is laid in one go; a side that has laid nothing by then loses 200. A joker can be taken from any combination with the real card, a pinella only from one's own.
+
 ## Design notes
 
 A player who leaves during a game keeps their seat, and the table waits for them: the others see them as absent and get a notice where they can choose to wait or let a bot play for them. Nobody is skipped, because a hand makes no sense without every player at the table, and a player who comes back takes over from the bot. Before the game starts a dropped connection or another app in front keeps the seat too; only the door frees it.
@@ -255,6 +265,8 @@ The Sette e mezzo bot (`src/seven/decide.ts`) asks for a card while it is likely
 The Cucù bot (`src/cucu/decide.ts`) keeps any card above the middle, and otherwise swaps; when somebody has just taken its card it only looks at whether the new one is higher.
 
 The Dubito bot (`src/dubito/decide.ts`) weighs how likely the last claim is, from the cards it holds and how many the other player had, and doubts when a lie is likely enough; when it has to lie it lays one card, the one it will be asked for the latest.
+
+Pinella runs on the Pinnacola engine: `src/pinnacola/variant.ts` holds what is different between the two.
 
 In Briscola, Tressette, Marafone and Bestia a full trick stays on the table for a moment before the server collects it, so that everybody sees who takes it.
 

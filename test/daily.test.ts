@@ -99,6 +99,6 @@ test('the long games are challenged on one hand, from the day it was announced',
   endsInOneHand(MACHIAVELLI_RULES);
   endsInOneHand(PINNACOLA_RULES);
   endsInOneHand(CANASTA_RULES);
-  assert.deepEqual(GAMES.filter(game => oneHandDaily(game, '2026-12-30')), ['scala40', 'burraco', 'ramino', 'machiavelli', 'pinnacola', 'canasta']);
+  assert.deepEqual(GAMES.filter(game => oneHandDaily(game, '2026-12-30')), ['scala40', 'burraco', 'ramino', 'machiavelli', 'pinnacola', 'canasta', 'pinella']);
   assert.deepEqual(GAMES.filter(game => oneHandDaily(game, '2026-12-29')), []);
 });

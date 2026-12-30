@@ -2,13 +2,14 @@ import type { Draft } from '../game/laid.ts';
 import type { Meld } from '../game/meld.ts';
 import type { Place } from '../geometry.ts';
 import { type Game, type Outcome, type Phase, playerAt, type Side } from './state.ts';
+import type { Variant } from './variant.ts';
 
 export interface PlayerView {
   readonly cards: number;
 }
 
 export interface TableView {
-  readonly game: 'pinnacola';
+  readonly game: Variant['name'];
   readonly phase: Phase;
   readonly turn: number;
   readonly players: readonly PlayerView[];
@@ -28,9 +29,9 @@ export interface TableView {
   readonly ready: readonly number[];
 }
 
-export function tableView(game: Game, seat: number | null): TableView {
+export function tableView({ name }: Variant, game: Game, seat: number | null): TableView {
   return {
-    game: 'pinnacola',
+    game: name,
     phase: game.phase,
     turn: game.turn,
     players: game.players.map(({ hand }) => ({ cards: hand.length })),

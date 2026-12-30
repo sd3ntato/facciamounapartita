@@ -1,4 +1,4 @@
-import { card, isPlain, isWild, SUITS } from '../game/french.ts';
+import { ACE, card, isPlain, isWild, SUITS } from '../game/french.ts';
 import type { Meld } from '../game/meld.ts';
 import { rowsIn } from '../game/rows.ts';
 import { extendMeld, makeMeld } from './meld.ts';
@@ -45,7 +45,7 @@ function laid(position: Position): Option[] {
   const { hand, melds } = position;
   const wilds = hand.filter(isWild).sort((a, b) => a - b);
   const wild = wilds[0] ?? null;
-  const groups = [...alike(hand.filter(id => !isWild(id)), wild), ...SUITS.flatMap(suit => rowsIn(hand, suit, wild))];
+  const groups = [...alike(hand.filter(id => !isWild(id)), wild), ...SUITS.flatMap(suit => rowsIn(hand, suit, wild, ACE))];
   return groups.flatMap((cards): Option[] => {
     const meld = makeMeld(cards);
     if (meld === null || (meld.kind === 'set' && melds.some(other => other.kind === 'set' && other.rank === meld.rank))) return [];

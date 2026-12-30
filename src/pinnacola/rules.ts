@@ -10,25 +10,31 @@ import { perform } from './play.ts';
 import { scoresOf } from './score.ts';
 import type { Game } from './state.ts';
 import { type TableView, tableView } from './table.ts';
+import { PINELLA, PINNACOLA, type Variant } from './variant.ts';
 
-export const PINNACOLA_RULES: Rules<Game, Play, TableView> = {
-  ...COMMON,
-  begin: newGame,
-  play: perform,
-  next: nextHand,
-  again: rematch,
-  active: () => true,
-  turn: laidTurn,
-  opening: game => game.phase === 'draw',
-  rest: () => null,
-  proceed: same,
-  relinquish: game => ({ ...game.before ?? game, draft: [] }),
-  decide,
-  ponder: null,
-  table: tableView,
-  scores: scoresOf,
-  fewest: false,
-  seats: seatsOf('pinnacola'),
-  winners: winnersOf,
-  tally: tallyOver<Game>(winnersOf),
-};
+function rulesFor(variant: Variant): Rules<Game, Play, TableView> {
+  return {
+    ...COMMON,
+    begin: (seats, quick, shuffle) => newGame(variant, seats, quick, shuffle),
+    play: (game, seat, move) => perform(variant, game, seat, move),
+    next: (game, shuffle) => nextHand(variant, game, shuffle),
+    again: (game, shuffle) => rematch(variant, game, shuffle),
+    active: () => true,
+    turn: laidTurn,
+    opening: game => game.phase === 'draw',
+    rest: () => null,
+    proceed: same,
+    relinquish: game => ({ ...game.before ?? game, draft: [] }),
+    decide: (table, seat, watching) => decide(variant, table, seat, watching),
+    ponder: null,
+    table: (game, seat) => tableView(variant, game, seat),
+    scores: scoresOf,
+    fewest: false,
+    seats: seatsOf(variant.name),
+    winners: winnersOf,
+    tally: tallyOver<Game>(winnersOf),
+  };
+}
+
+export const PINNACOLA_RULES = rulesFor(PINNACOLA);
+export const PINELLA_RULES = rulesFor(PINELLA);
