@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Spider solitario online gratis, con 1, 2 o 4 semi</title>
+<meta name="description" content="Spider solitario online e gratis, con 1, 2 o 4 semi, senza registrazione e senza pubblicità. Con 1 e 2 semi ogni partita si può vincere.">
+<link rel="canonical" href="https://facciamounapartita.it/solitario/spider">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:site_name" content="Facciamo una partita">
+<meta property="og:title" content="Spider solitario">
+<meta property="og:description" content="Con 1, 2 o 4 semi, gratis e senza pubblicità.">
+<meta property="og:image" content="https://facciamounapartita.it/previews/home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Carte da gioco a ventaglio e la scritta facciamo una partita">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/favicon.png" sizes="96x96" type="image/png">
+<link rel="manifest" href="/app.webmanifest">
+<link rel="apple-touch-icon" href="/icons/touch.png">
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/solitaire.css">
+<link rel="stylesheet" href="/spider.css">
+</head>
+<body>
+<a id="others" class="small" href="/">← altri giochi</a>
+<main id="solitaire">
+<h1>solitario spider</h1>
+<section id="table" aria-label="tavolo" hidden>
+<div id="done" aria-label="scale complete"></div>
+<button id="stock" type="button" aria-label="dai una carta a ogni colonna"><span class="back"></span><span id="left"></span></button>
+<div id="columns"><div data-spot="0"></div><div data-spot="1"></div><div data-spot="2"></div><div data-spot="3"></div><div data-spot="4"></div><div data-spot="5"></div><div data-spot="6"></div><div data-spot="7"></div><div data-spot="8"></div><div data-spot="9"></div></div>
+</section>
+<p id="end" role="status"></p>
+<p id="tools"><button id="undo" type="button">annulla</button><button id="restart" type="button">ricomincia</button><button id="another" type="button">altra partita</button></p>
+<p id="suits" class="switch"><label><input type="radio" name="suits" value="1"><span>1 seme</span></label><label><input type="radio" name="suits" value="2"><span>2 semi</span></label><label><input type="radio" name="suits" value="4"><span>4 semi</span></label></p>
+<p><button id="change-deck" type="button" class="link quiet small" data-family="francesi">cambia le carte</button></p>
+<section class="page">
+<h2>come si gioca</h2>
+<ul>
+<li>si gioca con due mazzi, 104 carte: bisogna fare otto scale complete, dal re all'asso, tutte dello stesso seme</li>
+<li>una carta si appoggia su una più alta di uno, di qualsiasi seme</li>
+<li>più carte in scala si spostano insieme solo se sono dello stesso seme</li>
+<li>su una colonna vuota va qualsiasi carta</li>
+<li>il mazzo dà una carta a ogni colonna, per cinque volte, e solo se non ci sono colonne vuote</li>
+<li>una scala completa esce da sola dal tavolo</li>
+</ul>
+<p>Tocca una carta per spostarla, oppure trascinala dove vuoi. Con un seme è facile, con due bisogna ragionare, con quattro è dura. Con 1 e 2 semi ogni partita si può vincere, con 4 non è detto. Se cambi i semi, la partita che lasci resta lì.</p>
+<p><a href="/solitario">solitario di Napoleone</a> · <a href="/solitario/piramide">solitario piramide</a> · <a href="/privacy">privacy</a></p>
+</section>
+<div class="save quiet small" hidden><button type="button" class="link" data-label="save-app" aria-expanded="false">salva l’app sul telefono</button><ol hidden></ol></div>
+</main>
+<script type="module" src="/spider.js"></script>
+</body>
+</html>

@@ -1,4 +1,4 @@
-import type { Raise } from '../stoppa/moves.ts';
+import type { Raise } from '../game/betting.ts';
 
 export type Play =
   | { readonly type: 'pass' }

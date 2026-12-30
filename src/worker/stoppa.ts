@@ -1,7 +1,9 @@
 import { below, oneOf } from '../fields.ts';
+import { same } from '../game/common.ts';
 import { invalid } from '../game/errors.ts';
 import { DECK } from '../game/neapolitan.ts';
-import { type Play, RAISES } from '../stoppa/moves.ts';
+import { RAISES } from '../game/betting.ts';
+import type { Play } from '../stoppa/moves.ts';
 import { STOPPA } from '../stoppa/rules.ts';
 import type { Game } from '../stoppa/state.ts';
 import type { TableView } from '../stoppa/table.ts';
@@ -17,4 +19,4 @@ function parse(body: Record<string, unknown>): Play {
   }
 }
 
-export const STOPPA_KIND: Kind<Game, Play, TableView> = { name: 'stoppa', rules: STOPPA, parse, fleeting: () => false, mended: room => room };
+export const STOPPA_KIND: Kind<Game, Play, TableView> = { name: 'stoppa', rules: STOPPA, parse, fleeting: () => false, mended: same };

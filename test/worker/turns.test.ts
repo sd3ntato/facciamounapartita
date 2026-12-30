@@ -59,13 +59,13 @@ function gameOf({ board }: Playing): Game {
   return board.room.game;
 }
 
-function throws({ board, turns }: Playing): Promise<void> {
+function throws({ board, turns }: Playing, seat: number): Promise<void> {
   return turns.take(async () => {
     const draft = structuredClone(board.room);
     assert.ok(draft.game);
-    const [card] = draft.game.players[0]?.hand ?? [];
+    const [card] = draft.game.players[seat]?.hand ?? [];
     assert.ok(card !== undefined);
-    draft.game = rules.play(draft.game, 0, { type: 'throw', card });
+    draft.game = rules.play(draft.game, seat, { type: 'throw', card });
     await keep(board, draft);
   });
 }
@@ -78,7 +78,7 @@ async function wait(context: TestContext, time: number): Promise<void> {
 test('the bot answers and the trick is taken without touching the alarm, and writing once', async context => {
   context.mock.timers.enable({ apis: ['setTimeout'] });
   const playing = await table();
-  await throws(playing);
+  await throws(playing, 0);
   const { puts, alarms } = playing.seen;
   await wait(context, 899);
   assert.equal(gameOf(playing).trick.length, 1);
@@ -89,10 +89,23 @@ test('the bot answers and the trick is taken without touching the alarm, and wri
   assert.deepEqual([playing.seen.puts, playing.seen.alarms], [puts + 1, alarms]);
 });
 
+test('a rest that begins while the bot is thinking lasts as long as any other', async context => {
+  context.mock.timers.enable({ apis: ['setTimeout'] });
+  const playing = await table();
+  await throws(playing, 0);
+  await wait(context, 800);
+  await throws(playing, 1);
+  const rest = rules.rest(gameOf(playing)) ?? NaN;
+  await wait(context, rest - 1);
+  assert.equal(gameOf(playing).phase, 'taken');
+  await wait(context, 1);
+  assert.equal(gameOf(playing).phase, 'play');
+});
+
 test('a table loaded again while a trick rests is where it would have been', async context => {
   context.mock.timers.enable({ apis: ['setTimeout'] });
   const playing = await table();
-  await throws(playing);
+  await throws(playing, 0);
   await wait(context, 900);
   const again = resumed(rules, await load<Game>(playing.board.storage, 4));
   await wait(context, 5000);
@@ -104,7 +117,7 @@ test('a table loaded again while a trick rests is where it would have been', asy
 test('a table loaded again while the bot is thinking lets it play', async context => {
   context.mock.timers.enable({ apis: ['setTimeout'] });
   const playing = await table();
-  await throws(playing);
+  await throws(playing, 0);
   const board = { ...playing.board, room: resumed(rules, await load<Game>(playing.board.storage, 4)) };
   new Turns(board).wind();
   await wait(context, 900);
@@ -115,7 +128,7 @@ test('a bot out of moves for this minute tries again, one that fails waits for t
   context.mock.timers.enable({ apis: ['setTimeout'] });
   const playing = await table();
   playing.seen.allowed = false;
-  await throws(playing);
+  await throws(playing, 0);
   await wait(context, 900);
   assert.equal(gameOf(playing).trick.length, 1);
   playing.seen.allowed = true;
@@ -134,7 +147,7 @@ test('nothing is played after the turn goes back to a person', async context => 
   context.mock.timers.enable({ apis: ['setTimeout'] });
   const playing = await table();
   const before = playing.board.room;
-  await throws(playing);
+  await throws(playing, 0);
   await playing.turns.take(() => keep(playing.board, before));
   await wait(context, 5000);
   assert.deepEqual(gameOf(playing), before.game);
@@ -143,7 +156,7 @@ test('nothing is played after the turn goes back to a person', async context => 
 test('the alarm clears a table left alone, not one where a bot has still to play', async context => {
   context.mock.timers.enable({ apis: ['setTimeout'] });
   const playing = await table();
-  await throws(playing);
+  await throws(playing, 0);
   context.mock.method(playing.board.storage, 'getAlarm', () => Promise.resolve(null));
   await woken(playing.board);
   assert.equal(playing.seen.cleared, false);

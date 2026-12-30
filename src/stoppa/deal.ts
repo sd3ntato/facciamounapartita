@@ -1,8 +1,9 @@
+import { CHIPS } from '../game/betting.ts';
 import { dealtOnce, nextDealer } from '../game/common.ts';
 import { DECK } from '../game/neapolitan.ts';
 import type { Shuffle } from '../game/random.ts';
 import { contend } from './betting.ts';
-import { CHIPS, DEALS, ENTRY } from './stakes.ts';
+import { DEALS, ENTRY } from './stakes.ts';
 import type { Game, Player } from './state.ts';
 
 export function share(game: Game): void {

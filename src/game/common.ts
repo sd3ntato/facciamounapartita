@@ -43,4 +43,10 @@ function unattended<G extends Phased>(game: G): G {
   return game.phase === 'scored' ? { ...game, phase: 'over' } : game;
 }
 
-export const COMMON = { agree, agreed, over, unattended } as const;
+function nobodyFolded(): boolean {
+  return false;
+}
+
+const WATCHING = 2000;
+
+export const COMMON = { watching: WATCHING, folded: nobodyFolded, agree, agreed, over, unattended } as const;

@@ -1,6 +1,6 @@
 import { entry } from '../game/errors.ts';
 import { shuffledAs } from '../game/random.ts';
-import { RAISES } from '../stoppa/moves.ts';
+import { RAISES } from '../game/betting.ts';
 import { FIGURES } from './figures.ts';
 import type { Play } from './moves.ts';
 import type { TableView } from './table.ts';

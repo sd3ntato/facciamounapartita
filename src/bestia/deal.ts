@@ -1,8 +1,9 @@
+import { CHIPS } from '../game/betting.ts';
 import { dealtOnce, nextDealer } from '../game/common.ts';
 import { entry } from '../game/errors.ts';
 import { DECK } from '../game/neapolitan.ts';
 import { type Shuffle, shuffledAs } from '../game/random.ts';
-import { ANTE, CHIPS, HAND } from './stakes.ts';
+import { ANTE, HAND } from './stakes.ts';
 import type { Game, Player } from './state.ts';
 
 function opened(game: Game, cards: readonly number[]): Game {

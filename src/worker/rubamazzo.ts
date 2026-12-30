@@ -1,4 +1,5 @@
 import { below } from '../fields.ts';
+import { same } from '../game/common.ts';
 import { DECK } from '../game/neapolitan.ts';
 import { MAX_SEATS } from '../game/room.ts';
 import type { Play } from '../rubamazzo/moves.ts';
@@ -13,4 +14,4 @@ function parse(body: Record<string, unknown>): Play {
   return laying(body);
 }
 
-export const RUBAMAZZO_KIND: Kind<Game, Play, TableView> = { name: 'rubamazzo', rules: RUBAMAZZO, parse, fleeting: () => false, mended: room => room };
+export const RUBAMAZZO_KIND: Kind<Game, Play, TableView> = { name: 'rubamazzo', rules: RUBAMAZZO, parse, fleeting: () => false, mended: same };

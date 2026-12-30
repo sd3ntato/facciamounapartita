@@ -6,6 +6,7 @@ export class Turns<G, P, T> {
   private readonly board: Board<G, P, T>;
   private queue: Promise<unknown> = Promise.resolve();
   private timer: ReturnType<typeof setTimeout> | null = null;
+  private pause: number | null = null;
 
   constructor(board: Board<G, P, T>) {
     this.board = board;
@@ -21,13 +22,16 @@ export class Turns<G, P, T> {
 
   wind(): void {
     const wait = pauseOf(this.board.kind.rules, this.board.room);
-    if (wait === null) this.stop();
-    else this.timer ??= setTimeout(() => { void this.tick(); }, wait);
+    if (wait !== this.pause) this.stop();
+    if (wait === null || this.timer !== null) return;
+    this.pause = wait;
+    this.timer = setTimeout(() => { void this.tick(); }, wait);
   }
 
   private stop(): void {
     if (this.timer !== null) clearTimeout(this.timer);
     this.timer = null;
+    this.pause = null;
   }
 
   private async tick(): Promise<void> {

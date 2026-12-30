@@ -30,12 +30,17 @@ export function onTable(table: AnyTable): number[] {
     case 'cirulla':
     case 'rubamazzo': return [...table.lying];
     case 'stoppa': return table.run.map(({ card }) => card);
+    case 'sette-e-mezzo':
+    case 'cucu':
+    case 'dubito':
     case 'la-fiera': return [];
     case 'machiavelli': return table.draft.flatMap(({ cards }) => cards);
     case 'canasta': return [...[...table.melds, ...table.draft].flatMap(({ cards }) => cards), ...table.discard === null ? [] : [table.discard]];
     case 'burraco':
+    case 'pinella':
     case 'pinnacola': return [...[...table.melds, ...table.draft].flatMap(({ cards }) => cards), ...table.pile];
     case 'scala40':
+    case 'ramino-pokerato':
     case 'ramino': return [...[...table.melds, ...table.draft].flatMap(({ cards }) => cards), ...[table.beneath, table.discard].filter(card => card !== null)];
   }
 }
@@ -51,7 +56,7 @@ function takingOf(table: AnyTable): Taking | null {
 }
 
 export function pileOf(table: AnyTable): readonly number[] {
-  return table.game === 'burraco' || table.game === 'pinnacola' ? table.pile : [];
+  return table.game === 'burraco' || table.game === 'pinnacola' || table.game === 'pinella' ? table.pile : [];
 }
 
 function pickedUp(old: AnyTable, now: AnyTable): Taking | null {

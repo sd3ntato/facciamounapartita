@@ -1,6 +1,6 @@
 import { below, flag, list, oneOf, record } from '../fields.ts';
 import { invalid } from '../game/errors.ts';
-import { DECK } from '../game/french.ts';
+import { CARDS } from '../game/french.ts';
 import { type Size, SIZES } from '../game/room.ts';
 import { type Place, REACH } from '../geometry.ts';
 import { PILES, type Pointer, type Zone } from '../pointers.ts';
@@ -18,7 +18,7 @@ function fraction(value: unknown): number {
 }
 
 export function frenchCards(value: unknown): number[] {
-  return list(value, DECK.length, entry => below(entry, DECK.length));
+  return list(value, CARDS.length, entry => below(entry, CARDS.length));
 }
 
 export function place(value: unknown): Place {

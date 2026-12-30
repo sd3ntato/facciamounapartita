@@ -1,5 +1,6 @@
 import { HAND } from '../../pinnacola/deal.ts';
 import type { TableView } from '../../pinnacola/table.ts';
+import type { Variant } from '../../pinnacola/variant.ts';
 import type { AnyView } from '../../views.ts';
 import { deal } from '../dealing.ts';
 import { measured } from '../landing.ts';
@@ -22,12 +23,12 @@ function receiving(old: TableView, now: TableView, you: number | null): () => vo
   return () => { if (taken || now.stock < old.stock) handOver(into, index => (taken ? lying[index] ?? null : spot), 0); };
 }
 
-export function arrive(shown: AnyView, last: AnyView | null, continuous: AnyView | null): () => void {
-  const view = ownView(shown);
-  const before = continuous === null ? null : ownView(continuous);
+export function arrive(variant: Variant, shown: AnyView, last: AnyView | null, continuous: AnyView | null): () => void {
+  const view = ownView(variant, shown);
+  const before = continuous === null ? null : ownView(variant, continuous);
   const { table, you } = view;
   const old = before?.table ?? null;
-  const fresh = dealt(last === null ? null : ownView(last).table, table);
+  const fresh = dealt(last === null ? null : ownView(variant, last).table, table);
   const receive = old === null || table === null || old.outcome !== null ? null : receiving(old, table, you);
   const after = settleIn(before, view, { fresh, renewed: false, heard: [] });
   foldSpread(old, table, fresh, you);

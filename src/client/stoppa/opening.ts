@@ -1,8 +1,8 @@
 import { told } from '../../game/advice.ts';
 import { DECK } from '../../game/neapolitan.ts';
-import { topOf } from '../../stoppa/betting.ts';
 import { decide } from '../../stoppa/decide.ts';
 import { forgetAnswer } from '../answering.ts';
+import { betAdvice, renderBets, wireBets } from '../betting/staking.ts';
 import { throwInput } from '../dropping.ts';
 import { renderHand } from '../hand.ts';
 import { reachedByHands } from '../milestones.ts';
@@ -14,7 +14,6 @@ import { look } from './look.ts';
 import { note } from './note.ts';
 import { renderOutcome } from './outcome.ts';
 import { arrive } from './receive.ts';
-import { renderBets, wireBets } from './staking.ts';
 import { canStart, started, startWith, takeBack } from './starting.ts';
 import { stoppaTable } from './tables.ts';
 
@@ -47,13 +46,7 @@ export function openStoppa(): void {
     advise: (shown, seat, naming) => {
       const table = stoppaTable(shown);
       const play = decide(table, seat);
-      const opened = topOf(table.players) > 0;
-      switch (play.type) {
-        case 'pass': return told(opened ? 'lascia' : 'passa', []);
-        case 'stay': return told('vedi', []);
-        case 'raise': return told(`${opened ? 'rilancia di' : 'punta'} ${String(play.by)}`, []);
-        case 'open': return told(`parti da ${naming(play.card)}`, [play.card]);
-      }
+      return play.type === 'open' ? told(`parti da ${naming(play.card)}`, [play.card]) : betAdvice(play, table.players);
     },
     note: (view, table) => note(view, stoppaTable(table)),
     reached: (before, after, view) => reachedByHands(stoppaTable(before), stoppaTable(after), view, ''),

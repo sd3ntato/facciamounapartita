@@ -1,4 +1,5 @@
 import { below, oneOf } from '../fields.ts';
+import { same } from '../game/common.ts';
 import { DECK, SUITS } from '../game/neapolitan.ts';
 import { type Play, WORDS } from '../marafone/moves.ts';
 import { MARAFONE } from '../marafone/rules.ts';
@@ -15,4 +16,4 @@ function parse(body: Record<string, unknown>): Play {
   }
 }
 
-export const MARAFONE_KIND: Kind<Game, Play, TableView> = { name: 'marafone', rules: MARAFONE, parse, fleeting: () => false, mended: room => room };
+export const MARAFONE_KIND: Kind<Game, Play, TableView> = { name: 'marafone', rules: MARAFONE, parse, fleeting: () => false, mended: same };

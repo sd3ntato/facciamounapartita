@@ -3,7 +3,7 @@ import { othersThan, TITLES } from '../src/game/kin.ts';
 import { paired } from '../src/game/pairing.ts';
 import type { GameName } from '../src/game/rules.ts';
 import { sizesOf } from '../src/game/seating.ts';
-import { RAISES } from '../src/stoppa/moves.ts';
+import { RAISES } from '../src/game/betting.ts';
 import { filled } from './template.ts';
 
 interface Lengths {
@@ -42,6 +42,10 @@ const TRESSETTE_TABLE = `<section id="table"><section id="area"></section><secti
 
 const RAISING = `<span id="raising"></span>${RAISES.map(by => `<button id="raise-${String(by)}" type="button" class="bet"><img src="/fiches/${String(by)}.svg" alt="" width="64" height="64"></button>`).join('')}`;
 const STOPPA_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div></section><section id="felt"><div id="spots"></div><div id="middle"><div id="pots"></div><p id="pot-name"></p><div id="run"></div></div><div id="bets" hidden><button id="fold" type="button"></button><button id="see" type="button"></button>${RAISING}</div></section></section>`;
+const SEVEN_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="left-over"></p></section><section id="felt"><div id="spots"></div><div id="bets" hidden><button id="more" type="button">carta</button><button id="enough" type="button">sto</button>${RAISING}</div></section></section>`;
+const CUCU_TABLE = '<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div></section><section id="felt"><div id="spots"></div><div id="bets" hidden><button id="keep" type="button">tengo</button><button id="exchange" type="button"></button></div></section></section>';
+const DUBITO_TABLE = '<section id="table"><section id="area"></section><section id="piles"><div id="heap"><div id="stock"></div><p id="left-over"></p></div><div id="claimed"></div><p id="said"></p></section><div id="bets" hidden><button id="doubt" type="button">dubito</button><button id="lay" type="button"></button></div></section>';
+const POKERATO_TABLE = `<section id="table"><section id="area"></section><section id="piles"><button id="stock" type="button"></button><button id="pile" type="button" data-drop="pile"></button><div id="pot"></div></section><section id="felt"><div id="spots"></div><div id="bets" hidden><button id="fold" type="button"></button><button id="see" type="button"></button>${RAISING}</div></section></section>`;
 const FAIR_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div></section><section id="felt"><div id="spots"></div><div id="prizes"></div><div id="middle"><div id="goods"></div><p id="caption"></p></div><div id="bets" hidden><button id="fold" type="button"></button>${RAISING}</div></section></section>`;
 
 const ANSWERS = '<section id="asking" hidden><p id="question" class="quiet small"></p><div id="answers"></div></section>';
@@ -445,10 +449,118 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
     ],
     table: BESTIA_TABLE,
   },
+  'sette-e-mezzo': {
+    heading: 'Sette e mezzo online gratis con fiches finte, senza pubblicità',
+    description: 'Sette e mezzo online gratis con fiches finte, senza registrazione e senza pubblicità: in 2 o in 4, con gli amici mandando il link o contro il computer.',
+    art: 'Carte napoletane a ventaglio e la scritta sette e mezzo',
+    tagline: 'il gioco di carte di Natale, online, gratis e senza pubblicità: si chiedono carte per arrivare a sette e mezzo senza sballare. Le fiches sono finte',
+    deck: 'neapolitan',
+    cards: ['D7', 'D10', 'C9'],
+    styles: ['neapolitan.css', 'ten.css', 'chips.css', 'stoppa.css', 'centre.css'],
+    lengths: { full: 'un mazzo a testa', short: 'un mazzo' },
+    leveled: false,
+    guide: [
+      'uno tiene il banco, gli altri giocano contro di lui. Si parte con 100 fiches finte',
+      'arriva una carta coperta. Prima punti 1, 5 o 10 fiches, e poi la guardi',
+      'dal 2 al 7 le carte valgono il loro numero, l’asso vale 1 e le figure mezzo punto',
+      'il re di denari è la matta: vale quello che ti conviene, da mezzo a 7. Da solo vale mezzo',
+      'chiedi carta quante volte vuoi, oppure stai. Oltre il sette e mezzo hai sballato, e paghi subito',
+      'per ultimo gioca il banco: vince chi ha più punti di lui, e a pari punti vince lui',
+      'sette e mezzo con due carte vale doppio, e chi lo fa prende il banco',
+      'il banco passa anche quando finisce il mazzo',
+      'alla fine vince chi ha più fiches',
+    ],
+    table: SEVEN_TABLE,
+  },
+  cucu: {
+    heading: 'Cucù online gratis, il gioco di carte, senza pubblicità',
+    description: 'Cucù online gratis, il gioco di carte in cui chi ha la più bassa perde una vita: senza registrazione e senza pubblicità, in 2 o in 4, con gli amici o contro il computer.',
+    art: 'Carte napoletane a ventaglio e la scritta cucù',
+    tagline: 'il gioco di carte, online, gratis e senza pubblicità: una carta a testa, la tieni o la cambi col vicino, e chi ha la più bassa perde una vita',
+    deck: 'neapolitan',
+    cards: ['C1', 'B10', 'S4'],
+    styles: ['neapolitan.css', 'ten.css', 'chips.css', 'stoppa.css', 'centre.css'],
+    lengths: { full: '5 vite', short: '3 vite' },
+    leveled: false,
+    guide: [
+      'una carta a testa, e la vedi solo tu. La più bassa è l’asso, la più alta il re',
+      'al tuo turno la tieni, oppure la cambi con chi gioca dopo di te. Non può dire di no',
+      'se però ha un re dice cucù e lo mostra: ti tieni la tua, e lui salta il turno',
+      'il mazziere gioca per ultimo, e se vuole cambiare pesca dal mazzo',
+      'poi si scoprono le carte: chi ha la più bassa perde una vita. Se sono in due, la perdono tutti e due',
+      'chi finisce le vite è fuori, e vince l’ultimo che resta',
+      'se con una mano uscirebbero tutti quelli rimasti, quella mano non conta',
+    ],
+    table: CUCU_TABLE,
+  },
+  dubito: {
+    heading: 'Dubito online gratis, il gioco di carte, senza pubblicità',
+    description: 'Dubito online gratis, il gioco di carte dove si può mentire: senza registrazione e senza pubblicità, in 4, con gli amici mandando il link o contro il computer.',
+    art: 'Carte da gioco a ventaglio e la scritta dubito',
+    tagline: 'il gioco di carte, online, gratis e senza pubblicità: si calano carte coperte dicendo cosa sono, e si può mentire. Vince chi resta senza carte',
+    deck: 'french',
+    cards: ['AS', '7H', 'KD'],
+    styles: ['dubito.css'],
+    lengths: null,
+    leveled: false,
+    guide: [
+      'si danno tutte le 52 carte, 13 a testa, senza jolly',
+      'si va in ordine: il primo cala gli assi, il secondo i due, il terzo i tre, e così via. Dopo i re si ricomincia dagli assi',
+      'al tuo turno cali da 1 a 4 carte coperte: dici che sono quelle giuste, ma puoi mentire. Non si può passare',
+      'chi non ci crede dice dubito, e le carte si scoprono. Può farlo chiunque, finché non ha giocato quello dopo',
+      'se erano false, chi le ha calate prende tutto il mucchio. Se erano vere, lo prende chi ha dubitato',
+      'poi tocca comunque a quello dopo, con il valore dopo',
+      'le ultime carte si scoprono sempre: se sono vere hai vinto, se no riprendi tutto',
+    ],
+    table: DUBITO_TABLE,
+  },
+  pinella: {
+    heading: 'Pinella online gratis, il gioco di carte, senza pubblicità',
+    description: 'Pinella online gratis, senza registrazione e senza pubblicità: tredici carte, i due neri che valgono tutto, la fila degli scarti e la sesta. In 2 o in 4 a coppie, con gli amici o contro il computer.',
+    art: 'Carte da gioco a ventaglio e la scritta pinella',
+    tagline: 'il gioco di carte, online, gratis e senza pubblicità: è una pinnacola più veloce, dove i due neri valgono qualsiasi carta e si chiude quando si vuole',
+    deck: 'french',
+    cards: ['2S', 'AH', '2C'],
+    styles: ['laid.css', 'burraco.css', 'pinnacola.css'],
+    lengths: { full: '1500 punti', short: 'una mano' },
+    leveled: false,
+    guide: [
+      'pesca dal mazzo, oppure tocca gli scarti e scegli una carta: la prendi con tutte quelle scartate dopo, e quella scelta va usata subito',
+      'trascina le carte sul tavolo per fare scale dello stesso seme o carte uguali di semi diversi: si calano quando scarti, e toccandole tornano in mano',
+      'i 2 neri sono le pinelle: come i jolly valgono qualsiasi carta, al massimo uno per combinazione. I 2 rossi non ci sono, quindi dopo l’asso viene il 3',
+      'con la carta vera riprendi un jolly da qualsiasi combinazione, una pinella solo dalle tue. Poi va rigiocato subito',
+      'sei carte di fila e quattro carte uguali valgono il doppio, se non c’è un jolly o una pinella',
+      'si chiude calando tutto e scartando l’ultima carta: 100 punti, 200 se lo fai in un colpo solo',
+      'chi non ha calato niente quando un altro chiude perde 200 punti',
+    ],
+    table: PINNACOLA_TABLE,
+  },
+  'ramino-pokerato': {
+    heading: 'Ramino pokerato online gratis con fiches finte, senza pubblicità',
+    description: 'Ramino pokerato online gratis con fiches finte, senza registrazione e senza pubblicità: prima si punta come a poker, poi si gioca a ramino. In 2 o in 4, con gli amici o contro il computer.',
+    art: 'Carte da gioco a ventaglio e la scritta ramino pokerato',
+    tagline: 'il gioco di carte, online, gratis e senza pubblicità: si guardano le dieci carte, si punta come a poker e chi chiude per primo prende il piatto. Le fiches sono finte',
+    deck: 'french',
+    cards: ['QH', 'KH', 'AH'],
+    styles: ['laid.css', 'chips.css', 'stoppa.css', 'pokerato.css'],
+    lengths: { full: 'quattro mani', short: 'una mano' },
+    leveled: false,
+    guide: [
+      'si gioca in 2 o in 4, ognuno per sé, e si parte con 100 fiches finte: a ogni mano ognuno ne mette 5 nel piatto e riceve 10 carte',
+      'prima si punta: puoi passare, puntare, vedere, rilanciare o lasciare. Se resta uno solo prende il piatto senza giocare',
+      'poi chi è rimasto gioca a ramino: pesca dal mazzo o dal pozzo e scarta',
+      'tieni in mano scale dello stesso seme e tris: non si cala niente finché non chiudi',
+      'per chiudere cala tutte le carte insieme e scarta l’ultima: il piatto è tuo',
+      'con due sole combinazioni gli altri rimettono quello che avevano messo, con una sola lo rimettono 3 volte, 4 se è senza jolly',
+      'il jolly vale qualsiasi carta, al massimo uno per combinazione',
+      'dopo quattro mani vince chi ha più fiches',
+    ],
+    table: POKERATO_TABLE,
+  },
 };
 
 function switched({ full, short }: Lengths): string {
-  return `<p id="lengths" class="switch"><label><input type="radio" name="length" checked><span>${full}</span></label><label><input id="quick" type="radio" name="length"><span>${short}</span></label></p><p id="brisk" class="quiet small" hidden>con chi cerca si gioca ${short}, poi c’è la rivincita</p>`;
+  return `<p id="lengths" class="switch"><label><input type="radio" name="length" checked><span>${full}</span></label><label><input id="quick" type="radio" name="length"><span>${short}</span></label></p><p id="brisk" class="quiet small" hidden>con chi cerca: ${short}, poi c’è la rivincita</p>`;
 }
 
 const LEVELS = '<p id="levels" class="switch"><label><input type="radio" name="level" checked><span>facile</span></label><label><input id="medium" type="radio" name="level"><span>medio</span></label></p>';

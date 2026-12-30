@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CHIPS, ENTRY, isMarket, LOSERS, prizesOf } from '../src/fair/course.ts';
+import { ENTRY, isMarket, LOSERS, prizesOf } from '../src/fair/course.ts';
 import { decide } from '../src/fair/decide.ts';
 import { FIGURES } from '../src/fair/figures.ts';
 import type { Play } from '../src/fair/moves.ts';
 import { FIERA } from '../src/fair/rules.ts';
 import type { Game } from '../src/fair/state.ts';
+import { CHIPS } from '../src/game/betting.ts';
 import { entry } from '../src/game/errors.ts';
 import { FIERA_KIND } from '../src/worker/fiera.ts';
 import { repeated } from './support.ts';

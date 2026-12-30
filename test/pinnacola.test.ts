@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Suit } from '../src/game/french.ts';
 import { advise } from '../src/pinnacola/advise.ts';
-import { makeMeld, pinnacolaOf } from '../src/pinnacola/meld.ts';
+import { longRunOf, makeMeld } from '../src/pinnacola/meld.ts';
 import type { Play } from '../src/pinnacola/moves.ts';
 import { PINNACOLA_RULES } from '../src/pinnacola/rules.ts';
 import type { Game } from '../src/pinnacola/state.ts';
+import { PINNACOLA } from '../src/pinnacola/variant.ts';
 import { card, CLUBS, DIAMONDS, grouped, HEARTS, JOKER, OTHER_JOKER, repeated, SPADES } from './support.ts';
 
 const { play } = PINNACOLA_RULES;
@@ -19,9 +20,9 @@ function row(from: number, to: number, suit: Suit): number[] {
 }
 
 function table(hand: readonly number[], pile: readonly number[], phase: 'draw' | 'play', laid: readonly number[][], owner: number): Game {
-  const melds = laid.map(cards => makeMeld(cards)).filter(meld => meld !== null);
+  const melds = laid.map(cards => makeMeld(PINNACOLA, cards)).filter(meld => meld !== null);
   assert.equal(melds.length, laid.length);
-  return { players: [{ hand: [...hand] }, { hand: [card(1, HEARTS), card(5, HEARTS)] }], sides: [{ score: 0 }, { score: 0 }], quick: false, dealer: 1, turn: 0, phase, stock: [card(11, CLUBS), card(12, CLUBS)], pile: [...pile], melds, places: melds.map(() => ({ x: 0.5, y: 0.5 })), owners: melds.map(() => owner), draft: [], must: [], before: null, outcome: null, ready: [] };
+  return { players: [{ hand: [...hand] }, { hand: [card(1, HEARTS), card(5, HEARTS)] }], sides: [{ score: 0 }, { score: 0 }], quick: false, dealer: 1, turn: 0, phase, stock: [card(11, CLUBS), card(12, CLUBS)], pile: [...pile], melds, places: melds.map(() => ({ x: 0.5, y: 0.5 })), owners: melds.map(() => owner), draft: [], must: [], fresh: false, before: null, outcome: null, ready: [] };
 }
 
 function staging(groups: readonly number[][]): Play {
@@ -57,9 +58,9 @@ test('nothing is added to what the others laid', () => {
 });
 
 test('one joker for each meld, or jokers alone', () => {
-  assert.equal(makeMeld([card(6, HEARTS), JOKER, OTHER_JOKER]), null);
-  assert.notEqual(makeMeld([JOKER, OTHER_JOKER, JOKER + 2]), null);
-  assert.deepEqual([row(3, 9, HEARTS), [...row(3, 8, HEARTS), JOKER], row(3, 8, HEARTS)].map(cards => { const meld = makeMeld(cards); return meld === null ? undefined : pinnacolaOf(meld); }), ['clean', 'dirty', null]);
+  assert.equal(makeMeld(PINNACOLA, [card(6, HEARTS), JOKER, OTHER_JOKER]), null);
+  assert.notEqual(makeMeld(PINNACOLA, [JOKER, OTHER_JOKER, JOKER + 2]), null);
+  assert.deepEqual([row(3, 9, HEARTS), [...row(3, 8, HEARTS), JOKER], row(3, 8, HEARTS)].map(cards => { const meld = makeMeld(PINNACOLA, cards); return meld === null ? undefined : longRunOf(PINNACOLA, meld); }), ['clean', 'dirty', null]);
 });
 
 test('closing needs a pinnacola and a poker', () => {
@@ -67,8 +68,8 @@ test('closing needs a pinnacola and a poker', () => {
   const ended = play(table([LAST], [], 'play', [row(3, 9, HEARTS), NINES], 0), 0, { type: 'discard', card: LAST });
   const cards = 3 * 5 + 4 * 10 + 4 * 10;
   assert.deepEqual(ended.outcome?.counts, [
-    { cards, doubled: cards, pokers: 80, grand: 0, closing: 100, held: 0, points: 2 * cards + 180 },
-    { cards: 0, doubled: 0, pokers: 0, grand: 0, closing: 0, held: 20, points: -20 },
+    { cards, doubled: cards, pokers: 80, grand: 0, closing: 100, held: 0, unlaid: 0, points: 2 * cards + 180 },
+    { cards: 0, doubled: 0, pokers: 0, grand: 0, closing: 0, held: 20, unlaid: 0, points: -20 },
   ]);
 });
 
@@ -92,11 +93,11 @@ test('the advice keeps its plan while a run with a joker is laid one card at a t
   const clubs = row(7, 9, CLUBS).map(id => id + 52);
   const whole = [JOKER, ...clubs];
   const game = table([...whole, card(1, HEARTS), card(4, DIAMONDS), card(6, SPADES)], [], 'play', [], 0);
-  const plan = advise(PINNACOLA_RULES.table(game, 0), 0, String).cards;
+  const plan = advise(PINNACOLA, PINNACOLA_RULES.table(game, 0), 0, String).cards;
   assert.deepEqual([...plan].sort(), [...whole].sort());
   for (let laid = 1; laid < plan.length; laid += 1) {
     const staged = play(structuredClone(game), 0, staging([plan.slice(0, laid)]));
-    assert.deepEqual([...advise(PINNACOLA_RULES.table(staged, 0), 0, String).cards].sort(), [...whole].sort());
+    assert.deepEqual([...advise(PINNACOLA, PINNACOLA_RULES.table(staged, 0), 0, String).cards].sort(), [...whole].sort());
   }
 });
 
@@ -106,5 +107,5 @@ test('the advice keeps the taken card in its plan when a part of the run already
   const game = table([...run, JOKER, card(1, HEARTS), card(3, DIAMONDS), card(13, CLUBS), card(11, HEARTS)], [top], 'draw', [], 0);
   const taken = play(game, 0, { type: 'take', card: top });
   const staged = play(taken, 0, staging([run]));
-  assert.deepEqual([...advise(PINNACOLA_RULES.table(staged, 0), 0, String).cards].sort(), [...run, JOKER, top].sort());
+  assert.deepEqual([...advise(PINNACOLA, PINNACOLA_RULES.table(staged, 0), 0, String).cards].sort(), [...run, JOKER, top].sort());
 });

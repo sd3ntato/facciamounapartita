@@ -1,4 +1,4 @@
-import type { AssoQueue, AssoTable, BestiaQueue, BestiaTable, BriscolaQueue, BriscolaTable, BurracoQueue, BurracoTable, CanastaQueue, CanastaTable, ChiamataQueue, ChiamataTable, CirullaQueue, CirullaTable, MachiavelliQueue, MachiavelliTable, MarafoneQueue, MarafoneTable, FieraQueue, FieraTable, PerdereQueue, PerdereTable, PinnacolaQueue, PinnacolaTable, Queue, RaminoQueue, RaminoTable, RubamazzoQueue, RubamazzoTable, ScopaQueue, ScopaTable, ScoponeQueue, ScoponeTable, StoppaQueue, StoppaTable, Table, TressetteQueue, TressetteTable } from './tables.ts';
+import type { AssoQueue, AssoTable, BestiaQueue, BestiaTable, PokeratoQueue, PokeratoTable, PinellaQueue, PinellaTable, DubitoQueue, DubitoTable, CucuQueue, CucuTable, SevenQueue, SevenTable, BriscolaQueue, BriscolaTable, BurracoQueue, BurracoTable, CanastaQueue, CanastaTable, ChiamataQueue, ChiamataTable, CirullaQueue, CirullaTable, MachiavelliQueue, MachiavelliTable, MarafoneQueue, MarafoneTable, FieraQueue, FieraTable, PerdereQueue, PerdereTable, PinnacolaQueue, PinnacolaTable, Queue, RaminoQueue, RaminoTable, RubamazzoQueue, RubamazzoTable, ScopaQueue, ScopaTable, ScoponeQueue, ScoponeTable, StoppaQueue, StoppaTable, Table, TressetteQueue, TressetteTable } from './tables.ts';
 
 export interface Env {
   readonly TABLES: DurableObjectNamespace<Table>;
@@ -37,6 +37,16 @@ export interface Env {
   readonly MACHIAVELLI_QUEUE: DurableObjectNamespace<MachiavelliQueue>;
   readonly BESTIA_TABLES: DurableObjectNamespace<BestiaTable>;
   readonly BESTIA_QUEUE: DurableObjectNamespace<BestiaQueue>;
+  readonly POKERATO_TABLES: DurableObjectNamespace<PokeratoTable>;
+  readonly POKERATO_QUEUE: DurableObjectNamespace<PokeratoQueue>;
+  readonly PINELLA_TABLES: DurableObjectNamespace<PinellaTable>;
+  readonly PINELLA_QUEUE: DurableObjectNamespace<PinellaQueue>;
+  readonly DUBITO_TABLES: DurableObjectNamespace<DubitoTable>;
+  readonly DUBITO_QUEUE: DurableObjectNamespace<DubitoQueue>;
+  readonly CUCU_TABLES: DurableObjectNamespace<CucuTable>;
+  readonly CUCU_QUEUE: DurableObjectNamespace<CucuQueue>;
+  readonly SEVEN_TABLES: DurableObjectNamespace<SevenTable>;
+  readonly SEVEN_QUEUE: DurableObjectNamespace<SevenQueue>;
   readonly MARAFONE_TABLES: DurableObjectNamespace<MarafoneTable>;
   readonly MARAFONE_QUEUE: DurableObjectNamespace<MarafoneQueue>;
   readonly LIMITER: RateLimit;

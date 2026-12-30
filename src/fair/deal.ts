@@ -1,7 +1,8 @@
+import { CHIPS } from '../game/betting.ts';
 import { dealtOnce, nextDealer } from '../game/common.ts';
 import type { Shuffle } from '../game/random.ts';
 import { openLot } from './auction.ts';
-import { CHIPS, ENTRY, HAND } from './course.ts';
+import { ENTRY, HAND } from './course.ts';
 import { FIGURES } from './figures.ts';
 import type { Game, Player } from './state.ts';
 

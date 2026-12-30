@@ -7,7 +7,7 @@ import { element, make } from '../dom.ts';
 import { back, face } from '../face.ts';
 import { sideOf } from '../players.ts';
 import { renew } from '../renewing.ts';
-import { amountOf, chips } from '../betting/chips.ts';
+import { amountOf, chips, saidBy } from '../betting/chips.ts';
 import { started } from './starting.ts';
 
 function betting({ phase }: TableView): boolean {
@@ -39,7 +39,7 @@ function renderPots(table: TableView): void {
 }
 
 function spot(view: AnyView, table: TableView, seat: number): HTMLElement {
-  const { bet, standing } = entry(table.players, seat, 'player');
+  const { bet } = entry(table.players, seat, 'player');
   const cards = table.award?.shown[seat] ?? [];
   const shown = make('div', `spot ${sideOf(view, seat)}`, '');
   shown.dataset.key = String(seat);
@@ -50,7 +50,7 @@ function spot(view: AnyView, table: TableView, seat: number): HTMLElement {
     shown.append(row);
   }
   if (bet > 0) shown.append(chips(bet));
-  const word = standing === 'out' ? (bet > 0 ? 'lascia' : 'passa') : bet > 0 ? String(bet) : '';
+  const word = saidBy(table.players, seat);
   if (word !== '') shown.append(make('span', 'word', word));
   return shown;
 }

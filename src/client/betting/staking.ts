@@ -1,17 +1,32 @@
+import { type Advice, told } from '../../game/advice.ts';
+import { type Bet, type Better, ceilingOf, topOf } from '../../game/betting.ts';
 import { entry } from '../../game/errors.ts';
-import { ceilingOf, topOf } from '../../stoppa/betting.ts';
-import type { TableView } from '../../stoppa/table.ts';
 import type { AnyView } from '../../views.ts';
 import { answer } from '../answering.ts';
-import { renderRaises, wireRaises } from '../betting/raises.ts';
 import { element, show } from '../dom.ts';
+import { renderRaises, wireRaises } from './raises.ts';
+
+interface Bets {
+  readonly phase: string;
+  readonly turn: number;
+  readonly players: readonly Readonly<Better>[];
+}
+
+export function betAdvice(play: Bet, players: Bets['players']): Advice {
+  const opened = topOf(players) > 0;
+  switch (play.type) {
+    case 'pass': return told(opened ? 'lascia' : 'passa', []);
+    case 'stay': return told('vedi', []);
+    case 'raise': return told(`${opened ? 'rilancia di' : 'punta'} ${String(play.by)}`, []);
+  }
+}
 
 export function wireBets(): void {
   wireRaises();
   element('see', HTMLButtonElement).addEventListener('click', () => { answer({ type: 'stay' }); });
 }
 
-export function renderBets({ you }: AnyView, { phase, turn, players }: TableView): void {
+export function renderBets({ you }: AnyView, { phase, turn, players }: Bets): void {
   const asked = phase === 'bet' && you !== null && turn === you;
   show('bets', asked);
   if (!asked) return;

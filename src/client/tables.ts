@@ -17,3 +17,7 @@ export function tableOf<G extends GameName>(game: G, table: AnyTable): TableOf<G
 export function viewOf<G extends GameName>(game: G, view: AnyView): View<TableOf<G>> {
   return { ...view, table: view.table === null ? null : tableOf(game, view.table) };
 }
+
+export function tableIn<G extends GameName>(game: G, view: AnyView | null): TableOf<G> | null {
+  return view === null ? null : viewOf(game, view).table;
+}

@@ -9,10 +9,10 @@ const FIVE = [5] as const;
 
 export type Seats = typeof ANY | typeof EVEN | typeof FULL | typeof FIVE;
 
-const SEATS: Readonly<Partial<Record<GameName, Seats>>> = { burraco: EVEN, tressette: EVEN, 'tressette-a-perdere': EVEN, 'scopone-scientifico': FULL, stoppa: FULL, 'briscola-in-5': FIVE, 'la-fiera': FIVE, machiavelli: EVEN, pinnacola: EVEN, canasta: EVEN, marafone: FULL, bestia: FULL };
+const SEATS: Readonly<Record<GameName, Seats>> = { scala40: ANY, briscola: ANY, scopa: ANY, 'asso-piglia-tutto': ANY, ramino: ANY, cirulla: ANY, rubamazzo: ANY, burraco: EVEN, tressette: EVEN, 'tressette-a-perdere': EVEN, 'scopone-scientifico': FULL, stoppa: FULL, 'briscola-in-5': FIVE, 'la-fiera': FIVE, machiavelli: EVEN, pinnacola: EVEN, pinella: EVEN, canasta: EVEN, marafone: FULL, bestia: FULL, 'sette-e-mezzo': EVEN, cucu: EVEN, 'ramino-pokerato': EVEN, dubito: FULL };
 
 export function seatsOf(game: GameName): Seats {
-  return SEATS[game] ?? ANY;
+  return SEATS[game];
 }
 
 export function sizesAmong(seats: readonly number[]): Size[] {

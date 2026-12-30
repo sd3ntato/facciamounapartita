@@ -1,49 +1,25 @@
-import { entry } from '../../game/errors.ts';
 import { potOf } from '../../stoppa/stakes.ts';
 import type { Award } from '../../stoppa/state.ts';
 import type { TableView } from '../../stoppa/table.ts';
 import type { AnyView } from '../../views.ts';
 import { forgetAnswer } from '../answering.ts';
+import { betsOf, flying, type Landing, spotOf, staked } from '../betting/flying.ts';
+import { pour, purse } from '../betting/pouring.ts';
 import { closing } from '../closing.ts';
 import { dealTo, handsOf } from '../dealing.ts';
 import { measured } from '../landing.ts';
-import { FLIGHT, launch } from '../motion.ts';
-import { hold, waiting } from '../pacing.ts';
+import { waiting } from '../pacing.ts';
 import { sound } from '../sounds.ts';
 import { handOf } from '../source.ts';
 import { store } from '../store.ts';
-import { pour, purse } from '../betting/pouring.ts';
 import { look } from './look.ts';
 import { keepStarted, started, takeBack } from './starting.ts';
 import { stoppaIn } from './tables.ts';
 
 const DEAL = 700;
 
-interface Landing {
-  readonly selector: string;
-  readonly from: DOMRect;
-}
-
 function cardOf(id: number): string {
   return `[data-card="${String(id)}"]`;
-}
-
-function spotOf(seat: number): string {
-  return `.spot[data-key="${String(seat)}"]`;
-}
-
-function flying(landings: readonly Landing[], cue: 'discard' | 'chip'): () => void {
-  return () => {
-    if (landings.length === 0) return;
-    const wait = waiting();
-    for (const { selector, from } of landings) launch(selector, from, wait);
-    sound([cue], wait + FLIGHT);
-    hold(wait + FLIGHT);
-  };
-}
-
-function bets(old: TableView, now: TableView): Landing[] {
-  return now.players.flatMap(({ bet }, seat) => (bet > entry(old.players, seat, 'player').bet ? [{ selector: `${spotOf(seat)} .chips`, from: purse(seat) }] : []));
 }
 
 function settled(old: TableView, now: TableView): Award | null {
@@ -84,7 +60,7 @@ export function arrive(shown: AnyView, last: AnyView | null, continuous: AnyView
   const going = old !== null && now !== null && old.outcome === null;
   const won = going ? settled(old, now) : null;
   const pay = going && won !== null ? paying(old, won) : null;
-  const flights = going ? [flying(bets(old, now), 'chip'), flying(laid(old, now, you), 'discard')] : [];
+  const flights = going ? [flying(staked(betsOf(old.players), betsOf(now.players)), 'chip'), flying(laid(old, now, you), 'discard')] : [];
   const reveals = fresh || (going && (old.award === null || won !== null));
   const shared = going && now.stock < old.stock;
   if (fresh || shared) store.arranged = null;

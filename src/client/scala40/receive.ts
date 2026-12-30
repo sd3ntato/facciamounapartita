@@ -1,5 +1,4 @@
-import type { TableView } from '../../scala40/table.ts';
-import type { AnyView } from '../../views.ts';
+import type { AnyTable, AnyView } from '../../views.ts';
 import { deal } from '../dealing.ts';
 import { adoptLaid } from '../laying/adopting.ts';
 import { cues } from '../laying/cues.ts';
@@ -14,7 +13,7 @@ import { ownView } from './laying.ts';
 
 const DEAL = 1500;
 
-function handOut(table: TableView, you: number | null): void {
+export function handOut(table: Extract<AnyTable, { readonly discard: number | null }>, you: number | null): void {
   if (table.discard === null) throw new Error('a new hand starts with a card in the pile');
   deal(table, you, [`#pile [data-card="${String(table.discard)}"]`], DEAL, 0);
 }

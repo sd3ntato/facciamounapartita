@@ -14,7 +14,7 @@ import { reachedByHands } from '../milestones.ts';
 import { picture } from '../neapolitan.ts';
 import { openPage } from '../opening.ts';
 import { seatStatus } from '../seat.ts';
-import { tableOf, viewOf } from '../tables.ts';
+import { tableOf, tableIn } from '../tables.ts';
 import { ownTurn } from '../tressette/following.ts';
 import { weight } from '../tressette/weight.ts';
 import { following, renderBarred } from '../trick/following.ts';
@@ -30,10 +30,6 @@ import { forgetWord, lay, renderSpeaking, rule } from './speaking.ts';
 const GAME = 'marafone';
 
 const settling = arriving([], (_, seat) => fanOf(seat));
-
-function tableIn(view: AnyView | null): TableView | null {
-  return view === null ? null : viewOf(GAME, view).table;
-}
 
 function advised(play: Play, naming: Naming): Advice {
   switch (play.type) {
@@ -61,12 +57,12 @@ openPage({
   look: table => look(tableOf(GAME, table)),
   arrive: (view, before, continuous) => {
     const settle = settling(view, before, continuous);
-    const now = tableIn(view);
+    const now = tableIn(GAME, view);
     forgetAnswer();
     if (now?.phase !== 'play' || now.turn !== view.you || now.trick.length > 0) forgetWord();
     return () => {
       settle();
-      announce(tableIn(continuous), now);
+      announce(tableIn(GAME, continuous), now);
     };
   },
   rejected: () => {

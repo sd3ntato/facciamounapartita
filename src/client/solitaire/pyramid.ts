@@ -1,7 +1,9 @@
 import { CARDS, dealt, fits, isStuck, isWon, levelOf, type Move, moved, type Pyramid, raised, reachable, TURN, turnable } from '../../solitaire/pyramid.ts';
 import { wireDecks } from '../decking.ts';
+import { ITALIAN } from '../decks.ts';
 import { element, make } from '../dom.ts';
 import { still } from '../motion.ts';
+import { picture } from '../neapolitan.ts';
 import { wireSaving } from '../saving.ts';
 import { count } from '../shapes.ts';
 import { wireVisits } from '../visits.ts';
@@ -13,7 +15,7 @@ const LEAVE = 200;
 wireVisits();
 wireSaving();
 wireDecks('i giorni di fila contano nei giochi al tavolo, non nei solitari');
-const cardOf = cardButtons();
+const cardOf = cardButtons({ picture, height: ITALIAN.height });
 const lying = element('lying', HTMLElement);
 const stock = element('stock', HTMLButtonElement);
 const waste = element('waste', HTMLElement);
@@ -53,7 +55,7 @@ function render(table: Pyramid): void {
   mark();
 }
 
-const match = playing({ name: 'pyramid', cards: CARDS, dealt, laidOut: raised, moved, moveOf, isWon, isStuck, render });
+const match = playing({ name: 'pyramid', slot: () => 'pyramid', cards: CARDS, dealt, laidOut: raised, moved, moveOf, isWon, isStuck, render });
 
 function leave(id: number): () => void {
   const card = cardOf(id);

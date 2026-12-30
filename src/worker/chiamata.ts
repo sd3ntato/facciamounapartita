@@ -4,6 +4,7 @@ import { CHIAMATA } from '../chiamata/rules.ts';
 import type { Game } from '../chiamata/state.ts';
 import type { TableView } from '../chiamata/table.ts';
 import { oneOf } from '../fields.ts';
+import { same } from '../game/common.ts';
 import { SUITS } from '../game/neapolitan.ts';
 import type { Kind } from './kind.ts';
 import { throwing } from './throwing.ts';
@@ -18,4 +19,4 @@ function parse(body: Record<string, unknown>): Play {
   }
 }
 
-export const CHIAMATA_KIND: Kind<Game, Play, TableView> = { name: 'briscola-in-5', rules: CHIAMATA, parse, fleeting: () => false, mended: room => room };
+export const CHIAMATA_KIND: Kind<Game, Play, TableView> = { name: 'briscola-in-5', rules: CHIAMATA, parse, fleeting: () => false, mended: same };

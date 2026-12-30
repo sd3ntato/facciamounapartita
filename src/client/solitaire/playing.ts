@@ -6,7 +6,8 @@ import { tell } from '../visits.ts';
 import { type Match, savedMatch, saveMatch } from './saved.ts';
 
 export interface Solitaire<Table, Move> {
-  readonly name: 'solitaire' | 'pyramid';
+  readonly name: 'solitaire' | 'pyramid' | 'spider';
+  readonly slot: () => string;
   readonly cards: readonly number[];
   readonly dealt: (shuffle: Shuffle) => number[];
   readonly laidOut: (deck: readonly number[]) => Table;
@@ -20,6 +21,7 @@ export interface Solitaire<Table, Move> {
 export interface Playing<Table, Move> {
   readonly table: () => Table;
   readonly play: (move: Move) => void;
+  readonly reopen: () => void;
 }
 
 function refocus(held: Element | null): void {
@@ -28,16 +30,16 @@ function refocus(held: Element | null): void {
   buttons.find(button => button.isConnected && !button.disabled)?.focus({ preventScroll: true });
 }
 
-export function playing<Table, Move>({ name, cards, dealt, laidOut, moved, moveOf, isWon, isStuck, render }: Solitaire<Table, Move>): Playing<Table, Move> {
+export function playing<Table, Move>({ name, slot, cards, dealt, laidOut, moved, moveOf, isWon, isStuck, render }: Solitaire<Table, Move>): Playing<Table, Move> {
   const tableOf = ({ deck, moves }: Match<Move>): Table => moves.reduce(moved, laidOut(deck));
   const fresh = (): Match<Move> => {
     const dealing = { deck: dealt(shuffled), moves: [], begun: false };
-    saveMatch(name, dealing);
+    saveMatch(slot(), dealing);
     return dealing;
   };
   const opened = (): Match<Move> => {
     try {
-      const saved = savedMatch(name, cards, moveOf);
+      const saved = savedMatch(slot(), cards, moveOf);
       if (saved !== null) tableOf(saved);
       return saved ?? fresh();
     } catch (error) {
@@ -60,7 +62,7 @@ export function playing<Table, Move>({ name, cards, dealt, laidOut, moved, moveO
   const change = (next: Match<Move>): void => {
     match = next;
     table = tableOf(match);
-    saveMatch(name, match);
+    saveMatch(slot(), match);
     paint();
   };
   element('undo', HTMLButtonElement).addEventListener('click', () => { change({ ...match, moves: match.moves.slice(0, -1) }); });
@@ -69,6 +71,7 @@ export function playing<Table, Move>({ name, cards, dealt, laidOut, moved, moveO
   paint();
   return {
     table: () => table,
+    reopen: () => { change(opened()); },
     play: move => {
       if (!match.begun) {
         tell('click', `${name}-begun`);

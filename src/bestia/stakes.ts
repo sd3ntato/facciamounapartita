@@ -1,4 +1,3 @@
-export const CHIPS = 100;
 export const HAND = 3;
 export const ANTE = 3;
 export const MOST_OWED = 30;

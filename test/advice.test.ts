@@ -8,7 +8,8 @@ import type { Rules } from '../src/game/rules.ts';
 import { advise as adviseMachiavelli, suggested as machiavelliMove } from '../src/machiavelli/advise.ts';
 import { MACHIAVELLI_RULES } from '../src/machiavelli/rules.ts';
 import { advise as advisePinnacola, suggested as pinnacolaMove } from '../src/pinnacola/advise.ts';
-import { PINNACOLA_RULES } from '../src/pinnacola/rules.ts';
+import { PINELLA_RULES, PINNACOLA_RULES } from '../src/pinnacola/rules.ts';
+import { PINELLA, PINNACOLA } from '../src/pinnacola/variant.ts';
 import { advise as adviseScala, suggested as scalaMove } from '../src/scala40/advise.ts';
 import { makeMeld } from '../src/scala40/combine.ts';
 import { SCALA40 } from '../src/scala40/rules.ts';
@@ -44,8 +45,8 @@ for (const seats of [2, 4]) {
     for (let hand = 0; hand < 12; hand += 1) followed(BURRACO_RULES, `burraco ${String(hand)}`, seats, burracoMove, (table, seat) => adviseBurraco(table, seat, String).text);
   });
 
-  test(`following the advice ends every hand of pinnacola in ${String(seats)}`, () => {
-    for (let hand = 0; hand < 12; hand += 1) followed(PINNACOLA_RULES, `pinnacola ${String(hand)}`, seats, pinnacolaMove, (table, seat) => advisePinnacola(table, seat, String).text);
+  for (const [variant, rules] of [[PINNACOLA, PINNACOLA_RULES], [PINELLA, PINELLA_RULES]] as const) test(`following the advice ends every hand of ${variant.name} in ${String(seats)}`, () => {
+    for (let hand = 0; hand < 12; hand += 1) followed(rules, `${variant.name} ${String(hand)}`, seats, (table, seat) => pinnacolaMove(variant, table, seat), (table, seat) => advisePinnacola(variant, table, seat, String).text);
   });
 
   test(`following the advice ends every hand of canasta in ${String(seats)}`, () => {

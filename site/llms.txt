@@ -84,6 +84,26 @@ In 2, o in 4 a coppie. Due mazzi con quattro jolly, undici carte a testa, quindi
 
 Detto anche beccaccino, maraffone o maraffa: il tressette con la briscola che si gioca in Romagna, con le carte napoletane, in 4 a coppie, dieci carte a testa. Nella prima mano sceglie la briscola chi ha il 4 di denari, poi chi viene dopo il mazziere, e gioca per primo. Si deve rispondere al seme; chi non ce l'ha gioca quello che vuole. L'asso vale un punto, 3, 2 e figure un terzo, l'ultima presa un punto, e i terzi che avanzano non contano. Asso, 2 e 3 di briscola in una mano sono la maraffa, 3 punti. Chi apre la presa può dire busso, striscio o volo. Si arriva a 41, o si gioca una mano sola.
 
+## Sette e mezzo
+
+Carte napoletane, in 2 o in 4, con 100 fiches finte a testa. Uno tiene il banco. Arriva una carta coperta, si puntano 1, 5 o 10 fiches e poi la si guarda; si chiedono carte scoperte finché si vuole. Dal 2 al 7 le carte valgono il loro numero, l'asso 1, le figure mezzo; il re di denari è la matta e vale quello che conviene, da solo mezzo. Oltre 7 e mezzo si è sballato e si paga subito. Il banco gioca per ultimo, a pari punti vince lui, e se sballa paga chi è ancora in gioco. Sette e mezzo con due carte è pagato doppio e fa prendere il banco, che passa anche a fine mazzo. Si gioca un mazzo a testa, o uno solo. Le fiches non si comprano e non valgono soldi.
+
+## Cucù
+
+Carte napoletane, in 2 o in 4, ognuno per sé, con 5 vite a testa o 3. Una carta ciascuno, coperta. A turno, da chi sta dopo il mazziere, la si tiene o la si cambia con quella di chi gioca dopo, che non può rifiutare. Chi ha un re però dice cucù, lo mostra, non cambia e salta il turno. Il mazziere gioca per ultimo, e se vuole cambiare pesca dal mazzo. Poi si scoprono le carte: chi ha la più bassa (l'asso è la più bassa di tutte, il re la più alta) perde una vita, e a pari carta la perdono tutti. Vince l'ultimo che resta. Se una mano farebbe uscire tutti, non conta.
+
+## Dubito
+
+Un mazzo francese da 52 senza jolly, in 4 ognuno per sé, 13 carte a testa. Si va in ordine: il primo cala gli assi, il secondo i due, e così via fino ai re, poi si ricomincia. Al proprio turno si calano da 1 a 4 carte coperte dicendo che sono di quel valore, anche mentendo. Chiunque può dire dubito finché non ha giocato quello dopo: se una carta è falsa chi l'ha calata prende tutto il mucchio, se sono vere lo prende chi ha dubitato. Poi tocca a quello dopo, con il valore dopo. Le ultime carte si scoprono sempre: vince chi resta senza carte dicendo la verità.
+
+## Pinella
+
+Due mazzi francesi con quattro jolly e senza i 2 rossi, 104 carte. I 2 neri si chiamano pinelle e, come i jolly, valgono qualsiasi carta: al massimo uno per combinazione. In 2 o in 4 a coppie, 13 carte a testa. Si pesca dal mazzo, oppure si sceglie una carta degli scarti e la si prende con tutte quelle dopo, usandola subito. Si calano scale dello stesso seme (dopo l'asso viene il 3) e carte uguali di semi diversi. Una scala di almeno sei carte (sesta) o quattro carte uguali, senza jolly e pinelle, valgono il doppio. Jolly 25, pinella 20, asso 15, dal 7 al re 10, dal 3 al 6 5. Si chiude quando si vuole, scartando l'ultima carta: 100 punti, 200 in un colpo solo. Chi non ha calato niente quando un altro chiude perde 200. Si arriva a 1500, oppure una mano sola.
+
+## Ramino pokerato
+
+Due mazzi francesi con quattro jolly, in 2 o in 4 ognuno per sé, con 100 fiches finte a testa. A ogni mano ognuno mette 5 fiches nel piatto e riceve 10 carte. Prima un giro di puntate come a poker: si passa, si punta 1, 5 o 10, si vede, si rilancia, si lascia. Se resta uno solo prende il piatto. Altrimenti chi è rimasto gioca a ramino: pesca dal mazzo o dal pozzo, scarta, e chiude calando tutte le carte in una volta, in scale dello stesso seme e carte uguali di semi diversi, al massimo un jolly per combinazione. Chi chiude prende il piatto; con due sole combinazioni gli altri pagano un'altra volta quello che avevano messo, con una sola 3 volte, 4 se è senza jolly. Dopo quattro mani vince chi ha più fiches.
+
 ## Bestia
 
 Carte napoletane, in 4 ognuno per sé, con 100 fiches finte a testa. A ogni mano tutti ne mettono 3 nel piatto, si danno 3 carte e se ne scopre una, la briscola. A turno si gioca o si passa; chi è passato può cambiare tutte e tre le carte, ma poi deve giocare. Si risponde al seme, se no si gioca una briscola. Ogni presa vale un terzo del piatto, e chi gioca senza prendere va in bestia: mette nel piatto dopo quanto c'era in questo, al massimo 30. Si giocano 3 giri da quattro mani, o uno solo. Le fiches non si comprano e non valgono soldi.
@@ -141,9 +161,20 @@ Chi vuole accede, con Google o con username e password, e sceglie un nome: ha un
 - [Regole del Marafone](https://facciamounapartita.it/marafone/regole)
 - [Gioca a Bestia](https://facciamounapartita.it/bestia)
 - [Regole della Bestia](https://facciamounapartita.it/bestia/regole)
+- [Gioca a Ramino pokerato](https://facciamounapartita.it/ramino-pokerato)
+- [Regole del Ramino pokerato](https://facciamounapartita.it/ramino-pokerato/regole)
+- [Gioca a Pinella](https://facciamounapartita.it/pinella)
+- [Regole della Pinella](https://facciamounapartita.it/pinella/regole)
+- [Gioca a Dubito](https://facciamounapartita.it/dubito)
+- [Regole del Dubito](https://facciamounapartita.it/dubito/regole)
+- [Gioca a Cucù](https://facciamounapartita.it/cucu)
+- [Regole del Cucù](https://facciamounapartita.it/cucu/regole)
+- [Gioca a Sette e mezzo](https://facciamounapartita.it/sette-e-mezzo)
+- [Regole del Sette e mezzo](https://facciamounapartita.it/sette-e-mezzo/regole)
 - [Quanto valgono le carte napoletane](https://facciamounapartita.it/carte-napoletane)
 - [Solitario di Napoleone con le carte napoletane](https://facciamounapartita.it/solitario)
 - [Solitario piramide con le carte napoletane](https://facciamounapartita.it/solitario/piramide)
+- [Spider solitario con 1, 2 o 4 semi](https://facciamounapartita.it/solitario/spider)
 - [Tornei di burraco, briscola e scala 40 dal vivo in Italia](https://facciamounapartita.it/tornei)
 - [Privacy](https://facciamounapartita.it/privacy)
 - [Codice](https://github.com/sd3ntato/facciamounapartita)

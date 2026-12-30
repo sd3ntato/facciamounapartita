@@ -21,6 +21,7 @@ export interface Count {
   readonly grand: number;
   readonly closing: number;
   readonly held: number;
+  readonly unlaid: number;
   readonly points: number;
 }
 
@@ -44,6 +45,7 @@ export interface Game {
   owners: number[];
   draft: Draft[];
   must: number[];
+  fresh: boolean;
   before: Game | null;
   outcome: Outcome | null;
   ready: number[];
