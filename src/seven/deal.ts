@@ -38,15 +38,16 @@ function begun(chips: readonly number[], quick: boolean, round: number, dealer: 
 }
 
 export function newGame(seats: number, quick: boolean, shuffle: Shuffle): Game {
-  return begun(Array.from({ length: seats }, () => CHIPS), quick, 1, seats - 1, shuffle);
+  const bank = entry(shuffle(Array.from({ length: seats }, (_, seat) => seat)), 0, 'seat');
+  return begun(Array.from({ length: seats }, () => CHIPS), quick, 1, bank, shuffle);
 }
 
 export function heirOf(game: Game): number {
   return game.result?.heir ?? nextDealer(game);
 }
 
-export function untouched({ deal, phase, players }: { readonly deal: number; readonly phase: string; readonly players: readonly Pick<Player, 'stake' | 'standing'>[] }): boolean {
-  return deal === 1 && phase === 'stake' && players.every(({ stake, standing }) => stake === 0 && standing !== 'bust');
+export function untouched({ deal, phase, players }: { readonly deal: number; readonly phase: string; readonly players: readonly Pick<Player, 'stake'>[] }): boolean {
+  return deal === 1 && phase === 'stake' && players.every(({ stake }) => stake === 0);
 }
 
 export function nextHand(game: Game, shuffle: Shuffle): Game {
@@ -57,6 +58,14 @@ export function rematch(game: Game, shuffle: Shuffle): Game {
   return begun(game.players.map(() => CHIPS), game.quick, 1, nextDealer(game), shuffle);
 }
 
-export function isDeckSpent({ stock, players }: Game): boolean {
-  return stock.length < HAND * players.length;
+export function isDeckSpent(stock: number, players: readonly unknown[]): boolean {
+  return stock < HAND * players.length;
+}
+
+export function isBroke(players: readonly Pick<Player, 'chips'>[]): boolean {
+  return players.filter(({ chips }) => chips > 0).length < 2;
+}
+
+export function isLast({ quick, round, players }: Pick<Game, 'quick' | 'round'> & { readonly players: readonly Pick<Player, 'chips'>[] }): boolean {
+  return quick || round === players.length || isBroke(players);
 }

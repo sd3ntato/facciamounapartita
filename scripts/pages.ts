@@ -44,6 +44,7 @@ const RAISING = `<span id="raising"></span>${RAISES.map(by => `<button id="raise
 const STOPPA_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div></section><section id="felt"><div id="spots"></div><div id="middle"><div id="pots"></div><p id="pot-name"></p><div id="run"></div></div><div id="bets" hidden><button id="fold" type="button"></button><button id="see" type="button"></button>${RAISING}</div></section></section>`;
 const SEVEN_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="left-over"></p></section><section id="felt"><div id="spots"></div><div id="bets" hidden><button id="more" type="button">carta</button><button id="enough" type="button">sto</button>${RAISING}</div></section></section>`;
 const CUCU_TABLE = '<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div></section><section id="felt"><div id="spots"></div><div id="bets" hidden><button id="keep" type="button">tengo</button><button id="exchange" type="button"></button></div></section></section>';
+const DUBITO_TABLE = '<section id="table"><section id="area"></section><section id="piles"><div id="heap"><div id="stock"></div><p id="left-over"></p></div><div id="claimed"></div><p id="said"></p></section><div id="bets" hidden><button id="doubt" type="button">dubito</button><button id="lay" type="button"></button></div></section>';
 const FAIR_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div></section><section id="felt"><div id="spots"></div><div id="prizes"></div><div id="middle"><div id="goods"></div><p id="caption"></p></div><div id="bets" hidden><button id="fold" type="button"></button>${RAISING}</div></section></section>`;
 
 const ANSWERS = '<section id="asking" hidden><p id="question" class="quiet small"></p><div id="answers"></div></section>';
@@ -490,6 +491,27 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
       'se con una mano uscirebbero tutti quelli rimasti, quella mano non conta',
     ],
     table: CUCU_TABLE,
+  },
+  dubito: {
+    heading: 'Dubito online gratis, il gioco di carte, senza pubblicità',
+    description: 'Dubito online gratis, il gioco di carte dove si può mentire: senza registrazione e senza pubblicità, in 4, con gli amici mandando il link o contro il computer.',
+    art: 'Carte da gioco a ventaglio e la scritta dubito',
+    tagline: 'il gioco di carte, online, gratis e senza pubblicità: si calano carte coperte dicendo cosa sono, e si può mentire. Vince chi resta senza carte',
+    deck: 'french',
+    cards: ['AS', '7H', 'KD'],
+    styles: ['dubito.css'],
+    lengths: null,
+    leveled: false,
+    guide: [
+      'si danno tutte le 52 carte, 13 a testa, senza jolly',
+      'si va in ordine: il primo cala gli assi, il secondo i due, il terzo i tre, e così via. Dopo i re si ricomincia dagli assi',
+      'al tuo turno cali da 1 a 4 carte coperte: dici che sono quelle giuste, ma puoi mentire. Non si può passare',
+      'chi non ci crede dice dubito, e le carte si scoprono. Può farlo chiunque, finché non ha giocato quello dopo',
+      'se erano false, chi le ha calate prende tutto il mucchio. Se erano vere, lo prende chi ha dubitato',
+      'poi tocca comunque a quello dopo, con il valore dopo',
+      'le ultime carte si scoprono sempre: se sono vere hai vinto, se no riprendi tutto',
+    ],
+    table: DUBITO_TABLE,
   },
 };
 

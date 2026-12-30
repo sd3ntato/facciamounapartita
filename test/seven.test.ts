@@ -24,6 +24,8 @@ function start(seats: number, quick: boolean, seed: string): Game {
 
 function dealtTo(hands: readonly number[], next: readonly number[]): Game {
   const game = start(hands.length, true, 'sette');
+  game.dealer = hands.length - 1;
+  game.turn = 0;
   game.players.forEach((player, seat) => { player.hand = [entry(hands, seat, 'card')]; });
   game.stock.push(...[...next].reverse());
   return game;
@@ -54,7 +56,7 @@ test('ties go to the bank, unless only the player has it with two cards', () => 
 });
 
 test('the covered card is not seen before staking, not even by its owner', () => {
-  const game = start(2, true, 'coperta');
+  const game = dealtTo([cardAt(4, COPPE), cardAt(5, COPPE)], []);
   assert.deepEqual([tableView(game, 0).hand, tableView(game, 0).players.map(({ covered }) => covered)], [[], [1, 1]]);
   assert.throws(() => perform(game, 0, MORE), /prima si punta/);
   perform(game, 0, FIVE);
@@ -86,12 +88,18 @@ test('the bank going over pays whoever is still in, and keeps the stakes of who 
 });
 
 test('nobody stakes more than the bank could pay double', () => {
-  const game = start(4, true, 'banco');
+  const game = dealtTo([cardAt(4, COPPE), cardAt(5, COPPE), cardAt(6, COPPE), cardAt(3, COPPE)], []);
   entry(game.players, 3, 'player').chips = 16;
   assert.equal(mostFor(game.players, 3, 0), 6);
   assert.throws(() => perform(game, 0, { type: 'stake', chips: 10 }), /troppo/);
   played(game, FIVE, STAY);
   assert.equal(mostFor(game.players, 3, 1), game.players[0]?.standing === 'in' ? 2 : 6);
+});
+
+test('a match that ends even is won by nobody', () => {
+  const game = dealtTo([cardAt(4, COPPE), cardAt(5, COPPE)], []);
+  Object.assign(game, { phase: 'settled', stock: [] });
+  assert.deepEqual(SETTE_E_MEZZO.winners(proceed(game)), []);
 });
 
 test('bots end every match, no chip is lost and each deck gives the bank to another player', () => {
@@ -109,7 +117,8 @@ test('bots end every match, no chip is lost and each deck gives the bank to anot
       assert.ok(plays < 2000, 'the match never ends');
     }
     assert.ok(game.round <= seats);
-    assert.deepEqual(SETTE_E_MEZZO.winners(game), chipsOf(game).flatMap((chips, seat) => (chips === Math.max(...chipsOf(game)) ? [seat] : [])));
+    const best = chipsOf(game).flatMap((chips, seat) => (chips === Math.max(...chipsOf(game)) ? [seat] : []));
+    assert.deepEqual(SETTE_E_MEZZO.winners(game), best.length === 1 ? best : []);
   }
 });
 

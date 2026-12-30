@@ -31,6 +31,7 @@ const COLUMNS: Readonly<Record<GameName, Columns>> = {
   'briscola-in-5': { played: 'chiamata_played', won: 'chiamata_won', closed: null },
   marafone: { played: 'marafone_played', won: 'marafone_won', closed: null },
   bestia: { played: 'bestia_played', won: 'bestia_won', closed: null },
+  dubito: { played: 'dubito_played', won: 'dubito_won', closed: null },
   cucu: { played: 'cucu_played', won: 'cucu_won', closed: null },
   'sette-e-mezzo': { played: 'sette_played', won: 'sette_won', closed: null },
   machiavelli: { played: 'machiavelli_played', won: 'machiavelli_won', closed: null },

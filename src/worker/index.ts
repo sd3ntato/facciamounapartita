@@ -13,7 +13,7 @@ import { callerOf } from './requests.ts';
 import { roomPath, roomsOf } from './rooms.ts';
 import { social } from './social/social.ts';
 
-export { AssoQueue, AssoTable, BestiaQueue, BestiaTable, CucuQueue, CucuTable, SevenQueue, SevenTable, BriscolaQueue, BriscolaTable, BurracoQueue, BurracoTable, CanastaQueue, CanastaTable, ChiamataQueue, ChiamataTable, CirullaQueue, CirullaTable, MachiavelliQueue, MachiavelliTable, MarafoneQueue, MarafoneTable, FieraQueue, FieraTable, PerdereQueue, PerdereTable, PinnacolaQueue, PinnacolaTable, Queue, RaminoQueue, RaminoTable, RubamazzoQueue, RubamazzoTable, ScopaQueue, ScopaTable, ScoponeQueue, ScoponeTable, StoppaQueue, StoppaTable, Table, TressetteQueue, TressetteTable } from './tables.ts';
+export { AssoQueue, AssoTable, BestiaQueue, BestiaTable, DubitoQueue, DubitoTable, CucuQueue, CucuTable, SevenQueue, SevenTable, BriscolaQueue, BriscolaTable, BurracoQueue, BurracoTable, CanastaQueue, CanastaTable, ChiamataQueue, ChiamataTable, CirullaQueue, CirullaTable, MachiavelliQueue, MachiavelliTable, MarafoneQueue, MarafoneTable, FieraQueue, FieraTable, PerdereQueue, PerdereTable, PinnacolaQueue, PinnacolaTable, Queue, RaminoQueue, RaminoTable, RubamazzoQueue, RubamazzoTable, ScopaQueue, ScopaTable, ScoponeQueue, ScoponeTable, StoppaQueue, StoppaTable, Table, TressetteQueue, TressetteTable } from './tables.ts';
 
 const API = '/api/';
 const TABLES = 'tables/';

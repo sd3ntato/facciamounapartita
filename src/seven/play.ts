@@ -1,6 +1,6 @@
 import { entry, refuse } from '../game/errors.ts';
-import { foremost } from '../game/pairing.ts';
-import { dealHand, isDeckSpent, seatsAfter, takeCard } from './deal.ts';
+import { leadersOf, single } from '../game/pairing.ts';
+import { dealHand, isBroke, isDeckSpent, isLast, seatsAfter, takeCard } from './deal.ts';
 import type { Play } from './moves.ts';
 import { beatsBank, halvesOf, isBust, isRoyal, TARGET } from './points.ts';
 import { DOUBLE, mostFor } from './stakes.ts';
@@ -78,15 +78,15 @@ export function perform(game: Game, seat: number, play: Play): Game {
 
 function finish(game: Game): void {
   const chips = game.players.map(player => player.chips);
-  const ended = game.quick || game.round === game.players.length || chips.filter(left => left > 0).length < 2;
-  game.outcome = { counts: game.players.map(({ royals, before, chips: now }) => ({ royals, change: now - before })), winners: ended ? foremost(chips) : [] };
+  const ended = isLast(game);
+  game.outcome = { counts: game.players.map(({ royals, before, chips: now }) => ({ royals, change: now - before })), winners: ended ? leadersOf(chips, single) : [] };
   game.phase = ended ? 'over' : 'scored';
 }
 
 export function proceed(game: Game): Game {
   if (game.phase !== 'settled') throw new Error('nothing is resting on this table');
   game.gone.push(...game.players.flatMap(({ hand }) => hand));
-  if (isDeckSpent(game) || game.players.filter(({ chips }) => chips > 0).length < 2) {
+  if (isDeckSpent(game.stock.length, game.players) || isBroke(game.players)) {
     finish(game);
     return game;
   }

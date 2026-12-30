@@ -32,6 +32,7 @@ export function onTable(table: AnyTable): number[] {
     case 'stoppa': return table.run.map(({ card }) => card);
     case 'sette-e-mezzo':
     case 'cucu':
+    case 'dubito':
     case 'la-fiera': return [];
     case 'machiavelli': return table.draft.flatMap(({ cards }) => cards);
     case 'canasta': return [...[...table.melds, ...table.draft].flatMap(({ cards }) => cards), ...table.discard === null ? [] : [table.discard]];

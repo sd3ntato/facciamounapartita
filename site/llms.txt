@@ -92,6 +92,10 @@ Carte napoletane, in 2 o in 4, con 100 fiches finte a testa. Uno tiene il banco.
 
 Carte napoletane, in 2 o in 4, ognuno per sé, con 5 vite a testa o 3. Una carta ciascuno, coperta. A turno, da chi sta dopo il mazziere, la si tiene o la si cambia con quella di chi gioca dopo, che non può rifiutare. Chi ha un re però dice cucù, lo mostra, non cambia e salta il turno. Il mazziere gioca per ultimo, e se vuole cambiare pesca dal mazzo. Poi si scoprono le carte: chi ha la più bassa (l'asso è la più bassa di tutte, il re la più alta) perde una vita, e a pari carta la perdono tutti. Vince l'ultimo che resta. Se una mano farebbe uscire tutti, non conta.
 
+## Dubito
+
+Un mazzo francese da 52 senza jolly, in 4 ognuno per sé, 13 carte a testa. Si va in ordine: il primo cala gli assi, il secondo i due, e così via fino ai re, poi si ricomincia. Al proprio turno si calano da 1 a 4 carte coperte dicendo che sono di quel valore, anche mentendo. Chiunque può dire dubito finché non ha giocato quello dopo: se una carta è falsa chi l'ha calata prende tutto il mucchio, se sono vere lo prende chi ha dubitato. Poi tocca a quello dopo, con il valore dopo. Le ultime carte si scoprono sempre: vince chi resta senza carte dicendo la verità.
+
 ## Bestia
 
 Carte napoletane, in 4 ognuno per sé, con 100 fiches finte a testa. A ogni mano tutti ne mettono 3 nel piatto, si danno 3 carte e se ne scopre una, la briscola. A turno si gioca o si passa; chi è passato può cambiare tutte e tre le carte, ma poi deve giocare. Si risponde al seme, se no si gioca una briscola. Ogni presa vale un terzo del piatto, e chi gioca senza prendere va in bestia: mette nel piatto dopo quanto c'era in questo, al massimo 30. Si giocano 3 giri da quattro mani, o uno solo. Le fiches non si comprano e non valgono soldi.
@@ -149,6 +153,8 @@ Chi vuole accede, con Google o con username e password, e sceglie un nome: ha un
 - [Regole del Marafone](https://facciamounapartita.it/marafone/regole)
 - [Gioca a Bestia](https://facciamounapartita.it/bestia)
 - [Regole della Bestia](https://facciamounapartita.it/bestia/regole)
+- [Gioca a Dubito](https://facciamounapartita.it/dubito)
+- [Regole del Dubito](https://facciamounapartita.it/dubito/regole)
 - [Gioca a Cucù](https://facciamounapartita.it/cucu)
 - [Regole del Cucù](https://facciamounapartita.it/cucu/regole)
 - [Gioca a Sette e mezzo](https://facciamounapartita.it/sette-e-mezzo)

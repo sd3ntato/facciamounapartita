@@ -19,9 +19,9 @@ function pointsShown({ players, hand }: TableView, seat: number, own: boolean): 
 
 function wordsFor(table: TableView, seat: number, own: boolean): string {
   const points = pointsShown(table, seat, own);
-  if (table.result !== null) return [points, signed(entry(table.result.changes, seat, 'change'))].filter(text => text !== '').join(' · ');
+  if (table.result !== null) return [points, signed(entry(table.result.changes, seat, 'change'))].filter(text => text !== '').join(own ? ' · ' : '\n');
   const { stake, standing } = entry(table.players, seat, 'player');
-  return [stake > 0 && standing !== 'bust' ? `punta ${String(stake)}` : '', points === '' ? '' : own ? `hai ${points}` : points].filter(text => text !== '').join(' · ');
+  return [stake > 0 && standing !== 'bust' ? `punta ${String(stake)}` : '', own ? '' : points].filter(text => text !== '').join(' · ');
 }
 
 function spot(view: AnyView, table: TableView, seat: number): HTMLElement {

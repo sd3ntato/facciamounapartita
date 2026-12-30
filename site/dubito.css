@@ -1,0 +1,18 @@
+#piles{display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;align-items:start;gap:8px 18px;padding-bottom:52px}
+#heap{display:flex;flex-direction:column;align-items:center;min-width:var(--pile)}
+#stock .none{visibility:hidden}
+#left-over{color:var(--faint);font-size:12px;min-height:18px;margin-top:6px}
+#claimed{display:flex;min-width:calc(var(--pile)*1.9)}
+#claimed>*{width:var(--pile)}
+#claimed>*+*{margin-left:calc(var(--pile)*-.7)}
+#said{grid-column:1/-1;text-align:center;min-height:22px}
+#game:has(#outcome:not([hidden])) #piles{visibility:hidden}
+#bets{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:center;gap:8px;z-index:3;white-space:nowrap}
+#bets[hidden]{display:none}
+#hand .card.picked{transform:translateY(-16px)}
+@media (max-width:640px) and (min-height:501px){
+#game:has(#hand.many){padding-bottom:calc(var(--card)*1.75 + 64px + var(--row-gap,20px))}
+#hand.many{display:grid;grid-template-columns:repeat(var(--row),calc((100% - var(--card))/(var(--row) - 1)));grid-auto-rows:calc(var(--card)*.8);justify-content:start;min-height:calc(var(--card)*(var(--tall) + .8) + 14px)}
+#hand.many .card{width:var(--card)}
+#hand.many .card+.card{margin-left:0}
+}

@@ -1,4 +1,5 @@
 import type { Play as BestiaPlay } from './bestia/moves.ts';
+import type { Play as DubitoPlay } from './dubito/moves.ts';
 import type { Play as CucuPlay } from './cucu/moves.ts';
 import type { Play as SevenPlay } from './seven/moves.ts';
 import type { Play as BriscolaPlay } from './briscola/moves.ts';
@@ -65,7 +66,7 @@ export interface Speech {
   readonly talk: Talk;
 }
 
-export type Command = Lobby | Progress | Seating | Challenge | Signature | Cover | Rewind | Speech | ScalaPlay | BriscolaPlay | ScopaPlay | BurracoPlay | StoppaPlay | ChiamataPlay | RubamazzoPlay | FairPlay | MachiavelliPlay | PinnacolaPlay | CanastaPlay | MarafonePlay | BestiaPlay | CucuPlay | SevenPlay;
+export type Command = Lobby | Progress | Seating | Challenge | Signature | Cover | Rewind | Speech | ScalaPlay | BriscolaPlay | ScopaPlay | BurracoPlay | StoppaPlay | ChiamataPlay | RubamazzoPlay | FairPlay | MachiavelliPlay | PinnacolaPlay | CanastaPlay | MarafonePlay | BestiaPlay | DubitoPlay | CucuPlay | SevenPlay;
 
 export type Inbound<Play> = Move<Play> | Seating | Challenge | Signature | Cover | Rewind | Cursor | Speech;
 
