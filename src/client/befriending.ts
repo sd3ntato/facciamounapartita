@@ -1,10 +1,8 @@
-import { present } from '../game/errors.ts';
 import { slugOf } from '../social.ts';
 import { element, make } from './dom.ts';
-import { tableCode } from './link.ts';
 import { savedGrant, saveLeft } from './memory.ts';
 import { reason, write } from './social/asking.ts';
-import { awaitedFriend, awaitFriend, forgetFriend } from './social/awaited.ts';
+import { awaitFriend, forgetFriend, friendAwaitedHere, here } from './social/awaited.ts';
 import { goToGoogle } from './social/google.ts';
 import { me, refreshMe } from './social/me.ts';
 import { linked } from './social/parts.ts';
@@ -55,17 +53,17 @@ function befriend(name: string): void {
 }
 
 function leaving(name: string): void {
-  awaitFriend({ name, code: present(tableCode(), 'non sei a un tavolo') });
-  saveLeft(`${location.pathname}${location.hash}`);
+  awaitFriend({ name, address: here() });
+  saveLeft(here());
 }
 
 export function resumeFriend(names: readonly string[]): void {
-  const awaited = awaitedFriend();
-  if (awaited?.code !== tableCode() || me() === null) return;
+  const name = friendAwaitedHere();
+  if (name === null || me() === null) return;
   forgetFriend();
-  if (unready() && names.includes(awaited.name)) opened = awaited.name;
-  else if (unready()) tell(`${awaited.name} non è più tra i primi`);
-  else if (bondingWith(awaited.name) === 'none') befriend(awaited.name);
+  if (unready() && names.includes(name)) opened = name;
+  else if (unready()) tell(`${name} non è più tra i primi`);
+  else if (bondingWith(name) === 'none') befriend(name);
 }
 
 export function friendButton(name: string): HTMLButtonElement {

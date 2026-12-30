@@ -18,7 +18,7 @@ export function wireEnlarging(): void {
   dialog.ariaLabel = 'immagine';
   dialog.append(picture, closing('chiudi l’immagine'));
   dialog.addEventListener('click', () => { dialog.close(); });
-  dialog.addEventListener('close', () => { if (history.state === OPEN) history.back(); });
+  dialog.addEventListener('close', () => { if (!dialog.open && history.state === OPEN) history.back(); });
   addEventListener('popstate', () => { dialog.close(); });
   if (history.state === OPEN) history.replaceState(null, '');
   document.body.append(dialog);

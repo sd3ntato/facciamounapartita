@@ -4,6 +4,7 @@ import { chosenDeck, condition, type Deck, deckNamed, FAMILIES, type Family, fam
 import { element, make } from './dom.ts';
 import { savedGrant, saveLeft } from './memory.ts';
 import { modal } from './modal.ts';
+import { here } from './social/awaited.ts';
 import { me, refreshMe, watchMe } from './social/me.ts';
 import { tell } from './visits.ts';
 
@@ -76,7 +77,7 @@ function progress(days: number, of: number): HTMLElement[] {
 function wish(deck: Deck): void {
   tellDeck('wanted', deck);
   sessionStorage.setItem(WISH_KEY, deck.folder);
-  saveLeft(`${location.pathname}${location.hash}`);
+  saveLeft(here());
   location.assign('/accedi');
 }
 

@@ -117,7 +117,7 @@ body:has(main#game:not([hidden])) #calling{top:8px;bottom:auto;max-width:calc(10
 .modal[open]{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:baseline}
 .modal>button{padding:0 6px;color:var(--dim)}
 .modal h2{margin:0;font-size:15px;font-weight:500}
-.modal>:is(div,p,ol){grid-column:1/-1}
+.modal>:is(div,p){grid-column:1/-1}
 @media (max-width:640px){.modal{margin-bottom:10px}}
 :is(#choosing,#decks) h3{margin:8px 0 2px;color:var(--dim);font-size:12px;font-weight:300}
 :is(#choosing,#decks) ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0;padding:0;list-style:none}

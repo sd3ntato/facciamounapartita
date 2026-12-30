@@ -24,5 +24,4 @@ export interface Today {
   readonly day: string;
   readonly players: number;
   readonly place: number | null;
-  readonly best: readonly Placed[];
 }

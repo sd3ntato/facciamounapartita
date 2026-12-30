@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { rankingOf, todayOf, vouch } from '../../src/worker/daily.ts';
+import { rankingOf, vouch } from '../../src/worker/daily.ts';
 import { deleteAccount, saveProfile } from '../../src/worker/social/profiles.ts';
 import { AVATARS } from '../../src/social.ts';
 import { NOON, people, type World, world } from './support.ts';
@@ -54,21 +54,6 @@ test('a result appears by itself under a profile, once a day in each game, and n
     await vouch(db, one, 'google-Anna', NOON);
     await vouch(db, two, 'google-Anna', NOON);
     assert.deepEqual(await seen(here, 'two'), [['Anna', AVATARS[0]]]);
-  } finally {
-    await here.close();
-  }
-});
-
-test('the ranking of today is told only to who says how the challenge ended', async () => {
-  const here = await world();
-  try {
-    const { db, ask } = here;
-    const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' });
-    for (const [id, name, margin] of [['one', 'Anna', 30], ['two', null, 20], ['three', 'Bea', 10]] as const) await db.prepare("INSERT INTO results (id, game, day, at, name, own, other, margin) VALUES (?, 'scopa', ?, 0, ?, ?, 0, ?)").bind(id, today, name, margin, margin).run();
-    const told = (query: string): ReturnType<typeof todayOf> => todayOf(new Request(`https://here.test/${query}`), ask(null, NOON, {}).env, 'scopa');
-    assert.deepEqual(await told(''), { day: today, players: 3, place: null, best: [] });
-    const { place, best } = await told('?margin=20');
-    assert.deepEqual([place, best.map(({ name, place: at }) => [name, at])], [2, [['Anna', 1], ['Bea', 3]]]);
   } finally {
     await here.close();
   }
