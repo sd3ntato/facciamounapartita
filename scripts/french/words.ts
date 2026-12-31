@@ -134,6 +134,7 @@ export const CODE: Dictionary = {
     '{0} carte': '{0} cartes',
     '{0} {1} su {2}': '{0} {1} pour prendre {2}',
     '{0} {1} con {2}': '{0} {1} contre {2}',
+    '{0} fino a {1}': '{0} jusqu’à {1}',
     'una carta': 'une carte',
     punto: 'point',
     '{0}, in media ti costa {1} {2}': '{0}, ça te coûte {1} {2} en moyenne',

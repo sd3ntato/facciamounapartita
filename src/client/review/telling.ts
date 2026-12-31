@@ -88,8 +88,9 @@ export function moveText({ type, cards, amount }: Named, voice: Voice, naming: (
   if (type === 'name' && amount !== null) return `${verb(type)} ${suitName(entry(SUITS, amount, 'suit'))}`;
   if (type === 'accept' && amount !== null) return `${verb(type)} ${french.suitName(entry(french.SUITS, amount, 'suit'))}`;
   if (type === 'bid' && amount !== null) return `${verb(type)} ${entry(CONTRACTS, amount, 'contract')}`;
+  if (type === 'take' && cards.length > 0) return `${verb(type)} fino a ${listed(cards.map(naming))}`;
   if (type === 'doubt') return verb(type);
-  return [verb(type), ...cards.length === 0 || type === 'take' ? [] : [cardsOf(cards, naming)], ...amount === null ? [] : [String(amount)]].join(' ');
+  return [verb(type), ...cards.length === 0 ? [] : [cardsOf(cards, naming)], ...amount === null ? [] : [String(amount)]].join(' ');
 }
 
 export function gradeText({ grade, cost }: Pick<Choice, 'grade' | 'cost'>, game: GameName): string {

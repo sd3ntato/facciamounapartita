@@ -140,6 +140,7 @@ export const CODE: Dictionary = {
     '{0} carte': '{0} cards',
     '{0} {1} su {2}': '{0} the {1} to take the {2}',
     '{0} {1} con {2}': '{0} {1} for {2}',
+    '{0} fino a {1}': '{0} down to the {1}',
     'una carta': 'a card',
     punto: 'point',
     '{0}, in media ti costa {1} {2}': '{0}, it costs you {1} {2} on average',

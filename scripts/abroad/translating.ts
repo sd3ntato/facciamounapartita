@@ -8,7 +8,7 @@ export type Words = Readonly<Record<string, string>>;
 export type Dictionary = Readonly<Record<string, Words>>;
 
 const ROOT = fileURLToPath(new URL('../..', import.meta.url));
-const ITALIAN = /[àèéìòù]|\b(?:il|la|lo|le|gli|un|una|di|da|del|della|con|per|non|che|chi|si|hai|ha|sono|tu|voi|noi|tocca|gioca|carta|carte|mano|partita|vinto|perso|scegli|manca|prende|prendi|aspetta|chiudi|riprova|altri|mazzo|tavolo)\b/iu;
+const ITALIAN = /[àèéìòù]|\b(?:il|la|lo|le|gli|un|una|di|da|del|della|con|per|non|che|chi|si|hai|ha|sono|tu|voi|noi|tocca|gioca|carta|carte|mano|partita|vinto|perso|scegli|manca|prende|prendi|aspetta|chiudi|riprova|altri|mazzo|tavolo|fino|su|dal|dalla|dai|dagli|al|alla|agli|nel|nella|delle|dei|degli|ti|mi|ci|vi|poi|ancora|ora|oggi|domani|punti|punto|mossa|mosse|tuo|tua|ogni|questo|questa|quale|quanto|nessun|senza|dopo|prima|sei|vince|vinci|nuova|nuovo|torna|esci|entra)\b/iu;
 const NAME = /^[^\s’]*[-/.][^\s’]*$/u;
 const FILES = 'folder';
 const TAGS = /<(?:script|style|svg)[\s\S]*?<\/(?:script|style|svg)>|<[^>]+>|[^<]+/gu;

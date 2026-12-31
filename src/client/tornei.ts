@@ -1,8 +1,9 @@
 import { element } from './dom.ts';
 import { wireFeedback } from './opinions.ts';
+import { romeDay } from './today.ts';
 import { wireVisits } from './visits.ts';
 
-const today = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' });
+const today = romeDay();
 const picks = [...document.querySelectorAll<HTMLButtonElement>('[data-pick]')];
 
 function given(found: HTMLElement, name: 'pick' | 'games' | 'until'): string {

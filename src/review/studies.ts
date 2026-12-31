@@ -7,6 +7,10 @@ import { SIGHT as BESTIA_SIGHT } from '../bestia/foresee.ts';
 import { SIGHT as BRISCOLA_SIGHT } from '../briscola/foresee.ts';
 import { BRISCOLA } from '../briscola/rules.ts';
 import { BURRACO_RULES } from '../burraco/rules.ts';
+import type { Play as CanastaPlay } from '../canasta/moves.ts';
+import type { Game as CanastaGame } from '../canasta/state.ts';
+import type { TableView as CanastaTable } from '../canasta/table.ts';
+import { isRedThree } from '../canasta/meld.ts';
 import { CANASTA_RULES } from '../canasta/rules.ts';
 import { CHIAMATA } from '../chiamata/rules.ts';
 import { RAISES as CALLS } from '../chiamata/moves.ts';
@@ -86,6 +90,11 @@ function claims(hand: readonly number[], rank: number): number[][] {
   return [...honest.map((_, count) => honest.slice(0, count + 1)), ...hand.filter(id => rankOf(id) !== rank).map(id => [id])];
 }
 
+export const CANASTA_STUDY = {
+  ...tried('canasta', CANASTA_RULES, turning, stockOf),
+  veil: (game, seat, seed) => { shuffleTogether([...others(game, seat), game.stock], game.stock.filter(isRedThree), seed); },
+} satisfies Study<CanastaGame, CanastaPlay, CanastaTable>;
+
 const CALLED = tried('briscola-in-5', CHIAMATA, (hand, { phase }): ChiamataPlay[] => {
   if (phase === 'call') return [{ type: 'pass' }, ...LADDER.map(rank => ({ type: 'call' as const, rank })), ...CALLS.map(by => ({ type: 'raise' as const, by }))];
   return phase === 'name' ? SUITS.map(suit => ({ type: 'name', suit })) : hand.map(card => ({ type: 'throw', card }));
@@ -130,7 +139,7 @@ export const REVIEWERS: Readonly<Record<Studied, Reviewer>> = {
   scala40: reviewed(tried('scala40', SCALA40, turning, stockOf)),
   ramino: reviewed(tried('ramino', RAMINO, turning, stockOf)),
   burraco: reviewed(tried('burraco', BURRACO_RULES, turning, ({ stock, pots }) => [stock, ...pots])),
-  canasta: reviewed(tried('canasta', CANASTA_RULES, turning, stockOf)),
+  canasta: reviewed(CANASTA_STUDY),
   pinnacola: reviewed(tried('pinnacola', PINNACOLA_RULES, picking, stockOf)),
   pinella: reviewed(tried('pinella', PINELLA_RULES, picking, stockOf)),
   'ramino-pokerato': reviewed(POKERATO),

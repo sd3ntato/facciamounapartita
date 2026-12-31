@@ -1,3 +1,4 @@
+import { invalid } from '../game/errors.ts';
 import { type Shuffle, shufflesOf } from '../game/random.ts';
 import * as napoleon from './deal.ts';
 import * as pyramid from './pyramid.ts';
@@ -22,7 +23,7 @@ const PAIR = 2;
 const DIGITS = /^[0-9a-z]*$/u;
 
 function digits(text: string, length: number): number[] {
-  if (text.length !== length || !DIGITS.test(text)) throw new Error('a written move is malformed');
+  if (text.length !== length || !DIGITS.test(text)) throw invalid();
   return Array.from({ length }, (_, index) => parseInt(text.charAt(index), BASE));
 }
 

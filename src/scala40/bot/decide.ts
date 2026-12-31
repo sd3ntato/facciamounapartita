@@ -1,4 +1,4 @@
-import { entry } from '../../game/errors.ts';
+import { entry, Stranded } from '../../game/errors.ts';
 import type { Meld } from '../../game/meld.ts';
 import type { Draft } from '../../game/laid.ts';
 import type { Play } from '../moves.ts';
@@ -42,6 +42,6 @@ export function nextPlay(table: TableView, seat: number, watching: readonly numb
 export function decide(table: TableView, seat: number, watching: readonly number[]): Play {
   if (table.phase === 'draw') return { type: table.discard !== null && finishes(table, seat, nextPlay) ? 'take' : 'draw' };
   const move = nextPlay(table, seat, watching);
-  if (move === null) throw new Error('the bot has no legal way to end its turn');
+  if (move === null) throw new Stranded('the bot has no legal way to end its turn');
   return move;
 }

@@ -5,6 +5,7 @@ import type { SolitaireName } from '../../solitaire/puzzle.ts';
 import { element, make, show } from '../dom.ts';
 import { savedName, saveName } from '../memory.ts';
 import { todayOf } from '../shapes.ts';
+import { romeDay } from '../today.ts';
 import { read, reason, Rejection, write } from '../social/asking.ts';
 import { dailyOf } from '../social/shapes.ts';
 import { tell } from '../visits.ts';
@@ -31,11 +32,16 @@ function keyOf(slot: SolitaireName): string {
   return `${slot}-kept`;
 }
 
-function keptOf(slot: SolitaireName, day: string): Kept {
+function storedOf(slot: SolitaireName): Kept | null {
   const text = localStorage.getItem(keyOf(slot));
   const value: unknown = text === null ? null : JSON.parse(text);
-  if (typeof value === 'object' && value !== null && 'day' in value && value.day === day && 'id' in value && typeof value.id === 'string' && 'margin' in value && (value.margin === null || typeof value.margin === 'number')) return { day, id: value.id, margin: value.margin, unsent: 'unsent' in value && typeof value.unsent === 'string' ? value.unsent : null };
-  return { day, id: token(), margin: null, unsent: null };
+  if (typeof value === 'object' && value !== null && 'day' in value && typeof value.day === 'string' && 'id' in value && typeof value.id === 'string' && 'margin' in value && (value.margin === null || typeof value.margin === 'number')) return { day: value.day, id: value.id, margin: value.margin, unsent: 'unsent' in value && typeof value.unsent === 'string' ? value.unsent : null };
+  return null;
+}
+
+function keptOf(slot: SolitaireName, day: string): Kept {
+  const stored = storedOf(slot);
+  return stored?.day === day ? stored : { day, id: token(), margin: null, unsent: null };
 }
 
 function keep(slot: SolitaireName, kept: Kept): void {
@@ -84,28 +90,34 @@ export function wireDaily(slot: () => SolitaireName, turnTo: (day: string | null
     return margin === null ? asked : read('solitary', { name, margin: String(margin) }, todayOf);
   };
   const resend = (): void => {
-    if (today === null) return;
-    const { unsent } = keptOf(slot(), today.day);
-    if (unsent !== null) solve(today.day, unsent).catch(failed);
+    const kept = storedOf(slot());
+    if (kept === null || kept.unsent === null) return;
+    solve(kept.day, kept.unsent).catch(kept.day === today?.day ? failed : reportError);
   };
-  const look = (): void => {
+  const refresh = async (): Promise<void> => {
     forget();
-    ask().then(found => {
-      today = found;
-      render();
-      resend();
-    }).catch(failed);
+    today = await ask();
+    render();
+    resend();
+  };
+  const look = (): void => { refresh().catch(failed); };
+  const turn = (): void => {
+    if (today === null) throw new Error('nobody can play an unknown day');
+    playing = !playing;
+    if (playing) tell('opened', `daily ${slot()}`);
+    turnTo(playing ? today.day : null);
+    render();
   };
   const solve = async (day: string, moves: string): Promise<void> => {
     const name = slot();
     const kept = keptOf(name, day);
     keep(name, { ...kept, unsent: moves });
     const ranking = await write('solved', { name, day, id: kept.id, moves }, dailyOf).catch((error: unknown) => {
-      if (error instanceof Rejection && error.status < SERVER && error.status !== BUSY) keep(name, kept);
+      if (error instanceof Rejection && error.status < SERVER && error.status !== BUSY) keep(name, { ...kept, unsent: null });
       throw error;
     });
     keep(name, { ...kept, margin: ranking.margin, unsent: null });
-    if (name === slot()) rank(ranking);
+    if (name === slot() && day === today?.day) rank(ranking);
   };
   const sign = async (as: string): Promise<void> => {
     if (today === null) throw new Error('nobody can sign before winning');
@@ -123,14 +135,8 @@ export function wireDaily(slot: () => SolitaireName, turnTo: (day: string | null
     if (field.reportValidity()) sign(as).catch(failed);
   });
   button.addEventListener('click', () => {
-    if (today === null) {
-      look();
-      return;
-    }
-    playing = !playing;
-    if (playing) tell('opened', `daily ${slot()}`);
-    turnTo(playing ? today.day : null);
-    render();
+    if (playing || today?.day === romeDay()) turn();
+    else refresh().then(turn).catch(failed);
   });
   addEventListener('online', resend);
   look();

@@ -35,7 +35,7 @@ function advised(play: Play, naming: Naming): Advice {
     case 'switch': return told('prendi il monte', []);
     case 'knock': return told('bussa', []);
     case 'rest': return told('stai con le tue carte', []);
-    case 'barter': return told(`cambia ${listed(play.cards.map(naming))} con ${listed(play.take.map(naming))}`, play.cards);
+    case 'barter': return told(`cambia ${listed(play.cards.map(naming))} con ${listed(play.take.map(naming))}`, [...play.cards, ...play.take]);
   }
 }
 

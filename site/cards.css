@@ -82,6 +82,7 @@
 #counts.columns td{padding-left:3px}
 #counts:is(.facing,.columns) tr:first-child td{font-size:13px;line-height:1.3;vertical-align:bottom;overflow-wrap:anywhere}
 #counts.columns tr:first-child td{font-size:12px}
+@media (max-width:340px){#counts.columns tr:first-child td{font-size:10.5px}}
 #counts:is(.facing,.columns) tr:last-child td{font-weight:500}
 #counts.listed td{white-space:nowrap}
 #counts.listed th{overflow-wrap:anywhere}

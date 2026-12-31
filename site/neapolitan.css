@@ -13,3 +13,4 @@
 :root{--card:clamp(60px,min(22vw,17vh),124px)}
 }
 @media (min-width:1000px) and (min-height:501px){:root:has(.paneled){--card:clamp(60px,min(6vw,14vh),104px)}}
+@media (min-width:1201px) and (min-height:501px){.paneled #me{bottom:calc(var(--card)*var(--tall) + 16px)}.paneled #own-won{display:none}}
