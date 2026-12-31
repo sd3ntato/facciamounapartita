@@ -1,7 +1,7 @@
 import { finds, plain } from '../finding.ts';
 import { element, show } from './dom.ts';
 
-const ALIASES: Readonly<Record<string, string>> = { stoppa: 'stuppa', tressette: 'tresette', briscola: 'briscola in 5 a chiamata', scopa: 'scopa a 15 quindici', trentuno: '31', solitario: 'napoletano', belote: 'belotte', terziglio: 'calabresella' };
+const ALIASES: Readonly<Record<string, string>> = { scala40: 'scala40 quaranta', stoppa: 'stuppa', tressette: 'tresette', briscola: 'briscola in 5 a chiamata', scopa: 'scopa a 15 quindici', trentuno: '31 petrangola', solitario: 'napoletano', belote: 'belotte', terziglio: 'calabresella', marafone: 'beccaccino maraffa', tarocchino: 'ottocento tarocchi', 'la-fiera': 'mercante in fiera', rubamazzo: 'rubamazzetto', 'sette-e-mezzo': 'mezo 7' };
 
 export function wireFinding(): void {
   const input = element('find', HTMLInputElement);
