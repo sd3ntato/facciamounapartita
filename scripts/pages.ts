@@ -237,9 +237,9 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
   },
   stoppa: {
     heading: 'Stoppa online gratis con fiches finte, senza pubblicità',
-    description: 'Stoppa online gratis con fiches finte, senza registrazione e senza pubblicità: puntate, piatti e stoppata finale, in 4, con gli amici o contro il computer.',
+    description: 'Stoppa (o stuppa) online gratis con fiches finte, senza registrazione e senza pubblicità: puntate, piatti e stoppata finale, in 4, con gli amici o contro il computer.',
     art: 'Carte napoletane a ventaglio e la scritta stoppa',
-    tagline: 'il gioco di carte, online, gratis e senza pubblicità: si punta sulle carte dello stesso seme, poi vince chi resta senza carte. Le fiches sono finte',
+    tagline: 'il gioco di carte detto anche stuppa, online, gratis e senza pubblicità: si punta sulle carte dello stesso seme, poi vince chi resta senza carte. Le fiches sono finte',
     deck: 'neapolitan',
     cards: ['S1', 'S6', 'S7'],
     styles: ['neapolitan.css', 'ten.css', 'chips.css', 'stoppa.css'],
