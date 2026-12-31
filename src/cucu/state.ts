@@ -1,3 +1,5 @@
+import type { Lost } from '../game/alive.ts';
+
 export type Phase = 'play' | 'shown' | 'over';
 export type Said = 'keeps' | 'swaps' | 'draws' | 'cucu';
 
@@ -6,11 +8,6 @@ export interface Player {
   lives: number;
   said: Said | null;
   taken: number | null;
-}
-
-export interface Result {
-  readonly lowest: readonly number[];
-  readonly counts: boolean;
 }
 
 export interface Outcome {
@@ -26,7 +23,7 @@ export interface Game {
   turn: number;
   phase: Phase;
   stock: number[];
-  result: Result | null;
+  result: Lost | null;
   outcome: Outcome | null;
   ready: number[];
 }

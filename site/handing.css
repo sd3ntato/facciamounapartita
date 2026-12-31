@@ -1,0 +1,4 @@
+#hand .card.picked{transform:translateY(-18px)}
+#hand .passed{transform:translateY(-10px)}
+#bets{position:absolute;left:0;right:0;bottom:4px;display:flex;justify-content:center;z-index:3;white-space:nowrap}
+#bets[hidden]{display:none}

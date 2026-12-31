@@ -2,6 +2,7 @@ import { flag, list, maybe, oneOf, record } from '../../fields.ts';
 import { GAMES } from '../../game/kin.ts';
 import type { GameName } from '../../game/rules.ts';
 import { BONDS, type Cup, CUP_STATES, type CupLine, type Invite, type Match, type Me, type Notice, NOTICE_KINDS, type Person, type Player, type Post, PRESENCES, type Rated, type Standing, type Streak, type Tie, type Wall } from '../../social.ts';
+import type { Placed, Ranking } from '../../ranking.ts';
 import { count, whole } from '../shapes.ts';
 
 const MOST = 1000;
@@ -119,4 +120,14 @@ export function noticesOf(value: unknown): Notice[] {
     const { at, kind, who, game: played, cup, title, starts, thread, text, fresh } = record(one);
     return { at: count(at), kind: oneOf(kind, NOTICE_KINDS), who: maybe(who, person), game: maybe(played, game), cup: maybe(cup, words), title: maybe(title, words), starts: maybe(starts, count), thread: maybe(thread, count), text: maybe(text, words), fresh: flag(fresh) };
   })(value);
+}
+
+function placed(value: unknown): Placed {
+  const { place, name, avatar, own, other, yours } = record(value);
+  return { place: count(place), name: words(name), avatar: maybe(avatar, words), own: whole(own), other: whole(other), yours: flag(yours) };
+}
+
+export function dailyOf(value: unknown): Ranking {
+  const { day, place, players, own, other, margin, name, best } = record(value);
+  return { day: words(day), place: count(place), players: count(players), own: whole(own), other: whole(other), margin: whole(margin), name: maybe(name, words), best: list(best, MOST, placed) };
 }

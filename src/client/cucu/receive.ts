@@ -1,5 +1,6 @@
-import { nextAlive, untouched } from '../../cucu/deal.ts';
+import { untouched } from '../../cucu/deal.ts';
 import type { TableView } from '../../cucu/table.ts';
+import { nextAlive } from '../../game/alive.ts';
 import { entry } from '../../game/errors.ts';
 import type { AnyView } from '../../views.ts';
 import { forgetAnswer } from '../answering.ts';

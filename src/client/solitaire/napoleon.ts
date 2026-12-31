@@ -1,6 +1,6 @@
 import { RANKS, type Suit } from '../../game/neapolitan.ts';
-import { dealt } from '../../solitaire/deal.ts';
-import { bestMove, DEALT, fits, isStuck, isWon, laidOut, type Move, moved, outer, PILES, type Table } from '../../solitaire/table.ts';
+import { NAPOLEON } from '../../solitaire/puzzle.ts';
+import { bestMove, fits, type Move, outer, PILES, type Table } from '../../solitaire/table.ts';
 import { wireDecks } from '../decking.ts';
 import { ITALIAN } from '../decks.ts';
 import { element } from '../dom.ts';
@@ -43,7 +43,7 @@ function render(now: Table): void {
   }
 }
 
-const match = playing({ name: 'solitaire', slot: () => 'solitaire', cards: DEALT, dealt, laidOut, moved, moveOf, isWon, isStuck, render });
+const match = playing({ name: 'solitaire', slot: () => 'solitaire', puzzle: () => NAPOLEON, moveOf, render });
 
 function play(move: Move, from: DOMRect): void {
   const id = outer(match.table(), move.from);

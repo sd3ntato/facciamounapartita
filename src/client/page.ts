@@ -1,4 +1,5 @@
 import type { Advice, Naming } from '../game/advice.ts';
+import { type Studied, studied } from '../game/kin.ts';
 import type { GameName } from '../game/rules.ts';
 import type { AnyTable, AnyView } from '../views.ts';
 import type { Milestone } from './milestones.ts';
@@ -60,4 +61,10 @@ export function usePage(page: Page): void {
 export function page(): Page {
   if (current === null) throw new Error('no game has opened the page');
   return current;
+}
+
+export function studiedGame(): Studied {
+  const { game } = page();
+  if (!studied(game)) throw new Error(`${game} is only luck: there is nothing to study`);
+  return game;
 }

@@ -1,8 +1,11 @@
 import { token } from '../game/random.ts';
+import { isGame } from '../game/kin.ts';
 import type { Level } from '../game/level.ts';
 import { type Size, sizeOf } from '../game/room.ts';
+import type { GameName } from '../game/rules.ts';
 import { element, show } from './dom.ts';
 import { startTable } from './entering.ts';
+import { openTable } from './link.ts';
 import { savedName } from './memory.ts';
 import { chosenName, ownName, wireNames } from './naming.ts';
 import { page } from './page.ts';
@@ -25,17 +28,24 @@ function levelChosen(): Level {
   return page().leveled && element('medium', HTMLInputElement).checked ? 'medium' : 'easy';
 }
 
-function choose(size: Size): void {
+function gameChosen({ dataset }: HTMLButtonElement): GameName {
+  const name = document.querySelector<HTMLInputElement>('#variants :checked')?.value ?? dataset.game ?? '';
+  if (!isGame(name)) throw new Error(`${name} is not a game`);
+  return name;
+}
+
+function choose(game: GameName, size: Size): void {
   const name = mode === 'ai' ? ownName() : chosenName('player');
   if (name === null) return;
   tell('opened', `${mode} ${String(size)}`);
   if (mode === 'search') {
-    lookFor(name, size);
+    lookFor(game, name, size);
     return;
   }
   const code = token();
   savePlan(code, { name, size, quick: page().lengths !== null && element('quick', HTMLInputElement).checked, bots: mode === 'ai' ? size - 1 : 0, level: levelChosen() });
-  startTable(code);
+  if (game === page().game) startTable(code);
+  else openTable(game, code);
 }
 
 export function wireHome(): void {
@@ -54,5 +64,5 @@ export function wireHome(): void {
     });
   element('back', HTMLButtonElement).addEventListener('click', () => { step('modes'); });
   element('sizes', HTMLFormElement).addEventListener('submit', event => { event.preventDefault(); });
-  for (const button of document.querySelectorAll<HTMLButtonElement>('#sizes .size')) button.addEventListener('click', () => { choose(sizeOf(button.value)); });
+  for (const button of document.querySelectorAll<HTMLButtonElement>('#sizes .size')) button.addEventListener('click', () => { choose(gameChosen(button), sizeOf(button.value)); });
 }

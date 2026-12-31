@@ -33,7 +33,7 @@ export function openFair(): void {
     leveled: false,
     lesson: null,
     deck: FIGURES,
-    picture: id => ({ src: `figure/${figure(id).file}.svg`, alt: figure(id).name }),
+    picture: id => ({ src: `/figure/${figure(id).file}.svg`, alt: figure(id).name }),
     weight: id => id,
     ...throwInput(canOffer, offer),
     look: table => look(fairTable(table)),

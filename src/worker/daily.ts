@@ -50,7 +50,7 @@ export async function challenge<G, P, T>(board: Board<G, P, T>, socket: WebSocke
   show(board, null);
 }
 
-export async function rankingOf(db: D1Database, game: GameName, { id: own, day }: Pick<Daily, 'id' | 'day'>): Promise<Ranking> {
+export async function rankingOf(db: D1Database, game: string, { id: own, day }: Pick<Daily, 'id' | 'day'>): Promise<Ranking> {
   const { results } = await db.prepare(`WITH ranked AS (${RANKED}) SELECT * FROM ranked WHERE name IS NOT NULL OR id = ? ORDER BY place, id = ? DESC`).bind(game, day, own, own).all<Row>();
   const mine = results.find(({ id }) => id === own);
   if (mine === undefined) throw new Error('a finished challenge has no result');
@@ -88,7 +88,7 @@ export async function vouch(db: D1Database, { id, day }: Pick<Daily, 'id' | 'day
 
 export async function sign<G, P, T>(board: Board<G, P, T>, socket: WebSocket, order: Signature, address: string): Promise<void> {
   const { daily, game } = board.room;
-  refuse(seatOf(socket, board.room) !== CHALLENGER, 'prima siediti al tavolo');
+  refuse(seatOf(socket, board.room.seats) !== CHALLENGER, 'prima siediti al tavolo');
   const { id } = present(daily, 'questa non è la sfida del giorno');
   refuse(game === null || !board.kind.rules.over(game), 'la partita non è ancora finita');
   const { name } = order;
@@ -98,17 +98,19 @@ export async function sign<G, P, T>(board: Board<G, P, T>, socket: WebSocket, or
   await rank(board);
 }
 
-function marginOf(text: string | null): number | null {
+export function marginOf(text: string | null): number | null {
   if (text === null) return null;
   const margin = Number(text);
   if (text === '' || !Number.isInteger(margin) || Math.abs(margin) > FARTHEST) throw new Refused(400, 'malformed margin');
   return margin;
 }
 
-export async function todayOf(request: Request, env: Env, game: GameName): Promise<Today> {
-  const margin = marginOf(new URL(request.url).searchParams.get('margin'));
-  const day = dayOf(Date.now());
-  const found = await env.DB.prepare('SELECT COUNT(*) AS players, COUNT(CASE WHEN margin > ? THEN 1 END) AS ahead FROM results WHERE game = ? AND day = ?').bind(margin ?? 0, game, day).first<{ readonly players: number; readonly ahead: number }>();
+export async function countedToday(db: D1Database, game: string, day: string, margin: number | null): Promise<Today> {
+  const found = await db.prepare('SELECT COUNT(*) AS players, COUNT(CASE WHEN margin > ? THEN 1 END) AS ahead FROM results WHERE game = ? AND day = ?').bind(margin ?? 0, game, day).first<{ readonly players: number; readonly ahead: number }>();
   if (found === null) throw new Error('the database did not count the challenges');
   return { day, players: found.players, place: margin === null ? null : found.ahead + 1 };
+}
+
+export function todayOf(request: Request, env: Env, game: GameName): Promise<Today> {
+  return countedToday(env.DB, game, dayOf(Date.now()), marginOf(new URL(request.url).searchParams.get('margin')));
 }

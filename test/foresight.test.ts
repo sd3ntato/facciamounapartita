@@ -42,7 +42,7 @@ test('the medium bot imagines the cards it cannot see, and leaves its own and th
   const seen = new Set<string>();
   for (let world = 0; world < 20; world += 1) {
     const copy = SIGHT.copy(game);
-    redeal(copy, 1, SIGHT.known(game), String(world));
+    redeal(copy, 1, SIGHT.known(game, 1), String(world));
     assert.deepEqual(copy.players[1], game.players[1]);
     assert.equal(copy.stock[0], game.trump);
     const cards = [...copy.stock, ...copy.players.flatMap(({ hand }) => hand)];
@@ -55,7 +55,7 @@ test('the medium bot imagines the cards it cannot see, and leaves its own and th
 test('what the medium bot plays does not depend on where the hidden cards are', () => {
   const game = BRISCOLA.begin(2, false, items => shuffledAs(items, 'b'));
   const other = SIGHT.copy(game);
-  redeal(other, 0, SIGHT.known(game), 'elsewhere');
+  redeal(other, 0, SIGHT.known(game, 0), 'elsewhere');
   const chosen = (from: typeof game): Set<string> => new Set(Array.from({ length: 30 }, () => JSON.stringify(BRISCOLA.ponder?.(from, 0))));
   const [one, two] = [chosen(game), chosen(other)];
   assert.ok([...one].some(play => two.has(play)));

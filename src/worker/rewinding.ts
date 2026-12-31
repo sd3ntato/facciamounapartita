@@ -15,7 +15,7 @@ export function remember<G, P, T>({ room: before, unsaved }: Board<G, P, T>, dra
 export async function rewind<G, P, T>(board: Board<G, P, T>, socket: WebSocket, address: string): Promise<void> {
   const { kind, room } = board;
   const game = present(room.game, 'la partita non è ancora iniziata');
-  const seat = present(seatOf(socket, room), 'prima siediti al tavolo');
+  const seat = present(seatOf(socket, room.seats), 'prima siediti al tavolo');
   refuse(!alone(room, seat), 'si annulla solo contro il computer');
   refuse(handOver(kind.rules, game), 'la mano è finita');
   refuse(room.past === 0, 'non c’è niente da annullare');

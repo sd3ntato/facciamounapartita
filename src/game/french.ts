@@ -77,3 +77,17 @@ export function positionsFrom(low: number, rank: number): readonly number[] {
 export function positions(rank: number): readonly number[] {
   return positionsFrom(ACE, rank);
 }
+
+const SUIT_NAMES = ['picche', 'cuori', 'quadri', 'fiori'] as const;
+
+export function suitName(suit: Suit): string {
+  return SUIT_NAMES[suit];
+}
+
+export const PLAIN_DECK = PLAINS.slice(0, SUITS.length * KING);
+
+export function plain(id: number): Plain {
+  const found = PLAIN_DECK[id];
+  if (found === undefined) throw new Error(`card ${String(id)} is not in this deck`);
+  return found;
+}

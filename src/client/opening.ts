@@ -1,3 +1,4 @@
+import { studied } from '../game/kin.ts';
 import type { Grant } from '../protocol.ts';
 import { wireAbsence } from './absence.ts';
 import { statsWith } from './account.ts';
@@ -12,8 +13,9 @@ import { wireGestures } from './gesture.ts';
 import { wireHelp } from './help.ts';
 import { wireHint } from './hinting.ts';
 import { wireHome } from './home.ts';
+import { startLessons } from './review/training.ts';
 import { enterTable } from './entering.ts';
-import { tableCode } from './link.ts';
+import { lessonAsked, tableCode } from './link.ts';
 import { savedName, stillSaved } from './memory.ts';
 import { wirePrize } from './prize.ts';
 import { replay } from './motion.ts';
@@ -82,6 +84,8 @@ export function openPage(page: Page): void {
     enterTable(code);
     keepSeeking(code);
   }
+  const theme = lessonAsked();
+  if (theme !== null && studied(page.game)) startLessons(theme);
   announceFound();
   paint();
 }

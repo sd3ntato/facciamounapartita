@@ -1,6 +1,26 @@
-import type { AssoQueue, AssoTable, BestiaQueue, BestiaTable, PokeratoQueue, PokeratoTable, PinellaQueue, PinellaTable, DubitoQueue, DubitoTable, CucuQueue, CucuTable, SevenQueue, SevenTable, BriscolaQueue, BriscolaTable, BurracoQueue, BurracoTable, CanastaQueue, CanastaTable, ChiamataQueue, ChiamataTable, CirullaQueue, CirullaTable, MachiavelliQueue, MachiavelliTable, MarafoneQueue, MarafoneTable, FieraQueue, FieraTable, PerdereQueue, PerdereTable, PinnacolaQueue, PinnacolaTable, Queue, RaminoQueue, RaminoTable, RubamazzoQueue, RubamazzoTable, ScopaQueue, ScopaTable, ScoponeQueue, ScoponeTable, StoppaQueue, StoppaTable, Table, TressetteQueue, TressetteTable } from './tables.ts';
+import type { TarocchinoQueue, TarocchinoTable, BeloteQueue, BeloteTable, TerziglioQueue, TerziglioTable, TelesinaQueue, TelesinaTable, ZecchinettaQueue, ZecchinettaTable, TrentunoQueue, TrentunoTable, PeppaQueue, PeppaTable, UomoNeroQueue, UomoNeroTable, AsinoQueue, AsinoTable, QuindiciQueue, QuindiciTable, AssoQueue, AssoTable, BestiaQueue, BestiaTable, PokeratoQueue, PokeratoTable, PinellaQueue, PinellaTable, DubitoQueue, DubitoTable, CucuQueue, CucuTable, SevenQueue, SevenTable, BriscolaQueue, BriscolaTable, BurracoQueue, BurracoTable, CanastaQueue, CanastaTable, ChiamataQueue, ChiamataTable, CirullaQueue, CirullaTable, MachiavelliQueue, MachiavelliTable, MarafoneQueue, MarafoneTable, FieraQueue, FieraTable, PerdereQueue, PerdereTable, PinnacolaQueue, PinnacolaTable, Queue, RaminoQueue, RaminoTable, RubamazzoQueue, RubamazzoTable, ScopaQueue, ScopaTable, ScoponeQueue, ScoponeTable, StoppaQueue, StoppaTable, Table, TressetteQueue, TressetteTable } from './tables.ts';
 
 export interface Env {
+  readonly TAROCCHINO_TABLES: DurableObjectNamespace<TarocchinoTable>;
+  readonly TAROCCHINO_QUEUE: DurableObjectNamespace<TarocchinoQueue>;
+  readonly BELOTE_TABLES: DurableObjectNamespace<BeloteTable>;
+  readonly BELOTE_QUEUE: DurableObjectNamespace<BeloteQueue>;
+  readonly TERZIGLIO_TABLES: DurableObjectNamespace<TerziglioTable>;
+  readonly TERZIGLIO_QUEUE: DurableObjectNamespace<TerziglioQueue>;
+  readonly TELESINA_TABLES: DurableObjectNamespace<TelesinaTable>;
+  readonly TELESINA_QUEUE: DurableObjectNamespace<TelesinaQueue>;
+  readonly ZECCHINETTA_TABLES: DurableObjectNamespace<ZecchinettaTable>;
+  readonly ZECCHINETTA_QUEUE: DurableObjectNamespace<ZecchinettaQueue>;
+  readonly TRENTUNO_TABLES: DurableObjectNamespace<TrentunoTable>;
+  readonly TRENTUNO_QUEUE: DurableObjectNamespace<TrentunoQueue>;
+  readonly PEPPA_TABLES: DurableObjectNamespace<PeppaTable>;
+  readonly PEPPA_QUEUE: DurableObjectNamespace<PeppaQueue>;
+  readonly UOMO_NERO_TABLES: DurableObjectNamespace<UomoNeroTable>;
+  readonly UOMO_NERO_QUEUE: DurableObjectNamespace<UomoNeroQueue>;
+  readonly ASINO_TABLES: DurableObjectNamespace<AsinoTable>;
+  readonly ASINO_QUEUE: DurableObjectNamespace<AsinoQueue>;
+  readonly QUINDICI_TABLES: DurableObjectNamespace<QuindiciTable>;
+  readonly QUINDICI_QUEUE: DurableObjectNamespace<QuindiciQueue>;
   readonly TABLES: DurableObjectNamespace<Table>;
   readonly QUEUE: DurableObjectNamespace<Queue>;
   readonly BRISCOLA_TABLES: DurableObjectNamespace<BriscolaTable>;

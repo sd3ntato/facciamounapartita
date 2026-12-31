@@ -1,11 +1,10 @@
-import type { Room } from '../game/room.ts';
 import type { Message } from '../protocol.ts';
 import type { QueueMessage } from '../queueing.ts';
 
-const PER_ADDRESS = 12;
+export const PER_ADDRESS = 12;
 
-export function crowded(ctx: DurableObjectState, address: string): boolean {
-  return ctx.getWebSockets(address).length >= PER_ADDRESS;
+export function crowded(ctx: DurableObjectState, address: string, most: number): boolean {
+  return ctx.getWebSockets(address).length >= most;
 }
 
 interface Accepted {
@@ -34,9 +33,10 @@ export function addressOf(ctx: DurableObjectState, socket: WebSocket): string {
   return address;
 }
 
-export function seatOf(socket: WebSocket, room: Room<unknown>): number | null {
+export function seatOf(socket: WebSocket, seats: readonly { readonly token: string | null }[]): number | null {
   const attached: unknown = socket.deserializeAttachment();
   if (attached !== null && typeof attached !== 'string') throw new Error('a socket has a corrupt seat');
-  const seat = room.seats.findIndex(held => held.token === attached);
+  if (attached === null) return null;
+  const seat = seats.findIndex(({ token }) => token === attached);
   return seat < 0 ? null : seat;
 }

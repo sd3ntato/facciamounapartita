@@ -1,5 +1,5 @@
 import { entry } from '../../game/errors.ts';
-import { sideOf } from '../../game/sides.ts';
+import { homeOf } from '../../game/sides.ts';
 import type { AnyView } from '../../views.ts';
 import type { Final } from '../boast.ts';
 import { type Headline, renderCounts, renderEnding, row, showOutcome } from '../ending.ts';
@@ -35,10 +35,10 @@ export function renderTally<Count>(view: AnyView, { outcome, phase, quick, ready
   if (outcome === null) return;
   const { counts, closer, winners } = outcome;
   renderCounts(view, firsts => [
-    ...lines.map(({ label, read }) => row(label, firsts.map(seat => signed(read(entry(counts, sideOf(seat), 'count')))))),
-    ...quick ? [] : [row('totale', firsts.map(seat => negative(entry(sides, sideOf(seat), 'side').score)))],
+    ...lines.map(({ label, read }) => row(label, firsts.map(seat => signed(read(entry(counts, homeOf(seat, counts), 'count')))))),
+    ...quick ? [] : [row('totale', firsts.map(seat => negative(entry(sides, homeOf(seat, sides), 'side').score)))],
   ]);
-  const final = { winners, points: view.seats.map((_, seat) => entry(sides, sideOf(seat), 'side').score) };
+  const final = { winners, points: view.seats.map((_, seat) => entry(sides, homeOf(seat, sides), 'side').score) };
   const over = phase === 'over';
   renderEnding(view, headline(view, closer, over, final, reading), over ? final : null, ready);
 }

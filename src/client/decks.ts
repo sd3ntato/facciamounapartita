@@ -20,7 +20,7 @@ const NEAPOLITAN: Deck = { folder: 'napoletane', region: 'napoletane', name: 'cl
 const ENGLISH: Deck = { folder: 'cards', region: 'francesi', name: 'classiche', days: null };
 
 export const ITALIAN: Family = {
-  name: 'italiane',
+  name: 'italian',
   key: 'scala40-deck',
   classic: NEAPOLITAN,
   decks: [
@@ -40,7 +40,7 @@ export const ITALIAN: Family = {
 };
 
 export const FRENCH: Family = {
-  name: 'francesi',
+  name: 'french',
   key: 'scala40-french-deck',
   classic: ENGLISH,
   decks: [

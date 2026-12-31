@@ -1,8 +1,7 @@
 import type { Place } from '../../geometry.ts';
 import { accompanied } from '../alone.ts';
 import { LIVE_EVERY } from '../channel.ts';
-import { THRESHOLD } from '../drag.ts';
-import { begin, holding } from '../gesture.ts';
+import { begin, holding, THRESHOLD } from '../gesture.ts';
 import { follow, restored, type Slide } from './sliding.ts';
 import { changed, store } from '../store.ts';
 

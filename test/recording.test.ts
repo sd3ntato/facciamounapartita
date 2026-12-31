@@ -5,7 +5,7 @@ import { BURRACO_RULES } from '../src/burraco/rules.ts';
 import { botPlay } from '../src/game/bots.ts';
 import { apply } from '../src/game/command.ts';
 import { drafted, handOver, note, record, type Recording, RELINQUISHED, TAKEN_BACK } from '../src/game/recording.ts';
-import { replayed, rewound } from '../src/game/replaying.ts';
+import { lineOf, rewound } from '../src/game/replaying.ts';
 import type { Room } from '../src/game/room.ts';
 import type { Rules } from '../src/game/rules.ts';
 import { admit } from '../src/game/seats.ts';
@@ -54,7 +54,7 @@ function repeats<G, P, T>(rules: Rules<G, P, T>): void {
   assert.ok(recording !== null && game !== null && back !== null);
   assert.ok(handOver(rules, game));
   assert.deepEqual(recording.steps.slice(0, 40).filter(({ play }) => play === TAKEN_BACK).length, 1);
-  assert.deepEqual(replayed(rules, sent(recording)).game, game);
+  assert.deepEqual(lineOf(rules, sent(recording)).end, game);
 }
 
 test('the cards dealt and the moves are enough to play any hand again, moves taken back included', () => {
@@ -91,7 +91,7 @@ test('a hand is played again also when a bot takes over from who had just drawn 
   room.game = SCALA40.play(room.game, seat, { type: 'draw' });
   note(room, seat, { type: 'draw' });
   assert.ok(room.recording);
-  assert.deepEqual(replayed(SCALA40, sent(room.recording)).game, room.game);
+  assert.deepEqual(lineOf(SCALA40, sent(room.recording)).end, room.game);
 });
 
 test('a pile turned over to become the stock is shuffled, and always in the same order', () => {

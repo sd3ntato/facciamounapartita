@@ -1,6 +1,5 @@
 #primer{position:fixed;inset:0;z-index:11;overflow:hidden;background:color-mix(in srgb,var(--ground) 96%,transparent);cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none}
 #primer>*{position:absolute;left:0;top:0;pointer-events:none}
 #primer .standing,#primer .standing .card{width:var(--pile)}
-#primer .finger{width:34px;height:34px;border-radius:50%;background:color-mix(in srgb,var(--focus) 70%,transparent);box-shadow:0 0 0 2px var(--sheet)}
 #primer p{left:50%;top:22%;box-sizing:border-box;width:min(340px,100%);padding:0 20px;translate:-50% -50%;font-size:20px;line-height:1.35;text-align:center;text-wrap:balance}
 @media (max-height:500px){#primer p{top:14%;width:min(560px,100%);font-size:17px}}

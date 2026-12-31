@@ -5,7 +5,7 @@ import type { GameName } from '../game/rules.ts';
 import { attentive, wireAttention } from './attention.ts';
 import { element, make, show } from './dom.ts';
 import { enterTable } from './entering.ts';
-import { tableCode } from './link.ts';
+import { openTable, tableCode } from './link.ts';
 import { listed } from './listing.ts';
 import { forgetSeeking, savedName, savedSeeking, saveSeeking, saveSought, soughtGame } from './memory.ts';
 import { still } from './motion.ts';
@@ -139,28 +139,33 @@ function leaveNothingBehind({ persisted }: PageTransitionEvent): void {
   if (persisted && !searching()) show('seek', false);
 }
 
-function practise(name: string, size: Size): void {
+function practise(game: GameName, name: string, size: Size): void {
   const code = token();
   savePlan(code, { name, size, quick: true, bots: size - 1, level: 'easy' });
   saveSeeking(code, size);
   stopSearching();
+  if (game !== page().game) {
+    saveSought(code, game);
+    openTable(game, code);
+    return;
+  }
   history.pushState(null, '', `#${code}`);
   rise();
   enterTable(code);
-  seekAround({ game: page().game, name, size, playing: true });
+  seekAround({ game, name, size, playing: true });
 }
 
-export function lookFor(name: string, size: Size): void {
+export function lookFor(game: GameName, name: string, size: Size): void {
   tell('seeking', 'start');
-  render({ type: 'waiting' }, page().game);
-  search({ game: page().game, name, size, playing: false }, news => {
+  render({ type: 'waiting' }, game);
+  search({ game, name, size, playing: false }, news => {
     clearTimeout(patience);
     practice('');
-    render(news, page().game);
+    render(news, game);
     if (news.type !== 'waiting') return;
     patience = setTimeout(() => {
       practice(PRACTICE);
-      patience = setTimeout(() => { practise(name, size); }, READING);
+      patience = setTimeout(() => { practise(game, name, size); }, READING);
     }, PATIENCE);
   });
 }

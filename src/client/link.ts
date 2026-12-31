@@ -2,9 +2,16 @@ import { TOKEN_PATTERN } from '../game/random.ts';
 import type { GameName } from '../game/rules.ts';
 import { page } from './page.ts';
 
+const LESSON = /^#esercizi(?:-([a-z]+))?$/;
+
 export function tableCode(): string | null {
   const code = location.hash.slice(1);
   return TOKEN_PATTERN.test(code) ? code : null;
+}
+
+export function lessonAsked(): string | null {
+  const [, theme = ''] = LESSON.exec(location.hash) ?? [];
+  return LESSON.test(location.hash) ? theme : null;
 }
 
 export function openTable(game: GameName, code: string): void {

@@ -3,10 +3,10 @@ import type { AnyView } from '../../views.ts';
 import { cardsOf } from '../counting.ts';
 import { element, make, show } from '../dom.ts';
 import { back, face } from '../face.ts';
+import { pickedCards } from '../picking.ts';
 import { renew } from '../renewing.ts';
 import { seatName } from '../seat.ts';
 import { claimed } from './names.ts';
-import { pickedCards } from './picking.ts';
 
 const ROW = 16;
 

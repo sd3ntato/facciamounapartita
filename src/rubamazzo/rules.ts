@@ -15,7 +15,7 @@ import { type TableView, tableView } from './table.ts';
 
 const REST = 1500;
 
-const SIGHT: Foresight<Game, Play> = {
+export const SIGHT: Foresight<Game, Play> = {
   worlds: 40,
   rounds: 3,
   bond: single,

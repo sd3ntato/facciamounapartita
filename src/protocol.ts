@@ -1,3 +1,11 @@
+import type { Play as TarocchinoPlay } from './tarocchino/moves.ts';
+import type { Play as BelotePlay } from './belote/moves.ts';
+import type { Play as TerziglioPlay } from './terziglio/moves.ts';
+import type { Play as TelesinaPlay } from './telesina/moves.ts';
+import type { Play as ZecchinettaPlay } from './zecchinetta/moves.ts';
+import type { Play as TrentunoPlay } from './petrangola/moves.ts';
+import type { Play as PeppaPlay } from './peppa/moves.ts';
+import type { Play as AsinoPlay } from './asino/moves.ts';
 import type { Play as BestiaPlay } from './bestia/moves.ts';
 import type { Play as PokeratoPlay } from './pokerato/moves.ts';
 import type { Play as DubitoPlay } from './dubito/moves.ts';
@@ -67,7 +75,7 @@ export interface Speech {
   readonly talk: Talk;
 }
 
-export type Command = Lobby | Progress | Seating | Challenge | Signature | Cover | Rewind | Speech | ScalaPlay | BriscolaPlay | ScopaPlay | BurracoPlay | StoppaPlay | ChiamataPlay | RubamazzoPlay | FairPlay | MachiavelliPlay | PinnacolaPlay | CanastaPlay | MarafonePlay | BestiaPlay | PokeratoPlay | DubitoPlay | CucuPlay | SevenPlay;
+export type Command = Lobby | Progress | Seating | Challenge | Signature | Cover | Rewind | Speech | ScalaPlay | BriscolaPlay | ScopaPlay | BurracoPlay | StoppaPlay | ChiamataPlay | RubamazzoPlay | FairPlay | MachiavelliPlay | PinnacolaPlay | CanastaPlay | MarafonePlay | BestiaPlay | PokeratoPlay | DubitoPlay | CucuPlay | PeppaPlay | TrentunoPlay | ZecchinettaPlay | TelesinaPlay | TerziglioPlay | BelotePlay | TarocchinoPlay | SevenPlay | AsinoPlay;
 
 export type Inbound<Play> = Move<Play> | Seating | Challenge | Signature | Cover | Rewind | Cursor | Speech;
 

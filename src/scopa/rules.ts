@@ -44,3 +44,4 @@ export const SCOPA = rulesOf('scopa');
 export const ASSO = rulesOf('asso-piglia-tutto');
 export const SCOPONE = rulesOf('scopone-scientifico');
 export const CIRULLA = rulesOf('cirulla');
+export const QUINDICI = rulesOf('scopa-a-15');

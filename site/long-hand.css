@@ -1,0 +1,9 @@
+#stock{position:absolute;visibility:hidden}
+@media (min-width:641px),(max-height:500px){#hand{padding-inline:150px 150px}#own-won{left:16px}}
+@media (max-width:640px) and (min-height:501px),(max-width:299px){
+:root{--card:clamp(40px,min(14.2vw,11.5vh),84px)}
+#hand{gap:4px;padding-inline:max(8px,calc(50% - var(--card)*3 - 10px))}
+#hand:has(.card:nth-child(13)){--card:min(10.8vw,84px);padding-inline:max(6px,calc(50% - var(--card)*4 - 14px))}
+#hand:has(.card:nth-child(17)){--card:min(9vw,84px);padding-inline:max(6px,calc(50% - var(--card)*4.5 - 16px))}
+#own-won{left:auto;right:98px}
+}

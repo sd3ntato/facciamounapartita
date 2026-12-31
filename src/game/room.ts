@@ -11,7 +11,7 @@ export interface Seat {
   readonly covered: boolean;
 }
 
-export const SIZES = [2, 4, 5] as const;
+export const SIZES = [2, 3, 4, 5] as const;
 export type Size = (typeof SIZES)[number];
 
 export function sizeOf(value: string): Size {

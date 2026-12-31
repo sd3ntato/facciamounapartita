@@ -1,4 +1,5 @@
 import { lastRound } from '../../game/bracket.ts';
+import { type Column, drawBracket, roundName, type Side } from '../tourney/bracket.ts';
 import { ofGame, TITLES } from '../../game/kin.ts';
 import type { GameName } from '../../game/rules.ts';
 import { CHECK_IN, type Cup, POLLING, slugOf, type Tie, WALKOVER } from '../../social.ts';
@@ -12,10 +13,10 @@ import { button, certain, hourOf, linked, personLink, playerPath, quiet, reporti
 import { cupOf, nothing, words } from './shapes.ts';
 
 const id = location.pathname.split('/')[2] ?? '';
-const ROUNDS = ['finale', 'semifinali', 'quarti di finale', 'ottavi di finale', 'sedicesimi di finale'];
 const HOUR = 60 * 60 * 1000;
 const WEEK = 7 * 24 * HOUR;
 const KEPT = 3000;
+const EMPTY: Side = { shown: [], won: false, lost: false };
 let shown = '';
 
 function change(path: string, body: Readonly<Record<string, unknown>>): () => Promise<void> {
@@ -26,11 +27,9 @@ function change(path: string, body: Readonly<Record<string, unknown>>): () => Pr
   };
 }
 
-function side(name: string | null, { one, other, winner, done }: Tie): HTMLElement {
-  if (name === null) return make('span', 'grey', done && (one === null) !== (other === null) ? 'passa il turno' : 'ritirato');
-  const link = linked(name, playerPath(name));
-  if (done) link.className = name === winner ? 'winner' : 'grey';
-  return link;
+function side(name: string | null, { one, other, winner, done }: Tie): Side {
+  if (name === null) return { shown: [make('span', 'grey', done && (one === null) !== (other === null) ? 'passa il turno' : 'ritirato')], won: false, lost: false };
+  return { shown: [linked(name, playerPath(name))], won: done && name === winner, lost: done && name !== winner };
 }
 
 function judging(tie: Tie, yours: boolean): HTMLElement[] {
@@ -50,22 +49,20 @@ function claiming({ one, other, done, at, code }: Tie, game: GameName): HTMLElem
   return Date.now() < at + WALKOVER ? [...play, retire, make('span', 'grey small', `se non arriva, dalle ${hourOf(at + WALKOVER)} puoi passare tu`)] : [...play, retire, quiet(button('non gioca: passo io', 'passo io', change('claim', {})))];
 }
 
-function tieRow(tie: Tie, game: GameName, arbiter: boolean, playing: boolean): HTMLLIElement {
-  const row = make('li', '', '');
-  row.append(side(tie.one, tie), ' – ', side(tie.other, tie), ...playing ? [...claiming(tie, game), ...judging(tie, arbiter)] : []);
-  return row;
-}
-
 function bracket(cup: Cup): HTMLElement[] {
   const { ties, game, arbiter, state } = cup;
   if (ties.length === 0) return [];
   const last = lastRound(ties);
-  const rounds = [...new Set(ties.map(({ round }) => round))].sort((one, other) => other - one);
-  return rounds.flatMap(round => {
-    const list = make('ul', 'ties', '');
-    list.append(...ties.filter(tie => tie.round === round).map(tie => tieRow(tie, game, arbiter && !plays(cup), state === 'playing')));
-    return [make('h2', '', ROUNDS[last - round] ?? `turno ${String(round)}`), list];
-  });
+  const columns = Array.from({ length: last }, (_, before): Column => ({
+    title: roundName(last - 1 - before),
+    ties: Array.from({ length: 2 ** (last - 1 - before) }, (_, slot) => {
+      const tie = ties.find(tie => tie.round === before + 1 && tie.slot === slot);
+      if (tie === undefined) return { sides: [EMPTY, EMPTY], below: [] };
+      return { sides: [side(tie.one, tie), side(tie.other, tie)], below: state === 'playing' ? [...claiming(tie, game), ...judging(tie, arbiter && !plays(cup))] : [] };
+    }),
+    third: null,
+  }));
+  return [drawBracket(columns)];
 }
 
 function inside({ entered, starts }: Cup): boolean {

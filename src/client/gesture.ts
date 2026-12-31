@@ -1,3 +1,5 @@
+export const THRESHOLD = 6;
+
 type End = (event: PointerEvent, dropped: boolean) => void;
 
 interface Gesture {

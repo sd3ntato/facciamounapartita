@@ -1,8 +1,8 @@
 import { best } from '../game/best.ts';
 import { card, DECK, type Suit, SUITS } from '../game/neapolitan.ts';
 import { allied } from '../game/pairing.ts';
-import { rivalsAfter } from '../game/trick.ts';
-import { beats, playable, strength, thirds, thirdsIn, WHOLE } from '../tressette/cards.ts';
+import { surety } from '../game/surety.ts';
+import { playable, strength, thirds, thirdsIn, WHOLE } from '../tressette/cards.ts';
 import { ledIn } from '../tressette/play.ts';
 import type { Play } from './moves.ts';
 import { CRICCA, hasCricca, holderIn, tops } from './play.ts';
@@ -26,23 +26,6 @@ function trumpWorth(hand: readonly number[], suit: Suit): number {
   return own.length * WHOLE + own.reduce((sum, id) => sum + strength(id) / ACE_STRENGTH, 0) + (hasCricca(hand, suit) ? CRICCA * WHOLE : 0);
 }
 
-function safety(table: TableView, hand: readonly number[], trump: Suit, seat: number): (winning: number, led: Suit) => number {
-  const seen = new Set([...hand, ...table.gone, ...table.trick.map(({ card: id }) => id)]);
-  const hidden = IDS.filter(id => !seen.has(id));
-  const rivals = rivalsAfter(table.trick, seat, table.players.length, allied);
-  const cards = table.players[(table.turn + 1) % table.players.length]?.cards ?? 0;
-  const missing = hidden.length === 0 ? 0 : 1 - Math.min(1, cards / hidden.length);
-  const none = (ids: readonly number[]): number => (ids.length === 0 ? 1 : missing ** ids.length);
-  return (winning, led) => {
-    const following = suited(hidden, led);
-    const { suit } = card(winning);
-    const higher = none(following.filter(id => beats(id, winning)));
-    const trumps = suited(hidden, trump).filter(id => tops(id, winning, trump));
-    const cut = led === trump ? 0 : none(following) * (1 - none(trumps));
-    return ((suit === led ? higher : 1) * (1 - cut)) ** rivals;
-  };
-}
-
 export function chosen(table: TableView, seat: number): number {
   const { hand, trick, trump, asked, word } = table;
   if (hand === null || trump === null) throw new Error('a bot cannot play without its hand and the trumps');
@@ -50,7 +33,7 @@ export function chosen(table: TableView, seat: number): number {
   const held = holderIn(trick, trump);
   const led = ledIn(trick);
   const lying = thirdsIn(trick.map(({ card: id }) => id)) + (hand.length === 1 ? WHOLE : 0);
-  const safe = safety(table, hand, trump, seat);
+  const safe = surety(table, hand, seat, { deck: IDS, trump, suitOf: id => card(id).suit, tops: (challenger, held) => tops(challenger, held, trump) });
   const options = playable(hand, led).sort((one, other) => strength(one) - strength(other));
   const highest = options.at(-1);
   const calling = asked !== null && asked.seat !== seat && allied(asked.seat, seat, seats);

@@ -25,3 +25,9 @@
 #asking{top:62px}
 }
 @media (min-width:480px) and (max-width:640px) and (max-height:500px){.offer.below{bottom:4px}}
+#table:has(#asking:not([hidden])) .offer.below{display:none}
+@media (max-width:640px) and (min-height:501px){
+.paneled #asking{top:auto;bottom:0;transform:translateX(-50%);gap:6px;width:max-content;max-width:calc(100vw - 96px)}
+.paneled #answers button{padding:3px 11px;font-size:14px}
+.paneled .offer{padding:1px 8px;font-size:12px}
+}

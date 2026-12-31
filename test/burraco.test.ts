@@ -14,7 +14,7 @@ import { tableView } from '../src/burraco/table.ts';
 import { DECK } from '../src/game/french.ts';
 import { collecting as parse } from '../src/worker/laying.ts';
 import type { Place } from '../src/geometry.ts';
-import { card, CLUBS, DIAMONDS, HEARTS, JOKER, OTHER_JOKER, SPADES, twin } from './support.ts';
+import { card, CLUBS, DIAMONDS, HEARTS, JOKER, OTHER_JOKER, repeated, SPADES, twin } from './support.ts';
 
 const HEARTS_RUN = [3, 4, 5, 6, 7, 8, 9].map(rank => card(rank, HEARTS));
 const AT: Place = { x: 0.3, y: 0.8 };
@@ -34,7 +34,7 @@ function game(hand: number[], pot: boolean, melds: Meld[]): Game {
   const stock = [3, 5, 7, 9].map(rank => twin(rank, DIAMONDS));
   return {
     players: [{ hand }, { hand: [card(4, CLUBS), card(9, CLUBS)] }],
-    sides: [{ pot, score: 0 }, { pot: false, score: 0 }],
+    sides: [{ pot, score: 0 }, { pot: false, score: 0 }], alone: null,
     melds, places: melds.map(() => AT), owners: melds.map(() => 0), draft: [],
     quick: false, dealer: 1, turn: 0, phase: 'play', stock, pile: [card(12, CLUBS)], pots: pot ? [[...POT]] : [[card(1, CLUBS)], [...POT]], barred: null, idle: 0, outcome: null, ready: [],
   };
@@ -156,8 +156,8 @@ test('closing takes the pot, a burraco and a last card that is not wild', () => 
   const closed = after(game([...run, card(9, SPADES)], true, [meld(HEARTS_RUN)]), lay(run), { type: 'discard', card: card(9, SPADES) });
   assert.equal(closed.phase, 'scored');
   assert.deepEqual(closed.outcome?.counts, [
-    { cards: 60, clean: 200, dirty: 0, closing: 100, potless: 0, held: 0, points: 360 },
-    { cards: 0, clean: 0, dirty: 0, closing: 0, potless: 100, held: 15, points: -115 },
+    { cards: 60, clean: 200, dirty: 0, closing: 100, potless: 0, held: 0, shared: 0, points: 360 },
+    { cards: 0, clean: 0, dirty: 0, closing: 0, potless: 100, held: 15, shared: 0, points: -115 },
   ]);
 });
 
@@ -255,4 +255,43 @@ test('the advice has nothing to add when the whole hand is on the table', () => 
   const run = HEARTS_RUN.slice(0, 3);
   const draft = [{ key: 0, cards: run, at: AT }];
   assert.equal(advise({ ...tableView(game(run, false, []), 0), draft }, 0, String).text, 'hai calato tutte le carte');
+});
+
+function three(hand: number[]): Game {
+  const [clubs, spades] = [[card(4, CLUBS), card(9, CLUBS)], [card(4, SPADES), card(9, SPADES)]];
+  const lonely = [...POT, ...HEARTS_RUN];
+  const own = meld([card(10, DIAMONDS), card(11, DIAMONDS), card(12, DIAMONDS)]);
+  return { ...game(hand, false, [own, meld(HEARTS_RUN.map(id => id + 52)), own]), players: [{ hand }, { hand: clubs }, { hand: spades }], sides: [0, 1, 2].map(() => ({ pot: false, score: 0 })), owners: [0, 1, 2], dealer: 2, pots: [[...POT], lonely] };
+}
+
+test('with three the first to run out takes the big pot and stays alone, and the other two join', () => {
+  const dealt = newGame(3, false, shuffled);
+  assert.deepEqual([dealt.players.length, dealt.sides.length, dealt.pots.map(pot => pot.length), dealt.stock.length, dealt.alone], [3, 3, [11, 18], 45, null]);
+  const parted = after(three([card(3, CLUBS)]), { type: 'discard', card: card(3, CLUBS) });
+  assert.deepEqual([parted.alone, parted.owners, parted.players[0]?.hand.length], [0, [0, 1, 1], 18]);
+  assert.deepEqual(parted.sides.map(({ pot }) => pot), [true, false, false]);
+  const joined = perform({ ...parted, turn: 2, phase: 'play', players: parted.players.map((player, seat) => (seat === 2 ? { hand: [card(9, SPADES)] } : player)) }, 2, { type: 'discard', card: card(9, SPADES) });
+  assert.deepEqual([joined.sides.map(({ pot }) => pot), joined.players[2]?.hand.length, joined.pots.length], [[true, true, true], 11, 0]);
+});
+
+test('with three the two partners split the points of the hand', () => {
+  const parted = after(three([card(3, CLUBS)]), { type: 'discard', card: card(3, CLUBS) });
+  const last = perform({ ...parted, stock: [], turn: 1, phase: 'play' }, 1, { type: 'discard', card: card(4, CLUBS) });
+  const [alone, one, other] = last.outcome?.counts ?? [];
+  assert.ok(alone && one && other);
+  assert.equal(alone.shared, 0);
+  assert.deepEqual([one.points, one.points + one.shared], [other.points, one.cards + one.clean - one.potless - one.held]);
+  assert.deepEqual(last.sides.map(({ score }) => score), [alone.points, one.points, one.points]);
+});
+
+test('three bots play a whole match of burraco', () => {
+  for (const seed of ['one', 'two', 'three']) {
+    const shuffle = repeated(seed);
+    let now = newGame(3, false, shuffle);
+    for (let moves = 0; now.phase !== 'over'; moves += 1) {
+      assert.ok(moves < 20_000, 'the match never ends');
+      now = now.phase === 'scored' ? nextHand(now, shuffle) : perform(now, now.turn, decide(tableView(now, now.turn), now.turn, []));
+    }
+    assert.equal(now.outcome?.winners.length, 1);
+  }
 });

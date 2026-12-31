@@ -4,25 +4,25 @@ Card games in the browser, free and with no ads: https://facciamounapartita.it
 
 ## Scala 40
 
-Play Scala 40 online, free and with no ads, two or four at a table, up to 101 points or a single hand: with friends by sending them the link, against bots, or with whoever else is looking for a game.
+Play Scala 40 online, free and with no ads, two, three or four at a table, up to 101 points or a single hand: with friends by sending them the link, against bots, or with whoever else is looking for a game.
 
 https://facciamounapartita.it/scala40
 
 ## Briscola
 
-Play Briscola online with Neapolitan cards, two at a table or four in pairs, in the same ways: friends, bots, or whoever is looking for a game.
+Play Briscola online with Neapolitan cards, two or three at a table, or four in pairs, in the same ways: friends, bots, or whoever is looking for a game.
 
 https://facciamounapartita.it/briscola
 
 ## Scopa
 
-Play Scopa online with Neapolitan cards, two at a table or four in pairs, up to 11 points or a single hand, in the same ways: friends, bots, or whoever is looking for a game.
+Play Scopa online with Neapolitan cards, two or three at a table, or four in pairs, up to 11 points or a single hand, in the same ways: friends, bots, or whoever is looking for a game.
 
 https://facciamounapartita.it/scopa
 
 ## Burraco
 
-Play Burraco online, two at a table or four in pairs, up to 2005 points or a single hand, in the same ways: friends, bots, or whoever is looking for a game.
+Play Burraco online, two or three at a table, or four in pairs, up to 2005 points or a single hand, in the same ways: friends, bots, or whoever is looking for a game.
 
 https://facciamounapartita.it/burraco
 
@@ -52,7 +52,7 @@ https://facciamounapartita.it/scopone-scientifico
 
 ## Ramino
 
-Play Italian rummy, two or four at a table, up to 101 points or a single hand: nothing is laid until somebody closes.
+Play Italian rummy, two, three or four at a table, up to 101 points or a single hand: nothing is laid until somebody closes.
 
 https://facciamounapartita.it/ramino
 
@@ -70,13 +70,13 @@ https://facciamounapartita.it/briscola-in-5
 
 ## Cirulla
 
-Play the Genoese Scopa, where cards also take by making fifteen: two at a table or four in pairs, up to 51 points or a single hand.
+Play the Genoese Scopa, where cards also take by making fifteen: two or three at a table, or four in pairs, up to 51 points or a single hand.
 
 https://facciamounapartita.it/cirulla
 
 ## Rubamazzo
 
-Play the capturing game where a matching card steals a whole pile: two or four at a table, one hand at a time.
+Play the capturing game where a matching card steals a whole pile: two, three or four at a table, one hand at a time.
 
 https://facciamounapartita.it/rubamazzo
 
@@ -146,6 +146,74 @@ Play Ramino pokerato: bets as in poker, then a hand of Ramino for the pot.
 
 https://facciamounapartita.it/ramino-pokerato
 
+## Scopa a 15
+
+Play the Scopa where cards only take by making fifteen: two, three or four at a table, up to 11 points or a single hand.
+
+https://facciamounapartita.it/scopa-a-15
+
+## Asino
+
+Play Asino, the Italian Old Maid, with a card taken out unseen: two, three or four at a table.
+
+https://facciamounapartita.it/asino
+
+## Uomo nero
+
+Play Uomo nero, the Old Maid of the jack of spades: two, three or four at a table.
+
+https://facciamounapartita.it/uomo-nero
+
+## Peppa tencia
+
+Play Peppa tencia, the Italian cousin of Hearts: four at a table, everyone for themselves.
+
+https://facciamounapartita.it/peppa-tencia
+
+## Trentuno
+
+Play Trentuno, also known as Petrangola: swap cards with the middle and knock, two, three or four at a table.
+
+https://facciamounapartita.it/trentuno
+
+## Zecchinetta
+
+Play Zecchinetta, the Italian lansquenet, with fake chips: two, three or four at a table.
+
+https://facciamounapartita.it/zecchinetta
+
+## Telesina
+
+Play Telesina, the Italian five card stud, with fake chips: two, three or four at a table.
+
+https://facciamounapartita.it/telesina
+
+## Terziglio
+
+Play Terziglio, also known as Calabresella, the three-player Tressette: one against two.
+
+https://facciamounapartita.it/terziglio
+
+## Belote
+
+Play Belote, the French partnership game with thirty-two cards.
+
+https://facciamounapartita.it/belote
+
+## Tarocchino bolognese
+
+Play Tarocchino, also known as Ottocento, the Bolognese tarot game with its sixty-two cards, drawn for this site.
+
+https://facciamounapartita.it/tarocchino
+
+## Exercises
+
+Each game has a strategy page with exercises on the real table. They come from playing the same hand many times with the hidden cards shuffled, and run in the browser. `node scripts/exercises.ts <seconds> <game>` looks for new exercises.
+
+## English
+
+[Scopa](https://facciamounapartita.it/en/scopa) and [Briscola](https://facciamounapartita.it/en/briscola) are also in English. There is one source: the build reads the same pages and the same code, swaps the sentences for the ones in `scripts/english`, and stops if one is missing.
+
 ## Rules of Scala 40
 
 Two decks with four jokers, 13 cards each. The opening must total at least 40 points, and from that same turn a player can add cards to any meld; the ace counts low or high; a meld holds at most one joker. The top of the discard pile can be taken only to play it in the same turn. A hand closes by discarding the last card, and a player reaching 101 points is out.
@@ -160,7 +228,7 @@ A 40 card deck, three cards in hand and four on the table, dealt again when ther
 
 ## Rules of Burraco
 
-Two decks with four jokers, 11 cards each and two more packs of 11, the pots. A turn takes one card from the stock or the whole discard pile, lays melds or adds to those of the player's own side, and ends with a discard. Jokers and twos are wild, one per meld at most. The first of a side to run out of cards takes a pot. Closing needs the pot, a burraco (a meld of at least seven cards) and a last discard that is not wild; a hand also ends when two cards are left in the stock, or after twenty turns in a row of only swapping a lone discard. A burraco without a wild card is worth 200 and one with it 100, closing 100, and a side without its pot loses 100. The first side past 2005 wins, or the best one after a single hand.
+Two decks with four jokers, 11 cards each and two more packs of 11, the pots. A turn takes one card from the stock or the whole discard pile, lays melds or adds to those of the player's own side, and ends with a discard. Jokers and twos are wild, one per meld at most. The first of a side to run out of cards takes a pot. Closing needs the pot, a burraco (a meld of at least seven cards) and a last discard that is not wild; a hand also ends when two cards are left in the stock, or after twenty turns in a row of only swapping a lone discard. A burraco without a wild card is worth 200 and one with it 100, closing 100, and a side without its pot loses 100. The first side past 2005 wins, or the best one after a single hand. With three the pots have 18 and 11 cards and everybody starts alone: whoever runs out first takes the big pot and stays alone, while the other two join their melds, take the small pot when one of them runs out, and split the points of the hand.
 
 ## Rules of Tressette
 
@@ -242,11 +310,51 @@ Two decks with four jokers and without the red twos, thirteen cards each. The bl
 
 Two decks with four jokers, ten cards each and a hundred fake chips. Everybody pays 5 chips into the pot, looks at the cards and bets once around; whoever is left alone takes the pot without playing. The others play a hand of Ramino, where everything is laid at once to close, and whoever closes takes the pot. With only two combinations the others pay again what they had put in, with a single one three times, or four without a joker. After four hands whoever has the most chips wins.
 
+## Rules of Scopa a 15
+
+Scopa with one rule changed: a card takes the cards on the table that together with it make fifteen, and nothing else, so an equal card stays where it is. The points are those of Scopa, and the first to 11 wins.
+
+## Rules of Asino
+
+One of the forty cards leaves the deck unseen and the others are dealt. Pairs of equal rank are thrown away, then each player in turn draws a hidden card from the player before, and throws away the pair it makes. Whoever runs out of cards is safe, and whoever holds the last card, the mate of the one taken out, is the donkey. The player who is offering cards may push one of them up.
+
+## Rules of Uomo nero
+
+The game of Asino with a French deck and a known odd card: three jacks leave the deck, and whoever is left with the jack of spades loses.
+
+## Rules of Peppa tencia
+
+Thirteen cards each, three of them passed right, then left, then across, and none in the fourth hand. Suit must be followed and the highest card of the suit led takes the trick. The queen of spades costs thirteen points, the ace, king, queen and jack of hearts five, four, three and two, the other hearts one. Whoever takes all thirty-six scores nothing and the others thirty-six each. At one hundred the game ends and the lowest score wins.
+
+## Rules of Trentuno
+
+Three chips and three cards each, three cards face up in the middle. The dealer may take the middle before it is turned. In turn each player swaps one, two or three cards with the middle or knocks, after which the others have one more turn. Only cards of one suit add up, aces eleven and court cards ten; three aces beat a run in suit, a run beats three of a kind, and that beats points. The lowest hand loses a chip and the last player with chips wins.
+
+## Rules of Zecchinetta
+
+The banker turns two cards for the others, who bet on them, then one card for the bank, then goes through the deck. A card matching a bet loses it to the bank, a card matching the bank pays every bet left at even money and passes the bank, and every new rank is another card to bet on.
+
+## Rules of Telesina
+
+One card face down and one face up, then three more face up with a betting round after each. The deck starts at eleven less the players, plus the aces. The best cards showing speak first. A flush beats a full house, the ace also sits under the lowest card, the lowest straight flush beats the highest, and suits break ties: hearts, diamonds, clubs, spades.
+
+## Rules of Terziglio
+
+Twelve cards each and four in the middle. In one round of bidding a player offers to play alone against the other two: chiamo asks for a card and gives one back before taking the middle, solo just takes the middle, solissimo leaves it. The middle is replaced with four discards that go to whoever wins the last trick. Suit must be followed, the three is highest, and the caller needs six of the eleven points.
+
+## Rules of Belote
+
+Five cards each and one turned up: in turn the players may accept its suit as trumps, and in a second round name another. In trumps the jack and the nine are highest. Suit must be followed, and a player who cannot must trump, and overtrump, unless the partner is winning. Runs and fours score extra. The side that chose the trumps must make at least as much as the other, or loses everything. First to 1000.
+
+## Rules of Tarocchino bolognese
+
+Four players in partnerships, fifteen cards each; the dealer takes two more and discards two. Suit must be followed, and a player who cannot must play a trump. The Fool can be played at any time and is never lost. Sets of three or four court cards and runs headed by a king or by the Angel score both in the hand and at the end from the cards taken, and three or more of a kind double. First to 800.
+
 ## Design notes
 
 A player who leaves during a game keeps their seat, and the table waits for them: the others see them as absent and get a notice where they can choose to wait or let a bot play for them. Nobody is skipped, because a hand makes no sense without every player at the table, and a player who comes back takes over from the bot. Before the game starts a dropped connection or another app in front keeps the seat too; only the door frees it.
 
-Looking for a game puts the player in a single queue (`src/worker/queue.ts`) for a table of two, four or five; as soon as two people want the same size, the longest waiting ones get a new table with the game already started, bots taking the seats left, and nobody is matched against their own account. After a few seconds alone the player starts a game against the bots and keeps looking from there (`src/client/seeking.ts`): whoever is playing has twenty seconds to accept an opponent, and stops looking if they do not answer.
+Looking for a game puts the player in a single queue (`src/worker/queue.ts`) for a table of two to five; as soon as two people want the same size, the longest waiting ones get a new table with the game already started, bots taking the seats left, and nobody is matched against their own account. After a few seconds alone the player starts a game against the bots and keeps looking from there (`src/client/seeking.ts`): whoever is playing has twenty seconds to accept an opponent, and stops looking if they do not answer.
 
 Groups a player is building on the table are visible to everyone as soon as a card lands in them, as on a real table; only a card still being carried is shown face down. In Ramino they stay hidden until they close the hand.
 
@@ -279,6 +387,8 @@ The Dubito bot (`src/dubito/decide.ts`) weighs how likely the last claim is, fro
 Pinella runs on the Pinnacola engine: `src/pinnacola/variant.ts` holds what is different between the two.
 
 The hand of Ramino pokerato is played by the Ramino engine: `src/pokerato` adds the bets, which it shares with Stoppa (`src/game/betting.ts`). Its bot weighs how much of the hand is already combined, how many jokers it holds and how many players are left.
+
+In Peppa tencia the computer passes the three cards it is most afraid of, then weighs for every card how likely it is to take the trick and what it would cost.
 
 In Briscola, Tressette, Marafone and Bestia a full trick stays on the table for a moment before the server collects it, so that everybody sees who takes it.
 

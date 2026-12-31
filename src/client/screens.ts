@@ -1,7 +1,8 @@
 import { atChallenge } from './challenging.ts';
 import { element, show } from './dom.ts';
+import { fitHelp } from './help.ts';
 import { renderHint } from './hinting.ts';
-import { tableCode } from './link.ts';
+import { lessonAsked, tableCode } from './link.ts';
 import { lastTable } from './memory.ts';
 import { renderNote, startable } from './note.ts';
 import { renderPlayers, renderWaiting } from './players.ts';
@@ -13,7 +14,7 @@ import { usePointer } from './cursors.ts';
 export function paint(): void {
   const view = store.view;
   const table = view?.table ?? null;
-  show('home', tableCode() === null);
+  show('home', tableCode() === null && lessonAsked() === null);
   show('leave', tableCode() !== null);
   const last = tableCode() === null ? lastTable() : null;
   show('return', last !== null && !atChallenge(last));
@@ -34,6 +35,7 @@ export function paint(): void {
     return;
   }
   usePointer(view.you);
+  fitHelp(view.seats.length);
   renderPlayers(view, table);
   page().paint(view, table);
   renderHint();

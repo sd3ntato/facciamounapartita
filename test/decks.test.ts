@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
+import { readdir, readFile } from 'node:fs/promises';
 import { parse } from 'node:path';
 import test from 'node:test';
-import { allWon, condition, DECKS, deckNamed, decksWon, familyOf, FRENCH, isOpen } from '../src/client/decks.ts';
+import { gamePages } from '../scripts/pages.ts';
+import { allWon, condition, DECKS, deckNamed, decksWon, FAMILIES, familyOf, FRENCH, isOpen } from '../src/client/decks.ts';
 
 function open(streak: Parameters<typeof isOpen>[1]): number {
   return DECKS.filter(deck => isOpen(deck, streak)).length;
@@ -34,4 +36,13 @@ test('a locked deck says what it takes', () => {
     return condition(deck, signed);
   };
   assert.deepEqual([told('siciliane-maiolica', false), told('piacentine-farnese', false), told('siciliane-notte', true)], ['accedi', 'accedi e gioca 2 giorni di fila', 'gioca 3 giorni di fila']);
+});
+
+void test('every page deals a family of cards that exists', async () => {
+  const site = new URL('../site/', import.meta.url);
+  const pages = (await readdir(site, { recursive: true })).filter(file => file.endsWith('.html'));
+  const written = await Promise.all(pages.map(async file => [...(await readFile(new URL(file, site), 'utf8')).matchAll(/data-family="([^"]*)"/gu)].map(([, name]) => name)));
+  const dealt = [...written.flat(), ...(await gamePages()).flatMap(({ html }) => [...html.matchAll(/data-family="([^"]*)"/gu)].map(([, name]) => name))];
+  assert.ok(written.flat().length >= 3);
+  for (const name of dealt) assert.ok(FAMILIES.some(family => family.name === name), name);
 });

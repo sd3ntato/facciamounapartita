@@ -8,7 +8,7 @@ import { rewind } from './rewinding.ts';
 import { seatOf } from './wire.ts';
 
 function say<G, P, T>(board: Board<G, P, T>, socket: WebSocket, talk: Talk): void {
-  const seat = seatOf(socket, board.room);
+  const seat = seatOf(socket, board.room.seats);
   if (seat !== null && !board.talks.overspent(String(seat), Date.now())) board.sockets.pass(seat, talk, board.room);
 }
 

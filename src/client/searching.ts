@@ -11,6 +11,7 @@ import { forgetSeeking, savedGrant, saveSeat } from './memory.ts';
 import { companyOf } from './milestones.ts';
 import { page } from './page.ts';
 import { sendAt, tell } from './visits.ts';
+import { worded } from './wording.ts';
 
 export interface Quest {
   readonly game: GameName;
@@ -35,7 +36,7 @@ export function described(news: News, game: GameName): string {
     case 'awaiting': return `aspetto la risposta di ${listed(news.names)}…`;
     case 'dropped': return '';
     case 'lost': return 'connessione persa, riprovo…';
-    case 'error': return news.message;
+    case 'error': return worded(news.message);
   }
 }
 

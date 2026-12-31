@@ -1,7 +1,7 @@
 import type { Message } from '../protocol.ts';
 import type { AnyTable } from '../views.ts';
 import { begun, challengeOver, ranked } from './challenging.ts';
-import { useConnection } from './channel.ts';
+import { type TableConnection, useConnection } from './channel.ts';
 import { breakContinuity } from './continuity.ts';
 import { showCursor } from './cursors.ts';
 import { keepUp, outrun } from './freshness.ts';
@@ -13,8 +13,9 @@ import { unsigned } from './ranking.ts';
 import { receive, rejected } from './receive.ts';
 import { afterResuming, startResuming } from './resuming.ts';
 import { Connection } from './socket.ts';
-import { refused } from './studying.ts';
+import { disconnected, refused } from './studying.ts';
 import { greetTable, heard } from './talking.ts';
+import { worded } from './wording.ts';
 
 function listen(code: string, message: Message<AnyTable>): void {
   if (outrun()) return;
@@ -34,8 +35,8 @@ function listen(code: string, message: Message<AnyTable>): void {
     receive(view);
   }
   if (message.type === 'error') {
-    if (challengeOver()) unsigned(message.message);
-    else rejected({ text: message.message, lasting: true });
+    if (challengeOver()) unsigned(worded(message.message));
+    else rejected({ text: worded(message.message), lasting: true });
     refused(message.message);
   }
   if (message.type === 'ranking') ranked(code, message.ranking);
@@ -43,7 +44,7 @@ function listen(code: string, message: Message<AnyTable>): void {
   if (message.type === 'talk') heard(message.seat, message.talk);
 }
 
-function resume(code: string, connection: Connection): void {
+function resume(code: string, connection: TableConnection): void {
   breakContinuity();
   const token = savedSeat(code);
   const session = savedGrant()?.session ?? null;
@@ -56,7 +57,12 @@ function resume(code: string, connection: Connection): void {
 }
 
 export function joinTable(code: string): void {
-  const connection = new Connection(socketUrl(code), message => { listen(code, message); }, () => { resume(code, connection); }, (text, lasting) => { rejected({ text, lasting }); });
+  const connection: TableConnection = new Connection(socketUrl(code), {
+    listen: message => { listen(code, message); },
+    greet: () => { resume(code, connection); },
+    warn: (text, lasting) => { rejected({ text, lasting }); },
+    lost: disconnected,
+  });
   useConnection(connection);
   connection.open();
 }

@@ -1,0 +1,16 @@
+#best{text-align:left}
+#best li{display:grid;align-items:center;grid-template-columns:22px minmax(0,1fr) auto;gap:4px;padding:3px 10px;border-radius:8px}
+#best span{overflow-wrap:anywhere}
+#best span:first-child{color:var(--faint)}
+#best b{font-weight:400}
+#best .who{display:flex;align-items:center;gap:4px;min-width:0}
+#best .person{display:flex;align-items:center;gap:8px;min-width:0;color:inherit;text-decoration:none}
+#best .person:hover{text-decoration:underline}
+#best .person span{color:inherit}
+#best .portrait{flex:none;width:16px;height:23px;border-radius:2px;object-fit:cover}
+#best .yours{background:var(--tint);font-weight:500}
+#best .yours b{font-weight:500}
+#signature{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px}
+#signature label,#unsigned{grid-column:1/-1}
+#unsigned{color:var(--wrong)}
+#unsigned:empty{display:none}

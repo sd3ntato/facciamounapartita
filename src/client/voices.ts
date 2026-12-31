@@ -55,4 +55,5 @@ export const VOICES: Readonly<Record<Cue, Voice>> = {
   word: notes([740], 0, 0.05),
   end: notes([523, 659, 784], 0.14, 0.05),
   chip: brush(4200, 0.05, 0.3),
+  wood: brush(1900, 0.035, 0.12),
 };

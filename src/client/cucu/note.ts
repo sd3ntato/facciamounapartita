@@ -1,12 +1,11 @@
-import { nextAlive } from '../../cucu/deal.ts';
-import type { Result } from '../../cucu/state.ts';
 import type { TableView } from '../../cucu/table.ts';
+import { type Lost, nextAlive } from '../../game/alive.ts';
 import { card, rankName } from '../../game/neapolitan.ts';
 import type { AnyView } from '../../views.ts';
 import { listed } from '../listing.ts';
 import { seatName, seatStatus } from '../seat.ts';
 
-function lost(view: AnyView, { lowest, counts }: Result): string {
+function lost(view: AnyView, { lowest, counts }: Lost): string {
   if (!counts) return 'uscirebbero tutti: la mano non conta';
   const names = listed(lowest.map(seat => seatName(view, seat)));
   if (lowest.length > 1) return `${names} perdono una vita`;

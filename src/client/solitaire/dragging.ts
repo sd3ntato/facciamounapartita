@@ -1,6 +1,5 @@
+import { THRESHOLD } from '../gesture.ts';
 import { glide } from './cards.ts';
-
-const THRESHOLD = 6;
 
 export interface Dragging {
   readonly lifts: (card: HTMLButtonElement) => readonly HTMLElement[];

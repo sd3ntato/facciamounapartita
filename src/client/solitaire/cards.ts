@@ -11,7 +11,7 @@ export interface Drawing {
 }
 
 function dress(image: HTMLImageElement, { src, alt }: Picture): void {
-  if (image.getAttribute('src') !== `/${src}`) image.src = `/${src}`;
+  if (image.getAttribute('src') !== src) image.src = src;
   image.alt = alt;
 }
 

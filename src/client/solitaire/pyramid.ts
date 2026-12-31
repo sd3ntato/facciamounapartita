@@ -1,4 +1,5 @@
-import { CARDS, dealt, fits, isStuck, isWon, levelOf, type Move, moved, type Pyramid, raised, reachable, TURN, turnable } from '../../solitaire/pyramid.ts';
+import { PYRAMID } from '../../solitaire/puzzle.ts';
+import { CARDS, fits, levelOf, type Move, type Pyramid, reachable, TURN, turnable } from '../../solitaire/pyramid.ts';
 import { wireDecks } from '../decking.ts';
 import { ITALIAN } from '../decks.ts';
 import { element, make } from '../dom.ts';
@@ -55,7 +56,7 @@ function render(table: Pyramid): void {
   mark();
 }
 
-const match = playing({ name: 'pyramid', slot: () => 'pyramid', cards: CARDS, dealt, laidOut: raised, moved, moveOf, isWon, isStuck, render });
+const match = playing({ name: 'pyramid', slot: () => 'pyramid', puzzle: () => PYRAMID, moveOf, render });
 
 function leave(id: number): () => void {
   const card = cardOf(id);

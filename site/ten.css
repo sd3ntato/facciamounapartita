@@ -22,3 +22,8 @@
 }
 @media (max-width:299px){:root{--card:15.2vw}}
 @media (min-width:1201px) and (max-height:500px){#me{bottom:calc(var(--mine)*var(--tall) + 24px)}}
+@media (max-width:640px) and (min-height:501px){
+.paneled{--card:min(14.2vw,calc((100dvh - var(--panel))*.1))}
+.paneled #hand:has(.card:nth-child(13)){--card:min(10.8vw,calc((100dvh - var(--panel))*.1))}
+.paneled #hand:has(.card:nth-child(17)){--card:min(9vw,calc((100dvh - var(--panel))*.082))}
+}

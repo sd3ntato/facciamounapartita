@@ -23,11 +23,15 @@
 <link rel="apple-touch-icon" href="/icons/touch.png">
 <script src="/theme.js"></script>
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/standings.css">
+<link rel="stylesheet" href="/aside.css">
 <link rel="stylesheet" href="/solitaire.css">
 <link rel="stylesheet" href="/pyramid.css">
 </head>
 <body>
 <a id="others" class="small" href="/">← altri giochi</a>
+<nav id="aside"><button id="help" class="icon" type="button" title="aiuto" aria-label="aiuto" aria-controls="guide" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 9a3.5 3.5 0 1 1 5.2 3c-1.1.6-1.7 1.3-1.7 2.7M12 18v.1"/></svg></button></nav>
+<section id="guide" class="panel" aria-labelledby="how" hidden><h2 id="how">come si gioca</h2><ul><li>tocca due carte che insieme fanno 10 per toglierle: asso e cavallo, 2 e fante, 3 e 7, 4 e 6, due 5</li><li>tocca il re per toglierlo da solo: vale 10</li><li>tocca di nuovo una carta scelta per lasciarla</li><li>tocca il mazzo per girare una carta: quando finisce si ricomincia, tutte le volte che vuoi</li><li>si usano solo le carte libere, cioè quelle che non ne hanno altre sopra, e la carta girata dal mazzo</li><li>vinci quando della piramide non resta niente</li></ul><p>Il fante vale 8 e il cavallo 9. Con le carte francesi si arriva a 13, con quelle napoletane a 10: qui ogni partita si può vincere.</p><button id="guided" type="button">gioca</button></section>
 <main id="solitaire">
 <h1>solitario piramide</h1>
 <section id="table" aria-label="tavolo" hidden>
@@ -37,20 +41,10 @@
 </section>
 <p id="end" role="status"></p>
 <p id="tools"><button id="undo" type="button">annulla</button><button id="restart" type="button">ricomincia</button><button id="another" type="button">altra partita</button></p>
-<p><button id="change-deck" type="button" class="link quiet small" data-family="italiane">cambia le carte</button></p>
-<section class="page">
-<h2>come si gioca</h2>
-<ul>
-<li>togli due carte che insieme fanno 10: asso e cavallo, 2 e fante, 3 e 7, 4 e 6, due 5</li>
-<li>il re vale 10 e si toglie da solo</li>
-<li>si usano solo le carte libere, cioè quelle che non ne hanno altre sopra, e la carta girata dal mazzo</li>
-<li>quando il mazzo finisce si ricomincia, tutte le volte che vuoi</li>
-<li>vinci quando della piramide non resta niente</li>
-</ul>
-<p>Tocca una carta e poi l'altra. Il fante vale 8 e il cavallo 9. Con le carte francesi si arriva a 13, con quelle napoletane a 10: qui ogni partita si può vincere.</p>
-<p><a href="/solitario">solitario di Napoleone</a> · <a href="/solitario/spider">solitario spider</a> · <a href="/carte-napoletane">valore delle carte napoletane</a> · <a href="/privacy">privacy</a></p>
-</section>
+<section id="daily"><h2>solitario del giorno</h2><ol id="best" hidden></ol><form id="signature" hidden><label for="signing" class="small">con che nome vuoi comparire?</label><input id="signing" type="text" maxlength="16" placeholder="il tuo nome" autocomplete="nickname" required> <button>ok</button></form><button id="challenge" type="button">gioca</button><p id="daily-note" class="quiet small" role="status">&nbsp;</p></section>
+<p><button id="change-deck" type="button" class="link quiet small" data-family="italian">cambia aspetto carte</button></p>
 <div class="save quiet small" hidden><button type="button" class="link" data-label="save-app" aria-expanded="false">salva l’app sul telefono</button><ol hidden></ol></div>
+<p id="more" class="quiet small"><a href="/solitario">solitario di Napoleone</a> · <a href="/solitario/spider">solitario spider</a> · <a href="/carte-napoletane">valore delle carte napoletane</a> · <a href="/privacy">privacy</a></p>
 </main>
 <script type="module" src="/pyramid.js"></script>
 </body>

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { BRISCOLA } from '../src/briscola/rules.ts';
+import { BELOTE_RULES } from '../src/belote/rules.ts';
 import { BURRACO_RULES } from '../src/burraco/rules.ts';
 import { challengeBoast } from '../src/client/boast.ts';
 import { apply } from '../src/game/command.ts';
@@ -17,6 +18,7 @@ import { MACHIAVELLI_RULES } from '../src/machiavelli/rules.ts';
 import { PINNACOLA_RULES } from '../src/pinnacola/rules.ts';
 import { RAMINO } from '../src/ramino/rules.ts';
 import { SCALA40 } from '../src/scala40/rules.ts';
+import { TAROCCHINO } from '../src/tarocchino/rules.ts';
 import { SCOPA } from '../src/scopa/rules.ts';
 import { TRESSETTE } from '../src/tressette/rules.ts';
 
@@ -99,6 +101,8 @@ test('the long games are challenged on one hand, from the day it was announced',
   endsInOneHand(MACHIAVELLI_RULES);
   endsInOneHand(PINNACOLA_RULES);
   endsInOneHand(CANASTA_RULES);
-  assert.deepEqual(GAMES.filter(game => oneHandDaily(game, '2026-12-30')), ['scala40', 'burraco', 'ramino', 'machiavelli', 'pinnacola', 'canasta', 'pinella', 'ramino-pokerato']);
+  endsInOneHand(BELOTE_RULES);
+  endsInOneHand(TAROCCHINO);
+  assert.deepEqual(GAMES.filter(game => oneHandDaily(game, '2026-12-30')), ['scala40', 'burraco', 'ramino', 'machiavelli', 'pinnacola', 'canasta', 'pinella', 'ramino-pokerato', 'belote', 'tarocchino']);
   assert.deepEqual(GAMES.filter(game => oneHandDaily(game, '2026-12-29')), []);
 });

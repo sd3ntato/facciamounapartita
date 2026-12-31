@@ -1,11 +1,11 @@
 import { best } from '../game/best.ts';
 import { card, DECK } from '../game/neapolitan.ts';
-import { bondOf } from '../game/pairing.ts';
+import { type Bond, bondOf } from '../game/pairing.ts';
 import { rivalsAfter } from '../game/trick.ts';
 import { beats, playable, strength, thirds, thirdsIn, WHOLE } from './cards.ts';
 import type { Play } from './moves.ts';
 import { holder, ledIn } from './play.ts';
-import type { TableView } from './table.ts';
+import type { PlayerView, TableView } from './table.ts';
 
 export interface Weights {
   readonly lead: number;
@@ -26,9 +26,14 @@ const DANGER = 0.12;
 
 const IDS = DECK.map(({ id }) => id);
 
-function staking(table: TableView, seat: number, hand: readonly number[]): (id: number) => Stake {
+export interface Laying extends Pick<TableView, 'trick' | 'gone' | 'turn' | 'stock'> {
+  readonly players: readonly Pick<PlayerView, 'cards'>[];
+  readonly bond: Bond;
+}
+
+function staking(table: Laying, seat: number, hand: readonly number[]): (id: number) => Stake {
+  const { bond } = table;
   const seats = table.players.length;
-  const bond = bondOf(table.game);
   const thrown = table.trick.map(({ card: id }) => id);
   const seen = new Set([...hand, ...table.gone, ...thrown]);
   const hidden = IDS.filter(id => !seen.has(id));
@@ -45,7 +50,7 @@ function staking(table: TableView, seat: number, hand: readonly number[]): (id: 
   };
 }
 
-function winning(table: TableView, seat: number, hand: readonly number[], weights: Weights): (id: number) => number {
+function winning(table: Laying, seat: number, hand: readonly number[], weights: Weights): (id: number) => number {
   const stake = staking(table, seat, hand);
   return id => {
     const { chance, lying } = stake(id);
@@ -55,7 +60,7 @@ function winning(table: TableView, seat: number, hand: readonly number[], weight
   };
 }
 
-function losing(table: TableView, seat: number, hand: readonly number[]): (id: number) => number {
+function losing(table: Laying, seat: number, hand: readonly number[]): (id: number) => number {
   const stake = staking(table, seat, hand);
   const coming = COMING * (table.players.length - table.trick.length - 1);
   return id => {
@@ -64,12 +69,20 @@ function losing(table: TableView, seat: number, hand: readonly number[]): (id: n
   };
 }
 
-export function decideWith(table: TableView, seat: number, weights: Weights): Play {
-  const hand = table.hand ?? [];
-  const weigh = table.game === 'tressette-a-perdere' ? losing(table, seat, hand) : winning(table, seat, hand, weights);
-  const chosen = best(playable(hand, ledIn(table.trick)).sort((a, b) => strength(a) - strength(b)), weigh);
+function chosenFrom(hand: readonly number[], { trick }: Laying, weigh: (id: number) => number): Play {
+  const chosen = best(playable(hand, ledIn(trick)).sort((a, b) => strength(a) - strength(b)), weigh);
   if (chosen === null) throw new Error('a bot cannot play without its hand');
   return { type: 'throw', card: chosen };
+}
+
+export function layToWin(laying: Laying, seat: number, hand: readonly number[], weights: Weights): Play {
+  return chosenFrom(hand, laying, winning(laying, seat, hand, weights));
+}
+
+export function decideWith(table: TableView, seat: number, weights: Weights): Play {
+  const hand = table.hand ?? [];
+  const laying = { ...table, bond: bondOf(table.game) };
+  return table.game === 'tressette-a-perdere' ? chosenFrom(hand, laying, losing(laying, seat, hand)) : layToWin(laying, seat, hand, weights);
 }
 
 export function decide(table: TableView, seat: number): Play {

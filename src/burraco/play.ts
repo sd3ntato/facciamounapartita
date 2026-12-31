@@ -1,14 +1,14 @@
-import { GameError, present, refuse } from '../game/errors.ts';
+import { entry, GameError, present, refuse } from '../game/errors.ts';
 import { isWild } from '../game/french.ts';
 import { remove } from '../game/hand.ts';
 import { type Draft, lifted, place, stage, UNFIT } from '../game/laid.ts';
 import type { Meld } from '../game/meld.ts';
-import { meldsOf, sideOf } from '../game/sides.ts';
+import { homeOf, meldsOf } from '../game/sides.ts';
 import { acting } from '../game/turns.ts';
 import { burracoOf, extendMeld, makeMeld } from './meld.ts';
 import type { Play } from './moves.ts';
 import { settle } from './score.ts';
-import { type Game, type Player, playerAt, type Side, sideAt } from './state.ts';
+import { type Game, type Player, playerAt, sideAt, teamOf, THREE } from './state.ts';
 
 export const LEFT_IN_STOCK = 2;
 export const IDLE_TURNS = 20;
@@ -52,29 +52,37 @@ export function stuck(hand: readonly number[], { pot, melds }: Standing, barred:
   return isWild(last) ? 'non puoi chiudere scartando un jolly o una pinella' : null;
 }
 
-function reach(game: Game, player: Player, side: Side): void {
-  if (player.hand.length > 0 || side.pot) return;
+function part(game: Game, seat: number): void {
+  if (game.players.length !== THREE || game.alone !== null) return;
+  game.alone = seat;
+  game.owners = game.owners.map(owner => teamOf(game, owner));
+}
+
+function reach(game: Game, seat: number, player: Player): void {
+  if (player.hand.length > 0 || sideAt(game, seat).pot) return;
   player.hand = present(game.pots.pop(), 'i pozzetti sono finiti');
-  side.pot = true;
+  part(game, seat);
+  const team = teamOf(game, seat);
+  for (const other of game.players.keys()) if (teamOf(game, other) === team) entry(game.sides, homeOf(other, game.sides), 'side').pot = true;
 }
 
 function settled(game: Game, seat: number): void {
   const player = playerAt(game, seat);
-  const side = sideAt(game, seat);
-  const reason = stuck(player.hand, { pot: side.pot, melds: meldsOf(game, sideOf(seat)) }, game.barred);
+  const reason = stuck(player.hand, { pot: sideAt(game, seat).pot, melds: meldsOf(game, teamOf(game, seat)) }, game.barred);
   if (reason !== null) throw new GameError(reason);
   game.idle = 0;
-  reach(game, player, side);
+  reach(game, seat, player);
 }
 
 function doubled(game: Game, side: number, groups: readonly Meld[]): boolean {
-  const ranks = [...meldsOf(game, side), ...groups].filter(meld => meld.kind === 'set').map(({ rank }) => rank);
-  return new Set(ranks).size !== ranks.length;
+  const ranksIn = (melds: readonly Meld[]): number[] => melds.filter(meld => meld.kind === 'set').map(({ rank }) => rank);
+  const [laid, added] = [ranksIn(meldsOf(game, side)), ranksIn(groups)];
+  return new Set(added).size !== added.length || added.some(rank => laid.includes(rank));
 }
 
 function commit(game: Game, seat: number, groups: readonly Pick<Draft, 'cards' | 'at'>[]): void {
   if (groups.length === 0) return;
-  const own = sideOf(seat);
+  const own = teamOf(game, seat);
   remove(playerAt(game, seat), groups.flatMap(({ cards }) => cards));
   const melds = groups.map(({ cards }) => present(makeMeld(cards), UNFIT));
   refuse(doubled(game, own, melds), 'una combinazione di quel valore c’è già: attacca lì le carte');
@@ -89,13 +97,13 @@ function fly(game: Game, seat: number): void {
   const { hand } = playerAt(game, seat);
   const made = game.draft.map(({ cards }) => makeMeld(cards)).filter(meld => meld !== null);
   const all = game.draft.reduce((sum, { cards }) => sum + cards.length, 0) === hand.length;
-  if (all && made.length === game.draft.length && !sideAt(game, seat).pot && !doubled(game, sideOf(seat), made)) commit(game, seat, game.draft);
+  if (all && made.length === game.draft.length && !sideAt(game, seat).pot && !doubled(game, teamOf(game, seat), made)) commit(game, seat, game.draft);
 }
 
 function attach(game: Game, seat: number, index: number, ids: readonly number[]): void {
   const player = acting(game, seat, 'play');
   const meld = present(game.melds[index], 'quella combinazione non esiste');
-  refuse(game.owners[index] !== sideOf(seat), 'quella combinazione è degli avversari');
+  refuse(game.owners[index] !== teamOf(game, seat), 'quella combinazione è degli avversari');
   remove(player, ids);
   game.melds[index] = present(extendMeld(meld, ids), 'quelle carte non si attaccano lì');
   game.draft = lifted(game.draft, ids);
@@ -109,9 +117,8 @@ function discard(game: Game, seat: number, id: number): void {
   refuse(id === game.barred, 'non puoi scartare la carta appena presa');
   game.draft = lifted(game.draft, [id]);
   commit(game, seat, game.draft);
-  const side = sideAt(game, seat);
-  const closing = side.pot && player.hand.length === 1;
-  refuse(closing && !closable(meldsOf(game, sideOf(seat))), 'per chiudere serve un burraco');
+  const closing = sideAt(game, seat).pot && player.hand.length === 1;
+  refuse(closing && !closable(meldsOf(game, teamOf(game, seat))), 'per chiudere serve un burraco');
   refuse(closing && isWild(id), 'non puoi chiudere scartando un jolly o una pinella');
   remove(player, [id]);
   game.pile.push(id);
@@ -120,7 +127,7 @@ function discard(game: Game, seat: number, id: number): void {
     settle(game, seat);
     return;
   }
-  reach(game, player, side);
+  reach(game, seat, player);
   if (game.stock.length <= LEFT_IN_STOCK || game.idle >= IDLE_TURNS) {
     settle(game, null);
     return;

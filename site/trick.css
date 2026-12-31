@@ -5,6 +5,8 @@
 #trick .left{left:calc(var(--thrown)*-1.1)}
 #trick .right{left:calc(var(--thrown)*1.1)}
 #trick .beaten{opacity:.5}
+#hand .barred{border-radius:6px;background:var(--sheet)}
+#hand .barred img{opacity:.4}
 @media (max-width:820px) and (max-height:559px),(min-width:641px) and (max-width:820px){#across{left:58%}}
 @media (max-width:820px) and (max-height:600px){
 :root{--thrown:clamp(46px,min(15vw,11vh),100px)}
@@ -21,3 +23,10 @@
 }
 @media (max-height:500px) and (min-width:480px) and (max-width:600px){#trick{left:64%}}
 @media (max-width:640px) and (min-height:601px) and (max-height:720px){#right{top:43%}}
+@media (max-height:500px) and (min-width:480px){.paneled #trick{translate:0 8px}}
+@media (max-width:640px) and (min-height:501px){
+.paneled{--thrown:min(15vw,calc((100dvh - var(--panel))*.1))}
+.paneled #trick{left:62%}
+.paneled #piles p{font-size:11px}
+}
+@media (max-height:500px) and (min-width:480px){.paneled{--thrown:44px}}

@@ -1,0 +1,15 @@
+#piles{inset:8px;transform:none;color:inherit}
+#hand .card+.card{margin-left:min(8px,calc((100cqi - var(--card))/(var(--count) - 1) - var(--card)))}
+#pair{display:flex;gap:6px;min-width:calc(var(--pile)*2 + 6px);min-height:calc(var(--pile)*var(--tall))}
+#pair>*{width:var(--pile)}
+#offered{--held:calc(var(--card)*.86);grid-column:1/-1;display:flex;justify-content:center;min-height:calc(var(--held)*var(--tall) + 16px);padding-top:14px}
+#offered[hidden]{display:none}
+#offered .back{flex:none;width:var(--held);padding:0;cursor:pointer;transition:translate .15s}
+#offered .back+.back{margin-left:calc(var(--held)*-.52)}
+#offered .nudged{translate:0 -14px}
+#offered .back:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+@media (hover:hover){#offered .back:hover{translate:0 -9px}#offered .nudged:hover{translate:0 -20px}}
+@media (max-width:640px){#offered .back+.back{margin-left:calc(var(--held)*-.62)}}
+#game:has(#offered:not([hidden])) #pair:empty{visibility:hidden}
+.kept{display:flex;justify-content:center;gap:6px;margin-top:10px}
+.kept .card{width:var(--pile)}

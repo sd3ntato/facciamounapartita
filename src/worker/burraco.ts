@@ -8,7 +8,7 @@ import type { Kind } from './kind.ts';
 import { collecting } from './laying.ts';
 
 function mended(room: Room<Game>): Room<Game> {
-  return room.game !== null && !('owners' in room.game) ? { ...room, game: null } : room;
+  return room.game === null ? room : { ...room, game: Object.assign({ alone: null }, room.game) };
 }
 
 export const BURRACO_KIND: Kind<Game, Play, TableView> = { name: 'burraco', rules: BURRACO_RULES, parse: collecting, fleeting, mended };

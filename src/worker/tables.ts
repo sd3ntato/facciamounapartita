@@ -1,3 +1,27 @@
+import type { Play as TarocchinoPlay } from '../tarocchino/moves.ts';
+import type { Game as TarocchinoGame } from '../tarocchino/state.ts';
+import type { TableView as TarocchinoView } from '../tarocchino/table.ts';
+import type { Play as BelotePlay } from '../belote/moves.ts';
+import type { Game as BeloteGame } from '../belote/state.ts';
+import type { TableView as BeloteView } from '../belote/table.ts';
+import type { Play as TerziglioPlay } from '../terziglio/moves.ts';
+import type { Game as TerziglioGame } from '../terziglio/state.ts';
+import type { TableView as TerziglioView } from '../terziglio/table.ts';
+import type { Play as TelesinaPlay } from '../telesina/moves.ts';
+import type { Game as TelesinaGame } from '../telesina/state.ts';
+import type { TableView as TelesinaView } from '../telesina/table.ts';
+import type { Play as ZecchinettaPlay } from '../zecchinetta/moves.ts';
+import type { Game as ZecchinettaGame } from '../zecchinetta/state.ts';
+import type { TableView as ZecchinettaView } from '../zecchinetta/table.ts';
+import type { Play as TrentunoPlay } from '../petrangola/moves.ts';
+import type { Game as TrentunoGame } from '../petrangola/state.ts';
+import type { TableView as TrentunoView } from '../petrangola/table.ts';
+import type { Play as PeppaPlay } from '../peppa/moves.ts';
+import type { Game as PeppaGame } from '../peppa/state.ts';
+import type { TableView as PeppaView } from '../peppa/table.ts';
+import type { Play as AsinoPlay } from '../asino/moves.ts';
+import type { Game as AsinoGame } from '../asino/state.ts';
+import type { TableView as AsinoView } from '../asino/table.ts';
 import type { Play as BriscolaPlay } from '../briscola/moves.ts';
 import type { Game as BriscolaGame } from '../briscola/state.ts';
 import type { TableView as BriscolaView } from '../briscola/table.ts';
@@ -58,6 +82,14 @@ import type { TableView as MarafoneView } from '../marafone/table.ts';
 import { BRISCOLA_KIND } from './briscola.ts';
 import { BURRACO_KIND } from './burraco.ts';
 import { CHIAMATA_KIND } from './chiamata.ts';
+import { ASINO_KIND, UOMO_NERO_KIND } from './asino.ts';
+import { PEPPA_KIND } from './peppa.ts';
+import { TRENTUNO_KIND } from './petrangola.ts';
+import { ZECCHINETTA_KIND } from './zecchinetta.ts';
+import { TELESINA_KIND } from './telesina.ts';
+import { TERZIGLIO_KIND } from './terziglio.ts';
+import { BELOTE_KIND } from './belote.ts';
+import { TAROCCHINO_KIND } from './tarocchino.ts';
 import type { Env } from './env.ts';
 import { RUBAMAZZO_KIND } from './rubamazzo.ts';
 import { FIERA_KIND } from './fiera.ts';
@@ -73,7 +105,7 @@ import { MARAFONE_KIND } from './marafone.ts';
 import { WaitingRoom } from './queue.ts';
 import { RAMINO_KIND } from './ramino.ts';
 import { SCALA40_KIND } from './scala40.ts';
-import { ASSO_KIND, CIRULLA_KIND, SCOPA_KIND, SCOPONE_KIND } from './scopa.ts';
+import { ASSO_KIND, CIRULLA_KIND, SCOPA_KIND, SCOPONE_KIND, QUINDICI_KIND } from './scopa.ts';
 import { STOPPA_KIND } from './stoppa.ts';
 import { GameTable } from './table.ts';
 import { PERDERE_KIND, TRESSETTE_KIND } from './tressette.ts';
@@ -336,6 +368,66 @@ export class MarafoneQueue extends WaitingRoom {
   }
 }
 
+export class QuindiciTable extends GameTable<ScopaGame, ScopaPlay, ScopaView> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env, QUINDICI_KIND);
+  }
+}
+
+export class AsinoTable extends GameTable<AsinoGame, AsinoPlay, AsinoView> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env, ASINO_KIND);
+  }
+}
+
+export class UomoNeroTable extends GameTable<AsinoGame, AsinoPlay, AsinoView> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env, UOMO_NERO_KIND);
+  }
+}
+
+export class PeppaTable extends GameTable<PeppaGame, PeppaPlay, PeppaView> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env, PEPPA_KIND);
+  }
+}
+
+export class TrentunoTable extends GameTable<TrentunoGame, TrentunoPlay, TrentunoView> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env, TRENTUNO_KIND);
+  }
+}
+
+export class ZecchinettaTable extends GameTable<ZecchinettaGame, ZecchinettaPlay, ZecchinettaView> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env, ZECCHINETTA_KIND);
+  }
+}
+
+export class TelesinaTable extends GameTable<TelesinaGame, TelesinaPlay, TelesinaView> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env, TELESINA_KIND);
+  }
+}
+
+export class TerziglioTable extends GameTable<TerziglioGame, TerziglioPlay, TerziglioView> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env, TERZIGLIO_KIND);
+  }
+}
+
+export class BeloteTable extends GameTable<BeloteGame, BelotePlay, BeloteView> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env, BELOTE_KIND);
+  }
+}
+
+export class TarocchinoTable extends GameTable<TarocchinoGame, TarocchinoPlay, TarocchinoView> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env, TAROCCHINO_KIND);
+  }
+}
+
 export class SevenQueue extends WaitingRoom {
   protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
     return this.env.SEVEN_TABLES.getByName(code).gather(guests, size, null);
@@ -363,5 +455,65 @@ export class PinellaQueue extends WaitingRoom {
 export class PokeratoQueue extends WaitingRoom {
   protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
     return this.env.POKERATO_TABLES.getByName(code).gather(guests, size, null);
+  }
+}
+
+export class QuindiciQueue extends WaitingRoom {
+  protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
+    return this.env.QUINDICI_TABLES.getByName(code).gather(guests, size, null);
+  }
+}
+
+export class AsinoQueue extends WaitingRoom {
+  protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
+    return this.env.ASINO_TABLES.getByName(code).gather(guests, size, null);
+  }
+}
+
+export class UomoNeroQueue extends WaitingRoom {
+  protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
+    return this.env.UOMO_NERO_TABLES.getByName(code).gather(guests, size, null);
+  }
+}
+
+export class PeppaQueue extends WaitingRoom {
+  protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
+    return this.env.PEPPA_TABLES.getByName(code).gather(guests, size, null);
+  }
+}
+
+export class TrentunoQueue extends WaitingRoom {
+  protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
+    return this.env.TRENTUNO_TABLES.getByName(code).gather(guests, size, null);
+  }
+}
+
+export class ZecchinettaQueue extends WaitingRoom {
+  protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
+    return this.env.ZECCHINETTA_TABLES.getByName(code).gather(guests, size, null);
+  }
+}
+
+export class TelesinaQueue extends WaitingRoom {
+  protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
+    return this.env.TELESINA_TABLES.getByName(code).gather(guests, size, null);
+  }
+}
+
+export class TerziglioQueue extends WaitingRoom {
+  protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
+    return this.env.TERZIGLIO_TABLES.getByName(code).gather(guests, size, null);
+  }
+}
+
+export class BeloteQueue extends WaitingRoom {
+  protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
+    return this.env.BELOTE_TABLES.getByName(code).gather(guests, size, null);
+  }
+}
+
+export class TarocchinoQueue extends WaitingRoom {
+  protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
+    return this.env.TAROCCHINO_TABLES.getByName(code).gather(guests, size, null);
   }
 }

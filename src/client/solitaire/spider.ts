@@ -1,6 +1,6 @@
 import { KING } from '../../game/french.ts';
-import { bestMove, CARDS, COLUMNS, DEAL, dealable, fits, isStuck, isWon, laidOut, type Level, LEVELS, type Move, moved, runOf, shownAs, type Spider } from '../../solitaire/spider.ts';
-import { dealt } from '../../solitaire/winnable.ts';
+import { spiderName, spiderOf } from '../../solitaire/puzzle.ts';
+import { bestMove, COLUMNS, DEAL, dealable, fits, type Level, LEVELS, type Move, runOf, shownAs, type Spider } from '../../solitaire/spider.ts';
 import { wireDecks } from '../decking.ts';
 import { FRENCH } from '../decks.ts';
 import { element, make } from '../dom.ts';
@@ -54,18 +54,7 @@ function render(now: Spider): void {
   done.replaceChildren(...now.done.map(id => drawn(id + KING - 1, DRAWING)));
 }
 
-const match = playing({
-  name: 'spider',
-  slot: () => `spider-${String(level)}`,
-  cards: CARDS,
-  dealt: shuffle => dealt(shuffle, level),
-  laidOut: deck => laidOut(deck, level),
-  moved,
-  moveOf,
-  isWon,
-  isStuck,
-  render,
-});
+const match = playing({ name: 'spider', slot: () => spiderName(level), puzzle: () => spiderOf(level), moveOf, render });
 
 function lifted(card: HTMLButtonElement): HTMLElement[] {
   const cards = [...card.closest('[data-spot]')?.querySelectorAll<HTMLElement>('.card') ?? []];

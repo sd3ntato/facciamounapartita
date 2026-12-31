@@ -48,3 +48,4 @@
 #across .fan .card{width:calc((var(--half) + 11px)/var(--tall))}
 #across .fan:has(.card){margin-top:2px}
 }
+@media (max-width:640px) and (min-height:501px) and (max-height:600px){.paneled{--card:48px}.paneled #lying,.paneled #lying.many{--lying:38px}}

@@ -1,14 +1,14 @@
 import type { GameName } from './rules.ts';
 
-export const TITLES: Readonly<Record<GameName, string>> = { scala40: 'Scala 40', briscola: 'Briscola', scopa: 'Scopa', burraco: 'Burraco', tressette: 'Tressette', 'asso-piglia-tutto': 'Asso piglia tutto', 'tressette-a-perdere': 'Tressette a perdere', 'scopone-scientifico': 'Scopone scientifico', ramino: 'Ramino', stoppa: 'Stoppa', 'briscola-in-5': 'Briscola in 5', cirulla: 'Cirulla', rubamazzo: 'Rubamazzo', 'la-fiera': 'La fiera', machiavelli: 'Machiavelli', pinnacola: 'Pinnacola', canasta: 'Canasta', marafone: 'Marafone', bestia: 'Bestia', 'sette-e-mezzo': 'Sette e mezzo', cucu: 'Cucù', dubito: 'Dubito', pinella: 'Pinella', 'ramino-pokerato': 'Ramino pokerato' };
+export const TITLES: Readonly<Record<GameName, string>> = { scala40: 'Scala 40', briscola: 'Briscola', scopa: 'Scopa', burraco: 'Burraco', tressette: 'Tressette', 'asso-piglia-tutto': 'Asso piglia tutto', 'tressette-a-perdere': 'Tressette a perdere', 'scopone-scientifico': 'Scopone scientifico', ramino: 'Ramino', stoppa: 'Stoppa', 'briscola-in-5': 'Briscola in 5', cirulla: 'Cirulla', rubamazzo: 'Rubamazzo', 'la-fiera': 'La fiera', machiavelli: 'Machiavelli', pinnacola: 'Pinnacola', canasta: 'Canasta', marafone: 'Marafone', bestia: 'Bestia', 'sette-e-mezzo': 'Sette e mezzo', cucu: 'Cucù', dubito: 'Dubito', pinella: 'Pinella', 'ramino-pokerato': 'Ramino pokerato', 'scopa-a-15': 'Scopa a 15', asino: 'Asino', 'uomo-nero': 'Uomo nero', 'peppa-tencia': 'Peppa tencia', trentuno: 'Trentuno', zecchinetta: 'Zecchinetta', telesina: 'Telesina', terziglio: 'Terziglio', belote: 'Belote', tarocchino: 'Tarocchino bolognese' };
 
 export const GAMES = Object.keys(TITLES) as readonly GameName[];
 
-const LOWEST: readonly GameName[] = ['scala40', 'tressette-a-perdere', 'ramino', 'machiavelli', 'dubito'];
-const FAMILIES: readonly (readonly GameName[])[] = [['scala40', 'burraco', 'ramino', 'machiavelli', 'pinnacola', 'canasta', 'dubito', 'pinella', 'ramino-pokerato'], ['briscola', 'scopa', 'tressette', 'asso-piglia-tutto', 'tressette-a-perdere', 'scopone-scientifico', 'stoppa', 'briscola-in-5', 'cirulla', 'rubamazzo', 'marafone', 'bestia', 'sette-e-mezzo', 'cucu'], ['la-fiera']];
-const TWINS: readonly (readonly GameName[])[] = [['scala40', 'ramino', 'machiavelli', 'ramino-pokerato'], ['burraco', 'pinnacola', 'canasta', 'pinella'], ['scopa', 'scopone-scientifico', 'asso-piglia-tutto', 'cirulla', 'rubamazzo'], ['tressette', 'marafone', 'tressette-a-perdere'], ['briscola', 'briscola-in-5'], ['stoppa', 'bestia', 'sette-e-mezzo', 'cucu']];
+const LOWEST: readonly GameName[] = ['scala40', 'tressette-a-perdere', 'ramino', 'machiavelli', 'dubito', 'asino', 'uomo-nero', 'peppa-tencia'];
+const FAMILIES: readonly (readonly GameName[])[] = [['scala40', 'burraco', 'ramino', 'machiavelli', 'pinnacola', 'canasta', 'dubito', 'pinella', 'ramino-pokerato', 'uomo-nero', 'peppa-tencia', 'telesina', 'belote'], ['briscola', 'scopa', 'tressette', 'asso-piglia-tutto', 'tressette-a-perdere', 'scopone-scientifico', 'stoppa', 'briscola-in-5', 'cirulla', 'rubamazzo', 'marafone', 'bestia', 'sette-e-mezzo', 'cucu', 'scopa-a-15', 'asino', 'trentuno', 'zecchinetta', 'terziglio'], ['la-fiera'], ['tarocchino']];
+const TWINS: readonly (readonly GameName[])[] = [['scala40', 'ramino', 'machiavelli', 'ramino-pokerato'], ['burraco', 'pinnacola', 'canasta', 'pinella'], ['scopa', 'scopone-scientifico', 'asso-piglia-tutto', 'cirulla', 'rubamazzo', 'scopa-a-15'], ['tressette', 'marafone', 'tressette-a-perdere', 'terziglio', 'tarocchino', 'belote', 'peppa-tencia'], ['briscola', 'briscola-in-5'], ['stoppa', 'bestia', 'sette-e-mezzo', 'cucu', 'trentuno', 'zecchinetta', 'telesina'], ['asino', 'uomo-nero', 'dubito']];
 
-const LONG: readonly GameName[] = ['scala40', 'burraco', 'ramino', 'machiavelli', 'pinnacola', 'canasta', 'pinella', 'ramino-pokerato'];
+const LONG: readonly GameName[] = ['scala40', 'burraco', 'ramino', 'machiavelli', 'pinnacola', 'canasta', 'pinella', 'ramino-pokerato', 'belote', 'tarocchino'];
 const SHORT_SINCE = '2026-12-30';
 
 export function oneHandDaily(game: GameName, day: string): boolean {
@@ -44,4 +44,12 @@ export function othersThan(game: GameName): GameName[] {
 
 export function isGame(name: string): name is GameName {
   return Object.hasOwn(TITLES, name);
+}
+
+const LUCKY = ['asino', 'uomo-nero', 'zecchinetta'] as const satisfies readonly GameName[];
+
+export type Studied = Exclude<GameName, (typeof LUCKY)[number]>;
+
+export function studied(game: GameName): game is Studied {
+  return !LUCKY.some(lucky => lucky === game);
 }

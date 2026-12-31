@@ -14,6 +14,8 @@ import { certain, onSubmit, playerPath, portrait, quiet, say } from './parts.ts'
 import { newRecovery, proven, renew } from './password.ts';
 import { nothing, profileOf } from './shapes.ts';
 import { saveTheme, savedTheme } from '../theme.ts';
+import { LANGUAGES } from '../../languages.ts';
+import { saveLanguage, savedLanguage } from '../speaking.ts';
 import { THEMES } from '../../visiting.ts';
 
 const PASSWORD_FIRST = 'prima scrivi qui sopra la password di adesso';
@@ -51,10 +53,15 @@ onSubmit('profile', async () => {
   else if (newcomer && awaitedFriend() !== null) location.assign(leftFrom() ?? '/');
   say('salvato');
 });
-for (const radio of document.querySelectorAll<HTMLInputElement>('#themes input')) {
-  radio.checked = radio.value === (savedTheme() ?? '');
-  radio.addEventListener('change', () => { saveTheme(THEMES.find(theme => theme === radio.value) ?? null); });
+function wireChoice<T extends string>(id: string, known: readonly T[], saved: T | null, save: (chosen: T | null) => void): void {
+  for (const radio of document.querySelectorAll<HTMLInputElement>(`#${id} input`)) {
+    radio.checked = radio.value === (saved ?? '');
+    radio.addEventListener('change', () => { save(known.find(one => one === radio.value) ?? null); });
+  }
 }
+
+wireChoice('themes', THEMES, savedTheme(), saveTheme);
+wireChoice('languages', LANGUAGES, savedLanguage(), saveLanguage);
 element('recover', HTMLButtonElement).addEventListener('click', () => {
   const { value } = element('current', HTMLInputElement);
   if (value === '') {

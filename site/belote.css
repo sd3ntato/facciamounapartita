@@ -1,0 +1,10 @@
+#trump,#said{color:var(--ink)}
+#piles p{max-width:170px}
+#stock{display:flex;gap:8px;transform:translate(-50%,-50%);pointer-events:none}
+#stock>*{width:var(--thrown)}
+#stock:has(.card) .back{visibility:visible}
+@media (min-width:641px) and (min-height:501px){#game:has(#asking:not([hidden])) #stock{top:26%}}
+@media (max-height:500px){#game:has(#asking:not([hidden])) #stock{left:calc(50% - 184px)}}
+@media (max-height:500px) and (max-width:640px){#game:has(#asking:not([hidden])) #stock{left:50%}}
+@media (max-width:640px) and (min-height:501px){.paneled #game:has(#asking:not([hidden])) #stock{top:24%}}
+@media (max-width:374px){#asking{width:calc(100% - 20px)}#answers button{padding:4px 11px;font-size:14px}}

@@ -2,7 +2,7 @@ import { told } from '../../game/advice.ts';
 import { DECK } from '../../game/neapolitan.ts';
 import { decide } from '../../stoppa/decide.ts';
 import { forgetAnswer } from '../answering.ts';
-import { betAdvice, renderBets, wireBets } from '../betting/staking.ts';
+import { betAdvice, renderBets, stay, wireBets } from '../betting/staking.ts';
 import { throwInput } from '../dropping.ts';
 import { renderHand } from '../hand.ts';
 import { reachedByHands } from '../milestones.ts';
@@ -18,7 +18,7 @@ import { canStart, started, startWith, takeBack } from './starting.ts';
 import { stoppaTable } from './tables.ts';
 
 export function openStoppa(): void {
-  wireBets();
+  wireBets(stay);
   openPage({
     game: 'stoppa',
     lengths: { quick: 'si gioca una mano sola', full: 'si gioca un giro: quattro mani, una da mazziere a testa' },
@@ -41,7 +41,7 @@ export function openStoppa(): void {
       renderOutcome(view, table);
       renderHand(table.hand ?? [], own === null ? [] : [own], []);
       renderCounted(table);
-      renderBets(view, table);
+      renderBets(view, table, 'passes');
     },
     advise: (shown, seat, naming) => {
       const table = stoppaTable(shown);
