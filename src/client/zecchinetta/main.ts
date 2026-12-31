@@ -52,8 +52,11 @@ openPage({
     renderBoard(view, table);
   },
   advise: (table, seat, naming) => {
-    const play = decide(mine(table), seat);
-    return play.type === 'pass' ? told('passa, o punta quanto vuoi: è solo fortuna', []) : told(`punta ${String(play.chips)} su ${naming(play.card)}`, []);
+    const shown = mine(table);
+    const play = decide(shown, seat);
+    if (play.type === 'pass') return told('passa, o punta quanto vuoi: è solo fortuna', []);
+    const { card, chips } = play;
+    return told(card === aimIn(shown) ? `punta ${String(chips)} su ${naming(card)}` : `tocca ${naming(card)} e punta ${String(chips)}`, [card]);
   },
   note: (view, table) => note(view, mine(table)),
   reached: (before, after, view) => reachedGame(mine(before), mine(after), view),
