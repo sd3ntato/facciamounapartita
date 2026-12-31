@@ -134,7 +134,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
   },
   tressette: {
     heading: 'Tressette online gratis senza pubblicità, con amici',
-    description: 'Tressette online gratis, senza registrazione e senza pubblicità: in 2 o in 4 a coppie con gli amici mandando il link, contro il computer o con chi cerca una partita.',
+    description: 'Tressette (o tresette) online gratis, senza registrazione e senza pubblicità: in 2 o in 4 a coppie con gli amici mandando il link, contro il computer o con chi cerca una partita.',
     art: 'Carte napoletane a ventaglio e la scritta tressette',
     tagline: 'il gioco di carte, online, gratis e senza pubblicità: carte napoletane, dieci in mano, si risponde al seme e si arriva a 21 punti',
     deck: 'neapolitan',
@@ -216,7 +216,7 @@ const PAGES: Readonly<Record<GameName, GamePage>> = {
   },
   'tressette-a-perdere': {
     heading: 'Tressette a perdere online gratis, senza pubblicità',
-    description: 'Tressette a perdere online gratis, senza registrazione e senza pubblicità: vince chi fa meno punti, in 2 o in 4 ognuno per sé, con gli amici o contro il computer.',
+    description: 'Tressette (o tresette) a perdere online gratis, senza registrazione e senza pubblicità: vince chi fa meno punti, in 2 o in 4 ognuno per sé, con gli amici o contro il computer.',
     art: 'Carte napoletane a ventaglio e la scritta tressette a perdere',
     tagline: 'il traversone, online, gratis e senza pubblicità: si gioca come a tressette, ma vince chi fa meno punti',
     deck: 'neapolitan',
