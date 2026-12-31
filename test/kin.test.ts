@@ -1,20 +1,22 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { atGame, kinOf, ofGame, othersThan, TITLES } from '../src/game/kin.ts';
-
-const NEWEST = ['marafone', 'bestia', 'sette-e-mezzo', 'cucu'] as const;
-const OLDER = ['asso-piglia-tutto', 'tressette-a-perdere', 'scopone-scientifico', 'stoppa', 'briscola-in-5', 'cirulla', 'rubamazzo'] as const;
-const VARIANTS = [...OLDER, ...NEWEST];
-const FRENCH = ['machiavelli', 'pinnacola', 'canasta', 'dubito', 'pinella', 'ramino-pokerato'] as const;
+import { PAGES } from '../scripts/pages.ts';
+import { atGame, GAMES, kinOf, ofGame, othersThan, TITLES } from '../src/game/kin.ts';
 
 test('whoever looks for a game is only sent to one with the same cards', () => {
-  assert.deepEqual([kinOf('scala40'), kinOf('burraco'), kinOf('ramino')], [['burraco', 'ramino', ...FRENCH], ['scala40', 'ramino', ...FRENCH], ['scala40', 'burraco', ...FRENCH]]);
-  assert.deepEqual([kinOf('briscola'), kinOf('scopa'), kinOf('tressette')], [['scopa', 'tressette', ...VARIANTS], ['briscola', 'tressette', ...VARIANTS], ['briscola', 'scopa', ...VARIANTS]]);
+  for (const game of GAMES) {
+    const { deck } = PAGES[game];
+    assert.deepEqual([...kinOf(game), game].sort(), GAMES.filter(other => PAGES[other].deck === deck).sort(), game);
+  }
 });
 
-test('the other games start from the sister game and the ones with the same cards, and never name the game itself', () => {
-  assert.deepEqual(othersThan('burraco'), ['pinnacola', 'canasta', 'pinella', 'scala40', 'ramino', 'machiavelli', 'dubito', 'ramino-pokerato', 'briscola', 'scopa', 'tressette', ...OLDER, 'la-fiera', ...NEWEST]);
-  assert.deepEqual(othersThan('scopa'), ['scopone-scientifico', 'asso-piglia-tutto', 'cirulla', 'rubamazzo', 'briscola', 'tressette', 'tressette-a-perdere', 'stoppa', 'briscola-in-5', ...NEWEST, 'scala40', 'burraco', 'ramino', 'la-fiera', ...FRENCH]);
+test('the other games start from the sister games and the ones with the same cards, and never name the game itself', () => {
+  for (const game of GAMES) {
+    assert.deepEqual([...othersThan(game)].sort(), GAMES.filter(other => other !== game).sort(), game);
+  }
+  assert.deepEqual(othersThan('burraco').slice(0, 4), ['pinnacola', 'canasta', 'pinella', 'scala40']);
+  assert.deepEqual(othersThan('scopa').slice(0, 6), ['scopone-scientifico', 'asso-piglia-tutto', 'cirulla', 'rubamazzo', 'scopa-a-15', 'briscola']);
+  assert.deepEqual(othersThan('asino').slice(0, 2), ['uomo-nero', 'dubito']);
 });
 
 test('a game that begins with a vowel is played with the right preposition', () => {

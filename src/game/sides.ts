@@ -11,6 +11,10 @@ export function sideOf(seat: number): number {
   return seat % SIDES;
 }
 
+export function homeOf(seat: number, sides: readonly unknown[]): number {
+  return seat % sides.length;
+}
+
 export function meldsOf<M extends Meld>({ melds, owners }: Spread<M>, side: number): M[] {
   return melds.filter((_, index) => owners[index] === side);
 }

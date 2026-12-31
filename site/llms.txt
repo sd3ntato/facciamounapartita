@@ -4,19 +4,19 @@
 
 ## Scala 40
 
-Si gioca con gli amici mandando il link, contro il computer o con chi cerca una partita, dal browser e anche dal telefono, senza scaricare nulla. In 2 o in 4. Il codice è pubblico su GitHub.
+Si gioca con gli amici mandando il link, contro il computer o con chi cerca una partita, dal browser e anche dal telefono, senza scaricare nulla. In 2, in 3 o in 4. Il codice è pubblico su GitHub.
 
 Due mazzi con quattro jolly, tredici carte a testa. Per aprire servono almeno 40 punti, e già in quel turno si possono attaccare carte alle combinazioni in tavola; l'asso vale come 1 o dopo il re; ogni combinazione ha al massimo un jolly. La carta in cima al pozzo si prende solo per usarla nello stesso turno. Si chiude scartando l'ultima carta, e chi arriva a 101 punti è fuori, o si gioca una mano sola.
 
 ## Briscola
 
-Si gioca con gli amici mandando il link, contro il computer o con chi cerca una partita, con le carte napoletane. In 2, o in 4 a coppie. Il codice è pubblico su GitHub.
+Si gioca con gli amici mandando il link, contro il computer o con chi cerca una partita, con le carte napoletane. In 2, in 3, o in 4 a coppie. Il codice è pubblico su GitHub.
 
 Mazzo da 40 carte, tre in mano. L'asso vale 11, il tre 10, il re 4, il cavallo 3, il fante 2, le altre 0. Non c'è obbligo di seguire il seme. Chi supera 60 punti vince, 60 a 60 è pari. Si gioca una partita secca, con la rivincita.
 
 ## Scopa
 
-Si gioca con gli amici mandando il link, contro il computer o con chi cerca una partita, con le carte napoletane. In 2, o in 4 a coppie. Il codice è pubblico su GitHub.
+Si gioca con gli amici mandando il link, contro il computer o con chi cerca una partita, con le carte napoletane. In 2, in 3, o in 4 a coppie. Il codice è pubblico su GitHub.
 
 Mazzo da 40 carte, tre in mano e quattro in tavola. Una carta prende quella di valore uguale, altrimenti più carte che sommate fanno il suo valore. Un punto a chi ha più carte, più denari, il settebello, la primiera migliore, e uno per ogni scopa. Vince chi arriva a 11, o si gioca una mano sola.
 
@@ -28,7 +28,7 @@ Mazzo da 40 carte, dieci in mano, nessuna briscola. Bisogna rispondere al seme, 
 
 ## Asso piglia tutto
 
-La scopa con una regola in più: l'asso prende tutte le carte in tavola, ed è scopa. Se in tavola c'è già un asso prende solo quello, a tavola vuota resta lì. Il resto è uguale alla scopa: in 2, o in 4 a coppie, fino a 11 o una mano sola.
+La scopa con una regola in più: l'asso prende tutte le carte in tavola, ed è scopa. Se in tavola c'è già un asso prende solo quello, a tavola vuota resta lì. Il resto è uguale alla scopa: in 2, in 3, o in 4 a coppie, fino a 11 o una mano sola.
 
 ## Tressette a perdere
 
@@ -40,7 +40,7 @@ La scopa in 4, a coppie, con dieci carte a testa e la tavola vuota all'inizio. P
 
 ## Ramino
 
-Due mazzi con quattro jolly, dieci carte a testa, in 2 o in 4. Si pesca dal mazzo o dal pozzo e si scarta. Scale dello stesso seme e tris restano in mano: si cala tutto insieme solo per chiudere, scartando l'ultima carta. Gli altri contano tutte le carte che hanno in mano, e a 101 si è fuori; oppure si gioca una mano sola.
+Due mazzi con quattro jolly, dieci carte a testa, in 2, in 3 o in 4. Si pesca dal mazzo o dal pozzo e si scarta. Scale dello stesso seme e tris restano in mano: si cala tutto insieme solo per chiudere, scartando l'ultima carta. Gli altri contano tutte le carte che hanno in mano, e a 101 si è fuori; oppure si gioca una mano sola.
 
 ## Stoppa
 
@@ -52,11 +52,11 @@ Detta anche briscola a chiamata, con le carte napoletane, in 5, otto carte a tes
 
 ## Cirulla
 
-La scopa di Genova, con le carte napoletane, in 2 o in 4 a coppie. Una carta prende quella uguale, più carte che sommate fanno il suo valore o quelle con cui arriva a 15. L'asso prende tutta la tavola, se non c'è già un altro asso. Tre carte in mano che sommate fanno 9 o meno sono la buona da tre, 3 scope; tre uguali sono la buona da dieci, 10 scope. Il 7 di coppe è la matta e nelle buone vale quello che serve. Se le quattro carte in tavola fanno 15 il mazziere fa una scopa, se fanno 30 due. Asso, 2 e 3 di denari valgono 3 punti, più uno per ognuno che continua fino al 6; fante, cavallo e re di denari 5. Si arriva a 51, chi prende tutti i denari vince subito, o si gioca una mano sola.
+La scopa di Genova, con le carte napoletane, in 2, in 3 o in 4 a coppie. Una carta prende quella uguale, più carte che sommate fanno il suo valore o quelle con cui arriva a 15. L'asso prende tutta la tavola, se non c'è già un altro asso. Tre carte in mano che sommate fanno 9 o meno sono la buona da tre, 3 scope; tre uguali sono la buona da dieci, 10 scope. Il 7 di coppe è la matta e nelle buone vale quello che serve. Se le quattro carte in tavola fanno 15 il mazziere fa una scopa, se fanno 30 due. Asso, 2 e 3 di denari valgono 3 punti, più uno per ognuno che continua fino al 6; fante, cavallo e re di denari 5. Si arriva a 51, chi prende tutti i denari vince subito, o si gioca una mano sola.
 
 ## Rubamazzo
 
-Detto anche rubamazzetto, con le carte napoletane, in 2 o in 4, ognuno per sé. Si prende la carta uguale, o più carte che sommate fanno il valore di quella giocata. Le carte prese restano in un mazzo con l'ultima scoperta in cima: chi gioca una carta uguale a quella ruba tutto il mazzo. Le carte rimaste in tavola vanno a chi ha preso per ultimo, e vince chi ne ha di più.
+Detto anche rubamazzetto, con le carte napoletane, in 2, in 3 o in 4, ognuno per sé. Si prende la carta uguale, o più carte che sommate fanno il valore di quella giocata. Le carte prese restano in un mazzo con l'ultima scoperta in cima: chi gioca una carta uguale a quella ruba tutto il mazzo. Le carte rimaste in tavola vanno a chi ha preso per ultimo, e vince chi ne ha di più.
 
 ## La fiera
 
@@ -64,7 +64,7 @@ Con le regole del mercante in fiera, il gioco delle feste. In 5, con due mazzi u
 
 ## Burraco
 
-Si gioca con gli amici mandando il link, contro il computer o con chi cerca una partita. In 2, o in 4 a coppie. Il codice è pubblico su GitHub.
+Si gioca con gli amici mandando il link, contro il computer o con chi cerca una partita. In 2, in 3, o in 4 a coppie. Il codice è pubblico su GitHub.
 
 Due mazzi con quattro jolly, undici carte a testa e due pozzetti. Si pesca una carta o si prendono tutti gli scarti. Jolly e pinelle (i 2) sostituiscono qualsiasi carta, uno per combinazione. Per chiudere servono il pozzetto, un burraco di almeno sette carte e uno scarto finale. Burraco pulito 200, sporco 100, chiusura 100, pozzetto non preso 100 in meno. Si arriva a 2005 punti, o si gioca una mano sola.
 
@@ -112,65 +112,150 @@ Carte napoletane, in 4 ognuno per sé, con 100 fiches finte a testa. A ogni mano
 
 Chi vuole accede, con Google o con username e password, e sceglie un nome: ha un profilo con le partite giocate e vinte, una lista di amici da invitare, una bacheca pubblica, una classifica a punti per ogni gioco (solo partite tra persone) e tornei online a eliminazione diretta che chiunque può organizzare. Per giocare non serve.
 
+## Scopa a 15
+
+Detta anche scopa di quindici. È la scopa, ma si prendono solo le carte che sommate a quella giocata fanno 15: la carta uguale non si prende. I punti sono gli stessi: carte, denari, settebello, primiera e scope. In 2, in 3, o in 4 a coppie, fino a 11 o una mano sola.
+
+## Asino
+
+Si toglie una carta a caso senza guardarla e si danno le altre. Ognuno scarta le coppie dello stesso valore, poi a turno pesca una carta coperta dal vicino: se fa coppia la scarta. Chi finisce le carte è salvo, chi resta con l'ultima carta spaiata è l'asino. In 2, in 3 o in 4.
+
+## Uomo nero
+
+Detto anche fante nero. Dal mazzo di 52 si tolgono tre fanti e resta quello di picche. Si scartano le coppie dello stesso valore, poi a turno si pesca una carta coperta dal vicino: se fa coppia si scarta. Chi finisce le carte è salvo, chi resta con il fante di picche perde. In 2, in 3 o in 4.
+
+## Peppa tencia
+
+In 4 ognuno per sé, 52 carte francesi, 13 a testa. Si passano tre carte: a destra, a sinistra, di fronte, e alla quarta mano niente. Si risponde al seme, prende la più alta, non c'è briscola. Donna di picche 13 punti, asso di cuori 5, re 4, donna 3, fante 2, altri cuori 1: 36 in tutto. Chi li prende tutti ne segna zero e gli altri 36. A 100 si finisce e vince chi ne ha meno.
+
+## Trentuno
+
+Detto petrangola. In 2, in 3 o in 4, 40 carte, tre gettoni a testa. Tre carte coperte a testa e tre scoperte sul monte; chi dà può scambiare le sue con il monte. Al proprio turno si cambiano una, due o tre carte con il monte, oppure si bussa: gli altri hanno ancora un turno. Asso 11, figure 10, si sommano le carte di un solo seme. Tre assi battono la scala, la scala il tris, il tris i punti. La mano più bassa perde un gettone, vince l'ultimo rimasto.
+
+## Zecchinetta
+
+Uno tiene il banco, 40 carte italiane, conta solo il valore. Il banco scopre due carte su cui gli altri puntano, poi una per sé, poi gira il mazzo: una carta uguale a una puntata la fa vincere al banco, una uguale a quella del banco gli fa pagare alla pari tutte le puntate rimaste e passare la mano, un valore nuovo diventa un'altra carta su cui puntare. Con fiches finte, in 2, in 3 o in 4.
+
+## Telesina
+
+Poker all'italiana, in 2, in 3 o in 4, con fiches finte. Mazzo francese da 11 meno i giocatori in su, più gli assi. Una carta coperta e una scoperta, poi altre tre scoperte una alla volta, con un giro di puntate dopo ognuna. Parla per primo chi mostra le carte migliori. Il colore batte il full, l'asso fa scala anche sotto la carta più bassa, la scala reale minima batte la massima. I pari li decidono i semi: cuori, quadri, fiori, picche.
+
+## Terziglio
+
+Detto calabresella, è il tressette in tre. 40 carte, 12 a testa e 4 a monte. Si parla una volta a testa: chiamo (si chiede una carta e se ne ridà una, poi si prende il monte), solo (solo il monte), solissimo (senza monte). Chi chiama gioca contro gli altri due e deve fare almeno 6 punti su 11. Chi prende il monte scarta quattro carte, che vanno a chi fa l'ultima presa. Poste: 1, 2 e 4, doppie con il cappotto.
+
+## Belote
+
+In quattro a coppie con 32 carte francesi, dal sette all'asso. Cinque carte a testa e una girata: chi la prende sceglie la briscola, poi si arriva a otto. A briscola l'ordine è fante (20), nove (14), asso (11), dieci (10), re, donna, otto, sette; negli altri semi asso, dieci, re, donna, fante, nove, otto, sette. Si risponde al seme, chi non può taglia se non prende il compagno, e sale se può. Dichiarazioni: terza 20, quarta 50, quinta 100, quattro uguali 100, nove 150, fanti 200; belote 20. Chi ha preso deve fare almeno quanto gli altri. Si arriva a 1000.
+
+## Tarocchino bolognese
+
+Detto ottocento, si gioca a Bologna in quattro a coppie con 62 carte: quattro semi da dieci, ventuno trionfi (angelo, mondo, sole, luna, dal 16 al 5, quattro mori pari tra loro, bégato) e il matto. Quindici carte a testa, chi dà ne scarta due. Si risponde al seme, se no si gioca un trionfo. Il matto si gioca quando si vuole e non si perde. Punti: cricche (tre o quattro tarocchi, re, donne, cavalli, fanti), sequenze (di seme, grande, mori, assi), carte 87 e ultima presa 6; tre cricche o tre sequenze raddoppiano. Matto e bégato sono jolly nelle sequenze. Si arriva a 800.
+
 ## Link
 
 - [Tutti i giochi](https://facciamounapartita.it/)
 - [Gioca a Scala 40](https://facciamounapartita.it/scala40)
 - [Regole della Scala 40](https://facciamounapartita.it/scala40/regole)
+- [Strategia ed esercizi della Scala 40](https://facciamounapartita.it/scala40/strategia)
 - [Scala 40, i dubbi al tavolo](https://facciamounapartita.it/scala40/dubbi)
 - [Gioca a Briscola](https://facciamounapartita.it/briscola)
 - [Regole della Briscola](https://facciamounapartita.it/briscola/regole)
+- [Strategia ed esercizi della Briscola](https://facciamounapartita.it/briscola/strategia)
 - [Briscola, i dubbi al tavolo](https://facciamounapartita.it/briscola/dubbi)
 - [Gioca a Scopa](https://facciamounapartita.it/scopa)
 - [Regole della Scopa](https://facciamounapartita.it/scopa/regole)
+- [Strategia ed esercizi della Scopa](https://facciamounapartita.it/scopa/strategia)
 - [Scopa, i dubbi al tavolo](https://facciamounapartita.it/scopa/dubbi)
 - [Gioca a Tressette](https://facciamounapartita.it/tressette)
 - [Regole del Tressette](https://facciamounapartita.it/tressette/regole)
+- [Strategia ed esercizi del Tressette](https://facciamounapartita.it/tressette/strategia)
 - [Tressette, i dubbi al tavolo](https://facciamounapartita.it/tressette/dubbi)
 - [Gioca a Burraco](https://facciamounapartita.it/burraco)
 - [Regole del Burraco](https://facciamounapartita.it/burraco/regole)
+- [Strategia ed esercizi del Burraco](https://facciamounapartita.it/burraco/strategia)
 - [Burraco, i dubbi al tavolo](https://facciamounapartita.it/burraco/dubbi)
 - [Segnapunti per il burraco](https://facciamounapartita.it/burraco/segnapunti)
 - [Segnapunti per la Scala 40](https://facciamounapartita.it/scala40/segnapunti)
 - [Calcolo della primiera](https://facciamounapartita.it/scopa/primiera)
 - [Gioca ad Asso piglia tutto](https://facciamounapartita.it/asso-piglia-tutto)
 - [Regole di Asso piglia tutto](https://facciamounapartita.it/asso-piglia-tutto/regole)
+- [Strategia ed esercizi di Asso piglia tutto](https://facciamounapartita.it/asso-piglia-tutto/strategia)
 - [Gioca a Tressette a perdere](https://facciamounapartita.it/tressette-a-perdere)
 - [Regole del Tressette a perdere](https://facciamounapartita.it/tressette-a-perdere/regole)
+- [Strategia ed esercizi del Tressette a perdere](https://facciamounapartita.it/tressette-a-perdere/strategia)
 - [Gioca a Scopone scientifico](https://facciamounapartita.it/scopone-scientifico)
 - [Regole dello Scopone scientifico](https://facciamounapartita.it/scopone-scientifico/regole)
+- [Strategia ed esercizi dello Scopone scientifico](https://facciamounapartita.it/scopone-scientifico/strategia)
 - [Gioca a Ramino](https://facciamounapartita.it/ramino)
 - [Regole del Ramino](https://facciamounapartita.it/ramino/regole)
+- [Strategia ed esercizi del Ramino](https://facciamounapartita.it/ramino/strategia)
 - [Gioca a Stoppa](https://facciamounapartita.it/stoppa)
 - [Regole della Stoppa](https://facciamounapartita.it/stoppa/regole)
+- [Strategia ed esercizi della Stoppa](https://facciamounapartita.it/stoppa/strategia)
 - [Gioca a Briscola in 5](https://facciamounapartita.it/briscola-in-5)
 - [Regole della Briscola in 5](https://facciamounapartita.it/briscola-in-5/regole)
+- [Strategia ed esercizi della Briscola in 5](https://facciamounapartita.it/briscola-in-5/strategia)
 - [Gioca a Cirulla](https://facciamounapartita.it/cirulla)
 - [Regole della Cirulla](https://facciamounapartita.it/cirulla/regole)
+- [Strategia ed esercizi della Cirulla](https://facciamounapartita.it/cirulla/strategia)
 - [Gioca a Rubamazzo](https://facciamounapartita.it/rubamazzo)
 - [Regole di Rubamazzo](https://facciamounapartita.it/rubamazzo/regole)
+- [Strategia ed esercizi di Rubamazzo](https://facciamounapartita.it/rubamazzo/strategia)
 - [Gioca alla fiera](https://facciamounapartita.it/la-fiera)
 - [Regole della fiera](https://facciamounapartita.it/la-fiera/regole)
+- [Strategia ed esercizi della fiera](https://facciamounapartita.it/la-fiera/strategia)
 - [Gioca a Machiavelli](https://facciamounapartita.it/machiavelli)
 - [Regole di Machiavelli](https://facciamounapartita.it/machiavelli/regole)
+- [Strategia ed esercizi di Machiavelli](https://facciamounapartita.it/machiavelli/strategia)
 - [Gioca a Pinnacola](https://facciamounapartita.it/pinnacola)
 - [Regole della Pinnacola](https://facciamounapartita.it/pinnacola/regole)
+- [Strategia ed esercizi della Pinnacola](https://facciamounapartita.it/pinnacola/strategia)
 - [Gioca a Canasta](https://facciamounapartita.it/canasta)
 - [Regole della Canasta](https://facciamounapartita.it/canasta/regole)
+- [Strategia ed esercizi della Canasta](https://facciamounapartita.it/canasta/strategia)
 - [Gioca a Marafone](https://facciamounapartita.it/marafone)
 - [Regole del Marafone](https://facciamounapartita.it/marafone/regole)
+- [Strategia ed esercizi del Marafone](https://facciamounapartita.it/marafone/strategia)
 - [Gioca a Bestia](https://facciamounapartita.it/bestia)
 - [Regole della Bestia](https://facciamounapartita.it/bestia/regole)
+- [Strategia ed esercizi della Bestia](https://facciamounapartita.it/bestia/strategia)
 - [Gioca a Ramino pokerato](https://facciamounapartita.it/ramino-pokerato)
 - [Regole del Ramino pokerato](https://facciamounapartita.it/ramino-pokerato/regole)
+- [Strategia ed esercizi del Ramino pokerato](https://facciamounapartita.it/ramino-pokerato/strategia)
 - [Gioca a Pinella](https://facciamounapartita.it/pinella)
 - [Regole della Pinella](https://facciamounapartita.it/pinella/regole)
+- [Strategia ed esercizi della Pinella](https://facciamounapartita.it/pinella/strategia)
 - [Gioca a Dubito](https://facciamounapartita.it/dubito)
 - [Regole del Dubito](https://facciamounapartita.it/dubito/regole)
+- [Strategia ed esercizi del Dubito](https://facciamounapartita.it/dubito/strategia)
 - [Gioca a Cucù](https://facciamounapartita.it/cucu)
 - [Regole del Cucù](https://facciamounapartita.it/cucu/regole)
+- [Strategia ed esercizi del Cucù](https://facciamounapartita.it/cucu/strategia)
 - [Gioca a Sette e mezzo](https://facciamounapartita.it/sette-e-mezzo)
 - [Regole del Sette e mezzo](https://facciamounapartita.it/sette-e-mezzo/regole)
+- [Strategia ed esercizi del Sette e mezzo](https://facciamounapartita.it/sette-e-mezzo/strategia)
+- [Gioca a scopa a 15](https://facciamounapartita.it/scopa-a-15)
+- [Regole della scopa a 15](https://facciamounapartita.it/scopa-a-15/regole)
+- [Strategia ed esercizi della scopa a 15](https://facciamounapartita.it/scopa-a-15/strategia)
+- [Gioca ad asino](https://facciamounapartita.it/asino)
+- [Regole dell’asino](https://facciamounapartita.it/asino/regole)
+- [Gioca a uomo nero](https://facciamounapartita.it/uomo-nero)
+- [Regole dell’uomo nero](https://facciamounapartita.it/uomo-nero/regole)
+- [Gioca a peppa tencia](https://facciamounapartita.it/peppa-tencia)
+- [Regole della peppa tencia](https://facciamounapartita.it/peppa-tencia/regole)
+- [Gioca a trentuno](https://facciamounapartita.it/trentuno)
+- [Regole del trentuno](https://facciamounapartita.it/trentuno/regole)
+- [Gioca a zecchinetta](https://facciamounapartita.it/zecchinetta)
+- [Regole della zecchinetta](https://facciamounapartita.it/zecchinetta/regole)
+- [Gioca a telesina](https://facciamounapartita.it/telesina)
+- [Regole della telesina](https://facciamounapartita.it/telesina/regole)
+- [Gioca a terziglio](https://facciamounapartita.it/terziglio)
+- [Regole del terziglio](https://facciamounapartita.it/terziglio/regole)
+- [Gioca a belote](https://facciamounapartita.it/belote)
+- [Regole della belote](https://facciamounapartita.it/belote/regole)
+- [Gioca a tarocchino](https://facciamounapartita.it/tarocchino)
+- [Regole del tarocchino bolognese](https://facciamounapartita.it/tarocchino/regole)
 - [Quanto valgono le carte napoletane](https://facciamounapartita.it/carte-napoletane)
 - [Solitario di Napoleone con le carte napoletane](https://facciamounapartita.it/solitario)
 - [Solitario piramide con le carte napoletane](https://facciamounapartita.it/solitario/piramide)
@@ -181,3 +266,15 @@ Chi vuole accede, con Google o con username e password, e sceglie un nome: ha un
 - [Bacheca](https://facciamounapartita.it/bacheca)
 - [Classifica](https://facciamounapartita.it/classifica)
 - [Tornei online](https://facciamounapartita.it/tornei/online)
+- [Play Scopa in English](https://facciamounapartita.it/en/scopa)
+- [Scopa rules in English](https://facciamounapartita.it/en/scopa/rules)
+- [Scopa strategy and exercises in English](https://facciamounapartita.it/en/scopa/strategy)
+- [Play Briscola in English](https://facciamounapartita.it/en/briscola)
+- [Briscola rules in English](https://facciamounapartita.it/en/briscola/rules)
+- [Briscola strategy and exercises in English](https://facciamounapartita.it/en/briscola/strategy)
+- [Play Belote in English](https://facciamounapartita.it/en/belote)
+- [Belote rules in English](https://facciamounapartita.it/en/belote/rules)
+- [Belote strategy and exercises in English](https://facciamounapartita.it/en/belote/strategy)
+- [Jouer à la belote en français](https://facciamounapartita.it/fr/belote)
+- [Règles de la belote en français](https://facciamounapartita.it/fr/belote/regles)
+- [Stratégie de la belote et exercices en français](https://facciamounapartita.it/fr/belote/strategie)

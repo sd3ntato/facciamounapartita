@@ -1,4 +1,4 @@
-import { entry } from './errors.ts';
+import { entry, refuse } from './errors.ts';
 
 export type Standing = 'waiting' | 'in' | 'out';
 
@@ -16,7 +16,7 @@ export type Raise = (typeof RAISES)[number];
 export type Bet = { readonly type: 'pass' | 'stay' } | { readonly type: 'raise'; readonly by: Raise };
 
 const CEILING = 24;
-const VALUES = [25, 10, 5, 1] as const;
+export const COINS: readonly number[] = [25, 10, 5, 1];
 
 export function afterDealer({ dealer, players }: { readonly dealer: number; readonly players: readonly unknown[] }): number[] {
   return players.map((_, step) => (dealer + step + 1) % players.length);
@@ -40,15 +40,30 @@ export function nextBetter(players: readonly Seen[], seat: number): number | nul
   return players.map((_, step) => (seat + step + 1) % players.length).find(other => staying.includes(other) && (top === 0 || entry(players, other, 'player').bet < top)) ?? null;
 }
 
-export function stake(player: Better, bet: number): void {
+function stake(player: Better, bet: number): void {
   player.chips -= bet - player.bet;
   player.bet = bet;
   player.standing = 'in';
 }
 
-export function chipsIn(amount: number): number[][] {
+export function wager(players: readonly Better[], seat: number, play: Bet): void {
+  const player = entry(players, seat, 'player');
+  const top = topOf(players);
+  switch (play.type) {
+    case 'pass': player.standing = 'out'; break;
+    case 'stay':
+      refuse(top === 0, 'non ha ancora puntato nessuno');
+      stake(player, top);
+      break;
+    case 'raise':
+      refuse(top + play.by > ceilingOf(players), 'così è troppo: qualcuno non potrebbe vedere');
+      stake(player, top + play.by);
+  }
+}
+
+export function chipsIn(amount: number, coins: readonly number[]): number[][] {
   let left = amount;
-  return VALUES.map(value => {
+  return coins.map(value => {
     const count = Math.floor(left / value);
     left -= count * value;
     return Array.from({ length: count }, () => value);

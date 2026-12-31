@@ -6,6 +6,7 @@ import type { ScopaName } from './state.ts';
 import type { TableView } from './table.ts';
 import { ACE, FIFTEEN, type Lying, takes, valueOf } from './taking.ts';
 
+const SWEEPERS: Partial<Readonly<Record<ScopaName, (sum: number) => number[]>>> = { cirulla: sum => [sum, FIFTEEN - sum], 'scopa-a-15': sum => [FIFTEEN - sum] };
 const COPIES = 4;
 const HIGHEST = 10;
 const CARD = 1;
@@ -45,7 +46,7 @@ function risk(table: TableView, rest: readonly number[], hand: readonly number[]
   if (rest.length === 0) return 0;
   const lying = total(rest, id => worth(id, table.game));
   const sum = total(rest, id => valueOf(id, table.matta));
-  const sweeping = table.game === 'cirulla' ? [sum, FIFTEEN - sum] : [sum];
+  const sweeping = SWEEPERS[table.game]?.(sum) ?? [sum];
   const swept = SWEEP * total(sweeping.filter(rank => rank >= ACE && rank <= HIGHEST), rank => held(rank, table, rest, hand, take));
   const grabbing = table.game === 'asso-piglia-tutto' || table.game === 'cirulla';
   const grabbed = !grabbing || rest.some(id => valueOf(id, table.matta) === ACE) ? 0 : held(ACE, table, rest, hand, take) * (SWEEP + (1 - EXPOSED) * lying);

@@ -1,11 +1,11 @@
 import { burracoOf, makeMeld, wildOf } from '../../burraco/meld.ts';
 import { total } from '../../burraco/score.ts';
+import { teamOf } from '../../burraco/state.ts';
 import type { TableView } from '../../burraco/table.ts';
 import { type Meld, represented, SHORTEST_MELD } from '../../game/meld.ts';
 import { make } from '../dom.ts';
 import { standing } from '../french.ts';
 import { type Reading, renderLaid } from '../laying/board.ts';
-import { ownSide } from '../laying/siding.ts';
 import { renderPiles } from './piles.ts';
 
 const NAMES = { clean: 'pulito', dirty: 'sporco' } as const;
@@ -33,6 +33,7 @@ function read(cards: readonly number[]): Reading {
 }
 
 export function renderBoard(table: TableView, mine: boolean, you: number | null): void {
+  const own = teamOf(table, you ?? 0);
   renderPiles(table, mine && table.phase === 'draw');
-  renderLaid(table, mine, you !== null, { meld: (meld, index) => laid(meld, table.owners[index] === ownSide(you)), group: read, must: [] });
+  renderLaid(table, mine, you !== null, { meld: (meld, index) => laid(meld, table.owners[index] === own), group: read, must: [] });
 }

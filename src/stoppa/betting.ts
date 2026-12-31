@@ -1,5 +1,5 @@
-import { afterDealer, ceilingOf, contenders, nextBetter, type Raise, stake, topOf } from '../game/betting.ts';
-import { entry, refuse } from '../game/errors.ts';
+import { afterDealer, type Bet, ceilingOf, contenders, nextBetter, wager } from '../game/betting.ts';
+import { entry } from '../game/errors.ts';
 import { pointOf, worthOf } from './point.ts';
 import { isBig, potOf } from './stakes.ts';
 import type { Game } from './state.ts';
@@ -39,22 +39,8 @@ function advance(game: Game, seat: number): void {
   else game.turn = next;
 }
 
-export function pass(game: Game, seat: number): void {
-  entry(game.players, seat, 'player').standing = 'out';
-  advance(game, seat);
-}
-
-export function stay(game: Game, seat: number): void {
-  const top = topOf(game.players);
-  refuse(top === 0, 'non ha ancora puntato nessuno');
-  stake(entry(game.players, seat, 'player'), top);
-  advance(game, seat);
-}
-
-export function raise(game: Game, seat: number, by: Raise): void {
-  const bet = topOf(game.players) + by;
-  refuse(bet > ceilingOf(game.players), 'così è troppo: qualcuno non potrebbe vedere');
-  stake(entry(game.players, seat, 'player'), bet);
+export function bet(game: Game, seat: number, play: Bet): void {
+  wager(game.players, seat, play);
   advance(game, seat);
 }
 

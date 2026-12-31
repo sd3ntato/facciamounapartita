@@ -1,20 +1,17 @@
-import type { Shuffle } from '../../game/random.ts';
 import { shuffled } from '../../game/random.ts';
+import { deckOfDay, type Puzzle, type SolitaireName, writtenMoves } from '../../solitaire/puzzle.ts';
 import { tellPlayed } from '../decking.ts';
 import { element, show } from '../dom.ts';
 import { tell } from '../visits.ts';
+import { wireDaily } from './daily.ts';
+import { wireGuide } from '../guide.ts';
 import { type Match, savedMatch, saveMatch } from './saved.ts';
 
 export interface Solitaire<Table, Move> {
   readonly name: 'solitaire' | 'pyramid' | 'spider';
-  readonly slot: () => string;
-  readonly cards: readonly number[];
-  readonly dealt: (shuffle: Shuffle) => number[];
-  readonly laidOut: (deck: readonly number[]) => Table;
-  readonly moved: (table: Table, move: Move) => Table;
+  readonly slot: () => SolitaireName;
+  readonly puzzle: () => Puzzle<Table, Move>;
   readonly moveOf: (value: unknown) => Move;
-  readonly isWon: (table: Table) => boolean;
-  readonly isStuck: (table: Table) => boolean;
   readonly render: (table: Table) => void;
 }
 
@@ -30,18 +27,21 @@ function refocus(held: Element | null): void {
   buttons.find(button => button.isConnected && !button.disabled)?.focus({ preventScroll: true });
 }
 
-export function playing<Table, Move>({ name, slot, cards, dealt, laidOut, moved, moveOf, isWon, isStuck, render }: Solitaire<Table, Move>): Playing<Table, Move> {
-  const tableOf = ({ deck, moves }: Match<Move>): Table => moves.reduce(moved, laidOut(deck));
+export function playing<Table, Move>({ name, slot, puzzle, moveOf, render }: Solitaire<Table, Move>): Playing<Table, Move> {
+  let day: string | null = null;
+  const place = (): string => (day === null ? slot() : `${slot()}-day`);
+  const tableOf = ({ deck, moves }: Match<Move>): Table => moves.reduce(puzzle().moved, puzzle().laidOut(deck));
   const fresh = (): Match<Move> => {
-    const dealing = { deck: dealt(shuffled), moves: [], begun: false };
-    saveMatch(slot(), dealing);
+    const dealing = { deck: day === null ? puzzle().dealt(shuffled) : deckOfDay(puzzle(), slot(), day), moves: [], begun: false };
+    saveMatch(place(), dealing);
     return dealing;
   };
+  const current = ({ deck }: Match<Move>): boolean => day === null || deck.join() === deckOfDay(puzzle(), slot(), day).join();
   const opened = (): Match<Move> => {
     try {
-      const saved = savedMatch(slot(), cards, moveOf);
+      const saved = savedMatch(place(), puzzle().cards, moveOf);
       if (saved !== null) tableOf(saved);
-      return saved ?? fresh();
+      return saved === null || !current(saved) ? fresh() : saved;
     } catch (error) {
       reportError(error);
       return fresh();
@@ -50,35 +50,49 @@ export function playing<Table, Move>({ name, slot, cards, dealt, laidOut, moved,
   let match = opened();
   let table = tableOf(match);
   const paint = (): void => {
-    const won = isWon(table);
+    const won = puzzle().isWon(table);
     const held = document.activeElement;
     render(table);
-    element('end', HTMLElement).textContent = won ? `hai vinto in ${String(match.moves.length)} mosse` : isStuck(table) ? 'non ci sono più mosse' : '';
+    element('end', HTMLElement).textContent = won ? `hai vinto in ${String(match.moves.length)} mosse` : puzzle().isStuck(table) ? 'non ci sono più mosse' : '';
     element('undo', HTMLButtonElement).disabled = match.moves.length === 0 || won;
     element('restart', HTMLButtonElement).disabled = match.moves.length === 0;
+    show('another', day === null);
     show('table', true);
     refocus(held);
   };
-  const change = (next: Match<Move>): void => {
+  const turnTo = (next: Match<Move>): void => {
     match = next;
     table = tableOf(match);
-    saveMatch(slot(), match);
     paint();
   };
+  const change = (next: Match<Move>): void => {
+    saveMatch(place(), next);
+    turnTo(next);
+  };
+  const daily = wireDaily(slot, chosen => {
+    day = chosen;
+    turnTo(opened());
+  });
   element('undo', HTMLButtonElement).addEventListener('click', () => { change({ ...match, moves: match.moves.slice(0, -1) }); });
   element('restart', HTMLButtonElement).addEventListener('click', () => { change({ ...match, moves: [] }); });
   element('another', HTMLButtonElement).addEventListener('click', () => { change(fresh()); });
   paint();
+  wireGuide(name);
   return {
     table: () => table,
-    reopen: () => { change(opened()); },
+    reopen: () => {
+      turnTo(opened());
+      daily.look();
+    },
     play: move => {
       if (!match.begun) {
         tell('click', `${name}-begun`);
         tellPlayed();
       }
       change({ ...match, moves: [...match.moves, move], begun: true });
-      if (isWon(table)) tell('click', `${name}-won`);
+      if (!puzzle().isWon(table)) return;
+      tell('click', `${name}-won`);
+      if (day !== null) daily.won(day, writtenMoves(puzzle(), match.moves));
     },
   };
 }

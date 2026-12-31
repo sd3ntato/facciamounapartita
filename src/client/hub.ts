@@ -7,9 +7,13 @@ import { cupsOf } from './social/shapes.ts';
 import { wireDress } from './decking.ts';
 import { element } from './dom.ts';
 import { ofGame, TITLES } from '../game/kin.ts';
+import { wireFavourites } from './favourites.ts';
+import { wireFinding } from './finding.ts';
 import { wireSaving } from './saving.ts';
 import { titleOf } from './tallied.ts';
 
+wireFavourites();
+wireFinding();
 wireDress();
 startPulse();
 wireSaving();

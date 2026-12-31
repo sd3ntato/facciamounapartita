@@ -5,7 +5,7 @@ import { advise } from '../../ramino/advise.ts';
 import { makeMeld } from '../../scala40/combine.ts';
 import type { AnyTable } from '../../views.ts';
 import { forgetAnswer } from '../answering.ts';
-import { betAdvice, renderBets, wireBets } from '../betting/staking.ts';
+import { betAdvice, renderBets, stay, wireBets } from '../betting/staking.ts';
 import { send } from '../channel.ts';
 import { picture } from '../french.ts';
 import { renderHand } from '../hand.ts';
@@ -31,7 +31,7 @@ function own(table: AnyTable): TableView {
 
 export function openPokerato(): void {
   wireLaid(() => { send({ type: 'take' }); });
-  wireBets();
+  wireBets(stay);
   const input = laidInput(() => null, act, makeMeld);
   openPage({
     game: GAME,
@@ -53,7 +53,7 @@ export function openPokerato(): void {
       renderBoard(view, table, mine());
       renderOutcome(view, table);
       renderHand(table.hand ?? [], stagedCards(), []);
-      renderBets(view, table);
+      renderBets(view, table, 'passes');
     },
     advise: (shown, seat, naming) => {
       const table = own(shown);

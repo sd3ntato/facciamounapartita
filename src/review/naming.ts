@@ -1,0 +1,22 @@
+import { CONTRACTS } from '../terziglio/moves.ts';
+import type { Named } from './report.ts';
+
+function numbers(value: unknown): number[] {
+  if (typeof value === 'number') return [value];
+  if (Array.isArray(value)) return value.flatMap(numbers);
+  if (typeof value === 'object' && value !== null && 'cards' in value) return numbers(value.cards);
+  return [];
+}
+
+export function named(play: unknown): Named {
+  if (typeof play !== 'object' || play === null || !('type' in play) || typeof play.type !== 'string') return { type: 'relinquished', cards: [], amount: null };
+  const { type } = play;
+  const cards = Object.entries(play).flatMap(([key, value]) => (['card', 'cards', 'take', 'groups'].includes(key) ? numbers(value) : []));
+  const amount = Object.entries(play).find(([key]) => ['by', 'chips', 'rank', 'suit'].includes(key))?.[1];
+  if (type === 'bid' && 'contract' in play) return { type, cards, amount: CONTRACTS.findIndex(contract => contract === play.contract) };
+  return { type: type === 'lead' ? 'throw' : type, cards, amount: typeof amount === 'number' ? amount : null };
+}
+
+export function sameness({ type, cards, amount }: Named): string {
+  return [type, amount, ...[...cards].sort((one, other) => one - other)].join(' ');
+}

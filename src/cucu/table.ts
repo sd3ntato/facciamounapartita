@@ -1,5 +1,6 @@
+import type { Lost } from '../game/alive.ts';
 import { entry } from '../game/errors.ts';
-import type { Game, Outcome, Phase, Result, Said } from './state.ts';
+import type { Game, Outcome, Phase, Said } from './state.ts';
 
 export interface PlayerView {
   readonly covered: number;
@@ -19,7 +20,7 @@ export interface TableView {
   readonly hand: readonly number[] | null;
   readonly taken: number | null;
   readonly stock: number;
-  readonly result: Result | null;
+  readonly result: Lost | null;
   readonly outcome: Outcome | null;
   readonly ready: readonly number[];
 }

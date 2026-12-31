@@ -4,10 +4,11 @@ import { make } from './dom.ts';
 import { back, face } from './face.ts';
 import { page } from './page.ts';
 import { wonPile } from './won.ts';
+import { worded } from './wording.ts';
 
 export function seatName(view: AnyView, index: number): string {
   const seat = entry(view.seats, index, 'seat');
-  return index === view.you ? `${seat.name} (tu)` : seat.name;
+  return index === view.you ? `${seat.name} (tu)` : worded(seat.name);
 }
 
 export function seatStatus(view: AnyView, index: number): string {

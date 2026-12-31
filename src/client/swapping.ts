@@ -10,6 +10,7 @@ import type { Quest } from './searching.ts';
 import { tell } from './visits.ts';
 
 const PAIR: Size = 2;
+const HOME_TONGUE = 'it';
 
 const around = new Set<GameName>();
 let lines: Line[] = [];
@@ -35,7 +36,7 @@ function watch(game: GameName, size: Size, changed: () => void): Line {
 }
 
 export function watchKin({ game, size }: Quest, changed: () => void): void {
-  if (size !== PAIR || loyal()) return;
+  if (size !== PAIR || loyal() || document.documentElement.lang !== HOME_TONGUE) return;
   told = false;
   lines = kinOf(game).filter(kin => sizesOf(kin).includes(size)).map(kin => watch(kin, size, changed));
 }

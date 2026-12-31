@@ -63,6 +63,11 @@ export function shuffledAs<T>(items: readonly T[], seed: string): T[] {
   return shuffledBy(items, repeatable(seed));
 }
 
+export function shufflesOf(seed: string): Shuffle {
+  let round = 0;
+  return items => shuffledAs(items, `${seed} ${String(round += 1)}`);
+}
+
 export function heads(): boolean {
   return chance() % 2 === 0;
 }

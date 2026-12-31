@@ -23,8 +23,13 @@ export function onTable(table: AnyTable): number[] {
     case 'marafone':
     case 'bestia':
     case 'tressette':
-    case 'tressette-a-perdere': return table.trick.map(({ card }) => card);
+    case 'tressette-a-perdere':
+    case 'terziglio':
+    case 'peppa-tencia':
+    case 'belote':
+    case 'tarocchino': return table.trick.map(({ card }) => card);
     case 'scopa':
+    case 'scopa-a-15':
     case 'asso-piglia-tutto':
     case 'scopone-scientifico':
     case 'cirulla':
@@ -33,6 +38,11 @@ export function onTable(table: AnyTable): number[] {
     case 'sette-e-mezzo':
     case 'cucu':
     case 'dubito':
+    case 'telesina':
+    case 'zecchinetta':
+    case 'trentuno':
+    case 'uomo-nero':
+    case 'asino':
     case 'la-fiera': return [];
     case 'machiavelli': return table.draft.flatMap(({ cards }) => cards);
     case 'canasta': return [...[...table.melds, ...table.draft].flatMap(({ cards }) => cards), ...table.discard === null ? [] : [table.discard]];

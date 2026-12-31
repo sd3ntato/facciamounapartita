@@ -1,5 +1,6 @@
 import { DECK, rankOf } from '../../dubito/cards.ts';
 import { decide } from '../../dubito/decide.ts';
+import { MOST } from '../../dubito/moves.ts';
 import type { TableView } from '../../dubito/table.ts';
 import { told } from '../../game/advice.ts';
 import { entry } from '../../game/errors.ts';
@@ -11,6 +12,7 @@ import { picture } from '../french.ts';
 import { renderHand } from '../hand.ts';
 import { reachedGame } from '../milestones.ts';
 import { openPage } from '../opening.ts';
+import { keepPicked, renderPicked, toggle } from '../picking.ts';
 import { weight } from '../scala40/weight.ts';
 import { shownTable, store } from '../store.ts';
 import { tableOf } from '../tables.ts';
@@ -19,7 +21,7 @@ import { look } from './look.ts';
 import { claimed, rankName } from './names.ts';
 import { note } from './note.ts';
 import { renderOutcome } from './outcome.ts';
-import { canLay, keepPicked, layPicked, layWith, renderPicked, toggle } from './picking.ts';
+import { canLay, layPicked, layWith } from './picking.ts';
 import { arrive } from './receive.ts';
 
 const GAME = 'dubito';
@@ -47,13 +49,13 @@ export function openDubito(): void {
     picture,
     weight,
     ...throwInput(canLay, layWith),
-    tap: toggle,
+    tap: id => { toggle(id, MOST); },
     look: table => look(mine(table)),
     arrive,
     rejected: forgetAnswer,
     paint: (view, shown) => {
       const table = mine(shown);
-      keepPicked(table);
+      keepPicked(table.hand, table.phase !== 'over');
       renderBoard(view, table);
       renderOutcome(view, table);
       renderHand(table.hand ?? [], [], []);

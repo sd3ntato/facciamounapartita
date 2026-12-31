@@ -1,5 +1,6 @@
 import { ACCESS_NEEDED, SOCIAL } from '../../social.ts';
 import { forgetGrant, savedGrant, stillSaved } from '../memory.ts';
+import { worded } from '../wording.ts';
 
 export class Rejection extends Error {
   readonly status: number;
@@ -33,7 +34,7 @@ export function send<T>(path: string, body: Blob, shape: (value: unknown) => T):
 }
 
 export function reason(error: unknown): string {
-  if (error instanceof Rejection && error.status < 500) return error.status === 429 ? 'troppe richieste, riprova tra un minuto' : error.message;
+  if (error instanceof Rejection && error.status < 500) return error.status === 429 ? 'troppe richieste, riprova tra un minuto' : worded(error.message);
   console.error(error);
   return 'non riesce, riprova tra poco';
 }

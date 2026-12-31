@@ -6,5 +6,5 @@ const SUIT_FILES = ['D', 'C', 'S', 'B'] as const;
 
 export function picture(id: number): Picture {
   const { suit, rank } = card(id);
-  return { src: `${chosenDeck(ITALIAN).folder}/${SUIT_FILES[suit]}${String(rank)}.webp`, alt: cardName(id) };
+  return { src: `/${chosenDeck(ITALIAN).folder}/${SUIT_FILES[suit]}${String(rank)}.webp`, alt: cardName(id) };
 }

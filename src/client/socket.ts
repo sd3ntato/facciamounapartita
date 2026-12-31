@@ -1,31 +1,30 @@
-import { CLOSED_FOR_ROOM, type Command, type Cursor, type Message } from '../protocol.ts';
+import { CLOSED_FOR_ROOM } from '../protocol.ts';
 import { PONG } from '../queueing.ts';
-import type { AnyTable } from '../views.ts';
 import { onAway } from './away.ts';
 import { keepBeating } from './beating.ts';
-import { disconnected } from './studying.ts';
-
-type Outgoing = Command | Cursor;
 
 const CROWDED = 'troppe persone a questo tavolo, ricarica la pagina più tardi';
 const OPENING = 10_000;
 const DELAYS = [500, 1000, 2000, 4000, 8000];
 
-export class Connection {
+export interface Listening<Incoming> {
+  readonly listen: (message: Incoming) => void;
+  readonly greet: () => void;
+  readonly warn: (text: string, lasting: boolean) => void;
+  readonly lost: () => void;
+}
+
+export class Connection<Outgoing, Incoming> {
   private socket: WebSocket | null = null;
   private retrying: ReturnType<typeof setTimeout> | null = null;
   private failures = 0;
   private excluded = false;
   private readonly url: string;
-  private readonly listen: (message: Message<AnyTable>) => void;
-  private readonly greet: () => void;
-  private readonly warn: (text: string, lasting: boolean) => void;
+  private readonly on: Listening<Incoming>;
 
-  constructor(url: string, listen: (message: Message<AnyTable>) => void, greet: () => void, warn: (text: string, lasting: boolean) => void) {
+  constructor(url: string, on: Listening<Incoming>) {
     this.url = url;
-    this.listen = listen;
-    this.greet = greet;
-    this.warn = warn;
+    this.on = on;
     document.addEventListener('visibilitychange', () => { if (!document.hidden) this.hurry(); });
     addEventListener('online', () => { this.hurry(); });
     onAway(() => { this.leave(); }, () => { this.comeBack(); });
@@ -38,11 +37,11 @@ export class Connection {
       clearTimeout(patience);
       this.failures = 0;
       keepBeating(socket, () => { this.lose(socket); });
-      this.greet();
+      this.on.greet();
     });
     socket.addEventListener('message', event => {
       const text = String(event.data);
-      if (text !== PONG && this.socket === socket) this.listen(JSON.parse(text) as Message<AnyTable>);
+      if (text !== PONG && this.socket === socket) this.on.listen(JSON.parse(text) as Incoming);
     });
     socket.addEventListener('close', ({ code }) => {
       if (this.socket !== socket) return;
@@ -51,7 +50,7 @@ export class Connection {
         return;
       }
       this.excluded = true;
-      this.warn(CROWDED, true);
+      this.on.warn(CROWDED, true);
     });
     this.socket = socket;
   }
@@ -77,10 +76,10 @@ export class Connection {
     if (this.socket !== socket) return;
     this.socket = null;
     socket.close();
-    if (this.failures === 0) disconnected();
+    if (this.failures === 0) this.on.lost();
     const delay = DELAYS[Math.min(this.failures, DELAYS.length - 1)];
     this.failures += 1;
-    this.warn('connessione persa, riprovo…', false);
+    this.on.warn('connessione persa, riprovo…', false);
     this.retrying = setTimeout(() => { this.retry(); }, delay);
   }
 
@@ -97,7 +96,7 @@ export class Connection {
 
   send(order: Outgoing): boolean {
     if (this.socket?.readyState !== WebSocket.OPEN) {
-      this.warn(this.excluded ? CROWDED : 'non sei connesso, riprovo…', this.excluded);
+      this.on.warn(this.excluded ? CROWDED : 'non sei connesso, riprovo…', this.excluded);
       return false;
     }
     this.socket.send(JSON.stringify(order));

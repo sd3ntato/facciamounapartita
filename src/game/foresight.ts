@@ -3,7 +3,7 @@ import type { Bond } from './pairing.ts';
 import { shuffledAs, token } from './random.ts';
 import type { Rules } from './rules.ts';
 
-interface Hidden {
+export interface Hidden {
   readonly players: readonly { hand: number[] }[];
   stock: number[];
 }
@@ -13,27 +13,28 @@ export interface Foresight<Game, Play> {
   readonly rounds: number;
   readonly bond: Bond;
   readonly copy: (game: Game) => Game;
-  readonly known: (game: Game) => readonly number[];
+  readonly known: (game: Game, seat: number) => readonly number[];
   readonly options: (game: Game, seat: number) => readonly Play[];
   readonly gained: (game: Game, seat: number) => number;
 }
 
 type Playing<Game, Play, Table> = Pick<Rules<Game, Play, Table>, 'decide' | 'play' | 'proceed' | 'rest' | 'table' | 'turn'>;
 
-export function redeal(game: Hidden, seat: number, known: readonly number[], seed: string): void {
-  const others = game.players.filter((_, other) => other !== seat);
+export function shuffleTogether(piles: readonly number[][], known: readonly number[], seed: string): void {
   const secret = (id: number): boolean => !known.includes(id);
-  const cards = shuffledAs([...others.flatMap(({ hand }) => hand), ...game.stock].filter(secret), seed);
-  const dealt = (held: readonly number[]): number[] => held.map(id => (secret(id) ? cards.pop() ?? id : id));
-  for (const player of others) player.hand = dealt(player.hand);
-  game.stock = dealt(game.stock);
+  const cards = shuffledAs(piles.flat().filter(secret), seed);
+  for (const pile of piles) pile.splice(0, pile.length, ...pile.map(id => (secret(id) ? cards.pop() ?? id : id)));
+}
+
+export function redeal(game: Hidden, seat: number, known: readonly number[], seed: string): void {
+  shuffleTogether([...game.players.filter((_, other) => other !== seat).map(({ hand }) => hand), game.stock], known, seed);
 }
 
 function ahead<Game, Play>({ bond, gained }: Foresight<Game, Play>, game: Game, seat: number, seats: number): number {
   return Array.from({ length: seats }, (_, other) => (bond(seat, other, seats) ? 1 : -1) * gained(game, other)).reduce((total, points) => total + points, 0);
 }
 
-function followed<Game, Play, Table>(rules: Playing<Game, Play, Table>, begun: Game, plays: number): Game {
+export function followed<Game, Play, Table>(rules: Playing<Game, Play, Table>, begun: Game, plays: number): Game {
   let game = begun;
   let left = plays;
   for (;;) {
@@ -54,7 +55,7 @@ export function foreseen<Game extends Hidden, Play, Table>(rules: Playing<Game, 
   const seed = token();
   const worlds = Array.from({ length: sight.worlds }, (_, index) => {
     const world = sight.copy(game);
-    redeal(world, seat, sight.known(game), `${seed} ${String(index)}`);
+    redeal(world, seat, sight.known(game, seat), `${seed} ${String(index)}`);
     return world;
   });
   const worth = (play: Play): number => worlds.reduce((total, world) => total + ahead(sight, followed(rules, rules.play(sight.copy(world), seat, play), sight.rounds * seats - 1), seat, seats), 0);

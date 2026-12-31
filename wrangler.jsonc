@@ -91,6 +91,26 @@
       { "name": "POKERATO_QUEUE", "class_name": "PokeratoQueue" },
       { "name": "BESTIA_TABLES", "class_name": "BestiaTable" },
       { "name": "BESTIA_QUEUE", "class_name": "BestiaQueue" },
+      { "name": "QUINDICI_TABLES", "class_name": "QuindiciTable" },
+      { "name": "QUINDICI_QUEUE", "class_name": "QuindiciQueue" },
+      { "name": "ASINO_TABLES", "class_name": "AsinoTable" },
+      { "name": "ASINO_QUEUE", "class_name": "AsinoQueue" },
+      { "name": "UOMO_NERO_TABLES", "class_name": "UomoNeroTable" },
+      { "name": "UOMO_NERO_QUEUE", "class_name": "UomoNeroQueue" },
+      { "name": "PEPPA_TABLES", "class_name": "PeppaTable" },
+      { "name": "PEPPA_QUEUE", "class_name": "PeppaQueue" },
+      { "name": "TRENTUNO_TABLES", "class_name": "TrentunoTable" },
+      { "name": "TRENTUNO_QUEUE", "class_name": "TrentunoQueue" },
+      { "name": "ZECCHINETTA_TABLES", "class_name": "ZecchinettaTable" },
+      { "name": "ZECCHINETTA_QUEUE", "class_name": "ZecchinettaQueue" },
+      { "name": "TELESINA_TABLES", "class_name": "TelesinaTable" },
+      { "name": "TELESINA_QUEUE", "class_name": "TelesinaQueue" },
+      { "name": "TERZIGLIO_TABLES", "class_name": "TerziglioTable" },
+      { "name": "TERZIGLIO_QUEUE", "class_name": "TerziglioQueue" },
+      { "name": "BELOTE_TABLES", "class_name": "BeloteTable" },
+      { "name": "BELOTE_QUEUE", "class_name": "BeloteQueue" },
+      { "name": "TAROCCHINO_TABLES", "class_name": "TarocchinoTable" },
+      { "name": "TAROCCHINO_QUEUE", "class_name": "TarocchinoQueue" },
       { "name": "MARAFONE_TABLES", "class_name": "MarafoneTable" },
       { "name": "MARAFONE_QUEUE", "class_name": "MarafoneQueue" }
     ]
@@ -108,7 +128,8 @@
     { "tag": "v10", "new_sqlite_classes": ["CirullaTable", "CirullaQueue", "RubamazzoTable", "RubamazzoQueue", "FieraTable", "FieraQueue"] },
     { "tag": "v11", "new_sqlite_classes": ["CanastaTable", "CanastaQueue", "PinnacolaTable", "PinnacolaQueue", "MachiavelliTable", "MachiavelliQueue"] },
     { "tag": "v12", "new_sqlite_classes": ["BestiaTable", "BestiaQueue", "MarafoneTable", "MarafoneQueue"] },
-    { "tag": "v13", "new_sqlite_classes": ["SevenTable", "SevenQueue", "CucuTable", "CucuQueue", "DubitoTable", "DubitoQueue", "PinellaTable", "PinellaQueue", "PokeratoTable", "PokeratoQueue"] }
+    { "tag": "v13", "new_sqlite_classes": ["SevenTable", "SevenQueue", "CucuTable", "CucuQueue", "DubitoTable", "DubitoQueue", "PinellaTable", "PinellaQueue", "PokeratoTable", "PokeratoQueue"] },
+    { "tag": "v14", "new_sqlite_classes": ["QuindiciTable", "QuindiciQueue", "AsinoTable", "AsinoQueue", "UomoNeroTable", "UomoNeroQueue", "PeppaTable", "PeppaQueue", "TrentunoTable", "TrentunoQueue", "ZecchinettaTable", "ZecchinettaQueue", "TelesinaTable", "TelesinaQueue", "TerziglioTable", "TerziglioQueue", "BeloteTable", "BeloteQueue", "TarocchinoTable", "TarocchinoQueue"] }
   ],
   "d1_databases": [
     {

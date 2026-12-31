@@ -8,7 +8,7 @@ import type { Play } from '../src/stoppa/moves.ts';
 import { pointOf, pointsOf, worthOf } from '../src/stoppa/point.ts';
 import { STOPPA } from '../src/stoppa/rules.ts';
 import type { Game } from '../src/stoppa/state.ts';
-import { chipsIn } from '../src/game/betting.ts';
+import { chipsIn, COINS } from '../src/game/betting.ts';
 import { STOPPA_KIND } from '../src/worker/stoppa.ts';
 import { repeated } from './support.ts';
 
@@ -168,6 +168,6 @@ test('the daily challenge is measured against the richest of the others', () => 
 });
 
 test('an amount is shown with the fewest chips', () => {
-  assert.deepEqual(chipsIn(67), [[25, 25], [10], [5], [1, 1]]);
-  assert.deepEqual(chipsIn(0), []);
+  assert.deepEqual(chipsIn(67, COINS), [[25, 25], [10], [5], [1, 1]]);
+  assert.deepEqual(chipsIn(0, COINS), []);
 });

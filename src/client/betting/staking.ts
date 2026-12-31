@@ -21,18 +21,25 @@ export function betAdvice(play: Bet, players: Bets['players']): Advice {
   }
 }
 
-export function wireBets(): void {
-  wireRaises();
-  element('see', HTMLButtonElement).addEventListener('click', () => { answer({ type: 'stay' }); });
+export type Idle = 'passes' | 'checks';
+
+export function stay(): void {
+  answer({ type: 'stay' });
 }
 
-export function renderBets({ you }: AnyView, { phase, turn, players }: Bets): void {
+export function wireBets(seen: () => void): void {
+  wireRaises();
+  element('see', HTMLButtonElement).addEventListener('click', seen);
+}
+
+export function renderBets({ you }: AnyView, { phase, turn, players }: Bets, idle: Idle): void {
   const asked = phase === 'bet' && you !== null && turn === you;
   show('bets', asked);
   if (!asked) return;
   const top = topOf(players);
+  show('fold', top > 0 || idle === 'passes');
   element('fold', HTMLButtonElement).textContent = top === 0 ? 'passo' : 'lascio';
-  show('see', top > 0);
-  element('see', HTMLButtonElement).textContent = `vedo ${String(top - entry(players, you, 'player').bet)}`;
+  show('see', top > 0 || idle === 'checks');
+  element('see', HTMLButtonElement).textContent = top === 0 ? 'parola' : `vedo ${String(top - entry(players, you, 'player').bet)}`;
   renderRaises(ceilingOf(players) - top, top === 0 ? 'punta' : 'rilancia di');
 }

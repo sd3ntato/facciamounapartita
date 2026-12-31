@@ -1,13 +1,11 @@
 import { arrangeAs, moveInHand } from './arranging.ts';
-import { begin, holding } from './gesture.ts';
+import { begin, holding, THRESHOLD } from './gesture.ts';
 import { carry, highlight, lower, raise } from './ghost.ts';
 import { page } from './page.ts';
 import { endRest, restAt } from './resting.ts';
 import { changed, store } from './store.ts';
 import { returned } from './studying.ts';
 import type { Spot } from './target.ts';
-
-export const THRESHOLD = 6;
 
 interface Lift {
   readonly id: number;

@@ -1,0 +1,16 @@
+#piles{line-height:1.35}
+#trump{color:var(--ink)}
+#monte{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:8px;pointer-events:none}
+#monte>*{width:var(--thrown)}
+#game:has(#asking:not([hidden])) #monte{top:22%}
+#game:has(#asking:not([hidden])) #monte>*{width:calc(var(--thrown)*.6)}
+#answers .pick{display:flex;padding:0;border:0;background:none;border-radius:6px}
+#answers .pick .card{width:clamp(44px,12vw,58px)}
+@media (max-width:640px){#game:has(#asking:not([hidden])) #monte{top:62%}}
+@media (max-width:640px) and (max-height:640px){#game:has(#asking:not([hidden])) #monte{display:none}}
+@media (max-height:500px){#game:has(#asking:not([hidden])) #monte{display:none}#answers .pick .card{width:36px}#asking{width:62vw}}
+@media (max-height:500px){#piles{display:block}#piles p{max-width:150px}#monte{left:56%}}
+#game:has(#answers .pick) #monte{display:none}
+@media (max-width:640px) and (max-height:640px){#answers .pick .card{width:36px}}
+@media (max-width:640px){.paneled #game:has(#asking:not([hidden])) #monte{display:none}}
+@media (max-width:999px),(max-height:500px){.paneled #monte .back{visibility:hidden}}

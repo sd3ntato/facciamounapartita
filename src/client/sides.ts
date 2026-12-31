@@ -30,6 +30,12 @@ export function victory(view: AnyView, { winners, points }: Final): string {
   return `${winners.length === 1 ? 'ha' : 'hanno'} vinto ${namesOf(view, winners)}`;
 }
 
+export function survival(view: AnyView, final: Final): string {
+  const { points, winners } = final;
+  const out = view.you !== null && points?.[view.you] === 0 && points.some(lives => lives > 0);
+  return out && winners.length === 0 ? 'sei fuori' : victory(view, final);
+}
+
 export function handOver(detail: string): Headline {
   return { title: 'mano finita', detail };
 }

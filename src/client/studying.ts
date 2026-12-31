@@ -183,7 +183,7 @@ function tapped(target: Element): void {
   taps[zone] += 1;
   noteTap(study, target, zone);
   if (target.closest('#help[aria-expanded="false"]') !== null) counts.helped += 1;
-  if (target.closest('a[href$="/regole"]') !== null) counts.ruled += 1;
+  if (target.closest('a[href$="/regole"], a[href$="/rules"]') !== null) counts.ruled += 1;
   if (zone === 'buttons' || zone === 'around' || choosing()) return;
   const before = counts.moves + counts.refused;
   const tried = study;

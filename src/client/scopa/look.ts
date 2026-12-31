@@ -1,4 +1,5 @@
 import type { PlayerView, TableView } from '../../scopa/table.ts';
+import { pointsOf } from '../counting.ts';
 import type { Look } from '../page.ts';
 
 const CARDS_A_BACK = 4;
@@ -8,7 +9,7 @@ export function sweepsOf(count: number): string {
 }
 
 function detail({ score, swept, bonus }: PlayerView, quick: boolean): string {
-  const points = quick ? [] : [score === 1 ? '1 punto' : `${String(score)} punti`];
+  const points = quick ? [] : [pointsOf(score)];
   const sweeps = swept.length + bonus === 0 ? [] : [sweepsOf(swept.length + bonus)];
   return [...points, ...sweeps].join(' · ');
 }

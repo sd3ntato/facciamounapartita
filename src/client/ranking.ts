@@ -6,14 +6,7 @@ import { savedName, saveName } from './memory.ts';
 import { bondingWith, doorsFor, friendButton, resumeFriend } from './befriending.ts';
 import { renew } from './renewing.ts';
 import { me } from './social/me.ts';
-import { personLink } from './social/parts.ts';
-
-function whoOf({ name, avatar }: Placed, yours: boolean): HTMLElement {
-  if (avatar === null) return make('span', '', yours ? `${name} (tu)` : name);
-  const who = make('span', 'who', '');
-  who.append(personLink({ name, avatar }), ...yours ? [make('span', '', '(tu)')] : []);
-  return who;
-}
+import { whoOf } from './who.ts';
 
 function placeRows(one: Placed, yours: boolean): HTMLLIElement[] {
   const { place, name, avatar, own, other } = one;

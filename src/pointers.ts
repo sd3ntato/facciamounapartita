@@ -14,7 +14,7 @@ export const POINTER_COLORS = ['#c8643c', '#3f7fbf', '#4f9a5a', '#9a5fb0', '#b89
 export const HOTSPOT = '4 3';
 
 export function pointerFile(seat: number): string {
-  return `pointers/${String(seat)}.svg`;
+  return `/pointers/${String(seat)}.svg`;
 }
 
 export function pointerSvg(color: string): string {

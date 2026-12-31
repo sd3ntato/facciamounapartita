@@ -1,0 +1,11 @@
+:root{--thrown:clamp(52px,min(17vw,13.5vh),100px)}
+#stock{position:absolute;left:50%;top:50%}
+#stock .back{visibility:hidden}
+#me{bottom:calc(var(--mine)*var(--tall) + 24px)}
+#own-won{left:16px}
+@media (min-width:641px) and (max-width:1200px){#hand{padding-left:calc(var(--mine) + 28px)}}
+@media (max-width:640px){
+:root{--mine:21px}
+#own-won{left:auto;right:98px;bottom:calc(100% - 20px)}
+}
+@media (max-height:500px){:root{--mine:36px}}

@@ -38,6 +38,7 @@ export function takes(table: Lying, id: number, name: ScopaName): number[][] {
   if (name === 'cirulla') return freely(table, id);
   const { lying } = table;
   const { rank } = card(id);
+  if (name === 'scopa-a-15') return sums(lying, FIFTEEN - rank, other => card(other).rank);
   const same = lying.filter(other => card(other).rank === rank);
   if (same.length > 0) return same.map(other => [other]);
   if (name === 'asso-piglia-tutto' && rank === ACE) return lying.length === 0 ? [] : [[...lying]];

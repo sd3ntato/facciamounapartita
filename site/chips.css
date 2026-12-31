@@ -7,3 +7,7 @@
 .chips img:nth-child(4){translate:0 -9px}
 .chips img:nth-child(n+5){translate:0 -12px}
 .ghost.chips{align-items:flex-end}
+#raising{color:var(--faint);font-size:13px;margin-left:4px}
+.bet{padding:0;border:0;border-radius:50%;background:none;line-height:0}
+.bet img{width:44px;height:44px;filter:var(--shade) drop-shadow(0 2px 2px rgb(0 0 0/.25))}
+@media (hover:hover){.bet:hover img{translate:0 -2px}}

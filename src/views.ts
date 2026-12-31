@@ -1,3 +1,11 @@
+import type { TableView as TarocchinoTable } from './tarocchino/table.ts';
+import type { TableView as BeloteTable } from './belote/table.ts';
+import type { TableView as TerziglioTable } from './terziglio/table.ts';
+import type { TableView as TelesinaTable } from './telesina/table.ts';
+import type { TableView as ZecchinettaTable } from './zecchinetta/table.ts';
+import type { TableView as TrentunoTable } from './petrangola/table.ts';
+import type { TableView as PeppaTable } from './peppa/table.ts';
+import type { TableView as AsinoTable } from './asino/table.ts';
 import type { TableView as BestiaTable } from './bestia/table.ts';
 import type { TableView as PokeratoTable } from './pokerato/table.ts';
 import type { TableView as DubitoTable } from './dubito/table.ts';
@@ -26,7 +34,7 @@ export interface SeatView {
   readonly profile: string | null;
 }
 
-export type AnyTable = ScalaTable | BriscolaTable | ScopaTable | BurracoTable | TressetteTable | StoppaTable | ChiamataTable | RubamazzoTable | FairTable | MachiavelliTable | PinnacolaTable | CanastaTable | MarafoneTable | BestiaTable | PokeratoTable | DubitoTable | CucuTable | SevenTable;
+export type AnyTable = ScalaTable | BriscolaTable | ScopaTable | BurracoTable | TressetteTable | StoppaTable | ChiamataTable | RubamazzoTable | FairTable | MachiavelliTable | PinnacolaTable | CanastaTable | MarafoneTable | BestiaTable | PokeratoTable | DubitoTable | CucuTable | PeppaTable | TrentunoTable | ZecchinettaTable | TelesinaTable | TerziglioTable | BeloteTable | TarocchinoTable | SevenTable | AsinoTable;
 
 export interface View<Table> {
   readonly you: number | null;

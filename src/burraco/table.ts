@@ -13,6 +13,7 @@ export interface TableView {
   readonly turn: number;
   readonly players: readonly PlayerView[];
   readonly sides: readonly Side[];
+  readonly alone: number | null;
   readonly hand: readonly number[] | null;
   readonly stock: number;
   readonly pile: readonly number[];
@@ -35,6 +36,7 @@ export function tableView(game: Game, seat: number | null): TableView {
     turn: game.turn,
     players: game.players.map(({ hand }) => ({ cards: hand.length })),
     sides: game.sides,
+    alone: game.alone,
     hand: seat === null ? null : playerAt(game, seat).hand,
     stock: game.stock.length,
     pile: game.pile,

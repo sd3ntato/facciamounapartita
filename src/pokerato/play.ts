@@ -1,4 +1,4 @@
-import { type Bet, ceilingOf, contenders, nextBetter, stake, topOf } from '../game/betting.ts';
+import { type Bet, contenders, nextBetter, wager } from '../game/betting.ts';
 import { entry, refuse } from '../game/errors.ts';
 import { isJoker } from '../game/french.ts';
 import { leadersOf, single } from '../game/pairing.ts';
@@ -42,18 +42,7 @@ function advance(game: Game, seat: number): void {
 }
 
 function bet(game: Game, seat: number, play: Bet): void {
-  const player = entry(game.players, seat, 'player');
-  const top = topOf(game.players);
-  switch (play.type) {
-    case 'pass': player.standing = 'out'; break;
-    case 'stay':
-      refuse(top === 0, 'non ha ancora puntato nessuno');
-      stake(player, top);
-      break;
-    case 'raise':
-      refuse(top + play.by > ceilingOf(game.players), 'così è troppo: qualcuno non potrebbe vedere');
-      stake(player, top + play.by);
-  }
+  wager(game.players, seat, play);
   advance(game, seat);
 }
 

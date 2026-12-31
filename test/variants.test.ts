@@ -123,7 +123,7 @@ test('a table only starts with the seats its game is played with', () => {
   assert.throws(begin(SCOPA, 1), /servono almeno 2 giocatori/);
   for (const [start] of [[begin(SCOPONE, 4)], [begin(SCOPA, 3)], [begin(TRESSETTE, 2)]] as const) assert.doesNotThrow(start);
   assert.throws(() => { apply(SCOPONE, seated(1), 0, { type: 'size', size: 2 }, () => true); }, /servono almeno 4/);
-  assert.deepEqual([sizesOf('scopone-scientifico'), sizesOf('scopa'), DUELS.includes('scopone-scientifico')], [[4], [2, 4], false]);
+  assert.deepEqual([sizesOf('scopone-scientifico'), sizesOf('scopa'), DUELS.includes('scopone-scientifico')], [[4], [2, 3, 4], false]);
   assert.equal(challenged(SCOPONE, { name: 'Anna', account: null }, { id: 'x', day: '2026-12-28', seed: 'a', shuffles: 0 }, false).seats.length, 4);
 });
 

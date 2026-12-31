@@ -11,9 +11,9 @@ import { accept, depart, expire, type Hall, hold, match, tellWatchers, ticketOf,
 import { queueOrder } from './parse.ts';
 import { callerOf } from './requests.ts';
 import { identify } from './sessions.ts';
-import { accept as open, addressOf, crowded, send } from './wire.ts';
+import { accept as open, addressOf, crowded, PER_ADDRESS, send } from './wire.ts';
 
-const PER_ADDRESS = 4;
+const SEARCHING = 4;
 
 export abstract class WaitingRoom extends DurableObject<Env> {
   private readonly budget = new Budget(MESSAGES);
@@ -22,7 +22,7 @@ export abstract class WaitingRoom extends DurableObject<Env> {
 
   override fetch(request: Request): Response {
     const address = callerOf(request);
-    if (crowded(this.ctx, address)) return new Response('too many connections', { status: 429 });
+    if (crowded(this.ctx, address, PER_ADDRESS)) return new Response('too many connections', { status: 429 });
     return new Response(null, { status: 101, webSocket: open(this.ctx, address).client });
   }
 
@@ -65,7 +65,7 @@ export abstract class WaitingRoom extends DurableObject<Env> {
     await afford(this.env, address);
     const account = await identify(this.env, order);
     refuse(ticketOf(socket) !== null, 'stai già cercando');
-    refuse(this.ctx.getWebSockets(address).filter(other => ticketOf(other) !== null).length >= PER_ADDRESS, 'da questa connessione state già cercando in tanti, riprova tra poco');
+    refuse(this.ctx.getWebSockets(address).filter(other => ticketOf(other) !== null).length >= SEARCHING, 'da questa connessione state già cercando in tanti, riprova tra poco');
     const now = Date.now();
     hold(socket, { name: order.name, account, size: order.size, since: now, seen: now, device: order.device, playing: order.type === 'seek', offer: null });
     send(socket, { type: 'waiting' });

@@ -154,7 +154,7 @@ export function wireDecks(note: string): void {
   const family = dealtFamily();
   if (family === null) return;
   const place = make('div', '', '');
-  const dialog = modal('choosing', 'cambia le carte', 'chiudi i mazzi', [place, make('p', 'quiet small', note)]);
+  const dialog = modal('choosing', 'cambia aspetto carte', 'chiudi i mazzi', [place, make('p', 'quiet small', note)]);
   watchMe(() => { if (dialog.open) renderDecks(place, [family]); });
   element('change-deck', HTMLButtonElement).addEventListener('click', () => {
     renderDecks(place, [family]);

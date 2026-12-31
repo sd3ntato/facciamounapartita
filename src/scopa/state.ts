@@ -1,4 +1,4 @@
-export type ScopaName = 'scopa' | 'asso-piglia-tutto' | 'scopone-scientifico' | 'cirulla';
+export type ScopaName = 'scopa' | 'asso-piglia-tutto' | 'scopone-scientifico' | 'cirulla' | 'scopa-a-15';
 export type Phase = 'play' | 'called' | 'taken' | 'scored' | 'over';
 
 export interface Player {

@@ -1,0 +1,11 @@
+#stock{position:absolute;left:50%;top:0;translate:-50%}
+#stock .back{visibility:hidden}
+#monte{display:flex;gap:8px;min-height:calc(var(--pile)*var(--tall))}
+#monte>*{width:var(--pile);transition:translate .15s}
+#monte .card{pointer-events:auto;cursor:pointer}
+#monte .picked{translate:0 -10px;outline:2px solid var(--ink);outline-offset:1px;border-radius:6%/3.7%}
+#hand .card.picked{transform:translateY(-14px)}
+.word.knock{color:var(--ink);font-weight:500}
+@media (max-width:640px){.spot:is(.left,.right){align-self:end}}
+@media (max-height:600px) and (min-width:480px){#piles{left:24%}}
+@media (max-width:999px),(max-height:500px){.paneled .spot .word{visibility:hidden}}

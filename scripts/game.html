@@ -1,14 +1,14 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="{{language}}">
 <head>
 <meta charset="utf-8">
 <meta id="viewport" name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>{{heading}}</title>
 <meta name="description" content="{{description}}">
-<link rel="canonical" href="https://facciamounapartita.it/{{game}}">
+<link rel="canonical" href="https://facciamounapartita.it{{address}}">{{alternates}}
 <meta property="og:type" content="website">
-<meta property="og:locale" content="it_IT">
+<meta property="og:locale" content="{{locale}}">
 <meta property="og:site_name" content="Facciamo una partita">
 <meta property="og:title" content="{{name}}: facciamo una partita?">
 <meta property="og:description" content="Si gioca dal browser, gratis e senza pubblicità.">
@@ -22,36 +22,36 @@
 <link rel="apple-touch-icon" href="/icons/touch.png">
 <link rel="manifest" href="/app.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Facciamo una partita">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"{{name}}","url":"https://facciamounapartita.it/{{game}}","description":"{{description}}","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"it","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"{{name}}","url":"https://facciamounapartita.it{{address}}","description":"{{description}}","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"{{language}}","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}</script>
 <script src="/theme.js"></script>
 {{styles}}
 </head>
 <body>
-<p id="account" class="quiet small"><a id="signin" href="/accedi">accedi</a><span id="who"></span> <a id="bell" href="/notifiche" title="notifiche" aria-label="notifiche" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 1.5h-15ZM10 21h4"/></svg><span id="unread"></span></a> <a id="mine" href="/profilo" hidden>profilo</a> <button id="signout" type="button" class="link" hidden>esci</button></p>
+<p id="account" class="quiet small" data-italian><a id="signin" href="/accedi">accedi</a><span id="who"></span> <a id="bell" href="/notifiche" title="notifiche" aria-label="notifiche" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 1.5h-15ZM10 21h4"/></svg><span id="unread"></span></a> <a id="mine" href="/profilo" hidden>profilo</a> <button id="signout" type="button" class="link" hidden>esci</button></p>
 <section id="seek" hidden><span id="spinner" aria-hidden="true"></span><p id="sought" role="status"></p><p id="practice" class="quiet" role="status"></p><button id="accept" type="button" hidden>gioca</button><button id="unseek" type="button" class="link"></button><button id="swap" type="button" hidden>gioca</button><button id="stay" type="button" class="link" hidden></button></section>
 <nav id="aside" hidden><button id="help" class="icon" type="button" title="aiuto" aria-label="aiuto" aria-controls="guide" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 9a3.5 3.5 0 1 1 5.2 3c-1.1.6-1.7 1.3-1.7 2.7M12 18v.1"/></svg></button><button id="chat" class="icon" type="button" title="parla" aria-label="parla" aria-controls="talk" aria-expanded="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 4v-4H6a2 2 0 0 1-2-2Z"/></svg></button></nav>
-<section id="guide" class="panel" hidden><ul>{{guide}}</ul><p class="small quiet"><a href="/{{game}}/regole" target="_blank">tutte le regole</a></p><form id="feedback"><label for="opinion">lascia un feedback</label><textarea id="opinion" rows="3" maxlength="1000" placeholder="qualcosa non va? hai un’idea?" required></textarea><p class="foot"><button id="tell">invia</button><span class="quiet small">è anonimo: se vuoi una risposta, lascia un contatto</span></p><p id="thanks" class="small" role="status"></p></form></section>
+<section id="guide" class="panel" hidden><ul>{{guide}}</ul><p class="small quiet"><a href="{{rules}}" target="_blank">tutte le regole</a></p><form id="feedback"><label for="opinion">lascia un feedback</label><textarea id="opinion" rows="3" maxlength="1000" placeholder="qualcosa non va? hai un’idea?" required></textarea><p class="foot"><button id="tell">invia</button><span class="quiet small">è anonimo: se vuoi una risposta, lascia un contatto</span></p><p id="thanks" class="small" role="status"></p></form></section>
 <section id="talk" class="panel" hidden><div id="phrases"></div><form id="write" hidden><input id="text" type="text" maxlength="80" placeholder="scrivi…" autocomplete="off" enterkeyhint="send"><button>invia</button></form><p id="talk-note" class="quiet small" role="status"></p><p class="foot"><button id="agree" type="button">chiacchieriamo?</button><button id="hush" type="button" class="link quiet small" hidden></button><button id="mute" type="button" class="link quiet small"></button></p></section>
 <div id="bubbles" role="log"></div>
 <main id="home">
-<a id="others" class="small" href="/">← altri giochi</a>
+<a id="others" class="small" href="{{home}}">← altri giochi</a>
 {{fan}}{{decks}}
 <h1 id="title">{{title}}</h1>
 <p>{{tagline}}</p>
 <section id="modes" class="steps"><p class="quiet">gioca con</p><p><button id="ai" type="button">computer</button> <button id="friends" type="button">amici</button> <button id="search" type="button">cerca un avversario</button></p><p><button id="return" type="button" hidden>torna al tavolo</button></p></section>
 <section id="daily" class="loading"><h2>sfida del giorno</h2><p id="daily-score" hidden></p><p id="daily-place" hidden></p><button id="challenge" type="button">gioca</button><p id="daily-note" class="quiet small">&nbsp;</p></section>
-<form id="sizes" class="steps" hidden><button id="back" type="button" class="link quiet">← indietro</button><input id="player" type="text" maxlength="16" placeholder="il tuo nome" autocomplete="nickname" required>{{levels}}{{lengths}}{{sizes}}{{pairs}}</form>
+<form id="sizes" class="steps" hidden><button id="back" type="button" class="link quiet">← indietro</button><input id="player" type="text" maxlength="16" placeholder="il tuo nome" autocomplete="nickname" required>{{variants}}{{levels}}{{lengths}}{{sizes}}{{pairs}}</form>
 {{saving}}
-<p class="quiet small"><a href="/{{game}}/regole">regole</a> · <a href="/donazioni">donazioni</a> · <a href="/privacy">privacy</a><br>niente cookie, accesso facoltativo</p>
+<p class="quiet small"><a href="{{rules}}">regole</a>{{strategy}} · <a href="{{donations}}">donazioni</a> · <a href="{{privacy}}">privacy</a>{{tongue}}<br>niente cookie, accesso facoltativo</p>
 <a id="code" class="small" href="https://github.com/sd3ntato/facciamounapartita"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg>il codice è su GitHub</a>
 </main>
 <main id="lobby" hidden>
 <span class="fan" aria-hidden="true"><span class="back"></span><span class="back"></span><span class="back"></span></span>
 <h1>{{title}}</h1>
 <p><button id="share" type="button" hidden>condividi il link</button> <button id="copy" type="button">copia il link</button></p>
-<div id="inviting" hidden></div>
+<div id="inviting" data-italian hidden></div>
 <ol id="waiting"></ol>
-{{team}}<form id="sit" hidden><input id="name" type="text" maxlength="16" placeholder="il tuo nome" autocomplete="nickname" required> <button>siediti</button><span class="quiet small">al tavolo gli altri vedono il tuo nome e il tuo puntatore; il browser ricorda solo nome e posto · <a href="/privacy">privacy</a></span></form>
+{{team}}<form id="sit" hidden><input id="name" type="text" maxlength="16" placeholder="il tuo nome" autocomplete="nickname" required> <button>siediti</button><span class="quiet small">al tavolo gli altri vedono il tuo nome e il tuo puntatore; il browser ricorda solo nome e posto · <a href="{{privacy}}">privacy</a></span></form>
 <p><button id="bot" type="button" hidden>aggiungi un bot</button> <button id="start" type="button" hidden>inizia la partita</button></p>
 </main>
 <main id="game" hidden data-drop="table">
@@ -61,7 +61,7 @@
 <ol id="right" class="seats"></ol>
 <ol id="below" class="seats"></ol>
 {{table}}
-<section id="outcome" hidden><p id="winner"></p><p id="ended" class="quiet small"></p><table id="counts"></table><section id="ranking" hidden><p id="reached"></p><ol id="best"></ol><p id="befriended" class="small" role="status"></p><form id="signature"><label id="signing-as" for="signing" class="small">con che nome vuoi comparire?</label><input id="signing" type="text" maxlength="16" placeholder="il tuo nome" autocomplete="nickname" required> <button id="signed">ok</button><p id="unsigned" class="small" role="status"></p></form><p id="placed" class="quiet small"></p></section><section id="prize" role="status" hidden></section><div id="acts"><button id="next" type="button"></button><a id="to-cup" class="button" hidden>torna al torneo</a><button id="boast" type="button" aria-controls="ways" aria-expanded="false">condividi</button></div><p id="rematch" class="quiet small" role="status"></p><div id="met" hidden></div><div id="ways" hidden><button id="to-wall" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4ZM8 10h8M8 14h5"/></svg><span>bacheca</span></button><button id="to-message" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4v13h4v4l5-4h7Z"/></svg><span>messaggio</span></button><button id="to-story" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18H7ZM12 9v6M9 12h6"/></svg><span>storia</span></button><a id="to-whatsapp" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.4-4.6A9 9 0 1 1 8 19.7Z"/><path d="M8.8 8.2c-.6 2.8 4 7.4 6.8 6.8l.7-1.7-2.1-1.2-1 .9c-1-.4-2-1.4-2.4-2.4l.9-1-1.2-2.1Z"/></svg><span>WhatsApp</span></a><a id="to-telegram" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11.5l5.5 2L18 7l-7 8 6.5 4.5Z"/><path d="M8.5 13.5 10 20l2.5-3.7"/></svg><span>Telegram</span></a><a id="to-facebook" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3.5h-2a4 4 0 0 0-4 4V21M7 12h8.5"/></svg><span>Facebook</span></a><button id="to-copy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3.5-3.5a4 4 0 0 0-5.7-5.7L12 6.3M14 10a4 4 0 0 0-5.7 0l-3.5 3.5a4 4 0 0 0 5.7 5.7l1.5-1.5"/></svg><span>copia</span></button><button id="to-picture" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4ZM4 16l5-5 4 4 2-2 5 5M15 8.5v.01"/></svg><span>immagine</span></button></div><nav id="elsewhere" aria-labelledby="other-games" hidden><p id="other-games" class="quiet small"><a href="/" data-label="elsewhere-home">altri giochi</a></p>{{elsewhere}}</nav><div id="support"><p class="quiet small">ti è piaciuta? <a href="/donazioni" target="_blank" rel="noopener">sostieni il progetto</a></p>{{saving}}</div></section>
+<section id="outcome" hidden><p id="winner"></p><p id="ended" class="quiet small"></p><table id="counts"></table><section id="ranking" hidden><p id="reached"></p><ol id="best"></ol><p id="befriended" class="small" role="status"></p><form id="signature"><label id="signing-as" for="signing" class="small">con che nome vuoi comparire?</label><input id="signing" type="text" maxlength="16" placeholder="il tuo nome" autocomplete="nickname" required> <button id="signed">ok</button><p id="unsigned" class="small" role="status"></p></form><p id="placed" class="quiet small"></p></section><section id="prize" role="status" hidden></section><div id="acts"><button id="next" type="button"></button><a id="to-cup" class="button" hidden>torna al torneo</a><button id="boast" type="button" aria-controls="ways" aria-expanded="false">condividi</button></div><p id="rematch" class="quiet small" role="status"></p><div id="met" data-italian hidden></div><div id="ways" hidden><button id="to-wall" type="button" data-italian><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4ZM8 10h8M8 14h5"/></svg><span>bacheca</span></button><button id="to-message" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4v13h4v4l5-4h7Z"/></svg><span>messaggio</span></button><button id="to-story" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v18H7ZM12 9v6M9 12h6"/></svg><span>storia</span></button><a id="to-whatsapp" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21l1.4-4.6A9 9 0 1 1 8 19.7Z"/><path d="M8.8 8.2c-.6 2.8 4 7.4 6.8 6.8l.7-1.7-2.1-1.2-1 .9c-1-.4-2-1.4-2.4-2.4l.9-1-1.2-2.1Z"/></svg><span>WhatsApp</span></a><a id="to-telegram" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4 3 11.5l5.5 2L18 7l-7 8 6.5 4.5Z"/><path d="M8.5 13.5 10 20l2.5-3.7"/></svg><span>Telegram</span></a><a id="to-facebook" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16.5 3.5h-2a4 4 0 0 0-4 4V21M7 12h8.5"/></svg><span>Facebook</span></a><button id="to-copy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3.5-3.5a4 4 0 0 0-5.7-5.7L12 6.3M14 10a4 4 0 0 0-5.7 0l-3.5 3.5a4 4 0 0 0 5.7 5.7l1.5-1.5"/></svg><span>copia</span></button><button id="to-picture" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4ZM4 16l5-5 4 4 2-2 5 5M15 8.5v.01"/></svg><span>immagine</span></button></div><nav id="elsewhere" aria-labelledby="other-games" hidden><p id="other-games" class="quiet small"><a href="{{home}}" data-label="elsewhere-home">altri giochi</a></p>{{elsewhere}}</nav><div id="support"><p class="quiet small">ti è piaciuta? <a href="{{donations}}" target="_blank" rel="noopener">sostieni il progetto</a></p>{{saving}}</div></section>
 <dialog id="absent"><p id="absent-text"></p><p><button id="absent-ok" type="button">ok, aspetto</button> <button id="absent-bot" type="button">continua con un bot</button></p></dialog>
 <section id="dock" data-drop="hand">
 <div id="bar"><nav id="aids"><button id="hint" class="icon" type="button" title="suggerimento" aria-label="suggerimento" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17a6.5 6.5 0 1 1 6 0v1.5H9ZM10 21.5h4"/></svg></button><button id="revert" class="icon" type="button" title="annulla" aria-label="annulla" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5 4 9.5 8.5 14M4 9.5h10.5a5 5 0 0 1 0 10H9"/></svg></button></nav><ol id="me"></ol><p id="turn" role="status"></p></div>
@@ -69,8 +69,14 @@
 </section>
 <div id="cursors" aria-hidden="true"></div>
 </main>
+<section id="lesson-panel" class="beside" aria-label="esercizi" hidden>
+<p id="lesson-head"><span id="lesson-title"></span><button id="end-lesson" class="close" type="button" aria-label="chiudi gli esercizi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></p>
+<div class="told"><p id="lesson-text"></p><div aria-live="polite"><p id="lesson-move"></p><p id="lesson-grade" class="grade"></p><p id="lesson-better"></p></div></div>
+<div class="steps-row"><button id="lesson-again" type="button" hidden>riprova</button><button id="lesson-show" type="button" hidden>fammi vedere</button><button id="lesson-next" type="button">salta</button></div>
+<p class="tally quiet small"><span id="lesson-dots"></span><a href="{{lessons}}">strategia</a></p>
+</section>
 <p id="note" role="status"></p>
 <nav id="corner"><button id="sound" class="icon" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9Z"/><path class="waves" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><button id="order" class="icon" type="button" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg></button><button id="leave" class="icon" type="button" title="alzati dal tavolo" aria-label="alzati dal tavolo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 16l-4-4 4-4M6 12h10"/></svg></button></nav>
-<script type="module" src="{{game}}.js"></script>
+<script type="module" src="{{address}}.js"></script>
 </body>
 </html>

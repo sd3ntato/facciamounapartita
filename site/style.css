@@ -65,6 +65,8 @@ body:has(main#game:not([hidden])) #calling{top:8px;bottom:auto;max-width:calc(10
 .switch span{padding:5px 16px;border-radius:999px;color:var(--dim);text-align:center}
 .switch :checked+span{background:var(--ground);color:var(--ink)}
 .switch :focus-visible+span{outline:2px solid var(--focus)}
+.tick{display:inline-flex;align-items:center;gap:8px;cursor:pointer}
+.tick input{width:18px;height:18px;margin:0;padding:0;accent-color:var(--ink)}
 .solid{border-color:var(--ink);background:var(--ink);color:var(--sheet)}
 .composer{display:block;padding:14px 12px 10px 16px;border:1px solid var(--edge);border-radius:20px;background:var(--sheet)}
 .composer:focus-within{border-color:var(--pale)}
@@ -72,19 +74,28 @@ body:has(main#game:not([hidden])) #calling{top:8px;bottom:auto;max-width:calc(10
 .composer p{display:flex;align-items:center;gap:10px;margin:8px 0 0}
 .composer .solid{margin-left:auto;padding:6px 18px}
 .composer:invalid .solid{opacity:.35}
-@media (pointer:coarse){.composer textarea{font-size:16px}}
+@media (pointer:coarse){.composer textarea,#find{font-size:16px}}
 #lost{min-height:100dvh;align-items:center;justify-content:center;gap:24px;text-align:center}
 #lost img{width:84px;height:auto;filter:var(--shade);transform:rotate(-8deg)}
 .button{display:inline-block;border:1px solid var(--edge);border-radius:999px;padding:6px 16px;background:var(--sheet);color:inherit;text-decoration:none}
 #qr{border:1px solid #ddd;border-radius:16px;padding:6px;background:#fff}
 #games{display:flex;flex-direction:column;gap:14px;width:100%}
+#games>div{position:relative;display:grid}
+#games>[hidden]{display:none}
+#games .star{position:absolute;right:8px;bottom:8px;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;color:var(--faint)}
+.star svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+#games .star[aria-pressed=true]{color:#d9a13b}
+.star[aria-pressed=true] svg{fill:currentColor}
+#find{position:absolute;top:12px;left:16px;box-sizing:border-box;width:112px;height:28px;padding:0 12px;background:var(--sheet);text-align:left}
+.finding #home{justify-content:flex-start}
+.finding #home>:not(#games,#nothing){display:none}
 #games a{display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 24px 18px;border:1px solid var(--edge);border-radius:16px;background:var(--sheet);color:inherit;font-size:18px;text-decoration:none}
 #games a:hover{border-color:var(--pale)}
 :is(#home,#lobby) .fan{display:flex;justify-content:center;margin-bottom:10px}
 :is(#home,#lobby) .fan>*{width:64px;height:auto;margin:0 -7px;border-radius:4px;box-shadow:0 1px 5px rgb(0 0 0/.18)}
 :is(#home,#lobby) .fan>:first-child{transform:rotate(-10deg) translateY(4px)}
 :is(#home,#lobby) .fan>:last-child{transform:rotate(10deg) translateY(4px)}
-@media (min-width:641px){.hub #home{width:min(640px,100%)}#games{display:grid;grid-template-columns:1fr 1fr}#games a:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;box-sizing:border-box;width:calc(50% - 7px)}}
+@media (min-width:641px){.hub #home{width:min(640px,100%)}#games{display:grid;grid-template-columns:1fr 1fr}#games>:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;box-sizing:border-box;width:calc(50% - 7px)}}
 #daily{display:flex;flex-direction:column;align-items:center;gap:6px;width:236px;margin-top:4px;padding-top:20px;border-top:1px solid var(--line)}
 #daily.loading{visibility:hidden}
 #daily h2{margin:0;font-weight:300;font-size:18px}
@@ -145,4 +156,7 @@ body:has(main#game:not([hidden])) #calling{top:8px;bottom:auto;max-width:calc(10
 dialog{border:0;background:var(--sheet);border-radius:16px;padding:16px 20px;box-shadow:0 2px 14px rgb(0 0 0/.08);color:inherit;font:inherit}
 dialog::backdrop{background:rgb(0 0 0/.12)}
 #absent[open]{display:flex;flex-direction:column;gap:12px;align-items:flex-start;max-width:320px}
-@supports (-webkit-touch-callout:none){@media (display-mode:standalone){:is(#others,#account){margin-top:20px}body:not(:has(main#game:not([hidden]))){box-sizing:border-box;padding-top:20px}#lost{min-height:calc(100dvh - 20px)}}}
+@supports (-webkit-touch-callout:none){@media (display-mode:standalone){:is(#others,#account){margin-top:20px}body:not(:has(main#game:not([hidden]))){box-sizing:border-box;padding-top:20px}#lost{min-height:calc(100dvh - 20px)}:root{--roof:20px}:is(#aside,.panel){margin-top:20px}#game:not([hidden])~#corner{margin-top:20px}}}
+#offered{color:var(--soft)}main.page>#offered{display:block}
+@media (max-width:374px){#games a>.quiet{padding-inline:26px}}
+#modes button{margin-block:3px}

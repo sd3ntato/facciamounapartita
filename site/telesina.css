@@ -1,0 +1,11 @@
+#hand .covered{translate:0 -10px}
+.spot .shown{min-height:calc(var(--shown)*var(--tall))}
+#piles{inset:auto;left:50%;top:44%;transform:translate(-50%,-50%);gap:8px}
+@media (max-width:640px) and (min-height:501px),(max-width:299px){
+#game{padding-bottom:calc(var(--card)*var(--tall) + 62px + var(--row))}
+#hand{min-height:calc(var(--card)*var(--tall) + 24px)}
+}
+@media (max-height:600px) and (min-width:480px){#piles{flex-direction:row;top:52%}}
+@media (min-width:641px){#hand{margin-top:14px}}
+@media (max-width:999px),(max-height:500px){.paneled #piles{visibility:hidden}}
+@media (max-height:500px){#bets{translate:0 -16px}.paneled #bets{translate:none}.paneled .spot.across{margin-top:10px}}

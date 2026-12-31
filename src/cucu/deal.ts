@@ -1,5 +1,5 @@
+import { nextAlive } from '../game/alive.ts';
 import { dealtOnce, nextDealer } from '../game/common.ts';
-import { entry } from '../game/errors.ts';
 import { card, DECK, RANKS } from '../game/neapolitan.ts';
 import { type Shuffle, shuffledAs } from '../game/random.ts';
 import type { Game, Player } from './state.ts';
@@ -7,23 +7,12 @@ import type { Game, Player } from './state.ts';
 const LIVES = 5;
 const QUICK_LIVES = 3;
 
-interface Seated {
-  readonly players: readonly Pick<Player, 'lives'>[];
-}
-
 export function livesFor(quick: boolean): number {
   return quick ? QUICK_LIVES : LIVES;
 }
 
 export function isCucu(id: number): boolean {
   return card(id).rank === RANKS;
-}
-
-export function nextAlive({ players }: Seated, seat: number): number {
-  const seats = players.map((_, step) => (seat + step + 1) % players.length);
-  const found = seats.find(other => entry(players, other, 'player').lives > 0);
-  if (found === undefined) throw new Error('nobody is left at the table');
-  return found;
 }
 
 export function takeCard(game: Game): number {

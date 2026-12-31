@@ -29,7 +29,7 @@ export async function seat<G, P, T>(board: Board<G, P, T>, socket: WebSocket, or
   await afford(board.env, address);
   const account = await identify(board.env, order);
   const draft = drafted(board.room);
-  const seated = sit(draft, seatOf(socket, board.room), order, account, index => board.sockets.holds(board.room, index, null));
+  const seated = sit(draft, seatOf(socket, board.room.seats), order, account, index => board.sockets.holds(board.room, index, null));
   if (seated !== null) await recognise(board.env.DB, draft, seated);
   const changed = altered(board.room, draft);
   if (changed) await keep(board, draft);
@@ -42,7 +42,7 @@ export async function seat<G, P, T>(board: Board<G, P, T>, socket: WebSocket, or
 export async function play<G, P, T>(board: Board<G, P, T>, socket: WebSocket, move: Move<P>, address: string): Promise<void> {
   const before = board.room;
   const draft = drafted(before);
-  const mover = seatOf(socket, draft);
+  const mover = seatOf(socket, draft.seats);
   apply(board.kind.rules, draft, mover, move, index => board.sockets.holds(draft, index, null));
   if (move.type === 'start' || move.type === 'next') draft.past = 0;
   else if (move.type === 'play' && mover !== null && !board.kind.fleeting(move.play)) remember(board, draft, mover, move.play);
@@ -57,7 +57,7 @@ export async function play<G, P, T>(board: Board<G, P, T>, socket: WebSocket, mo
 export async function cover<G, P, T>(board: Board<G, P, T>, socket: WebSocket, address: string): Promise<void> {
   refuse(board.room.cup !== null, 'in un torneo non gioca il bot');
   const draft = drafted(board.room);
-  const mover = present(seatOf(socket, draft), 'prima siediti al tavolo');
+  const mover = present(seatOf(socket, draft.seats), 'prima siediti al tavolo');
   coverSeats(board.kind.rules, draft, mover, index => board.sockets.holds(draft, index, null));
   if (!sameCards(board.room.game, draft.game)) note(draft, mover, RELINQUISHED);
   if (altered(board.room, draft)) await charge(board, draft, address);
