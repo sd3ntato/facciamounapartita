@@ -2,10 +2,12 @@ import { best } from '../game/best.ts';
 import { entry, GameError, Stranded } from '../game/errors.ts';
 import { followed } from '../game/foresight.ts';
 import { type Shuffle, shufflesOf, token } from '../game/random.ts';
-import { type Moment, playedOn, rested } from '../game/replaying.ts';
+import type { Recording } from '../game/recording.ts';
+import { lineOf, type Moment, playedOn, rested } from '../game/replaying.ts';
 import type { Rules } from '../game/rules.ts';
+import { sameCards } from '../game/steps.ts';
 import type { AnyTable } from '../views.ts';
-import type { Answer, Choice, Exercise, Grade, Named, Request, Shot, Trial } from './report.ts';
+import type { Answer, Assignment, Choice, Grade, Exercise, Named, Report, Request, Shot, Trial, Verdict } from './report.ts';
 import { named, sameness } from './naming.ts';
 import type { Study } from './study.ts';
 import { decisionOf } from './deciding.ts';
@@ -19,11 +21,21 @@ export interface Hunt {
 }
 
 export interface Reviewer {
+  readonly review: (assignment: Assignment, tell: (report: Report) => void, patience: Patience) => void;
   readonly attempt: (trial: Trial) => Answer;
   readonly show: (request: Request) => Answer;
   readonly hunt: (hunt: Hunt) => Exercise[];
   readonly picture: (state: unknown) => AnyTable;
 }
+
+export interface Patience {
+  readonly time: number;
+  readonly total: number;
+  readonly least: number;
+  readonly most: number;
+}
+
+export const USUAL: Patience = { time: 550, total: 26_000, least: 8, most: 90 };
 
 const LONGEST = 500;
 const LINE = 2;
@@ -40,11 +52,18 @@ const STUDY = 40_000;
 const BIDS: readonly string[] = ['pass', 'stay', 'raise', 'enter', 'call'];
 const TRIFLE = 0.05;
 const GRAVE = 0.24;
+const STEEP = 1.7;
 
 interface Care {
   readonly worlds: number;
   readonly caution: number;
   readonly time: number;
+}
+
+interface Weighed {
+  readonly chance: number;
+  readonly swing: number;
+  readonly verdict: Omit<Verdict, 'line'>;
 }
 
 function keyOf(play: unknown): string {
@@ -58,6 +77,10 @@ function mean(values: readonly number[]): number {
 function spread(values: readonly number[]): number {
   const middle = mean(values);
   return Math.sqrt(mean(values.map(value => (value - middle) ** 2)));
+}
+
+function chanceOf(margin: number): number {
+  return margin > 0 ? 1 : margin === 0 ? 0.5 : 0;
 }
 
 export function marginOf<G, P, T>({ rules, bond }: Study<G, P, T>, start: readonly number[], end: G, seat: number): number {
@@ -90,6 +113,11 @@ function credible<G, P, T>({ rules }: Study<G, P, T>, game: G, seat: number, adv
   return !BIDS.includes(advice.type) || keyOf(rules.decide(rules.table(game, seat), seat, [])) === sameness(advice);
 }
 
+function likely(margins: readonly number[]): number {
+  const range = spread(margins);
+  return range === 0 ? chanceOf(mean(margins)) : 1 / (1 + Math.exp(-STEEP * mean(margins) / range));
+}
+
 function choicesOf<G, P, T>(study: Study<G, P, T>, game: G, seat: number): P[] {
   return [...new Map(study.options(game, seat).map(option => [keyOf(option), option])).values()];
 }
@@ -113,6 +141,25 @@ function simulated<G, P, T>(study: Study<G, P, T>, start: readonly number[], gam
 function lossOf(best: readonly number[], other: readonly number[]): { readonly cost: number; readonly error: number } {
   const losses = best.map((margin, world) => margin - entry(other, world, 'margin'));
   return { cost: mean(losses), error: spread(losses) / Math.sqrt(losses.length) };
+}
+
+function weighed<G, P, T>(study: Study<G, P, T>, start: readonly number[], { game, seat, play }: Moment<G>, swing: number | null, patience: Patience): Weighed | null {
+  const chosen = keyOf(play);
+  const options = choicesOf(study, game, seat);
+  const index = options.findIndex(option => keyOf(option) === chosen);
+  if (index < 0 || options.length < 2) return null;
+  const until = performance.now() + patience.time;
+  const margins = simulated(study, start, game, seat, options, world => world >= patience.least && (world >= patience.most || performance.now() >= until));
+  const own = entry(margins, index, 'option');
+  const alive = [...margins.entries()].flatMap(([order, found]) => (found === null ? [] : [{ order, found }]));
+  const top = best(alive, ({ order, found }) => mean(found) + (order === index ? Number.EPSILON : 0));
+  if (own === null || top === null || alive.length < 2) return null;
+  const { cost, error } = lossOf(top.found, own);
+  const range = swing ?? Math.max(spread(own), Number.EPSILON);
+  const better = named(entry(options, top.order, 'option'));
+  const found = gradeOf(cost, error, range, top.order === index || cost === 0);
+  const grade = faulty(found) && !credible(study, game, seat, better) ? 'good' : found;
+  return { chance: likely(own), swing: range, verdict: { grade, cost, better: faulty(grade) ? better : null } };
 }
 
 function shotOf<G, P, T extends AnyTable>(rules: Rules<G, P, T>, { game, seat, play }: Omit<Moment<G>, 'by'>, you: number): { readonly shot: Shot; readonly next: G } {
@@ -186,6 +233,28 @@ function hunted<G, P, T extends AnyTable>(study: Study<G, P, T>, { seed, hands, 
 export function reviewed<G, P, T extends AnyTable>(study: Study<G, P, T>): Reviewer {
   const { rules } = study;
   const chosen = (game: G, seat: number, move: Named): P | undefined => study.options(game, seat).find(option => keyOf(option) === sameness(move));
+  const review: Reviewer['review'] = ({ recording, you }, tell, patience) => {
+    const { moments, end } = lineOf(rules, recording as Recording<G>);
+    const [opening] = moments;
+    if (opening === undefined) throw new Error('there is nothing to review');
+    const start = rules.scores(opening.game);
+    const told = moments.map(moment => ({ moment, shot: shotOf(rules, moment, you).shot })).filter(({ shot }) => !sameCards(shot.before, shot.after));
+    const own = told.filter(({ moment }) => moment.seat === you).length;
+    tell({ type: 'shots', shots: told.map(({ shot }) => shot), judged: own });
+    const hurried = { ...patience, time: Math.min(patience.time, patience.total / own) };
+    let swing: number | null = null;
+    told.forEach(({ moment }, index) => {
+      if (moment.seat !== you) return;
+      const judged = weighed(study, start, moment, swing, hurried);
+      if (judged === null) return;
+      swing = judged.swing;
+      const better = judged.verdict.better === null ? undefined : chosen(moment.game, you, judged.verdict.better);
+      const line = better === undefined ? [] : lineFrom(study, moment.game, you, better, you, start.length);
+      tell({ type: 'judged', index, chance: judged.chance, verdict: { ...judged.verdict, line } });
+    });
+    tell({ type: 'judged', index: told.length, chance: chanceOf(marginOf(study, start, end, you)), verdict: null });
+    tell({ type: 'done' });
+  };
   const attempt: Reviewer['attempt'] = ({ state, play }) => {
     try {
       const { shot, next } = shotOf(rules, { game: state as G, seat: LEARNER, play: play }, LEARNER);
@@ -200,5 +269,5 @@ export function reviewed<G, P, T extends AnyTable>(study: Study<G, P, T>): Revie
     if (play === undefined) throw new Error('the best move of the exercise is not legal');
     return { type: 'shown', line: lineFrom(study, state as G, LEARNER, play, LEARNER, rules.scores(state as G).length) };
   };
-  return { attempt, show, picture: state => rules.table(state as G, LEARNER), hunt: hunt => hunted(study, hunt) };
+  return { review, attempt, show, picture: state => rules.table(state as G, LEARNER), hunt: hunt => hunted(study, hunt) };
 }

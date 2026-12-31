@@ -5,7 +5,22 @@
 .paneled :is(#aids,#outcome,#turn,#chat,#cursors,#bubbles){visibility:hidden}
 .paneled #corner{bottom:calc(var(--panel) + 8px)}
 .paneled :is(#leave,#order){display:none}
+#gauge{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--dim)}
+#odds{flex:1;height:10px;border-radius:5px;background:linear-gradient(90deg,var(--good) calc(var(--odds)*100%),color-mix(in srgb,var(--bad) 55%,var(--sheet)) 0);transition:--odds .4s}
+@property --odds{syntax:"<number>";inherits:false;initial-value:.5}
+#odds.unknown{background:var(--line)}
+#odds-text{min-width:34px;color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+#curve{flex:none;width:100%;height:34px;cursor:pointer;overflow:visible;fill:none}
+#curve path{vector-effect:non-scaling-stroke}
+#curve .under{fill:color-mix(in srgb,var(--good) 16%,transparent)}
+#curve .half{stroke:var(--line)}
+#curve .chance{stroke:var(--good);stroke-width:1.6;stroke-linejoin:round}
+#curve .now{stroke:var(--ink);stroke-width:1}
+#curve .dot{stroke-width:9;stroke-linecap:round}
+#curve .inaccurate{stroke:var(--slip)}
+#curve .mistake{stroke:var(--bad)}
 .told{flex:1;min-height:0;overflow:auto;font-size:14px;line-height:1.4}
+#reviewed-move b{font-weight:600}
 .grade{font-weight:500}
 .grade.best,.grade.good{color:var(--good)}
 .grade.inaccurate{color:color-mix(in srgb,var(--slip) 75%,var(--ink))}
@@ -13,15 +28,20 @@
 .steps-row{display:flex;align-items:center;gap:6px}
 .steps-row button{min-height:32px;padding:3px 11px;background:var(--sheet);white-space:nowrap}
 .beside button svg{display:block;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#next-wrong{margin-left:auto}
 .close{min-height:28px;padding:3px 8px;background:none;border:0;color:var(--ink)}
 .tally{display:flex;justify-content:space-between;gap:12px}
+#step{font-variant-numeric:tabular-nums;white-space:nowrap}
+.paneled .card.played{border-radius:6px;outline:2px solid var(--ink);outline-offset:1px}
+.paneled .card.advised{outline-color:var(--online);outline-width:3px}
 @media (min-width:1000px) and (min-height:501px){
 .paneled #game{width:calc(100% - 350px);height:100dvh;align-self:flex-start}
 .paneled #corner{right:366px;bottom:16px}
 .beside{top:0;left:auto;width:350px;height:auto;gap:14px;padding:26px 22px;border-top:0;border-left:1px solid var(--edge)}
+#curve{height:110px}
 .told{flex:none;min-height:110px;font-size:16px}
 }
-@media (max-height:500px){.paneled{--panel:150px}.beside{gap:3px;padding-top:6px}.told{font-size:12px;line-height:1.2}.told,.told>div{display:flex;flex-wrap:wrap;gap:0 14px}.told>:empty{display:none}.beside button{padding-block:2px}}
+@media (max-height:500px){.paneled{--panel:150px}#curve{display:none}.beside{gap:3px;padding-top:6px}.told{font-size:12px;line-height:1.2}.told,.told>div{display:flex;flex-wrap:wrap;gap:0 14px}.told>:empty{display:none}.beside button{padding-block:2px}}
 @media (max-width:640px),(max-height:600px){.paneled #left-over{visibility:hidden}}
 #lesson-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #lesson-title{font-weight:600}

@@ -19,6 +19,7 @@ import type { Play as MachiavelliPlay } from './machiavelli/moves.ts';
 import type { Play as MarafonePlay } from './marafone/moves.ts';
 import type { Play as PinnacolaPlay } from './pinnacola/moves.ts';
 import type { Level } from './game/level.ts';
+import type { Recording } from './game/recording.ts';
 import type { Size } from './game/room.ts';
 import type { Play as FairPlay } from './fair/moves.ts';
 import type { Play as RubamazzoPlay } from './rubamazzo/moves.ts';
@@ -65,6 +66,10 @@ export interface Rewind {
   readonly type: 'rewind';
 }
 
+export interface Review {
+  readonly type: 'review';
+}
+
 export interface Cursor {
   readonly type: 'cursor';
   readonly pointer: Pointer;
@@ -75,15 +80,16 @@ export interface Speech {
   readonly talk: Talk;
 }
 
-export type Command = Lobby | Progress | Seating | Challenge | Signature | Cover | Rewind | Speech | ScalaPlay | BriscolaPlay | ScopaPlay | BurracoPlay | StoppaPlay | ChiamataPlay | RubamazzoPlay | FairPlay | MachiavelliPlay | PinnacolaPlay | CanastaPlay | MarafonePlay | BestiaPlay | PokeratoPlay | DubitoPlay | CucuPlay | PeppaPlay | TrentunoPlay | ZecchinettaPlay | TelesinaPlay | TerziglioPlay | BelotePlay | TarocchinoPlay | SevenPlay | AsinoPlay;
+export type Command = Lobby | Progress | Seating | Challenge | Signature | Cover | Rewind | Review | Speech | ScalaPlay | BriscolaPlay | ScopaPlay | BurracoPlay | StoppaPlay | ChiamataPlay | RubamazzoPlay | FairPlay | MachiavelliPlay | PinnacolaPlay | CanastaPlay | MarafonePlay | BestiaPlay | PokeratoPlay | DubitoPlay | CucuPlay | PeppaPlay | TrentunoPlay | ZecchinettaPlay | TelesinaPlay | TerziglioPlay | BelotePlay | TarocchinoPlay | SevenPlay | AsinoPlay;
 
-export type Inbound<Play> = Move<Play> | Seating | Challenge | Signature | Cover | Rewind | Cursor | Speech;
+export type Inbound<Play> = Move<Play> | Seating | Challenge | Signature | Cover | Rewind | Review | Cursor | Speech;
 
 export type Message<Table> =
   | { readonly type: 'version'; readonly id: string }
   | { readonly type: 'seat'; readonly token: string | null }
   | { readonly type: 'view'; readonly view: View<Table> }
   | { readonly type: 'ranking'; readonly ranking: Ranking }
+  | { readonly type: 'recording'; readonly recording: Recording<unknown> }
   | { readonly type: 'cursor'; readonly seat: number; readonly pointer: Pointer }
   | { readonly type: 'talk'; readonly seat: number; readonly talk: Talk }
   | { readonly type: 'error'; readonly message: string };

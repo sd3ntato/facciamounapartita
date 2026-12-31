@@ -14,6 +14,7 @@ import { wireHelp } from './help.ts';
 import { wireHint } from './hinting.ts';
 import { wireHome } from './home.ts';
 import { startLessons } from './review/training.ts';
+import { wireReview } from './review/reviewing.ts';
 import { enterTable } from './entering.ts';
 import { lessonAsked, tableCode } from './link.ts';
 import { savedName, stillSaved } from './memory.ts';
@@ -75,6 +76,7 @@ export function openPage(page: Page): void {
   wireHelp();
   wireHint();
   wireUndo();
+  wireReview();
   element('name', HTMLInputElement).value = savedName() ?? '';
   watchMe(changed);
   startPulse();

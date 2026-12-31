@@ -18,6 +18,24 @@ export interface Shot {
   readonly rested: AnyTable;
 }
 
+export interface Verdict {
+  readonly grade: Grade;
+  readonly cost: number;
+  readonly better: Named | null;
+  readonly line: readonly Shot[];
+}
+
+export interface Assignment {
+  readonly game: Studied;
+  readonly recording: unknown;
+  readonly you: number;
+}
+
+export type Report =
+  | { readonly type: 'shots'; readonly shots: readonly Shot[]; readonly judged: number }
+  | { readonly type: 'judged'; readonly index: number; readonly chance: number; readonly verdict: Verdict | null }
+  | { readonly type: 'done' };
+
 export interface Choice {
   readonly move: Named;
   readonly grade: Grade;
@@ -58,6 +76,7 @@ export interface Request {
 }
 
 export type Errand =
+  | { readonly type: 'review'; readonly assignment: Assignment }
   | { readonly type: 'attempt'; readonly trial: Trial }
   | { readonly type: 'show'; readonly request: Request };
 

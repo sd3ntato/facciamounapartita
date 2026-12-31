@@ -1,11 +1,71 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { BRISCOLA } from '../src/briscola/rules.ts';
 import { isRedThree } from '../src/canasta/meld.ts';
 import { CANASTA_RULES } from '../src/canasta/rules.ts';
-import { shufflesOf } from '../src/game/random.ts';
+import { CUCU } from '../src/cucu/rules.ts';
+import type { Studied } from '../src/game/kin.ts';
+import { shuffledAs, shufflesOf } from '../src/game/random.ts';
+import type { Recording, Step } from '../src/game/recording.ts';
+import type { Rules } from '../src/game/rules.ts';
+import { MARAFONE } from '../src/marafone/rules.ts';
+import { RAMINO } from '../src/ramino/rules.ts';
 import { named } from '../src/review/naming.ts';
-import { gradeOf } from '../src/review/review.ts';
-import { CANASTA_STUDY } from '../src/review/studies.ts';
+import type { Report } from '../src/review/report.ts';
+import { gradeOf, type Patience } from '../src/review/review.ts';
+import { CANASTA_STUDY, REVIEWERS } from '../src/review/studies.ts';
+import { SCALA40 } from '../src/scala40/rules.ts';
+import { SCOPA } from '../src/scopa/rules.ts';
+
+const HASTE: Patience = { time: 0, total: 0, least: 3, most: 3 };
+
+function recorded<G, P, T>(rules: Rules<G, P, T>, seats: number, seed: string): Recording<G> {
+  let game = rules.begin(seats, false, items => shuffledAs(items, seed));
+  const start = structuredClone(game);
+  const steps: Step[] = [];
+  for (;;) {
+    while (rules.rest(game) !== null) game = rules.proceed(game);
+    const seat = rules.turn(game);
+    if (seat === null) return { id: seed, at: 0, start, steps };
+    const play = rules.decide(rules.table(game, seat), seat, []);
+    steps.push({ seat, by: seat === 0 ? 'person' : 'easy', after: 0, play: structuredClone(play) });
+    game = rules.play(game, seat, play);
+  }
+}
+
+function reportsOf(game: Studied, recording: unknown): Report[] {
+  const reports: Report[] = [];
+  REVIEWERS[game].review({ game, recording, you: 0 }, report => { reports.push(report); }, HASTE);
+  return reports;
+}
+
+void test('a hand of every kind can be reviewed from the first move to the last', () => {
+  const hands: readonly (readonly [Studied, unknown])[] = [
+    ['briscola', recorded(BRISCOLA, 2, 'a')], ['scopa', recorded(SCOPA, 2, 'b')], ['marafone', recorded(MARAFONE, 4, 'c')],
+    ['ramino', recorded(RAMINO, 2, 'd')], ['scala40', recorded(SCALA40, 3, 'e')], ['cucu', recorded(CUCU, 3, 'f')],
+  ];
+  for (const [game, recording] of hands) {
+    const [shots, ...rest] = reportsOf(game, recording);
+    assert.equal(shots?.type, 'shots');
+    assert.ok(shots.shots.length > 0, game);
+    const judged = rest.filter(report => report.type === 'judged');
+    assert.ok(judged.some(({ verdict }) => verdict !== null), game);
+    for (const { chance, verdict, index } of judged) {
+      assert.ok(chance >= 0 && chance <= 1, game);
+      if (verdict === null) continue;
+      assert.equal(shots.shots[index]?.seat, 0);
+      assert.equal(verdict.better !== null, verdict.grade === 'inaccurate' || verdict.grade === 'mistake');
+      assert.equal(verdict.line.length > 0, verdict.better !== null);
+    }
+    assert.equal(rest.at(-1)?.type, 'done');
+  }
+});
+
+void test('nobody else’s cards are told', () => {
+  const [shots] = reportsOf('ramino', recorded(RAMINO, 2, 'g'));
+  assert.equal(shots?.type, 'shots');
+  for (const { before } of shots.shots) assert.ok(!('stock' in before) || typeof before.stock === 'number');
+});
 
 void test('a loss within the noise is not blamed', () => {
   assert.equal(gradeOf(0, 1, 10, true), 'best');

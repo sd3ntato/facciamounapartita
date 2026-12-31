@@ -12,6 +12,7 @@ import { planned } from './plan.ts';
 import { unsigned } from './ranking.ts';
 import { receive, rejected } from './receive.ts';
 import { afterResuming, startResuming } from './resuming.ts';
+import { heldBack, startReview } from './review/reviewing.ts';
 import { Connection } from './socket.ts';
 import { disconnected, refused } from './studying.ts';
 import { greetTable, heard } from './talking.ts';
@@ -32,13 +33,14 @@ function listen(code: string, message: Message<AnyTable>): void {
   const view = afterResuming(message);
   if (view !== null) {
     begun(code, view);
-    receive(view);
+    if (!heldBack(view)) receive(view);
   }
   if (message.type === 'error') {
     if (challengeOver()) unsigned(worded(message.message));
     else rejected({ text: worded(message.message), lasting: true });
     refused(message.message);
   }
+  if (message.type === 'recording') startReview(message.recording);
   if (message.type === 'ranking') ranked(code, message.ranking);
   if (message.type === 'cursor') showCursor(message.seat, message.pointer);
   if (message.type === 'talk') heard(message.seat, message.talk);
