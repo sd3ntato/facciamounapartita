@@ -1,7 +1,6 @@
 import { best } from '../game/best.ts';
-import { entry } from '../game/errors.ts';
+import { entry, GameError, Stranded } from '../game/errors.ts';
 import { followed } from '../game/foresight.ts';
-import { GameError } from '../game/errors.ts';
 import { type Shuffle, shufflesOf, token } from '../game/random.ts';
 import { type Moment, playedOn, rested } from '../game/replaying.ts';
 import type { Rules } from '../game/rules.ts';
@@ -81,8 +80,9 @@ function faulty(grade: Grade): boolean {
 function finished<G, P, T>({ rules }: Study<G, P, T>, game: G, seat: number, option: P): G | null {
   try {
     return followed(rules, rules.play(game, seat, option), LONGEST);
-  } catch {
-    return null;
+  } catch (error) {
+    if (error instanceof GameError || error instanceof Stranded) return null;
+    throw error;
   }
 }
 

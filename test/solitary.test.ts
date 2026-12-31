@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { GameError } from '../src/game/errors.ts';
 import { deckOfDay, movesToWin, NAPOLEON, PYRAMID, SOLITAIRES, spiderOf, writtenMoves } from '../src/solitaire/puzzle.ts';
 import { bestMove, fits, isWon, type Move, moved, PILES, type Table } from '../src/solitaire/table.ts';
 
@@ -40,5 +41,5 @@ test('a won match is counted from its written moves, and nothing else is', () =>
 test('every kind of move is read as it was written', () => {
   for (const move of [[], [9], [3, 35], [39, 0]]) assert.deepEqual(PYRAMID.read(PYRAMID.written(move)), move);
   for (const move of [{ from: 10, count: 10, to: 10 }, { from: 0, count: 13, to: 9 }]) assert.deepEqual(spiderOf(4).read(spiderOf(4).written(move)), move);
-  assert.throws(() => NAPOLEON.read('1'), /malformed/);
+  assert.throws(() => NAPOLEON.read('1'), GameError);
 });

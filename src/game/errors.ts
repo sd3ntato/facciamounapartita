@@ -1,5 +1,7 @@
 export class GameError extends Error {}
 
+export class Stranded extends Error {}
+
 export function refuse(condition: boolean, message: string): void {
   if (condition) throw new GameError(message);
 }

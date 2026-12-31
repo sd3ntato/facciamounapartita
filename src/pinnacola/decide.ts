@@ -1,5 +1,5 @@
 import { best } from '../game/best.ts';
-import { entry } from '../game/errors.ts';
+import { entry, Stranded } from '../game/errors.ts';
 import { isJoker } from '../game/french.ts';
 import { improving, settled } from '../game/greedy.ts';
 import type { Meld } from '../game/meld.ts';
@@ -65,7 +65,7 @@ function given(variant: Variant, id: number, rivals: readonly Meld[]): number {
 function thrown(variant: Variant, { hand, melds, owners, seat }: Position): number {
   const rivals = melds.filter((_, index) => owners[index] !== sideOf(seat));
   const card = best(hand, id => LIGHTER * pointsOf(variant, id) - (isJoker(id) ? JOKER_THROWN : closeness(id, hand, isJoker)) - given(variant, id, rivals));
-  if (card === null) throw new Error('the bot has nothing to discard');
+  if (card === null) throw new Stranded('the bot has nothing to discard');
   return card;
 }
 

@@ -1,6 +1,6 @@
 import { alike as same } from '../game/advice.ts';
 import { best } from '../game/best.ts';
-import { entry } from '../game/errors.ts';
+import { entry, Stranded } from '../game/errors.ts';
 import { isWild } from '../game/french.ts';
 import { improving, settled } from '../game/greedy.ts';
 import type { Draft } from '../game/laid.ts';
@@ -90,7 +90,7 @@ function thrown(table: TableView, hand: readonly number[], own: number): number 
     const alikes = hand.filter(other => rankOf(other) === rank).length - 1;
     return LIGHTER * pointsOf(id) - PAIRED * alikes - (rivalled(id, rivals) ? GIFT + PILED * table.pile : 0);
   });
-  if (card === null) throw new Error('the bot has nothing to discard');
+  if (card === null) throw new Stranded('the bot has nothing to discard');
   return card;
 }
 

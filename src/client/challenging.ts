@@ -10,6 +10,7 @@ import { apiPath, openTable, tableCode } from './link.ts';
 import { savedChallenge, saveChallenge, savedGrant, savedSeat } from './memory.ts';
 import { ownName } from './naming.ts';
 import { page } from './page.ts';
+import { romeDay } from './today.ts';
 import { savePlan } from './plan.ts';
 import { placed, wireSignature } from './ranking.ts';
 import { type Challenge, todayOf } from './shapes.ts';
@@ -83,7 +84,7 @@ async function challenge(showStandings: Standings): Promise<void> {
 
 export function atChallenge(code: string): boolean {
   const kept = savedChallenge(page().game);
-  return kept?.code === code && (kept.finish !== null || kept.day === new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' }));
+  return kept?.code === code && (kept.finish !== null || kept.day === romeDay());
 }
 
 function remember(challenge: Challenge): void {

@@ -1,5 +1,5 @@
 import { best } from '../game/best.ts';
-import { entry } from '../game/errors.ts';
+import { entry, Stranded } from '../game/errors.ts';
 import { isWild } from '../game/french.ts';
 import { improving, settled } from '../game/greedy.ts';
 import { closeness } from '../game/rows.ts';
@@ -82,7 +82,7 @@ function given(id: number, rivals: readonly Meld[]): number {
 
 function thrown({ hand, barred }: Position, rivals: readonly Meld[]): number {
   const card = best(hand.filter(id => id !== barred), id => LIGHTER * pointsOf(id) - useful(id, hand) - given(id, rivals));
-  if (card === null) throw new Error('the bot has nothing to discard');
+  if (card === null) throw new Stranded('the bot has nothing to discard');
   return card;
 }
 
