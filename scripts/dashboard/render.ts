@@ -69,7 +69,7 @@ function placed(path: string): string {
 }
 
 function playing({ visits, begun }: Landed): string {
-  return visits === 0 ? '–' : `${String(begun)} di ${String(visits)}`;
+  return visits === 0 ? '–' : `${String(begun)} su ${String(visits)}`;
 }
 
 function landing({ page, today, yesterday, ever }: Landing): string {
@@ -79,7 +79,7 @@ function landing({ page, today, yesterday, ever }: Landing): string {
 function doing(scope: string, { name, today, yesterday, ever, landings, games }: Doings): string {
   const row = (label: string, shown: (times: Times) => number): string => `<tr><th>${label}</th>${[today, yesterday, ever].map(times => `<td>${String(shown(times))}</td>`).join('')}</tr>`;
   const played = games.length === 0 ? '' : `<p>i più giocati, in totale: ${games.map(({ page, visits }) => `${named(page)} ${String(visits)}`).join(', ')}</p>`;
-  return `<div class="did">${byDay('che cosa fanno', DID.map(([label, count]) => row(label, count)))}<div data-unfolds="${scope} ${safe(name)}">${byDay('dove arrivano, e quanti giocano', landings.map(landing))}<button type="button"></button></div><p>quanto restano: fino a 10 secondi, 1 minuto, 5, 15, oltre</p><div class="lasting">${lasting('oggi', today)}${lasting('ieri', yesterday)}${lasting('totale', ever)}</div>${played}</div>`;
+  return `<div class="did">${byDay('che cosa fanno', DID.map(([label, count]) => row(label, count)))}<div data-unfolds="${scope} ${safe(name)}">${byDay('quanti giocano su quanti arrivano', landings.map(landing))}<button type="button"></button></div><p>quanto restano: fino a 10 secondi, 1 minuto, 5, 15, oltre</p><div class="lasting">${lasting('oggi', today)}${lasting('ieri', yesterday)}${lasting('totale', ever)}</div>${played}</div>`;
 }
 
 function single(title: string, rows: readonly (readonly [string, string])[]): string {
@@ -88,7 +88,7 @@ function single(title: string, rows: readonly (readonly [string, string])[]): st
 
 export function renderSlice(when: string, { times, landings, games }: Slice): string {
   const visits = times.visits === 0 ? '' : `<div>${single('che cosa fanno', DID.map(([label, count]) => [label, String(count(times))]))}</div>
-<div data-unfolds="fetta">${single('dove arrivano, e quanti giocano', landings.map(landed => [placed(landed.page), playing(landed)]))}<button type="button"></button></div>
+<div data-unfolds="fetta">${single('quanti giocano su quanti arrivano', landings.map(landed => [placed(landed.page), playing(landed)]))}<button type="button"></button></div>
 <div class="lasting">${lasting('quanto restano', times)}</div>`;
   const begun = games.length === 0 ? '' : `<div>${single('partite iniziate', games.map(({ page, visits: count }) => [named(page), String(count)]))}</div>`;
   return `<h2>${when}: ${String(times.visits)} ${times.visits === 1 ? 'visita' : 'visite'}</h2><div class="sliced">${visits}${begun}</div>`;
