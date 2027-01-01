@@ -2,12 +2,12 @@ import { GAMES, TITLES } from '../../src/game/kin.ts';
 import { clock, dayOf, longDay } from './days.ts';
 import type { Presence } from './presence.ts';
 import type { Hander } from '../../src/game/recording.ts';
-import type { HandRow, PlayRow, PrimerRow, Rows, TapRow } from './rows.ts';
+import type { DailyRow, HandRow, PlayRow, PrimerRow, Rows, TapRow } from './rows.ts';
 import type { GameName } from '../../src/game/rules.ts';
-import { type Counted, type DeckUse, type Figures, gameOf, type GameTotals, type Summary, type Trend, type Wandering } from './summary.ts';
+import { type AloneTotals, type Counted, type DeckUse, type Figures, gameOf, type GameTotals, type Summary, type Trend, type Wandering } from './summary.ts';
 import { CLOSEST, slotLabel, type Span, tickEvery, tickLabel, WIDEST } from './zoom.ts';
 
-const NAMES = new Map([...Object.entries(TITLES), ['', 'pagina iniziale'], ['tornei', 'Tornei']]);
+const NAMES = new Map([...Object.entries(TITLES), ['', 'pagina iniziale'], ['tornei', 'Tornei'], ['solitaire', 'Solitario'], ['pyramid', 'Piramide'], ['spider', 'Spider'], ['spider-1', 'Spider, 1 seme'], ['spider-2', 'Spider, 2 semi'], ['spider-4', 'Spider, 4 semi']]);
 const FRAME = 1052;
 const NARROWEST = 24;
 const LABEL = 100;
@@ -103,14 +103,15 @@ export function renderFigures(shown: Summary, { accounts, profiles }: Pick<Rows,
 <p class="quiet">${shown.since === null ? '' : `I totali partono dal ${longDay(shown.since)}. `}Account creati finora: ${String(accounts)}. Con un profilo pubblico, cioè nome e carta scelti: ${String(profiles)}.</p></section>`;
 }
 
-export function renderPlayed(games: readonly GameTotals[]): string {
-  return `<table><thead><tr><th></th><th>iniziate</th><th>mani</th><th>finite</th></tr></thead><tbody>${games.map(({ game, started, hands, over }) => `<tr><th>${named(game)}</th><td>${String(started)}</td><td>${String(hands)}</td><td>${String(over)}</td></tr>`).join('')}</tbody></table>`;
+export function renderPlayed(games: readonly GameTotals[], alone: readonly AloneTotals[]): string {
+  return `<table><thead><tr><th></th><th>iniziate</th><th>mani</th><th>finite</th></tr></thead><tbody>${games.map(({ game, started, hands, over }) => `<tr><th>${named(game)}</th><td>${String(started)}</td><td>${String(hands)}</td><td>${String(over)}</td></tr>`).join('')}</tbody></table>
+<table><thead><tr><th>solitari</th><th>iniziati</th><th>vinti</th></tr></thead><tbody>${alone.map(({ name, begun, won }) => `<tr><th>${named(name)}</th><td>${String(begun)}</td><td>${String(won)}</td></tr>`).join('')}</tbody></table>`;
 }
 
-export function renderGames(games: readonly GameTotals[], { at, since }: Pick<Summary, 'at' | 'since'>): string {
+export function renderGames(games: readonly GameTotals[], alone: readonly AloneTotals[], { at, since }: Pick<Summary, 'at' | 'since'>): string {
   const today = dayOf(at);
   const choices = ['oggi', 'ieri', 'totale', 'periodo'].map(days => `<button type="button" data-days="${days}" aria-pressed="${String(days === 'oggi')}">${days}</button>`);
-  return `<section id="games"><h2>giochi</h2><p class="picks">${choices.join('')}</p><p id="period" hidden><label>dal <input type="date" name="from" required value="${since ?? today}"></label> <label>al <input type="date" name="to" required value="${today}"></label></p>${renderPlayed(games)}</section>`;
+  return `<section id="games"><h2>giochi</h2><p class="picks">${choices.join('')}</p><p id="period" hidden><label>dal <input type="date" name="from" required value="${since ?? today}"></label> <label>al <input type="date" name="to" required value="${today}"></label></p><div id="played">${renderPlayed(games, alone)}</div></section>`;
 }
 
 function tapping(taps: readonly TapRow[]): string {
@@ -136,7 +137,13 @@ function wandering(wanderings: readonly Wandering[]): string {
 function dealing(decks: readonly DeckUse[]): string {
   if (decks.length === 0) return '<p class="quiet">ancora nessuna partita contata</p>';
   const rows = decks.map(({ name, played, chosen, wanted, won }) => `<tr><th>${name}</th>${[played, chosen, wanted, won].map(count => `<td>${String(count)}</td>`).join('')}</tr>`);
-  return `<table><thead><tr><th></th>${['partite giocate', 'scelto', 'toccato quando è bloccato, da chi non è entrato', 'sbloccato a fine partita'].map(title => `<th>${title}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+  return `<table><thead><tr><th></th>${['partite iniziate con queste carte', 'scelto apposta da «cambia aspetto carte»', 'toccato quando è bloccato, da chi non è entrato', 'sbloccato a fine partita'].map(title => `<th>${title}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+}
+
+function daily(dailies: readonly DailyRow[]): string {
+  if (dailies.length === 0) return '<p class="quiet">ancora nessuna sfida finita</p>';
+  const rows = dailies.map(({ game, today, yesterday, ever, won, signed }) => `<tr><th>${named(game)}</th>${[today, yesterday, ever, won, signed].map(count => `<td>${String(count)}</td>`).join('')}</tr>`);
+  return `<table><thead><tr><th>sfide finite</th>${['oggi', 'ieri', 'totale', 'vinte in tutto', 'firmate in classifica, ultima settimana'].map(title => `<th>${title}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 
 const LEVEL_NAMES: Readonly<Record<Hander, string>> = { easy: 'facile', medium: 'medio', person: 'persone' };
@@ -153,7 +160,7 @@ function rivals(hands: readonly HandRow[]): string {
   return `<table><thead><tr><th></th>${['mani', 'lasciate a metà (si sa dopo una settimana)', 'partite vinte dalle persone', 'vinte dai bot'].map(title => `<th>${title}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 
-export function render(shown: Summary, { feedback, hands, taps, primers, reported }: Pick<Rows, 'feedback' | 'hands' | 'taps' | 'primers' | 'reported'>, figures: string, trend: string, games: string): string {
+export function render(shown: Summary, { dailies, feedback, hands, taps, primers, reported }: Pick<Rows, 'dailies' | 'feedback' | 'hands' | 'taps' | 'primers' | 'reported'>, figures: string, trend: string, games: string): string {
   return `<header><h1>facciamo una partita</h1><p class="quiet">aggiornato alle ${clock(shown.at)}</p></header>
 ${now(shown.active)}
 ${figures}
@@ -163,6 +170,7 @@ ${games}
 <section class="kpi" id="sources"><h2>da dove arrivano</h2>${counting('', shown.sources)}</section>
 </div>
 <section id="machines"><h2>con cosa arrivano</h2>${shown.browsers.length === 0 ? '<p class="quiet">ancora nessuno contato</p>' : `<div class="columns kpi">${counting('browser', shown.browsers)}${counting('finestra', shown.windows)}${counting('schermo', shown.screens)}</div>`}</section>
+<section><h2>sfida del giorno</h2>${daily(dailies)}</section>
 <section><h2>persone contro bot</h2>${rivals(hands)}</section>
 <section><h2>toccare o trascinare, ultimi 30 giorni</h2>${tapping(taps)}</section>
 <section><h2>spiegazione, alla prima partita</h2>${priming(primers)}</section>

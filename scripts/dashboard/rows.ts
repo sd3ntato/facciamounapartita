@@ -64,6 +64,15 @@ export interface HandRow {
   readonly won: number | null;
 }
 
+export interface DailyRow {
+  readonly game: string;
+  readonly today: number;
+  readonly yesterday: number;
+  readonly ever: number;
+  readonly won: number;
+  readonly signed: number;
+}
+
 export interface Rows {
   readonly events: readonly EventRow[];
   readonly plays: readonly PlayRow[];
@@ -72,6 +81,7 @@ export interface Rows {
   readonly primers: readonly PrimerRow[];
   readonly hands: readonly HandRow[];
   readonly reported: readonly ReportRow[];
+  readonly dailies: readonly DailyRow[];
   readonly accounts: number;
   readonly profiles: number;
 }

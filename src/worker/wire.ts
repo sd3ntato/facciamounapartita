@@ -1,3 +1,4 @@
+import type { PartyMessage } from '../party/party.ts';
 import type { Message } from '../protocol.ts';
 import type { QueueMessage } from '../queueing.ts';
 
@@ -23,7 +24,7 @@ export function live(ctx: DurableObjectState, except: WebSocket | null): WebSock
   return ctx.getWebSockets().filter(socket => socket !== except && socket.readyState === WebSocket.READY_STATE_OPEN);
 }
 
-export function send(socket: WebSocket, message: Message<unknown> | QueueMessage): void {
+export function send(socket: WebSocket, message: Message<unknown> | QueueMessage | PartyMessage<unknown>): void {
   socket.send(JSON.stringify(message));
 }
 

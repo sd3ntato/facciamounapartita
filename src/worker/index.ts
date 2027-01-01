@@ -9,11 +9,13 @@ import { FEEDBACK } from '../feedback.ts';
 import type { Env } from './env.ts';
 import { keepFeedback } from './feedback.ts';
 import { CUP, cupPage, playerPage, PLAYERS } from './pages.ts';
+import { doorOf, partyOf } from './party.ts';
 import { callerOf } from './requests.ts';
 import { roomPath, roomsOf } from './rooms.ts';
 import { social } from './social/social.ts';
 
 export { TarocchinoQueue, TarocchinoTable, BeloteQueue, BeloteTable, TerziglioQueue, TerziglioTable, TelesinaQueue, TelesinaTable, ZecchinettaQueue, ZecchinettaTable, TrentunoQueue, TrentunoTable, PeppaQueue, PeppaTable, UomoNeroQueue, UomoNeroTable, AsinoQueue, AsinoTable, QuindiciQueue, QuindiciTable, AssoQueue, AssoTable, BestiaQueue, BestiaTable, PokeratoQueue, PokeratoTable, PinellaQueue, PinellaTable, DubitoQueue, DubitoTable, CucuQueue, CucuTable, SevenQueue, SevenTable, BriscolaQueue, BriscolaTable, BurracoQueue, BurracoTable, CanastaQueue, CanastaTable, ChiamataQueue, ChiamataTable, CirullaQueue, CirullaTable, MachiavelliQueue, MachiavelliTable, MarafoneQueue, MarafoneTable, FieraQueue, FieraTable, PerdereQueue, PerdereTable, PinnacolaQueue, PinnacolaTable, Queue, RaminoQueue, RaminoTable, RubamazzoQueue, RubamazzoTable, ScopaQueue, ScopaTable, ScoponeQueue, ScoponeTable, StoppaQueue, StoppaTable, Table, TressetteQueue, TressetteTable } from './tables.ts';
+export { Counter } from './chips.ts';
 
 const API = '/api/';
 const TABLES = 'tables/';
@@ -61,6 +63,8 @@ function route(path: string, env: Env): Route | null {
   if (path.startsWith(PLAYERS)) return { method: 'GET', guarded: false, limiter: env.VISITS, handle: playerPage };
   if (path.startsWith(CUP)) return { method: 'GET', guarded: false, limiter: env.VISITS, handle: cupPage };
   if (path.startsWith(SOCIAL)) return social(path.slice(SOCIAL.length), env);
+  const door = doorOf(path);
+  if (door !== null) return { method: 'GET', guarded: true, limiter: env.LIMITER, handle: request => upgraded(request, partyOf(env, door)) };
   return played(path, env);
 }
 

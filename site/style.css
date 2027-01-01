@@ -95,6 +95,7 @@ body:has(main#game:not([hidden])) #calling{top:8px;bottom:auto;max-width:calc(10
 :is(#home,#lobby) .fan>*{width:64px;height:auto;margin:0 -7px;border-radius:4px;box-shadow:0 1px 5px rgb(0 0 0/.18)}
 :is(#home,#lobby) .fan>:first-child{transform:rotate(-10deg) translateY(4px)}
 :is(#home,#lobby) .fan>:last-child{transform:rotate(10deg) translateY(4px)}
+#home .fan>.sketch{width:98px;margin:0;border-radius:50%;transform:none}
 @media (min-width:641px){.hub #home{width:min(640px,100%)}#games{display:grid;grid-template-columns:1fr 1fr}#games>:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;box-sizing:border-box;width:calc(50% - 7px)}}
 #daily{display:flex;flex-direction:column;align-items:center;gap:6px;width:236px;margin-top:4px;padding-top:20px;border-top:1px solid var(--line)}
 #daily.loading{visibility:hidden}
@@ -156,7 +157,7 @@ body:has(main#game:not([hidden])) #calling{top:8px;bottom:auto;max-width:calc(10
 dialog{border:0;background:var(--sheet);border-radius:16px;padding:16px 20px;box-shadow:0 2px 14px rgb(0 0 0/.08);color:inherit;font:inherit}
 dialog::backdrop{background:rgb(0 0 0/.12)}
 #absent[open]{display:flex;flex-direction:column;gap:12px;align-items:flex-start;max-width:320px}
-@supports (-webkit-touch-callout:none){@media (display-mode:standalone){:is(#others,#account){margin-top:20px}body:not(:has(main#game:not([hidden]))){box-sizing:border-box;padding-top:20px}#lost{min-height:calc(100dvh - 20px)}:root{--roof:20px}:is(#aside,.panel){margin-top:20px}#game:not([hidden])~#corner{margin-top:20px}}}
+@supports (-webkit-touch-callout:none){@media (display-mode:standalone){:is(#others,#account,#find){margin-top:20px}body:not(:has(main#game:not([hidden]))){box-sizing:border-box;padding-top:20px}#lost{min-height:calc(100dvh - 20px)}:root{--roof:20px}:is(#aside,.panel){margin-top:20px}#game:not([hidden])~#corner{margin-top:20px}}}
 #offered{color:var(--soft)}main.page>#offered{display:block}
 @media (max-width:374px){#games a>.quiet{padding-inline:26px}}
 #modes button{margin-block:3px}

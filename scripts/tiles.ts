@@ -67,6 +67,10 @@ function drawn({ path, title, deck, cards, note }: Tile): string {
   return `<a href="/${path}">${fanOf({ deck, cards })}<span>${title}</span><span class="quiet small">${note}</span></a>`;
 }
 
+function chips(): string {
+  return '<a href="/fiches"><span class="fan" aria-hidden="true"><img class="sketch" src="/fiches.svg" alt="" width="96" height="96"></span><span>fiches</span><span class="quiet small">per giocare dal vivo quando avete solo le carte</span></a>';
+}
+
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.8Z"/></svg>';
 
 function starred(tile: string, { path, title }: Pick<Tile, 'path' | 'title'>): string {
@@ -74,5 +78,5 @@ function starred(tile: string, { path, title }: Pick<Tile, 'path' | 'title'>): s
 }
 
 export function homeTiles(): string {
-  return HOME.map(tileOf).map(tile => starred(drawn(tile), tile)).join('\n');
+  return [...HOME.map(tileOf).map(tile => starred(drawn(tile), tile)), starred(chips(), { path: 'fiches', title: 'fiches' })].join('\n');
 }

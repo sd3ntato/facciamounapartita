@@ -1,0 +1,23 @@
+#others{position:absolute}
+#tools{position:absolute;top:10px;right:14px;display:flex;gap:4px}
+#tools .icon{padding:5px;border:0;line-height:0}
+#tools svg{width:20px;height:20px;fill:none;stroke:var(--soft);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#sound .mute,#sound.quiet .waves{display:none}
+#sound.quiet .mute{display:inline}
+.party{width:min(1180px,100%);padding-top:52px;align-items:center;gap:16px}
+.party>h1{font-size:28px}
+#entrance{display:flex;flex-direction:column;gap:14px;align-items:center;text-align:center;max-width:380px}
+.party a{color:inherit}
+#name{min-width:0;width:170px;padding:8px 16px;background:var(--sheet)}
+.line{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 10px}
+.line button:not(.link){padding:7px 18px}
+.line button:not(.link,.solid){background:var(--sheet)}
+.line:not(:has(>:not([hidden]))){display:none}
+.party select{padding:4px 10px;border:1px solid var(--edge);border-radius:999px;background:var(--sheet);color:inherit;font:inherit}
+#people{width:100%;margin:0;padding:0;list-style:none}
+#people li{display:flex;align-items:center;gap:4px 10px;min-height:28px;padding:5px 10px;border-bottom:1px solid var(--line)}
+#people b{font-weight:500}
+#people .away{opacity:.55}
+label{cursor:pointer}
+#said:empty{display:none}
+.page{width:100%;margin-top:22px}

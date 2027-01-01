@@ -1,3 +1,4 @@
+import type { Counter } from './chips.ts';
 import type { TarocchinoQueue, TarocchinoTable, BeloteQueue, BeloteTable, TerziglioQueue, TerziglioTable, TelesinaQueue, TelesinaTable, ZecchinettaQueue, ZecchinettaTable, TrentunoQueue, TrentunoTable, PeppaQueue, PeppaTable, UomoNeroQueue, UomoNeroTable, AsinoQueue, AsinoTable, QuindiciQueue, QuindiciTable, AssoQueue, AssoTable, BestiaQueue, BestiaTable, PokeratoQueue, PokeratoTable, PinellaQueue, PinellaTable, DubitoQueue, DubitoTable, CucuQueue, CucuTable, SevenQueue, SevenTable, BriscolaQueue, BriscolaTable, BurracoQueue, BurracoTable, CanastaQueue, CanastaTable, ChiamataQueue, ChiamataTable, CirullaQueue, CirullaTable, MachiavelliQueue, MachiavelliTable, MarafoneQueue, MarafoneTable, FieraQueue, FieraTable, PerdereQueue, PerdereTable, PinnacolaQueue, PinnacolaTable, Queue, RaminoQueue, RaminoTable, RubamazzoQueue, RubamazzoTable, ScopaQueue, ScopaTable, ScoponeQueue, ScoponeTable, StoppaQueue, StoppaTable, Table, TressetteQueue, TressetteTable } from './tables.ts';
 
 export interface Env {
@@ -69,6 +70,7 @@ export interface Env {
   readonly SEVEN_QUEUE: DurableObjectNamespace<SevenQueue>;
   readonly MARAFONE_TABLES: DurableObjectNamespace<MarafoneTable>;
   readonly MARAFONE_QUEUE: DurableObjectNamespace<MarafoneQueue>;
+  readonly COUNTERS: DurableObjectNamespace<Counter>;
   readonly LIMITER: RateLimit;
   readonly MOVES: RateLimit;
   readonly VISITS: RateLimit;

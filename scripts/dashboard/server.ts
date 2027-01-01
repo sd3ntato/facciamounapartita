@@ -6,7 +6,7 @@ import { read } from './database.ts';
 import { type Days, dayOf, daysAsked } from './days.ts';
 import { render, renderFigures, renderGames, renderPlayed, renderTrend } from './render.ts';
 import type { Rows } from './rows.ts';
-import { gamesDuring, summarise, trendOf } from './summary.ts';
+import { aloneDuring, gamesDuring, summarise, trendOf } from './summary.ts';
 import { CLOSEST, WIDEST } from './zoom.ts';
 
 const PORT = 4040;
@@ -57,12 +57,12 @@ async function answer(asked: string | undefined): Promise<string | Buffer | null
       const days = daysIn(url);
       const rows = await shared();
       const shown = summarise(rows, Date.now(), game);
-      return render(shown, rows, renderFigures(shown, rows, game), renderTrend(trendOf(rows.events, Date.now(), zoom), zoom), renderGames(gamesDuring(rows.events, days), shown));
+      return render(shown, rows, renderFigures(shown, rows, game), renderTrend(trendOf(rows.events, Date.now(), zoom), zoom), renderGames(gamesDuring(rows.events, days), aloneDuring(rows.events, days), shown));
     }
     case '/giochi': {
       const days = daysIn(url);
       const { events } = known ?? await shared();
-      return renderPlayed(gamesDuring(events, days));
+      return renderPlayed(gamesDuring(events, days), aloneDuring(events, days));
     }
     case '/grafici': {
       const zoom = zoomIn(url);

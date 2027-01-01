@@ -1,3 +1,4 @@
+import { list, text } from './fields.ts';
 import type { GameName } from './game/rules.ts';
 
 export const SOCIAL = '/api/social/';
@@ -10,6 +11,8 @@ export const LONGEST_TITLE = 40;
 export const HIDING_REPORTS = 3;
 export const POSTS_PER_PAGE = 20;
 export const RANKED = 50;
+const TILE = /^[\w/-]{1,40}$/u;
+const MOST_FAVOURITES = 80;
 export const CUP_ID = /^[0-9a-f]{8}$/u;
 export const ACCESS_NEEDED = 401;
 export const PROFILE_NEEDED = 403;
@@ -93,6 +96,7 @@ export interface Me {
   readonly unread: number;
   readonly locked: boolean;
   readonly streak: Streak;
+  readonly favourites: readonly string[] | null;
 }
 
 export interface Standing {
@@ -199,4 +203,13 @@ export interface Cup extends CupLine {
   readonly entered: boolean;
   readonly yours: boolean;
   readonly arbiter: boolean;
+}
+
+export function favouritesIn(value: unknown): string[] {
+  return list(value, MOST_FAVOURITES, path => text(path, TILE));
+}
+
+export function agreed(own: readonly string[], kept: readonly string[] | null, shared: boolean): readonly string[] {
+  if (kept === null) return own;
+  return shared ? kept : [...new Set([...kept, ...own])];
 }

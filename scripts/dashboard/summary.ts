@@ -21,6 +21,7 @@ export const SHARED: readonly string[] = ['share', 'copy', 'recommend', 'to-mess
 const AGAIN = 'next';
 const LEAVING: readonly string[] = ['elsewhere-home', ...GAMES.map(game => `elsewhere-${game}`)];
 export const FOLLOWED: readonly string[] = [AGAIN, ...LEAVING];
+export const ALONE = ['solitaire', 'pyramid', 'spider'].map(name => ({ name, begun: `${name}-begun`, won: `${name}-won` }));
 const ARMS: readonly Elsewhere[] = ['shown', 'hidden'];
 const SINGLE_HAND: GameName = 'briscola';
 
@@ -55,6 +56,12 @@ interface Stretch {
 
 export interface GameTotals extends Totals {
   readonly game: string;
+}
+
+export interface AloneTotals {
+  readonly name: string;
+  readonly begun: number;
+  readonly won: number;
 }
 
 export interface Counted {
@@ -248,6 +255,12 @@ function decksIn(events: readonly EventRow[]): DeckUse[] {
 export function gamesDuring(events: readonly EventRow[], days: Days | null): GameTotals[] {
   const back = comebacks(events);
   return GAMES.map(game => ({ game, ...totals(stretch(events, days, back, game), game) }));
+}
+
+export function aloneDuring(events: readonly EventRow[], days: Days | null): AloneTotals[] {
+  const pressed = stretch(events, days, new Set(), null).events.filter(({ kind }) => kind === 'click');
+  const times = (wanted: string): number => pressed.filter(({ detail }) => detail === wanted).length;
+  return ALONE.map(({ name, begun, won }) => ({ name, begun: times(begun), won: times(won) }));
 }
 
 export function summarise({ events, plays }: Pick<Rows, 'events' | 'plays'>, now: number, game: GameName | null): Summary {
