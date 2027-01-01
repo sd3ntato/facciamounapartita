@@ -66,3 +66,10 @@ export function wireHome(): void {
   element('sizes', HTMLFormElement).addEventListener('submit', event => { event.preventDefault(); });
   for (const button of document.querySelectorAll<HTMLButtonElement>('#sizes .size')) button.addEventListener('click', () => { choose(gameChosen(button), sizeOf(button.value)); });
 }
+
+export function startTrial(): void {
+  const [smallest] = document.querySelectorAll<HTMLButtonElement>('#sizes .size');
+  if (smallest === undefined) throw new Error('the game has no sizes');
+  mode = 'ai';
+  choose(gameChosen(smallest), sizeOf(smallest.value));
+}

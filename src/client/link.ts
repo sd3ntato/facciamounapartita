@@ -14,6 +14,10 @@ export function lessonAsked(): string | null {
   return LESSON.test(location.hash) ? theme : null;
 }
 
+export function trialAsked(): boolean {
+  return location.hash === '#prova';
+}
+
 export function openTable(game: GameName, code: string): void {
   if (game === page().game) location.hash = code;
   else location.assign(`/${game}#${code}`);

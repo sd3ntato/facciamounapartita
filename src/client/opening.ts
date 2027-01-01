@@ -6,17 +6,18 @@ import { moveBubbles } from './bubbles.ts';
 import { wireChallenge } from './challenging.ts';
 import { wire } from './controls.ts';
 import { wireDecks } from './decking.ts';
+import { framed } from './device.ts';
 import { element } from './dom.ts';
 import { wireDrag } from './drag.ts';
 import { announceFound } from './found.ts';
 import { wireGestures } from './gesture.ts';
 import { wireHelp } from './help.ts';
 import { wireHint } from './hinting.ts';
-import { wireHome } from './home.ts';
+import { startTrial, wireHome } from './home.ts';
 import { startLessons } from './review/training.ts';
 import { wireReview } from './review/reviewing.ts';
 import { enterTable } from './entering.ts';
-import { lessonAsked, tableCode } from './link.ts';
+import { lessonAsked, tableCode, trialAsked } from './link.ts';
 import { savedName, stillSaved } from './memory.ts';
 import { wirePrize } from './prize.ts';
 import { replay } from './motion.ts';
@@ -46,7 +47,9 @@ async function greeting(grant: Grant): Promise<string | null> {
 
 export function openPage(page: Page): void {
   usePage(page);
-  wireVisits();
+  const inside = framed();
+  document.body.classList.toggle('framed', inside);
+  if (!inside) wireVisits();
   wireStudy();
   addEventListener('hashchange', () => {
     carryVisit();
@@ -78,9 +81,11 @@ export function openPage(page: Page): void {
   wireUndo();
   wireReview();
   element('name', HTMLInputElement).value = savedName() ?? '';
-  watchMe(changed);
-  startPulse();
-  wireAccount(greeting);
+  if (!inside) {
+    watchMe(changed);
+    startPulse();
+    wireAccount(greeting);
+  }
   const code = tableCode();
   if (code !== null) {
     enterTable(code);
@@ -90,4 +95,5 @@ export function openPage(page: Page): void {
   if (theme !== null && studied(page.game)) startLessons(theme);
   announceFound();
   paint();
+  if (inside && trialAsked()) startTrial();
 }

@@ -23,6 +23,7 @@ import { note } from './note.ts';
 import { renderOutcome } from './outcome.ts';
 import { canLay, layPicked, layWith } from './picking.ts';
 import { arrive } from './receive.ts';
+import { situation } from './situation.ts';
 
 const GAME = 'dubito';
 
@@ -71,6 +72,7 @@ export function openDubito(): void {
       return told(`cala la carta segnata e di’ ${rankName(table.rank, 1)}`, play.cards);
     },
     note: (view, table) => note(view, mine(table)),
+    situation: (view, table) => situation(view, mine(table)),
     reached: (before, after, view) => reachedGame(mine(before), mine(after), view),
   });
 }

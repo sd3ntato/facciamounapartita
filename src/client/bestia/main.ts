@@ -22,6 +22,7 @@ import { look } from './look.ts';
 import { note } from './note.ts';
 import { renderOutcome } from './outcome.ts';
 import { arrive } from './receive.ts';
+import { situation } from './situation.ts';
 
 const GAME = 'bestia';
 
@@ -75,5 +76,6 @@ openPage({
   },
   advise: (table, _, naming) => advised(decide(tableOf(GAME, table)), naming),
   note: (view, table) => note(view, tableOf(GAME, table)),
+  situation: (view, table) => situation(view, tableOf(GAME, table)),
   reached: (before, after, view) => reachedByHands(tableOf(GAME, before), tableOf(GAME, after), view, ''),
 });

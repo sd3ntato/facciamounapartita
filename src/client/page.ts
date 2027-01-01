@@ -49,6 +49,7 @@ export interface Page {
   readonly paint: (view: AnyView, table: AnyTable) => void;
   readonly advise: (table: AnyTable, seat: number, naming: Naming) => Advice;
   readonly note: (view: AnyView, table: AnyTable) => string;
+  readonly situation: ((view: AnyView, table: AnyTable) => string) | null;
   readonly reached: (before: AnyTable, after: AnyTable, view: AnyView) => Milestone[];
 }
 

@@ -3,6 +3,10 @@ import type { AnyView } from '../../views.ts';
 import { seatName, seatStatus } from '../seat.ts';
 import { rankName } from './names.ts';
 
+export function theRanks(rank: number): string {
+  return `${rank === 1 ? 'gli' : rank === 12 ? 'le' : 'i'} ${rankName(rank, 2)}`;
+}
+
 function told(view: AnyView, { claim, doubt }: TableView): string {
   if (claim === null || doubt === null) throw new Error('nothing has been doubted');
   const own = claim.seat === view.you;
@@ -18,5 +22,5 @@ export function note(view: AnyView, table: TableView): string {
   const { phase, turn, rank } = table;
   if (phase === 'over') return 'partita finita';
   if (phase === 'shown') return told(view, table);
-  return turn === view.you ? `tocca a te: cala ${rank === 1 ? 'gli' : rank === 12 ? 'le' : 'i'} ${rankName(rank, 2)}, o fai finta` : `tocca a ${seatStatus(view, turn)}`;
+  return turn === view.you ? `tocca a te: cala ${theRanks(rank)}, o fai finta` : `tocca a ${seatStatus(view, turn)}`;
 }

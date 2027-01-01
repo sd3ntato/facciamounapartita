@@ -24,6 +24,7 @@ import { look } from './look.ts';
 import { theRank } from './names.ts';
 import { note } from './note.ts';
 import { renderOutcome } from './outcome.ts';
+import { situation } from './situation.ts';
 
 const GAME = 'briscola-in-5';
 
@@ -80,6 +81,7 @@ export function openChiamata(): void {
       return advised(decide(table, seat), table, naming);
     },
     note: (view, table) => note(view, chiamataTable(table)),
+    situation: (view, table) => situation(view, chiamataTable(table)),
     reached: (before, after, view) => reachedByHands(chiamataTable(before), chiamataTable(after), view, ''),
   });
 }

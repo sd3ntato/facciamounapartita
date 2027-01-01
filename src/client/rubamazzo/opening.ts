@@ -17,6 +17,7 @@ import { playsOf, renderBoard } from './board.ts';
 import { look } from './look.ts';
 import { note } from './note.ts';
 import { renderOutcome } from './outcome.ts';
+import { situation } from './situation.ts';
 
 const GAME = 'rubamazzo';
 const looked = (table: AnyTable): Look => look(tableOf(GAME, table));
@@ -50,6 +51,7 @@ export function openRubamazzo(): void {
       return advised(decide(table, seat), table, naming);
     },
     note: (view, table) => note(view, tableOf(GAME, table)),
+    situation: (view, table) => situation(view, tableOf(GAME, table)),
     reached: (before, after, view) => reachedGame(tableOf(GAME, before), tableOf(GAME, after), view),
   });
 }

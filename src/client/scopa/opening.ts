@@ -15,6 +15,7 @@ import { playsOf, renderBoard } from './board.ts';
 import { look } from './look.ts';
 import { note } from './note.ts';
 import { renderOutcome } from './outcome.ts';
+import { situation } from './situation.ts';
 import { scopaTable } from './tables.ts';
 import { weight } from './weight.ts';
 
@@ -44,6 +45,7 @@ export function openScopa(game: ScopaName): void {
       return told(`gioca ${naming(card)}${take.length === 0 ? '' : ` e prendi ${called(take, naming)}`}`, [card, ...take]);
     },
     note: (view, table) => note(view, scopaTable(table)),
+    situation: (view, table) => situation(view, scopaTable(table)),
     reached: (before, after, view) => reachedByHands(scopaTable(before), scopaTable(after), view, ''),
   });
 }

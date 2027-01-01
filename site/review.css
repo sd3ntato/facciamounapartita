@@ -46,6 +46,8 @@
 #lesson-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #lesson-title{font-weight:600}
 #lesson-text{color:var(--dim)}
+#lesson-text:not(:empty){margin-top:6px}
+body:not(.framed) #lesson-panel .told{padding-bottom:14px;mask-image:linear-gradient(#000 calc(100% - 14px),transparent)}
 #lesson-dots{display:flex;gap:5px;align-items:center}
 #lesson-dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
 #lesson-dots .right{background:var(--good)}
@@ -61,3 +63,8 @@
 .held .card{position:absolute;left:0;top:0;width:100%;margin:0;translate:-50% -50%}
 .held .finger{position:absolute;left:-17px;top:-17px}
 @media (max-width:374px) and (min-height:501px){.told{font-size:13px;line-height:1.35}}
+.framed :is(#lesson-head,#lesson-text,#aside,#leave,.tally a){display:none!important}
+.framed.paneled{--panel:160px}
+@media (max-width:300px){.framed.paneled{--panel:180px}}
+html:has(.framed){overscroll-behavior:auto!important;touch-action:pan-y!important}
+.framed :is(.card,[data-card],.chips button){touch-action:none}

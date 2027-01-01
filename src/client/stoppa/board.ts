@@ -27,7 +27,7 @@ function pot(contest: number, table: TableView): HTMLElement {
   return shown;
 }
 
-function potName(contest: number): string {
+export function potName(contest: number): string {
   return isBig(contest) ? 'piatto grosso' : `piatto piccolo ${String(contest + 1)} di ${String(DEALS.length)}`;
 }
 

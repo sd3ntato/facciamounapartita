@@ -19,6 +19,7 @@ import { look } from './look.ts';
 import { note } from './note.ts';
 import { renderOutcome } from './outcome.ts';
 import { arrive } from './receive.ts';
+import { situation } from './situation.ts';
 
 const GAME = 'telesina';
 
@@ -57,5 +58,6 @@ openPage({
     return play.type === 'check' ? told('di’ parola', []) : betAdvice(play, table.players);
   },
   note: (view, table) => note(view, mine(table)),
+  situation: (view, table) => situation(view, mine(table)),
   reached: (before, after, view) => reachedByHands(mine(before), mine(after), view, ''),
 });

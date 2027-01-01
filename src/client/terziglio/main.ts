@@ -27,6 +27,7 @@ import { renderBoard } from './board.ts';
 import { look } from './look.ts';
 import { note } from './note.ts';
 import { renderOutcome } from './outcome.ts';
+import { situation } from './situation.ts';
 import { GAME, handing, terziglioTable } from './tables.ts';
 
 const settling = arriving([], (_, seat) => fanOf(seat));
@@ -98,5 +99,6 @@ openPage({
   },
   advise: (shown, seat, naming) => advised(decide(terziglioTable(shown), seat), naming),
   note: (view, table) => note(view, terziglioTable(table)),
+  situation: (view, table) => situation(view, terziglioTable(table)),
   reached: (before, after, view) => reachedByHands(terziglioTable(before), terziglioTable(after), view, ''),
 });

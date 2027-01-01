@@ -14,6 +14,7 @@ import { look } from './look.ts';
 import { note } from './note.ts';
 import { renderOutcome } from './outcome.ts';
 import { arrive } from './receive.ts';
+import { situation } from './situation.ts';
 import { canStart, started, startWith, takeBack } from './starting.ts';
 import { stoppaTable } from './tables.ts';
 
@@ -49,6 +50,7 @@ export function openStoppa(): void {
       return play.type === 'open' ? told(`parti da ${naming(play.card)}`, [play.card]) : betAdvice(play, table.players);
     },
     note: (view, table) => note(view, stoppaTable(table)),
+    situation: (view, table) => situation(view, stoppaTable(table)),
     reached: (before, after, view) => reachedByHands(stoppaTable(before), stoppaTable(after), view, ''),
   });
 }

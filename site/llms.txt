@@ -156,106 +156,106 @@ Detto ottocento, si gioca a Bologna in quattro a coppie con 62 carte: quattro se
 
 - [Tutti i giochi](https://facciamounapartita.it/)
 - [Gioca a Scala 40](https://facciamounapartita.it/scala40)
-- [Regole della Scala 40](https://facciamounapartita.it/scala40/regole)
+- [Regole della Scala 40](https://facciamounapartita.it/scala40/regole): illustrate, con esempi di gioco interattivi
 - [Strategia ed esercizi della Scala 40](https://facciamounapartita.it/scala40/strategia)
 - [Scala 40, i dubbi al tavolo](https://facciamounapartita.it/scala40/dubbi)
 - [Gioca a Briscola](https://facciamounapartita.it/briscola)
-- [Regole della Briscola](https://facciamounapartita.it/briscola/regole)
+- [Regole della Briscola](https://facciamounapartita.it/briscola/regole): illustrate, con esempi di gioco interattivi
 - [Strategia ed esercizi della Briscola](https://facciamounapartita.it/briscola/strategia)
 - [Briscola, i dubbi al tavolo](https://facciamounapartita.it/briscola/dubbi)
 - [Gioca a Scopa](https://facciamounapartita.it/scopa)
-- [Regole della Scopa](https://facciamounapartita.it/scopa/regole)
+- [Regole della Scopa](https://facciamounapartita.it/scopa/regole): illustrate, con esempi di gioco interattivi
 - [Strategia ed esercizi della Scopa](https://facciamounapartita.it/scopa/strategia)
 - [Scopa, i dubbi al tavolo](https://facciamounapartita.it/scopa/dubbi)
 - [Gioca a Tressette](https://facciamounapartita.it/tressette)
-- [Regole del Tressette](https://facciamounapartita.it/tressette/regole)
+- [Regole del Tressette](https://facciamounapartita.it/tressette/regole): illustrate, con esempi di gioco interattivi
 - [Strategia ed esercizi del Tressette](https://facciamounapartita.it/tressette/strategia)
 - [Tressette, i dubbi al tavolo](https://facciamounapartita.it/tressette/dubbi)
 - [Gioca a Burraco](https://facciamounapartita.it/burraco)
-- [Regole del Burraco](https://facciamounapartita.it/burraco/regole)
+- [Regole del Burraco](https://facciamounapartita.it/burraco/regole): illustrate, con esempi di gioco interattivi
 - [Strategia ed esercizi del Burraco](https://facciamounapartita.it/burraco/strategia)
 - [Burraco, i dubbi al tavolo](https://facciamounapartita.it/burraco/dubbi)
 - [Segnapunti per il burraco](https://facciamounapartita.it/burraco/segnapunti)
 - [Segnapunti per la Scala 40](https://facciamounapartita.it/scala40/segnapunti)
 - [Calcolo della primiera](https://facciamounapartita.it/scopa/primiera)
 - [Gioca ad Asso piglia tutto](https://facciamounapartita.it/asso-piglia-tutto)
-- [Regole di Asso piglia tutto](https://facciamounapartita.it/asso-piglia-tutto/regole)
+- [Regole di Asso piglia tutto](https://facciamounapartita.it/asso-piglia-tutto/regole): illustrate, con esempi di gioco interattivi
 - [Strategia ed esercizi di Asso piglia tutto](https://facciamounapartita.it/asso-piglia-tutto/strategia)
 - [Gioca a Tressette a perdere](https://facciamounapartita.it/tressette-a-perdere)
-- [Regole del Tressette a perdere](https://facciamounapartita.it/tressette-a-perdere/regole)
+- [Regole del Tressette a perdere](https://facciamounapartita.it/tressette-a-perdere/regole): illustrate, con esempi di gioco interattivi
 - [Strategia ed esercizi del Tressette a perdere](https://facciamounapartita.it/tressette-a-perdere/strategia)
 - [Gioca a Scopone scientifico](https://facciamounapartita.it/scopone-scientifico)
-- [Regole dello Scopone scientifico](https://facciamounapartita.it/scopone-scientifico/regole)
+- [Regole dello Scopone scientifico](https://facciamounapartita.it/scopone-scientifico/regole): illustrate, con esempi di gioco interattivi
 - [Strategia ed esercizi dello Scopone scientifico](https://facciamounapartita.it/scopone-scientifico/strategia)
 - [Gioca a Ramino](https://facciamounapartita.it/ramino)
-- [Regole del Ramino](https://facciamounapartita.it/ramino/regole)
+- [Regole del Ramino](https://facciamounapartita.it/ramino/regole): illustrate, con esempi di gioco interattivi
 - [Strategia ed esercizi del Ramino](https://facciamounapartita.it/ramino/strategia)
 - [Gioca a Stoppa](https://facciamounapartita.it/stoppa)
-- [Regole della Stoppa](https://facciamounapartita.it/stoppa/regole)
+- [Regole della Stoppa](https://facciamounapartita.it/stoppa/regole): illustrate, con esempi di gioco interattivi
 - [Strategia ed esercizi della Stoppa](https://facciamounapartita.it/stoppa/strategia)
 - [Gioca a Briscola in 5](https://facciamounapartita.it/briscola-in-5)
-- [Regole della Briscola in 5](https://facciamounapartita.it/briscola-in-5/regole)
+- [Regole della Briscola in 5](https://facciamounapartita.it/briscola-in-5/regole): illustrate, con esempi di gioco interattivi
 - [Strategia ed esercizi della Briscola in 5](https://facciamounapartita.it/briscola-in-5/strategia)
 - [Gioca a Cirulla](https://facciamounapartita.it/cirulla)
-- [Regole della Cirulla](https://facciamounapartita.it/cirulla/regole)
+- [Regole della Cirulla](https://facciamounapartita.it/cirulla/regole): illustrate, con esempi di gioco interattivi
 - [Strategia ed esercizi della Cirulla](https://facciamounapartita.it/cirulla/strategia)
 - [Gioca a Rubamazzo](https://facciamounapartita.it/rubamazzo)
-- [Regole di Rubamazzo](https://facciamounapartita.it/rubamazzo/regole)
+- [Regole di Rubamazzo](https://facciamounapartita.it/rubamazzo/regole): illustrate, con esempi di gioco interattivi
 - [Strategia ed esercizi di Rubamazzo](https://facciamounapartita.it/rubamazzo/strategia)
 - [Gioca alla fiera](https://facciamounapartita.it/la-fiera)
-- [Regole della fiera](https://facciamounapartita.it/la-fiera/regole)
+- [Regole della fiera](https://facciamounapartita.it/la-fiera/regole): illustrate, con esempi di gioco interattivi
 - [Strategia ed esercizi della fiera](https://facciamounapartita.it/la-fiera/strategia)
 - [Gioca a Machiavelli](https://facciamounapartita.it/machiavelli)
-- [Regole di Machiavelli](https://facciamounapartita.it/machiavelli/regole)
+- [Regole di Machiavelli](https://facciamounapartita.it/machiavelli/regole): illustrate, con esempi di gioco interattivi
 - [Strategia ed esercizi di Machiavelli](https://facciamounapartita.it/machiavelli/strategia)
 - [Gioca a Pinnacola](https://facciamounapartita.it/pinnacola)
-- [Regole della Pinnacola](https://facciamounapartita.it/pinnacola/regole)
+- [Regole della Pinnacola](https://facciamounapartita.it/pinnacola/regole): illustrate, con esempi di gioco interattivi
 - [Strategia ed esercizi della Pinnacola](https://facciamounapartita.it/pinnacola/strategia)
 - [Gioca a Canasta](https://facciamounapartita.it/canasta)
-- [Regole della Canasta](https://facciamounapartita.it/canasta/regole)
+- [Regole della Canasta](https://facciamounapartita.it/canasta/regole): illustrate, con esempi di gioco interattivi
 - [Strategia ed esercizi della Canasta](https://facciamounapartita.it/canasta/strategia)
 - [Gioca a Marafone](https://facciamounapartita.it/marafone)
-- [Regole del Marafone](https://facciamounapartita.it/marafone/regole)
+- [Regole del Marafone](https://facciamounapartita.it/marafone/regole): illustrate, con esempi di gioco interattivi
 - [Strategia ed esercizi del Marafone](https://facciamounapartita.it/marafone/strategia)
 - [Gioca a Bestia](https://facciamounapartita.it/bestia)
-- [Regole della Bestia](https://facciamounapartita.it/bestia/regole)
+- [Regole della Bestia](https://facciamounapartita.it/bestia/regole): illustrate, con esempi di gioco interattivi
 - [Strategia ed esercizi della Bestia](https://facciamounapartita.it/bestia/strategia)
 - [Gioca a Ramino pokerato](https://facciamounapartita.it/ramino-pokerato)
-- [Regole del Ramino pokerato](https://facciamounapartita.it/ramino-pokerato/regole)
+- [Regole del Ramino pokerato](https://facciamounapartita.it/ramino-pokerato/regole): illustrate, con esempi di gioco interattivi
 - [Strategia ed esercizi del Ramino pokerato](https://facciamounapartita.it/ramino-pokerato/strategia)
 - [Gioca a Pinella](https://facciamounapartita.it/pinella)
-- [Regole della Pinella](https://facciamounapartita.it/pinella/regole)
+- [Regole della Pinella](https://facciamounapartita.it/pinella/regole): illustrate, con esempi di gioco interattivi
 - [Strategia ed esercizi della Pinella](https://facciamounapartita.it/pinella/strategia)
 - [Gioca a Dubito](https://facciamounapartita.it/dubito)
-- [Regole del Dubito](https://facciamounapartita.it/dubito/regole)
+- [Regole del Dubito](https://facciamounapartita.it/dubito/regole): illustrate, con esempi di gioco interattivi
 - [Strategia ed esercizi del Dubito](https://facciamounapartita.it/dubito/strategia)
 - [Gioca a Cucù](https://facciamounapartita.it/cucu)
-- [Regole del Cucù](https://facciamounapartita.it/cucu/regole)
+- [Regole del Cucù](https://facciamounapartita.it/cucu/regole): illustrate, con esempi di gioco interattivi
 - [Strategia ed esercizi del Cucù](https://facciamounapartita.it/cucu/strategia)
 - [Gioca a Sette e mezzo](https://facciamounapartita.it/sette-e-mezzo)
-- [Regole del Sette e mezzo](https://facciamounapartita.it/sette-e-mezzo/regole)
+- [Regole del Sette e mezzo](https://facciamounapartita.it/sette-e-mezzo/regole): illustrate, con esempi di gioco interattivi
 - [Strategia ed esercizi del Sette e mezzo](https://facciamounapartita.it/sette-e-mezzo/strategia)
 - [Gioca a scopa a 15](https://facciamounapartita.it/scopa-a-15)
-- [Regole della scopa a 15](https://facciamounapartita.it/scopa-a-15/regole)
+- [Regole della scopa a 15](https://facciamounapartita.it/scopa-a-15/regole): illustrate, con esempi di gioco interattivi
 - [Strategia ed esercizi della scopa a 15](https://facciamounapartita.it/scopa-a-15/strategia)
 - [Gioca ad asino](https://facciamounapartita.it/asino)
-- [Regole dell’asino](https://facciamounapartita.it/asino/regole)
+- [Regole dell’asino](https://facciamounapartita.it/asino/regole): illustrate, con esempi di gioco interattivi
 - [Gioca a uomo nero](https://facciamounapartita.it/uomo-nero)
-- [Regole dell’uomo nero](https://facciamounapartita.it/uomo-nero/regole)
+- [Regole dell’uomo nero](https://facciamounapartita.it/uomo-nero/regole): illustrate, con esempi di gioco interattivi
 - [Gioca a peppa tencia](https://facciamounapartita.it/peppa-tencia)
-- [Regole della peppa tencia](https://facciamounapartita.it/peppa-tencia/regole)
+- [Regole della peppa tencia](https://facciamounapartita.it/peppa-tencia/regole): illustrate, con esempi di gioco interattivi
 - [Gioca a trentuno](https://facciamounapartita.it/trentuno)
-- [Regole del trentuno](https://facciamounapartita.it/trentuno/regole)
+- [Regole del trentuno](https://facciamounapartita.it/trentuno/regole): illustrate, con esempi di gioco interattivi
 - [Gioca a zecchinetta](https://facciamounapartita.it/zecchinetta)
-- [Regole della zecchinetta](https://facciamounapartita.it/zecchinetta/regole)
+- [Regole della zecchinetta](https://facciamounapartita.it/zecchinetta/regole): illustrate, con esempi di gioco interattivi
 - [Gioca a telesina](https://facciamounapartita.it/telesina)
-- [Regole della telesina](https://facciamounapartita.it/telesina/regole)
+- [Regole della telesina](https://facciamounapartita.it/telesina/regole): illustrate, con esempi di gioco interattivi
 - [Gioca a terziglio](https://facciamounapartita.it/terziglio)
-- [Regole del terziglio](https://facciamounapartita.it/terziglio/regole)
+- [Regole del terziglio](https://facciamounapartita.it/terziglio/regole): illustrate, con esempi di gioco interattivi
 - [Gioca a belote](https://facciamounapartita.it/belote)
-- [Regole della belote](https://facciamounapartita.it/belote/regole)
+- [Regole della belote](https://facciamounapartita.it/belote/regole): illustrate, con esempi di gioco interattivi
 - [Gioca a tarocchino](https://facciamounapartita.it/tarocchino)
-- [Regole del tarocchino bolognese](https://facciamounapartita.it/tarocchino/regole)
+- [Regole del tarocchino bolognese](https://facciamounapartita.it/tarocchino/regole): illustrate, con esempi di gioco interattivi
 - [Quanto valgono le carte napoletane](https://facciamounapartita.it/carte-napoletane)
 - [Solitario di Napoleone con le carte napoletane](https://facciamounapartita.it/solitario)
 - [Solitario piramide con le carte napoletane](https://facciamounapartita.it/solitario/piramide)

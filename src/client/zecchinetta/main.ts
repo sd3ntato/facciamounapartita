@@ -59,5 +59,6 @@ openPage({
     return told(card === aimIn(shown) ? `punta ${String(chips)} su ${naming(card)}` : `tocca ${naming(card)} e punta ${String(chips)}`, [card]);
   },
   note: (view, table) => note(view, mine(table)),
+  situation: null,
   reached: (before, after, view) => reachedGame(mine(before), mine(after), view),
 });

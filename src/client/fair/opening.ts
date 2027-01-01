@@ -13,6 +13,7 @@ import { look } from './look.ts';
 import { note } from './note.ts';
 import { renderOutcome } from './outcome.ts';
 import { arrive } from './receive.ts';
+import { situation } from './situation.ts';
 import { fairTable, GAME } from './tables.ts';
 
 function canOffer(): boolean {
@@ -57,6 +58,7 @@ export function openFair(): void {
       }
     },
     note: (view, table) => note(view, fairTable(table)),
+    situation: (view, table) => situation(view, fairTable(table)),
     reached: (before, after, view) => reachedGame(fairTable(before), fairTable(after), view),
   });
 }

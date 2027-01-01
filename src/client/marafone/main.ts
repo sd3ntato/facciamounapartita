@@ -25,6 +25,7 @@ import { announce } from './announcing.ts';
 import { renderBoard } from './board.ts';
 import { look } from './look.ts';
 import { renderOutcome } from './outcome.ts';
+import { situation } from './situation.ts';
 import { forgetWord, lay, renderSpeaking, rule } from './speaking.ts';
 
 const GAME = 'marafone';
@@ -80,5 +81,6 @@ openPage({
   },
   advise: (table, seat, naming) => advised(decide(tableOf(GAME, table), seat), naming),
   note: (view, table) => noteOf(view, tableOf(GAME, table)),
+  situation: (view, table) => situation(view, tableOf(GAME, table)),
   reached: (before, after, view) => reachedByHands(tableOf(GAME, before), tableOf(GAME, after), view, ''),
 });

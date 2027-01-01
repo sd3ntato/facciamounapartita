@@ -156,6 +156,27 @@ export const CODE: Dictionary = {
     'torna alla partita': 'revenir à la partie',
     '{0} di {1}': '{0} sur {1}',
   },
+  'src/client/review/situation.ts': {
+    'Il tuo compagno è {0}.': 'Ton partenaire est {0}.',
+    'Il mazzo è finito.': 'Le talon est épuisé.',
+    'Nel mazzo: {0}.': 'Au talon : {0}.',
+  },
+  'src/client/trick/situation.ts': {
+    'Apri tu la presa.': 'C’est toi qui entames.',
+    '{0} ha giocato {1}.': '{0} a joué {1}.',
+    'Per ora prende {0} con {1}.': '{0} est maître avec {1}.',
+    'Giochi per ultimo.': 'Tu joues en dernier.',
+    'Dopo di te gioca solo {0}.': 'Après toi, il ne reste que {0}.',
+    'Presa {0} di {1}.': 'Pli {0} sur {1}.',
+  },
+  'src/client/belote/situation.ts': {
+    'Parli per primo.': 'Tu parles en premier.',
+    'Hanno già passato in {0}.': 'Ont déjà passé : {0}.',
+    'Al primo giro hanno passato tutti: ora la briscola può essere solo un altro seme.': 'Tout le monde a passé au premier tour : l’atout ne peut plus être que d’une autre couleur.',
+    'La briscola è {0}, l’hai scelta tu.': 'L’atout est {0}, c’est toi qui as pris.',
+    'La briscola è {0}, l’ha scelta {1}.': 'L’atout est {0}, pris par {1}.',
+    'La carta girata è {0}.': 'La carte retournée est {0}.',
+  },
   'src/client/review/training.ts': {
     '/esercizi/{0}.json': '/fr/exercises/{0}.json',
     Ospite: 'Invité',

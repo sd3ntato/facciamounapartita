@@ -19,6 +19,7 @@ import { reached } from './milestones.ts';
 import { note } from './note.ts';
 import { renderOutcome } from './outcome.ts';
 import { arrive } from './receive.ts';
+import { situation } from './situation.ts';
 import { weight } from './weight.ts';
 import { welcomed } from './welcomed.ts';
 
@@ -50,6 +51,7 @@ export function openLaid({ game, lesson, advise }: Variant): void {
     },
     advise: (shown, seat, naming) => advise({ ...ownTable(shown), draft: laying.staged }, seat, naming),
     note: (view, table) => note(view, ownTable(table)),
+    situation: (view, table) => situation(view, ownTable(table)),
     reached: (before, after, view) => reached(ownTable(before), ownTable(after), view),
   });
 }

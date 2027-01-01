@@ -162,6 +162,38 @@ export const CODE: Dictionary = {
     'torna alla partita': 'back to the game',
     '{0} di {1}': '{0} of {1}',
   },
+  'src/client/review/situation.ts': {
+    'Il tuo compagno è {0}.': 'Your partner is {0}.',
+    'Il mazzo è finito.': 'The deck is finished.',
+    'Nel mazzo: {0}.': 'In the deck: {0}.',
+  },
+  'src/client/trick/situation.ts': {
+    'Apri tu la presa.': 'You lead the trick.',
+    '{0} ha giocato {1}.': '{0} played {1}.',
+    'Per ora prende {0} con {1}.': '{0} is winning with {1}.',
+    'Giochi per ultimo.': 'You play last.',
+    'Dopo di te gioca solo {0}.': 'Only {0} plays after you.',
+    'Presa {0} di {1}.': 'Trick {0} of {1}.',
+  },
+  'src/client/briscola/situation.ts': {
+    'La briscola è {0}.': 'Trumps are {0}.',
+  },
+  'src/client/scopa/situation.ts': {
+    'La tavola è vuota.': 'The table is empty.',
+    'In tavola c’è una carta sola.': 'There is only one card on the table.',
+    'Le carte in tavola fanno {0} in tutto.': 'The cards on the table add up to {0}.',
+    'Hai ancora {0} in mano.': 'You still hold {0}.',
+    'Finora hai preso {0}, {1} {2}.': 'So far you have taken {0}, {1} {2}.',
+    'Finora la tua coppia ha preso {0}, l’altra {1}.': 'So far your pair has taken {0}, the other {1}.',
+  },
+  'src/client/belote/situation.ts': {
+    'Parli per primo.': 'You speak first.',
+    'Hanno già passato in {0}.': 'Passed so far: {0}.',
+    'Al primo giro hanno passato tutti: ora la briscola può essere solo un altro seme.': 'Everyone passed the first time round: now trumps can only be another suit.',
+    'La briscola è {0}, l’hai scelta tu.': 'Trumps are {0}, your choice.',
+    'La briscola è {0}, l’ha scelta {1}.': 'Trumps are {0}, chosen by {1}.',
+    'La carta girata è {0}.': 'The card turned up is {0}.',
+  },
   'src/client/review/training.ts': {
     '/esercizi/{0}.json': '/en/exercises/{0}.json',
     Ospite: 'Guest',

@@ -4,6 +4,7 @@ import type { Answer, Choice, Course, Errand, Named, Position, Shot, Theme } fro
 import type { Command } from '../../protocol.ts';
 import type { AnyView, SeatView } from '../../views.ts';
 import { divert } from '../channel.ts';
+import { framed } from '../device.ts';
 import { element, make, show } from '../dom.ts';
 import { savedName } from '../memory.ts';
 import { page, studiedGame } from '../page.ts';
@@ -60,9 +61,20 @@ function naming(id: number): string {
   return page().picture(id).alt;
 }
 
+function situationOf(position: Position): string {
+  return present(page().situation, 'the exercises have no context')(viewOf(position), position.table);
+}
+
 function dots({ course, at, results }: Training): HTMLElement[] {
   const { theme } = entry(course.positions, at, 'exercise');
   return course.positions.flatMap((position, index) => (position.theme === theme ? [make('i', `${results.get(index) ?? ''}${index === at ? ' now' : ''}`.trim(), '')] : []));
+}
+
+function following({ course, at }: Training): number {
+  const { length } = course.positions;
+  const order = Array.from({ length }, (_, step) => (at + 1 + step) % length);
+  const { theme } = entry(course.positions, at, 'exercise');
+  return framed() ? entry(order.filter(index => entry(course.positions, index, 'exercise').theme === theme), 0, 'exercise') : entry(order, 0, 'exercise');
 }
 
 function write(id: string, text: string): void {
@@ -80,7 +92,8 @@ function pose(at: number): void {
   const { title, text } = themeOf(training, position);
   write('lesson-title', title);
   write('lesson-text', text);
-  for (const id of ['lesson-move', 'lesson-grade', 'lesson-better']) write(id, '');
+  for (const id of ['lesson-grade', 'lesson-better']) write(id, '');
+  write('lesson-situation', situationOf(position));
   write('lesson-move', 'tocca a te: qual è la mossa migliore?');
   write('lesson-next', 'salta');
   show('lesson-again', false);
@@ -125,6 +138,7 @@ function judge(current: Training, move: Named): void {
   grade.textContent = finished ? 'trovata!' : choice === undefined ? 'si può fare, ma c’è di meglio' : gradeText(choice, page().game);
   write('lesson-better', choice?.grade === 'best' ? '' : `${right ? 'anche' : 'meglio'} ${moveText(best.move, 'plain', naming)}`);
   write('lesson-text', '');
+  write('lesson-situation', '');
   write('lesson-next', 'prossimo');
   show('lesson-again', !right);
   show('lesson-show', true);
@@ -195,7 +209,7 @@ export function startLessons(theme: string): void {
     training = { worker, course, results: new Map(), at: 0, state: null, tried: null };
     divert(attempt);
     panel('lesson-panel', true);
-    element('lesson-next', HTMLButtonElement).addEventListener('click', () => { if (training !== null) pose((training.at + 1) % course.positions.length); });
+    element('lesson-next', HTMLButtonElement).addEventListener('click', () => { if (training !== null) pose(following(training)); });
     element('lesson-again', HTMLButtonElement).addEventListener('click', () => { if (training !== null) pose(training.at); });
     element('lesson-show', HTMLButtonElement).addEventListener('click', () => {
       if (training === null) return;

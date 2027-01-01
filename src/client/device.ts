@@ -10,6 +10,10 @@ export function deviceKind(): Device {
   return Math.min(screen.width, screen.height) < PHONE ? 'telefono' : 'tablet';
 }
 
+export function framed(): boolean {
+  return self !== top;
+}
+
 export function installed(): boolean {
   return matchMedia('(display-mode: standalone)').matches;
 }

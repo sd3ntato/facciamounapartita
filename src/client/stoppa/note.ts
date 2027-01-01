@@ -9,7 +9,7 @@ import { cardsOf } from '../counting.ts';
 import { seatName, seatStatus } from '../seat.ts';
 import { countedNow } from './board.ts';
 
-function described(group: readonly number[]): string {
+export function described(group: readonly number[]): string {
   const [first] = group;
   if (first === undefined) throw new Error('there is no point to describe');
   return `${cardsOf(group.length)} di ${suitName(card(first).suit)}, ${String(pointsOf(group))} punti`;
