@@ -28,6 +28,7 @@ interface Training {
 
 const RESTING = 900;
 const PACE = 1500;
+const SHORTEST = 150;
 const PREPARING: readonly Command['type'][] = ['stage', 'undo'];
 
 let training: Training | null = null;
@@ -85,6 +86,12 @@ function write(id: string, text: string): void {
   element(id, HTMLElement).textContent = text;
 }
 
+function reserve(): void {
+  const { style } = document.body;
+  style.removeProperty('--panel');
+  style.setProperty('--panel', `${String(Math.max(SHORTEST, element('lesson-panel', HTMLElement).offsetHeight))}px`);
+}
+
 function pose(at: number): void {
   if (training === null) return;
   clearTimeout(timer);
@@ -106,6 +113,7 @@ function pose(at: number): void {
   show('lesson-show', false);
   element('lesson-dots', HTMLElement).replaceChildren(...dots(training));
   lock(false);
+  if (framed()) reserve();
   placeTable(viewOf(position), position.table, false);
   showGesture(position.choices);
 }
