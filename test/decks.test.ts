@@ -4,7 +4,13 @@ import { readdir, readFile } from 'node:fs/promises';
 import { parse } from 'node:path';
 import test from 'node:test';
 import { gamePages } from '../scripts/pages.ts';
+import { withPhoneCards } from '../scripts/pictures.ts';
 import { allWon, condition, DECKS, deckNamed, decksWon, FAMILIES, familyOf, FRENCH, isOpen } from '../src/client/decks.ts';
+import { CUTS } from '../src/phone.ts';
+
+function names(folder: string): string[] {
+  return readdirSync(folder, { withFileTypes: true }).filter(file => file.isFile()).map(({ name }) => parse(name).name).sort();
+}
 
 function open(streak: Parameters<typeof isOpen>[1]): number {
   return DECKS.filter(deck => isOpen(deck, streak)).length;
@@ -13,10 +19,15 @@ function open(streak: Parameters<typeof isOpen>[1]): number {
 test('every deck has all the cards of its family, drawn and rendered', () => {
   for (const deck of DECKS) {
     const { classic } = familyOf(deck);
-    const names = (folder: string): string[] => readdirSync(folder).map(file => parse(file).name).sort();
     assert.equal(names(`site/${classic.folder}`).length, classic === FRENCH.classic ? 54 : 40);
     for (const root of ['site', 'cards']) assert.deepEqual(names(`${root}/${deck.folder}`), names(`site/${classic.folder}`), deck.folder);
   }
+  for (const { folder } of FRENCH.decks) for (const cut of CUTS) assert.deepEqual(names(`site/${folder}/${cut}`), names(`site/${FRENCH.classic.folder}`), `${folder}/${cut}`);
+});
+
+test('the pages show the phone cards on phones, and leave the Neapolitan ones alone', () => {
+  const html = withPhoneCards('<img src="/cards/KH.webp" alt="re di cuori"><img src="/napoletane/D1.webp" alt="">');
+  assert.match(html, /^<picture><source media="[^"]+" srcset="\/cards\/hand\/KH\.webp"><img src="\/cards\/KH\.webp" alt="re di cuori"><\/picture><img src="\/napoletane\/D1\.webp" alt="">$/u);
 });
 
 test('decks open with the account and with the days in a row', () => {

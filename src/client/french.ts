@@ -1,5 +1,7 @@
 import { entry } from '../game/errors.ts';
 import { card, DECK, isPinella, suitName } from '../game/french.ts';
+import type { Cut } from '../phone.ts';
+import { cardAddress } from './cutting.ts';
 import { chosenDeck, FRENCH } from './decks.ts';
 import { make } from './dom.ts';
 import { face } from './face.ts';
@@ -14,15 +16,23 @@ function rankName(rank: number): string {
   return NAMES.get(rank) ?? String(rank);
 }
 
-export function picture(id: number): Picture {
+function pictured(id: number, cut: Cut): Picture {
   const held = card(id);
-  const { folder } = chosenDeck(FRENCH);
+  const address = (file: string): string => cardAddress(chosenDeck(FRENCH), file, cut);
   if (isPinella(id)) {
     const suit = entry(BLACK, (id - DECK.length) % BLACK.length, 'suit');
-    return { src: `/${folder}/2${SUIT_FILES[suit]}.webp`, alt: `pinella di ${suitName(suit)}` };
+    return { src: address(`2${SUIT_FILES[suit]}`), alt: `pinella di ${suitName(suit)}` };
   }
-  if (held.kind === 'joker') return { src: `/${folder}/Joker${String(id % JOKER_FILES + 1)}.webp`, alt: 'jolly' };
-  return { src: `/${folder}/${rankName(held.rank)}${SUIT_FILES[held.suit]}.webp`, alt: `${rankName(held.rank)} di ${suitName(held.suit)}` };
+  if (held.kind === 'joker') return { src: address(`Joker${String(id % JOKER_FILES + 1)}`), alt: 'jolly' };
+  return { src: address(`${rankName(held.rank)}${SUIT_FILES[held.suit]}`), alt: `${rankName(held.rank)} di ${suitName(held.suit)}` };
+}
+
+export function picture(id: number): Picture {
+  return pictured(id, 'hand');
+}
+
+export function pictureInColumn(id: number): Picture {
+  return pictured(id, 'column');
 }
 
 export function standing(id: number, stands: number | null): HTMLSpanElement {
