@@ -6,7 +6,7 @@ import type { QueueOrder } from '../queueing.ts';
 import { pointer, size, talk } from './fields.ts';
 import { key, name, secret, session } from './seating.ts';
 
-const BARE = ['cover', 'leave', 'start', 'next', 'rewind'] as const;
+const BARE = ['cover', 'leave', 'start', 'next', 'rewind', 'review'] as const;
 
 export function parsed(text: string, failure: () => Error): unknown {
   try {

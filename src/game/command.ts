@@ -34,14 +34,14 @@ function shuffleOf({ daily }: Room<unknown>): Shuffle {
 export function start<G, P, T>(rules: Rules<G, P, T>, room: Room<G>): void {
   if (room.game !== null) return;
   fitting(rules.seats, room.seats.length);
-  record(room, rules.begin(room.seats.length, room.quick, shuffleOf(room)));
+  record(room, rules.begin(room.seats.length, room.quick, shuffleOf(room)), []);
 }
 
 function next<G, P, T>(rules: Rules<G, P, T>, room: Room<G>, seat: number, held: Held): void {
   const { game } = room;
   if (game === null) return;
   if (!rules.over(game)) {
-    record(room, rules.next(game, shuffleOf(room)));
+    record(room, rules.next(game, shuffleOf(room)), room.recording === null ? room.hands : [...room.hands, room.recording.id]);
     return;
   }
   refuse(room.daily !== null, 'la sfida del giorno si gioca una volta sola');
@@ -53,7 +53,7 @@ function next<G, P, T>(rules: Rules<G, P, T>, room: Room<G>, seat: number, held:
   const seats = room.seats.length;
   room.game = null;
   if (room.cup === null) vacate(room, held);
-  if (room.seats.length === seats) record(room, rules.again(game, shuffleOf(room)));
+  if (room.seats.length === seats) record(room, rules.again(game, shuffleOf(room)), []);
 }
 
 export function apply<G, P, T>(rules: Rules<G, P, T>, draft: Room<G>, seat: number | null, move: Move<P>, held: Held): void {

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PAGES } from '../scripts/pages.ts';
-import { atGame, GAMES, kinOf, ofGame, othersThan, TITLES } from '../src/game/kin.ts';
+import { atGame, bluffed, GAMES, kinOf, ofGame, othersThan, TITLES } from '../src/game/kin.ts';
 
 test('whoever looks for a game is only sent to one with the same cards', () => {
   for (const game of GAMES) {
@@ -22,4 +22,8 @@ test('the other games start from the sister games and the ones with the same car
 test('a game that begins with a vowel is played with the right preposition', () => {
   assert.deepEqual([atGame(TITLES['asso-piglia-tutto']), atGame('scopa')], ['ad Asso piglia tutto', 'a scopa']);
   assert.deepEqual([atGame('la fiera'), ofGame('la fiera'), ofGame('scopa')], ['alla fiera', 'della fiera', 'di scopa']);
+});
+
+test('where chips are bet on hidden cards, a hand is not reviewed among people', () => {
+  for (const game of ['stoppa', 'bestia', 'ramino-pokerato', 'la-fiera', 'telesina'] as const) assert.ok(bluffed(game), game);
 });

@@ -8,10 +8,10 @@ export function lock(locked: boolean): void {
   document.body.classList.toggle('locked', locked);
 }
 
-export function panel(open: boolean): void {
+export function panel(id: 'review-panel' | 'lesson-panel', open: boolean): void {
   document.body.classList.toggle('paneled', open);
   lock(open);
-  show('lesson-panel', open);
+  show(id, open);
 }
 
 export function placeTable(seen: AnyView, table: AnyTable, moving: boolean): void {

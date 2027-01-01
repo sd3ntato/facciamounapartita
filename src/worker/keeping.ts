@@ -5,7 +5,7 @@ const IDLE = 7 * 24 * 60 * 60 * 1000;
 const SLACK = 24 * 60 * 60 * 1000;
 
 export function emptyRoom<G>(size: Size): Room<G> {
-  return { size, quick: false, daily: null, cup: null, past: 0, seats: [], game: null, recording: null };
+  return { size, quick: false, daily: null, cup: null, past: 0, seats: [], game: null, recording: null, hands: [] };
 }
 
 export async function load<G>(storage: DurableObjectStorage, size: Size): Promise<Room<G>> {

@@ -206,9 +206,9 @@ Play Tarocchino, also known as Ottocento, the Bolognese tarot game with its sixt
 
 https://facciamounapartita.it/tarocchino
 
-## Exercises
+## Reviews and exercises
 
-Each game has a strategy page with exercises on the real table. They come from playing the same hand many times with the hidden cards shuffled, and run in the browser. `node scripts/exercises.ts <seconds> <game>` looks for new exercises.
+After a game, the review goes through it move by move and marks the mistakes. Each game has a strategy page with exercises on the real table. Both run in the browser, playing the same hand many times with the hidden cards shuffled. `node scripts/exercises.ts <seconds> <game>` looks for new exercises.
 
 ## English
 

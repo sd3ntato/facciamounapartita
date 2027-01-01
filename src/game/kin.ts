@@ -46,6 +46,12 @@ export function isGame(name: string): name is GameName {
   return Object.hasOwn(TITLES, name);
 }
 
+const BLUFFED: readonly GameName[] = ['stoppa', 'dubito', 'bestia', 'ramino-pokerato', 'la-fiera', 'telesina'];
+
+export function bluffed(game: GameName): boolean {
+  return BLUFFED.includes(game);
+}
+
 const LUCKY = ['asino', 'uomo-nero', 'zecchinetta'] as const satisfies readonly GameName[];
 
 export type Studied = Exclude<GameName, (typeof LUCKY)[number]>;

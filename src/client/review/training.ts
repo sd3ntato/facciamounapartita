@@ -194,7 +194,7 @@ export function startLessons(theme: string): void {
       reportError(event.error ?? new Error(event.message)); });
     training = { worker, course, results: new Map(), at: 0, state: null, tried: null };
     divert(attempt);
-    panel(true);
+    panel('lesson-panel', true);
     element('lesson-next', HTMLButtonElement).addEventListener('click', () => { if (training !== null) pose((training.at + 1) % course.positions.length); });
     element('lesson-again', HTMLButtonElement).addEventListener('click', () => { if (training !== null) pose(training.at); });
     element('lesson-show', HTMLButtonElement).addEventListener('click', () => {

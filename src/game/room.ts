@@ -42,6 +42,7 @@ export interface Room<Game> {
   seats: Seat[];
   game: Game | null;
   recording: Recording<Game> | null;
+  hands: string[];
 }
 
 export const MAX_SEATS = 5;

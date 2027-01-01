@@ -3,7 +3,7 @@ import * as french from '../../game/french.ts';
 import { suitName, SUITS } from '../../game/neapolitan.ts';
 import type { GameName } from '../../game/rules.ts';
 import { CONTRACTS } from '../../terziglio/moves.ts';
-import type { Grade, Named, Choice } from '../../review/report.ts';
+import type { Grade, Named, Verdict } from '../../review/report.ts';
 import { listed } from '../listing.ts';
 
 type Voice = 'you' | 'they' | 'plain';
@@ -93,7 +93,7 @@ export function moveText({ type, cards, amount }: Named, voice: Voice, naming: (
   return [verb(type), ...cards.length === 0 ? [] : [cardsOf(cards, naming)], ...amount === null ? [] : [String(amount)]].join(' ');
 }
 
-export function gradeText({ grade, cost }: Pick<Choice, 'grade' | 'cost'>, game: GameName): string {
+export function gradeText({ grade, cost }: Pick<Verdict, 'grade' | 'cost'>, game: GameName): string {
   if (grade === 'best' || grade === 'good' || cost === 0) return LABELS[grade];
   const [one, many] = UNITS[game] ?? ['punto', 'punti', ''];
   const rounded = Math.round(cost * (cost < 10 ? 10 : 1)) / (cost < 10 ? 10 : 1);

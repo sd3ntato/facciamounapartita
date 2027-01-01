@@ -23,8 +23,9 @@ export function handerOf({ level, covered }: Seat): Hander {
   return covered ? 'easy' : level ?? 'person';
 }
 
-export function record<G>(room: Room<G>, game: G): void {
+export function record<G>(room: Room<G>, game: G, hands: string[]): void {
   if (room.game === game) return;
+  room.hands = hands;
   room.game = game;
   room.recording = { id: crypto.randomUUID(), at: Date.now(), start: structuredClone(game), steps: [] };
 }

@@ -22,7 +22,8 @@
 #solitaire #daily{text-align:center}
 #best{width:100%}
 #aside{position:absolute;top:12px;right:14px}
-.panel{top:54px;right:14px;max-height:calc(100dvh - 66px)}
+.panel{top:54px;right:14px;max-height:calc(100dvh - 66px);overscroll-behavior:contain}
+html:has(#guide:not([hidden])){overflow:hidden}
 #guide{font-size:15px;line-height:1.45}
 #guide :is(h2,p){margin:0}
 #guide h2{font-size:18px;font-weight:300}
