@@ -60,25 +60,27 @@ function doingsAmong({ events }: Rows, games: readonly GameName[]): Doings[] {
 
 function trendAsked(url: URL, { events }: Rows): string {
   const zoom = zoomIn(url, 'zoom');
-  return renderTrend(trendOf(events, Date.now(), zoom), zoom);
+  return renderTrend(trendOf(events, Date.now(), zoom, gamesIn(url)), zoom);
 }
 
 function googleAsked(url: URL, { events }: Rows): string {
   const zoom = zoomIn(url, 'google');
-  return renderGoogle(googleOf(events, Date.now(), zoom), zoom);
+  return renderGoogle(googleOf(events, Date.now(), zoom, gamesIn(url)), zoom);
+}
+
+function everything(url: URL, rows: Rows): string {
+  const games = gamesIn(url);
+  const days = daysIn(url);
+  const shown = summarise(rows, Date.now(), games);
+  return render(shown, rows, doingsBySource(rows.events, dayOf(Date.now()), games), renderFigures(shown, rows, doingsAmong(rows, games)), trendAsked(url, rows), renderGames(gamesDuring(rows.events, days), aloneDuring(rows.events, days), shown), googleAsked(url, rows));
 }
 
 async function answer(asked: string | undefined): Promise<string | Buffer | null> {
   const url = new URL(`http://${HOST}${asked ?? ''}`);
   switch (url.pathname) {
     case '/': return page;
-    case '/dati': {
-      const games = gamesIn(url);
-      const days = daysIn(url);
-      const rows = await shared();
-      const shown = summarise(rows, Date.now(), games);
-      return render(shown, rows, doingsBySource(rows.events, dayOf(Date.now())), renderFigures(shown, rows, doingsAmong(rows, games)), trendAsked(url, rows), renderGames(gamesDuring(rows.events, days), aloneDuring(rows.events, days), shown), googleAsked(url, rows));
-    }
+    case '/dati': return everything(url, await shared());
+    case '/filtro': return everything(url, known ?? await shared());
     case '/giochi': {
       const days = daysIn(url);
       const { events } = known ?? await shared();
@@ -92,12 +94,7 @@ async function answer(asked: string | undefined): Promise<string | Buffer | null
       const from = minutesIn(url, 'da');
       const slot = minutesIn(url, 'minuti');
       const { events } = known ?? await shared();
-      return renderSlice(slotLabel({ from, slot }, 0), sliceOf(events, from, slot));
-    }
-    case '/tabelle': {
-      const games = gamesIn(url);
-      const rows = known ?? await shared();
-      return renderFigures(summarise(rows, Date.now(), games), rows, doingsAmong(rows, games));
+      return renderSlice(slotLabel({ from, slot }, 0), sliceOf(events, from, slot, gamesIn(url)));
     }
     default: return null;
   }

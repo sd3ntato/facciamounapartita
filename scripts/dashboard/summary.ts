@@ -129,6 +129,10 @@ function within(page: string, games: readonly GameName[]): boolean {
   return games.some(game => game === gameOf(page));
 }
 
+export function among(events: readonly EventRow[], games: readonly GameName[]): readonly EventRow[] {
+  return games.length === 0 ? events : events.filter(({ page }) => within(page, games));
+}
+
 function opens({ kind, page, detail }: EventRow, games: readonly GameName[]): boolean {
   if (!within(page, games)) return false;
   return kind === 'entered' || (kind === 'moved' && !within(detail, games));
@@ -139,7 +143,7 @@ function arrivals({ earlier, events, back }: Stretch, games: readonly GameName[]
 }
 
 function stretch(told: readonly EventRow[], wanted: Days | null, back: ReadonlySet<number>, games: readonly GameName[]): Stretch {
-  const all = games.length === 0 ? told : told.filter(({ page }) => within(page, games));
+  const all = among(told, games);
   if (wanted === null) return { earlier: [], events: all, back };
   return { earlier: all.filter(({ day }) => day < wanted.from), events: all.filter(({ day }) => day >= wanted.from && day <= wanted.to), back };
 }
@@ -276,6 +280,7 @@ export function aloneDuring(events: readonly EventRow[], days: Days | null): Alo
 export function summarise({ events, plays }: Pick<Rows, 'events' | 'plays'>, now: number, games: readonly GameName[]): Summary {
   const day = dayOf(now);
   const today = events.filter(row => row.day === day);
+  const ours = among(events, games);
   const back = comebacks(events);
   return {
     at: now,
@@ -284,10 +289,10 @@ export function summarise({ events, plays }: Pick<Rows, 'events' | 'plays'>, now
     yesterday: figures(stretch(events, daysAsked('ieri', day), back, games), games),
     ever: figures(stretch(events, null, back, games), games),
     since: events[0]?.day ?? null,
-    sources: counted(events, day, 'entered', sourceOf),
-    browsers: counted(events, day, 'machine', browserIn).slice(0, COMMONEST),
-    screens: counted(events, day, 'machine', screenIn).slice(0, COMMONEST),
-    windows: counted(events, day, 'machine', windowIn).slice(0, COMMONEST),
+    sources: counted(ours, day, 'entered', sourceOf),
+    browsers: counted(ours, day, 'machine', browserIn).slice(0, COMMONEST),
+    screens: counted(ours, day, 'machine', screenIn).slice(0, COMMONEST),
+    windows: counted(ours, day, 'machine', windowIn).slice(0, COMMONEST),
     feed: [...today].reverse().flatMap(row => {
       const text = told(row);
       return text === null ? [] : [{ at: row.at, device: row.device, game: gameOf(row.page), text }];
@@ -307,12 +312,16 @@ function along(span: Span, rows: readonly EventRow[], weight: (row: EventRow) =>
   return slotted(span, rows.map(row => ({ minute: wallMinute(row.at), weight: weight(row) })));
 }
 
-export function trendOf(events: readonly EventRow[], now: number, zoom: number): Trend {
-  const span = spanOver(events, now, zoom);
-  return { span, visits: along(span, arrivals(stretch(events, null, comebacks(events), []), []), () => 1), started: along(span, events.filter(({ kind }) => kind === 'started'), weightOf) };
+export function arrivalsAmong(events: readonly EventRow[], games: readonly GameName[]): EventRow[] {
+  return arrivals(stretch(events, null, comebacks(events), games), games);
 }
 
-export function googleOf(events: readonly EventRow[], now: number, zoom: number): Course {
+export function trendOf(events: readonly EventRow[], now: number, zoom: number, games: readonly GameName[]): Trend {
   const span = spanOver(events, now, zoom);
-  return { span, values: along(span, events.filter(row => row.kind === 'entered' && sourceOf(row) === 'Google'), () => 1) };
+  return { span, visits: along(span, arrivalsAmong(events, games), () => 1), started: along(span, among(events, games).filter(({ kind }) => kind === 'started'), weightOf) };
+}
+
+export function googleOf(events: readonly EventRow[], now: number, zoom: number, games: readonly GameName[]): Course {
+  const span = spanOver(events, now, zoom);
+  return { span, values: along(span, among(events, games).filter(row => row.kind === 'entered' && sourceOf(row) === 'Google'), () => 1) };
 }

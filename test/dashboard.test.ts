@@ -29,8 +29,8 @@ test('a game between two people is counted once, and yesterday is the whole day'
   assert.deepEqual([shown.today.visits, shown.today.started, shown.today.over], [2, 1, 1]);
   assert.equal(shown.yesterday.visits, 2);
   assert.deepEqual(shown.sources, [{ name: 'link di un amico', today: 0, yesterday: 2, ever: 2 }, { name: 'Reddit', today: 2, yesterday: 0, ever: 2 }]);
-  for (let zoom = WIDEST; zoom <= CLOSEST; zoom += 1) assert.equal(trendOf(rows, NOON, zoom).visits.reduce((sum, value) => sum + value, 0), 4);
-  assert.deepEqual(trendOf(rows, NOON, WIDEST).visits, [2, 2]);
+  for (let zoom = WIDEST; zoom <= CLOSEST; zoom += 1) assert.equal(trendOf(rows, NOON, zoom, []).visits.reduce((sum, value) => sum + value, 0), 4);
+  assert.deepEqual(trendOf(rows, NOON, WIDEST, []).visits, [2, 2]);
   assert.deepEqual(shown.feed.map(({ text }) => text).slice(0, 2), ['partita persa', 'partita vinta']);
 });
 
@@ -65,11 +65,11 @@ test('what a visitor does is told under where they came from, across the pages o
     row(-40, 'b', '/scopa#', 'returned', ''), row(-41, 'b', '/scopa#', 'started', ''),
   ];
   const none = { visits: 0, begun: 0 };
-  assert.deepEqual(doingsBySource(rows, '2026-12-23').map(({ name, ever: { visits, begun, over, glanced, lasting }, landings, games }) => [name, { visits, begun, over, glanced, lasting }, landings, games]), [
+  assert.deepEqual(doingsBySource(rows, '2026-12-23', []).map(({ name, ever: { visits, begun, over, glanced, lasting }, landings, games }) => [name, { visits, begun, over, glanced, lasting }, landings, games]), [
     ['Google', { visits: 2, begun: 1, over: 1, glanced: 1, lasting: [1, 0, 0, 1, 0] }, [{ page: '/scopa/regole', today: { visits: 1, begun: 1 }, yesterday: none, ever: { visits: 1, begun: 1 } }, { page: '/', today: { visits: 1, begun: 0 }, yesterday: none, ever: { visits: 1, begun: 0 } }], [{ page: 'scopa', visits: 1 }]],
     ['non si sa', { visits: 1, begun: 1, over: 0, glanced: 0, lasting: [1, 0, 0, 0, 0] }, [{ page: '/solitario', today: { visits: 1, begun: 1 }, yesterday: none, ever: { visits: 1, begun: 1 } }], [{ page: 'solitaire', visits: 1 }]],
   ]);
-  const { times, landings, games } = sliceOf(rows, wallMinute(NOON) - 90, 30);
+  const { times, landings, games } = sliceOf(rows, wallMinute(NOON) - 90, 30, []);
   assert.deepEqual([times.visits, times.begun, landings, games], [1, 1, [{ page: '/scopa/regole', visits: 1, begun: 1 }], [{ page: 'scopa', visits: 1 }]]);
   const people = doingsByFigure(rows, '2026-12-23');
   assert.deepEqual(['visits', 'phones', 'computers', 'fresh'].map(wanted => people.find(({ name }) => name === wanted)?.ever.visits), [4, 4, 0, 1]);
@@ -164,7 +164,7 @@ test('who changes page is still active, and a game left behind is not still bein
 
 test('a game started by two people across two bars is one game', () => {
   const rows = events([[31, 'a', 'started', ''], [29, 'b', 'started', '']]);
-  assert.equal(trendOf(rows, NOON, 6).started.reduce((sum, value) => sum + value, 0), 1);
+  assert.equal(trendOf(rows, NOON, 6, []).started.reduce((sum, value) => sum + value, 0), 1);
 });
 
 test('every zoom keeps the whole history and only changes how long a bar is, also when the clocks change', () => {
@@ -213,7 +213,7 @@ test('who opens the page again after half an hour visits again, who reloads or g
     at(5, 41, 'c', '/', 'seconds'), at(6, 41.01, 'd', '/', 'returned'), at(7, 100, 'e', '/scopa#', 'returned'),
   ];
   assert.equal(summarise({ events: rows, plays: [] }, NOON, []).today.visits, 2);
-  assert.equal(trendOf(rows, NOON, WIDEST).visits.reduce((sum, value) => sum + value, 0), 2);
+  assert.equal(trendOf(rows, NOON, WIDEST, []).visits.reduce((sum, value) => sum + value, 0), 2);
 });
 
 test('the daily challenge and the invitations are told whatever the size of the table', () => {
@@ -234,6 +234,21 @@ test('an error of the browser itself is not counted as one of ours', () => {
 test('the Google chart holds as many arrivals as the table, at every zoom', () => {
   const rows = events([[1500, 'y', 'entered', 'www.google.com'], [40, 'a', 'entered', 'www.google.it'], [30, 'b', 'entered', 'www.reddit.com'], [20, 'a', 'moved', '/']]);
   const counted = summarise({ events: rows, plays: [] }, NOON, []).sources.find(({ name }) => name === 'Google');
-  assert.deepEqual(googleOf(rows, NOON, WIDEST).values, [1, 1]);
-  for (let zoom = WIDEST; zoom <= CLOSEST; zoom += 1) assert.equal(googleOf(rows, NOON, zoom).values.reduce((sum, value) => sum + value, 0), counted?.ever);
+  assert.deepEqual(googleOf(rows, NOON, WIDEST, []).values, [1, 1]);
+  for (let zoom = WIDEST; zoom <= CLOSEST; zoom += 1) assert.equal(googleOf(rows, NOON, zoom, []).values.reduce((sum, value) => sum + value, 0), counted?.ever);
+});
+
+test('asking for one game narrows the charts, the sources and the popup to it', () => {
+  const row = (id: number, minutes: number, view: string, page: string, kind: EventRow['kind'], detail: string): EventRow => ({ id, at: NOON - minutes * MINUTE, day: '2026-12-23', view, page, device: 'telefono', kind, detail, value: 1 });
+  const rows = [
+    row(1, 50, 'a', '/stoppa/regole', 'entered', 'www.google.com'), row(2, 49, 'b', '/scopa', 'entered', 'www.google.com'), row(3, 48, 'c', '/', 'entered', 'www.reddit.com'),
+    row(4, 47, 'd', '/stoppa', 'moved', '/'), row(5, 46, 'd', '/stoppa#', 'started', ''), row(6, 45, 'b', '/scopa#', 'started', ''),
+  ];
+  const shown = summarise({ events: rows, plays: [] }, NOON, ['stoppa']);
+  const { visits, started } = trendOf(rows, NOON, WIDEST, ['stoppa']);
+  assert.deepEqual([visits, started, googleOf(rows, NOON, WIDEST, ['stoppa']).values], [[2], [1], [1]]);
+  assert.deepEqual([shown.ever.visits, shown.sources.map(({ name, ever }) => [name, ever])], [2, [['Google', 1]]]);
+  assert.deepEqual(doingsBySource(rows, '2026-12-23', ['stoppa']).map(({ name, ever }) => [name, ever.visits, ever.begun]), [['Google', 1, 0]]);
+  const { times, landings, games } = sliceOf(rows, wallMinute(NOON) - 60, 60, ['stoppa']);
+  assert.deepEqual([times.visits, times.begun, landings.map(({ page }) => page), games.map(({ page }) => page)], [2, 1, ['/stoppa/regole', '/'], ['stoppa']]);
 });

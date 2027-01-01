@@ -116,8 +116,8 @@ const REST = 90;
 let pointed = '';
 let resting;
 let holding;
-async function ask(path) {
-  const answer = await fetch(`${path}?zoom=${zooms.zoom}&google=${zooms.google}&giorni=${days}${games.map(one => `&gioco=${one}`).join('')}`);
+async function ask(path, wanted = '') {
+  const answer = await fetch(`${path}?zoom=${zooms.zoom}&google=${zooms.google}&giorni=${days}${games.map(one => `&gioco=${one}`).join('')}${wanted}`);
   const text = await answer.text();
   if (!answer.ok) throw new Error(text);
   return text;
@@ -148,9 +148,7 @@ function light() {
 async function cut(from) {
   pointed = from;
   light();
-  const answer = await fetch(`/fetta?da=${from}&minuti=${main.querySelector('#trend .strip').dataset.slot}`);
-  const text = await answer.text();
-  if (!answer.ok) throw new Error(text);
+  const text = await ask('/fetta', `&da=${from}&minuti=${main.querySelector('#trend .strip').dataset.slot}`);
   if (pointed !== from) return;
   const slice = main.querySelector('#slice');
   slice.replaceChildren(...parsed(text).childNodes);
@@ -181,16 +179,15 @@ function putTrend(next, asked) {
   light();
   if (pressed !== undefined) old.querySelector(`[data-zoom="${pressed}"]`).focus();
 }
-function putFigures(next, asked) {
-  const old = main.querySelector('#figures');
-  if (asked === games && old.outerHTML !== next.outerHTML) old.replaceWith(next);
-}
 async function choose() {
   const picked = [...main.querySelectorAll('#choice input:checked')];
   const wanted = picked.map(({ value }) => value);
   games = wanted;
+  uncut();
   main.querySelector('#choice summary').textContent = picked.length === 0 ? 'tutti i giochi' : picked.length > 3 ? `${picked.length} giochi` : picked.map(({ parentElement }) => parentElement.textContent).join(', ');
-  putFigures(parsed(await ask('/tabelle')).firstElementChild, wanted);
+  const asked = { ...zooms };
+  const counted = days;
+  putAll(await ask('/filtro'), asked, wanted, counted);
 }
 function putPlayed(html) {
   const played = main.querySelector('#played');
@@ -223,11 +220,11 @@ function putAll(text, asked, chosen, counted) {
     for (const strip of main.querySelectorAll('.strip')) strip.scrollLeft = strip.scrollWidth;
     return;
   }
+  if (chosen !== games) return;
   [...next.children].forEach((part, index) => {
     const old = main.children[index];
     if (part.tagName === 'HEADER') old.querySelector('p').textContent = part.querySelector('p').textContent;
     else if (part.id === 'trend') putTrend(part, asked);
-    else if (part.id === 'figures') putFigures(part, chosen);
     else if (part.id === 'halves') {
       if (counted === days) putPlayed(part.querySelector('#played').innerHTML);
       putTable('#sources', part.querySelector('#sources table'));
@@ -238,7 +235,9 @@ function putAll(text, asked, chosen, counted) {
 }
 async function draw() {
   const asked = { ...zooms };
-  for (const trend of parsed(await ask('/grafici')).children) putTrend(trend, asked);
+  const chosen = games;
+  const trends = parsed(await ask('/grafici')).children;
+  if (chosen === games) for (const trend of trends) putTrend(trend, asked);
 }
 function step(trend, by) {
   if (drawn[trend] !== zooms[trend] || main.querySelector(`[data-trend=${trend}] [data-zoom="${by}"]`).disabled) return;
