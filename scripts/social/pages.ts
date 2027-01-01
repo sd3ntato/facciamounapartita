@@ -13,11 +13,19 @@ interface SocialPage {
 
 const TEMPLATE = new URL('page.html', import.meta.url);
 
-const NAMELESS = '<p id="nameless" hidden><a href="/profilo">Scegli il tuo nome</a>: è l’ultimo passo.</p>';
+const NAMELESS = '<p id="nameless" hidden><a href="/impostazioni">Scegli il tuo nome</a>: è l’ultimo passo.</p>';
 
 function strangers(why: string): string {
   return `<p id="stranger" class="grey" hidden>${why} <a href="/accedi">accedi</a>. Per giocare non serve.</p>
 ${NAMELESS}`;
+}
+
+function playerCard(heading: string, unknown: string): string {
+  return `<div id="card"><span id="face"></span><div><h1 id="named">${heading}</h1><p id="won-cups" class="grey"></p><p id="duels" class="grey"></p></div></div>
+${unknown}
+<p id="bond" class="choices"></p>
+<p id="unplayed" class="grey" hidden>ancora nessuna partita finita</p>
+<table id="standings" hidden><thead><tr><th></th><th>giocate</th><th>vinte</th><th>punti</th><th>posto</th></tr></thead><tbody></tbody></table>`;
 }
 
 export const SOCIAL_PAGES: readonly SocialPage[] = [
@@ -39,7 +47,7 @@ ${strangers('Per scrivere')}
     description: 'La classifica di scala 40, burraco, briscola, scopa, tressette e altri giochi di carte: contano solo le partite tra persone.',
     body: `<h1>classifica</h1>
 <p class="grey">Si parte da 1500 punti. Contano le partite tra persone, quando tutti al tavolo hanno fatto l’accesso: battere chi è più in alto vale di più. Con la stessa persona ne contano 5 al giorno.</p>
-<p id="stranger" hidden></p><p id="nameless" hidden><a href="/profilo">Scegli il tuo nome</a> per comparire qui.</p>
+<p id="stranger" hidden></p><p id="nameless" hidden><a href="/impostazioni">Scegli il tuo nome</a> per comparire qui.</p>
 <p id="picks" class="choices"></p>
 <p id="empty" class="grey" hidden>ancora nessuno: il primo posto è libero</p>
 <table id="ranked" hidden><thead><tr><th></th><th>nome</th><th>punti</th><th>partite</th></tr></thead><tbody></tbody></table>`,
@@ -73,15 +81,20 @@ ${strangers('Per avere una lista di amici')}
 </div>`,
   },
   {
-    file: 'profilo', script: 'profile', link: null, found: false,
+    file: 'profilo', script: 'player', link: null, found: false,
     title: 'Il tuo profilo',
-    description: 'Scegli il nome e la carta con cui ti vedono gli altri.',
-    body: `<h1>il tuo profilo</h1>
+    description: 'Il tuo profilo, come lo vedono gli altri.',
+    body: playerCard('il tuo profilo', strangers('Per avere un profilo')),
+  },
+  {
+    file: 'impostazioni', script: 'settings', link: 'impostazioni', found: false,
+    title: 'Impostazioni',
+    description: 'Nome, carte, tema e lingua.',
+    body: `<h1>impostazioni</h1>
 ${strangers('Per avere un profilo').replace(/<p id="nameless".*/u, '<p id="nameless" hidden>Scegli un nome e una carta.</p>')}
-<form id="profile" hidden><p class="grey small">Sono pubblici, insieme alle partite giocate e vinte e al posto in classifica. Se entri con Google, il tuo nome di Google non lo vede nessuno.</p>
+<form id="profile" hidden><p class="grey small">Il nome e la carta sono pubblici, insieme alle partite giocate e vinte e al posto in classifica. Se entri con Google, il tuo nome di Google non lo vede nessuno.</p>
 <p class="joined"><input id="called" type="text" maxlength="16" placeholder="il tuo nome" aria-label="nome" autocomplete="nickname" required><button class="solid">salva</button></p>
 <fieldset id="avatars" aria-label="carta"></fieldset></form>
-<p data-member hidden><a id="public" href="/profilo">come ti vedono gli altri</a></p>
 <section><h2>carte</h2><div id="decks"></div></section>
 <section><h2>tema</h2><p id="themes" class="switch" role="radiogroup" aria-label="tema"><label><input type="radio" name="theme" value="" checked><span>automatico</span></label><label><input type="radio" name="theme" value="light"><span>chiaro</span></label><label><input type="radio" name="theme" value="dark"><span>scuro</span></label></p></section>
 <section><h2>lingua</h2><p id="languages" class="switch" role="radiogroup" aria-label="lingua"><label><input type="radio" name="language" value="" checked><span>automatica</span></label><label><input type="radio" name="language" value="it"><span>italiano</span></label><label lang="en"><input type="radio" name="language" value="en"><span>English</span></label><label lang="fr"><input type="radio" name="language" value="fr"><span>français</span></label></p><p class="grey small">Per ora in inglese ci sono scopa, briscola e belote, in francese la belote. Il resto è in italiano.</p></section>
@@ -123,11 +136,7 @@ ${strangers('Per ricevere notifiche')}
     file: 'giocatori', script: 'player', link: null, found: false,
     title: 'Giocatore',
     description: 'Partite giocate, vinte e posto in classifica.',
-    body: `<div id="card"><span id="face"></span><div><h1 id="named">giocatore</h1><p id="won-cups" class="grey"></p><p id="duels" class="grey"></p></div></div>
-<p id="stranger" hidden></p><p id="nameless" hidden></p>
-<p id="bond" class="choices"></p>
-<p id="unplayed" class="grey" hidden>ancora nessuna partita finita</p>
-<table id="standings" hidden><thead><tr><th></th><th>giocate</th><th>vinte</th><th>punti</th><th>posto</th></tr></thead><tbody></tbody></table>`,
+    body: playerCard('giocatore', '<p id="stranger" hidden></p><p id="nameless" hidden></p>'),
   },
   {
     file: 'torneo', script: 'cup', link: null, found: false,

@@ -22,6 +22,7 @@ button:disabled{color:var(--faded);cursor:default}
 .quiet a{color:inherit}
 .grey{color:var(--dim)}
 #community{display:flex;flex-wrap:wrap;gap:4px 16px}
+@media (max-width:440px){#community{column-gap:12px}}
 #community a{color:var(--soft);text-decoration:none}
 #community a:hover{text-decoration:underline}
 #next-cup a{color:inherit}

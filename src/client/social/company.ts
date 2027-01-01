@@ -65,7 +65,7 @@ function metAt(view: AnyView): HTMLElement[] {
   const met = view.seats.flatMap(({ profile }) => (profile !== null && unknown(profile) ? [profile] : []));
   if (me()?.profile === null && view.seats.some(({ bot, covered }, seat) => !bot && !covered && seat !== view.you)) {
     const naming = make('a', 'small', 'scegli un nome: entri in classifica e trovi gli amici');
-    naming.href = '/profilo';
+    naming.href = '/impostazioni';
     return [naming];
   }
   return met.map(name => offer(`aggiungi ${name} agli amici`, 'richiesta mandata', 'aggiungi agli amici', () => write('friend', { slug: slugOf(name), wanted: true }, nothing)));

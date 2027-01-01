@@ -30,7 +30,7 @@ function sentence({ kind, who, game, title, starts, text }: Notice): string {
 }
 
 function pathOf({ kind, cup, thread, who }: Notice): string {
-  if (kind === 'renamed') return '/profilo';
+  if (kind === 'renamed') return '/impostazioni';
   if (cup !== null) return `/torneo/${cup}`;
   if (thread !== null) return `/bacheca#m${String(thread)}`;
   return who === null ? '/' : playerPath(who.name);
