@@ -157,6 +157,7 @@ export const CODE: Dictionary = {
     '{0} di {1}': '{0} sur {1}',
   },
   'src/client/review/situation.ts': {
+    'che carta giochi? toccala o trascinala sul tavolo': 'quelle carte joues-tu ? touche-la ou fais-la glisser sur la table',
     'Il tuo compagno è {0}.': 'Ton partenaire est {0}.',
     'Il mazzo è finito.': 'Le talon est épuisé.',
     'Nel mazzo: {0}.': 'Au talon : {0}.',
@@ -170,6 +171,8 @@ export const CODE: Dictionary = {
     'Presa {0} di {1}.': 'Pli {0} sur {1}.',
   },
   'src/client/belote/situation.ts': {
+    'prendi o passi?': 'tu prends ou tu passes ?',
+    'scegli un altro seme o passi?': 'tu choisis une autre couleur ou tu passes ?',
     'Parli per primo.': 'Tu parles en premier.',
     'Hanno già passato in {0}.': 'Ont déjà passé : {0}.',
     'Al primo giro hanno passato tutti: ora la briscola può essere solo un altro seme.': 'Tout le monde a passé au premier tour : l’atout ne peut plus être que d’une autre couleur.',
@@ -180,7 +183,7 @@ export const CODE: Dictionary = {
   'src/client/review/training.ts': {
     '/esercizi/{0}.json': '/fr/exercises/{0}.json',
     Ospite: 'Invité',
-    'tocca a te: qual è la mossa migliore?': 'à toi : quel est le meilleur coup ?',
+    'tocca a te: {0}': 'à toi : {0}',
     salta: 'passer',
     'in questo esercizio si sceglie altro': 'cet exercice porte sur autre chose',
     tu: 'toi',

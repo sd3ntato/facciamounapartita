@@ -3,3 +3,4 @@
 #pot:empty{display:none}
 #felt[hidden]{display:none}
 @media (max-width:640px){.spot:is(.left,.right){align-self:start;margin-top:32px}}
+@media (min-width:1201px) and (min-height:501px){.paneled #me{bottom:calc(var(--card)*(var(--tall) - .5) + 22px)}}

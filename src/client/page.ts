@@ -32,6 +32,11 @@ export interface Lengths {
   readonly full: string;
 }
 
+export interface Situation {
+  readonly asked: string;
+  readonly context: string;
+}
+
 export interface Page {
   readonly game: GameName;
   readonly lengths: Lengths | null;
@@ -49,7 +54,7 @@ export interface Page {
   readonly paint: (view: AnyView, table: AnyTable) => void;
   readonly advise: (table: AnyTable, seat: number, naming: Naming) => Advice;
   readonly note: (view: AnyView, table: AnyTable) => string;
-  readonly situation: ((view: AnyView, table: AnyTable) => string) | null;
+  readonly situation: ((view: AnyView, table: AnyTable) => Situation) | null;
   readonly reached: (before: AnyTable, after: AnyTable, view: AnyView) => Milestone[];
 }
 

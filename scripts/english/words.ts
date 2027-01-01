@@ -163,6 +163,7 @@ export const CODE: Dictionary = {
     '{0} di {1}': '{0} of {1}',
   },
   'src/client/review/situation.ts': {
+    'che carta giochi? toccala o trascinala sul tavolo': 'which card do you play? tap it or drag it to the table',
     'Il tuo compagno è {0}.': 'Your partner is {0}.',
     'Il mazzo è finito.': 'The deck is finished.',
     'Nel mazzo: {0}.': 'In the deck: {0}.',
@@ -187,6 +188,8 @@ export const CODE: Dictionary = {
     'Finora la tua coppia ha preso {0}, l’altra {1}.': 'So far your pair has taken {0}, the other {1}.',
   },
   'src/client/belote/situation.ts': {
+    'prendi o passi?': 'do you take or pass?',
+    'scegli un altro seme o passi?': 'do you choose another suit or pass?',
     'Parli per primo.': 'You speak first.',
     'Hanno già passato in {0}.': 'Passed so far: {0}.',
     'Al primo giro hanno passato tutti: ora la briscola può essere solo un altro seme.': 'Everyone passed the first time round: now trumps can only be another suit.',
@@ -197,7 +200,7 @@ export const CODE: Dictionary = {
   'src/client/review/training.ts': {
     '/esercizi/{0}.json': '/en/exercises/{0}.json',
     Ospite: 'Guest',
-    'tocca a te: qual è la mossa migliore?': 'your turn: what is the best move?',
+    'tocca a te: {0}': 'your turn: {0}',
     salta: 'skip',
     'in questo esercizio si sceglie altro': 'this exercise is about something else',
     tu: 'you',

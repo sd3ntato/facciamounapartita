@@ -63,6 +63,17 @@ tbody :is(th,td){padding:5px 0;border-bottom:1px solid var(--line)}
 .kpi td{white-space:nowrap}
 .kpi td:nth-child(2){font-size:20px;font-weight:600}
 .kpi :is(th,td):nth-child(n+2){width:5em}
+#sources tr{position:relative}
+#sources tbody tr:is(:hover,:focus-visible)>:is(th,td){background:#ffffff0a}
+.did{display:none;position:absolute;z-index:1;top:100%;left:0;right:0;padding:12px 14px;border:1px solid var(--edge);border-radius:10px;background:var(--sheet);box-shadow:0 8px 24px #0008;cursor:default}
+tr:is(:hover,:focus-visible)>th>.did{display:block}
+.did tbody td:nth-child(n){font-size:14px;font-weight:400}
+.did table+table{margin-top:14px}
+.did p{margin-top:12px;color:var(--dim);font-size:12px}
+.lasting{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:6px}
+.lasting figure{width:auto;margin:0}
+.lasting svg{width:100%}
+.lasting text{font-size:8px}
 #machines :is(th,td):nth-child(n+2){width:3.4em}
 </style>
 <p id="wrong" role="alert"></p>

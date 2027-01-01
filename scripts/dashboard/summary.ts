@@ -144,7 +144,7 @@ function totals(during: Stretch, game: GameName | null): Totals {
   return { visits: arrivals(during, game).length, started: count(({ kind }) => kind === 'started'), hands: count(endsHand), over: count(({ kind }) => kind === 'over') };
 }
 
-function sourceOf({ detail, page }: EventRow): string {
+export function sourceOf({ detail, page }: EventRow): string {
   if (detail === '') return page.endsWith('#') ? 'link di un amico' : 'non si sa';
   if (detail === 'app') return 'sito installato';
   if (detail === OWN_TABLE) return 'torna al suo tavolo';

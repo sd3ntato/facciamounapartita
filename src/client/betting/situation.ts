@@ -5,6 +5,12 @@ import { ownSeat, rivals, told } from '../review/situation.ts';
 import { seatName } from '../seat.ts';
 import { namesOf } from '../sides.ts';
 import { amountOf } from './chips.ts';
+import type { Idle } from './staking.ts';
+
+export function betAsked(players: readonly Readonly<Better>[], idle: Idle): string {
+  if (topOf(players) > 0) return 'lasci, vedi o rilanci? per rilanciare tocca una fiche';
+  return `${idle === 'checks' ? 'parola o punti' : 'passi o punti'}? per puntare tocca una fiche`;
+}
 
 export function bets(view: AnyView, players: readonly Readonly<Better>[]): string {
   const top = topOf(players);

@@ -7,7 +7,7 @@ import { divert } from '../channel.ts';
 import { framed } from '../device.ts';
 import { element, make, show } from '../dom.ts';
 import { savedName } from '../memory.ts';
-import { page, studiedGame } from '../page.ts';
+import { page, type Situation, studiedGame } from '../page.ts';
 import { rejected } from '../receive.ts';
 import { hideGesture, showGesture } from './demonstrating.ts';
 import { lock, panel, placeTable } from './placing.ts';
@@ -61,8 +61,12 @@ function naming(id: number): string {
   return page().picture(id).alt;
 }
 
-function situationOf(position: Position): string {
+function situationOf(position: Position): Situation {
   return present(page().situation, 'the exercises have no context')(viewOf(position), position.table);
+}
+
+function playsFromHand({ choices, table }: Position): boolean {
+  return choices.some(({ move }) => move.cards.some(id => table.hand?.includes(id) === true));
 }
 
 function dots({ course, at, results }: Training): HTMLElement[] {
@@ -93,8 +97,10 @@ function pose(at: number): void {
   write('lesson-title', title);
   write('lesson-text', text);
   for (const id of ['lesson-grade', 'lesson-better']) write(id, '');
-  write('lesson-situation', situationOf(position));
-  write('lesson-move', 'tocca a te: qual è la mossa migliore?');
+  const { asked, context } = situationOf(position);
+  write('lesson-situation', context);
+  write('lesson-move', `tocca a te: ${asked}`);
+  element('hand', HTMLElement).classList.toggle('idle', !playsFromHand(position));
   write('lesson-next', 'salta');
   show('lesson-again', false);
   show('lesson-show', false);

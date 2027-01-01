@@ -7,6 +7,7 @@ import { ownSeat, type Sentence, told } from '../review/situation.ts';
 import { seatName } from '../seat.ts';
 import { namesOf } from '../sides.ts';
 import { figureName } from './names.ts';
+import type { Situation } from '../page.ts';
 
 function offered(view: AnyView, { cards, seller, size }: LotView): string {
   const [only, ...others] = cards ?? [];
@@ -19,11 +20,11 @@ function highest(view: AnyView, { best, out }: LotView): Sentence {
   return told(best === null ? 'Nessuno ha ancora offerto.' : `L’offerta più alta è di ${seatName(view, best.seat)}, ${amountOf(best.amount)}.`, quit);
 }
 
-export function situation(view: AnyView, table: TableView): string {
+export function situation(view: AnyView, table: TableView): Situation {
   const { drawn, lot, players, pot } = table;
   const { cards, chips } = entry(players, ownSeat(view), 'player');
-  return told(
+  return { asked: lot === null ? 'vendi una carta o le tieni? per venderla toccala' : 'rilanci o passi? per rilanciare tocca una fiche', context: told(
     lot === null ? `È il mercato: sono già uscite ${String(drawn.length)} carte che non vincono, e si può vendere una delle proprie.` : told(offered(view, lot), highest(view, lot)),
     `Tu hai ${cardsOf(cards)} e ${amountOf(chips)}, nel piatto dei premi ci sono ${amountOf(pot)}.`,
-  );
+  ) };
 }

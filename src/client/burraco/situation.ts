@@ -1,9 +1,10 @@
 import type { TableView } from '../../burraco/table.ts';
 import { sideOf } from '../../game/sides.ts';
 import type { AnyView } from '../../views.ts';
-import { laidSituation } from '../laying/situation.ts';
+import { laidAsked, laidSituation } from '../laying/situation.ts';
 import { scattered } from '../laying/scattered.ts';
 import { ownSeat } from '../review/situation.ts';
+import type { Situation } from '../page.ts';
 
 function pots({ sides }: TableView, own: number): string {
   const [mine, theirs] = [sides[own]?.pot === true, sides.some(({ pot }, side) => side !== own && pot)];
@@ -12,7 +13,7 @@ function pots({ sides }: TableView, own: number): string {
   return theirs ? 'Gli avversari hanno già preso il pozzetto, tu no.' : 'Nessuno ha ancora preso il pozzetto.';
 }
 
-export function situation(view: AnyView, table: TableView): string {
+export function situation(view: AnyView, table: TableView): Situation {
   const { phase, pile } = table;
-  return laidSituation(view, table, scattered(phase, pile.length), pots(table, sideOf(ownSeat(view))));
+  return { asked: laidAsked(phase, 'discards'), context: laidSituation(view, table, scattered(phase, pile.length), pots(table, sideOf(ownSeat(view)))) };
 }

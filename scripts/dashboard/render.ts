@@ -1,5 +1,6 @@
 import { GAMES, TITLES } from '../../src/game/kin.ts';
 import { clock, dayOf, longDay } from './days.ts';
+import { type Doings, LANDINGS, type Times } from './journeys.ts';
 import type { Presence } from './presence.ts';
 import type { Hander } from '../../src/game/recording.ts';
 import type { DailyRow, HandRow, PlayRow, PrimerRow, Rows, TapRow } from './rows.ts';
@@ -45,6 +46,34 @@ function byDay(title: string, rows: readonly string[]): string {
 
 function counting(title: string, rows: readonly Counted[]): string {
   return byDay(title, rows.map(({ name, today, yesterday, ever }) => `<tr><th>${safe(name)}</th>${[today, yesterday, ever].map(count => `<td>${String(count)}</td>`).join('')}</tr>`));
+}
+
+const DID: readonly (readonly [string, (times: Times) => number])[] = [['iniziano una partita', ({ begun }) => begun], ['ne finiscono una', ({ over }) => over], ['vedono una pagina e vanno via', ({ glanced }) => glanced]];
+const LASTING = ['10 s', '1 min', '5 min', '15 min', 'oltre'] as const;
+const COLUMN = 30;
+const TALLEST = 44;
+const ABOVE = 14;
+
+function lasting(title: string, { lasting: counts }: Times): string {
+  const most = Math.max(...counts, 1);
+  const drawn = counts.map((count, index) => {
+    const tall = count / most * TALLEST;
+    const middle = String(index * COLUMN + COLUMN / 2);
+    return `<rect class="bar" x="${String(index * COLUMN + 2)}" y="${String(ABOVE + TALLEST - tall)}" width="${String(COLUMN - 4)}" height="${String(tall)}" rx="2"/><text class="value" x="${middle}" y="${String(ABOVE + TALLEST - tall - 3)}" text-anchor="middle">${String(count)}</text><text x="${middle}" y="${String(ABOVE + TALLEST + 12)}" text-anchor="middle">${LASTING[index] ?? ''}</text>`;
+  });
+  return `<figure><figcaption>${title}</figcaption><svg viewBox="0 0 ${String(COLUMN * counts.length)} ${String(ABOVE + TALLEST + 16)}" role="img" aria-label="quanto restano, ${title}">${drawn.join('')}</svg></figure>`;
+}
+
+function doing({ today, yesterday, ever, games }: Doings): string {
+  const periods = [today, yesterday, ever];
+  const row = (label: string, shown: (times: Times) => string): string => `<tr><th>${label}</th>${periods.map(times => `<td>${shown(times)}</td>`).join('')}</tr>`;
+  const landings = LANDINGS.map(landing => row(landing, ({ landed }) => landed[landing].visits === 0 ? '–' : `${String(landed[landing].begun)} di ${String(landed[landing].visits)}`));
+  const played = games.length === 0 ? '' : `<p>i più giocati, in totale: ${games.map(({ page, visits }) => `${named(page)} ${String(visits)}`).join(', ')}</p>`;
+  return `<div class="did">${byDay('che cosa fanno', DID.map(([label, count]) => row(label, times => String(count(times)))))}${byDay('quanti giocano, per pagina d’arrivo', landings)}<p>quanto restano: fino a 10 secondi, 1 minuto, 5, 15, oltre</p><div class="lasting">${lasting('oggi', today)}${lasting('ieri', yesterday)}${lasting('totale', ever)}</div>${played}</div>`;
+}
+
+function arriving(sources: readonly Counted[], doings: readonly Doings[]): string {
+  return byDay('', sources.map(({ name, today, yesterday, ever }) => `<tr tabindex="0"><th>${safe(name)}${doings.filter(one => one.name === name).map(doing).join('')}</th>${[today, yesterday, ever].map(count => `<td>${String(count)}</td>`).join('')}</tr>`));
 }
 
 function compared(title: string, pairs: readonly Pair[], { today, yesterday, ever }: Pick<Summary, 'today' | 'yesterday' | 'ever'>): string {
@@ -160,14 +189,14 @@ function rivals(hands: readonly HandRow[]): string {
   return `<table><thead><tr><th></th>${['mani', 'lasciate a metà (si sa dopo una settimana)', 'partite vinte dalle persone', 'vinte dai bot'].map(title => `<th>${title}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 
-export function render(shown: Summary, { dailies, feedback, hands, taps, primers, reported }: Pick<Rows, 'dailies' | 'feedback' | 'hands' | 'taps' | 'primers' | 'reported'>, figures: string, trend: string, games: string): string {
+export function render(shown: Summary, { dailies, feedback, hands, taps, primers, reported }: Pick<Rows, 'dailies' | 'feedback' | 'hands' | 'taps' | 'primers' | 'reported'>, doings: readonly Doings[], figures: string, trend: string, games: string): string {
   return `<header><h1>facciamo una partita</h1><p class="quiet">aggiornato alle ${clock(shown.at)}</p></header>
 ${now(shown.active)}
 ${figures}
 ${trend}
 <div class="columns" id="halves">
 ${games}
-<section class="kpi" id="sources"><h2>da dove arrivano</h2>${counting('', shown.sources)}</section>
+<section class="kpi" id="sources"><h2>da dove arrivano</h2>${arriving(shown.sources, doings)}</section>
 </div>
 <section id="machines"><h2>con cosa arrivano</h2>${shown.browsers.length === 0 ? '<p class="quiet">ancora nessuno contato</p>' : `<div class="columns kpi">${counting('browser', shown.browsers)}${counting('finestra', shown.windows)}${counting('schermo', shown.screens)}</div>`}</section>
 <section><h2>sfida del giorno</h2>${daily(dailies)}</section>

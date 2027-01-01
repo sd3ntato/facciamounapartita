@@ -29,3 +29,10 @@ export function topmost(phase: string, discard: number | null): Sentence {
 export function laidSituation(view: AnyView, { discard, phase, players, stock }: Spread, ...own: readonly Sentence[]): string {
   return told(pulled(phase), topmost(phase, discard), ...own, held(view, players), stock < LOW ? `Nel mazzo ci sono solo ${cardsOf(stock)}.` : null, partner(view));
 }
+
+const PILES = { discards: ['gli scarti', 'sugli scarti'], well: ['il pozzo', 'sul pozzo'] } as const;
+
+export function laidAsked(phase: string, pile: keyof typeof PILES): string {
+  const [the, onto] = PILES[pile];
+  return phase === 'draw' ? `peschi o prendi ${the}? tocca il mazzo o ${the}` : `che carta scarti? trascinala ${onto}`;
+}

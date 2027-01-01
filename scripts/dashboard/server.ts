@@ -4,6 +4,7 @@ import { GAMES } from '../../src/game/kin.ts';
 import type { GameName } from '../../src/game/rules.ts';
 import { read } from './database.ts';
 import { type Days, dayOf, daysAsked } from './days.ts';
+import { doingsOf } from './journeys.ts';
 import { render, renderFigures, renderGames, renderPlayed, renderTrend } from './render.ts';
 import type { Rows } from './rows.ts';
 import { aloneDuring, gamesDuring, summarise, trendOf } from './summary.ts';
@@ -57,7 +58,7 @@ async function answer(asked: string | undefined): Promise<string | Buffer | null
       const days = daysIn(url);
       const rows = await shared();
       const shown = summarise(rows, Date.now(), game);
-      return render(shown, rows, renderFigures(shown, rows, game), renderTrend(trendOf(rows.events, Date.now(), zoom), zoom), renderGames(gamesDuring(rows.events, days), aloneDuring(rows.events, days), shown));
+      return render(shown, rows, doingsOf(rows.events, dayOf(Date.now())), renderFigures(shown, rows, game), renderTrend(trendOf(rows.events, Date.now(), zoom), zoom), renderGames(gamesDuring(rows.events, days), aloneDuring(rows.events, days), shown));
     }
     case '/giochi': {
       const days = daysIn(url);

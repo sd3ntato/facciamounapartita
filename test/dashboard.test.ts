@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { render, renderFigures } from '../scripts/dashboard/render.ts';
 import type { EventRow, PlayRow } from '../scripts/dashboard/rows.ts';
+import { doingsOf } from '../scripts/dashboard/journeys.ts';
 import { daysAsked, wallMinute } from '../scripts/dashboard/days.ts';
 import { aloneDuring, gamesDuring, summarise, trendOf } from '../scripts/dashboard/summary.ts';
 import { told as tellEvent } from '../scripts/dashboard/telling.ts';
@@ -53,8 +54,23 @@ test('who opens a table they already sit at is not counted as a friend with a li
   assert.deepEqual(shown.sources, [{ name: 'torna al suo tavolo', today: 2, yesterday: 0, ever: 2 }]);
 });
 
+test('what a visitor does is told under where they came from, across the pages of the same visit', () => {
+  const row = (minutes: number, view: string, page: string, kind: EventRow['kind'], detail: string, value = 0): EventRow => ({ id: minutes, at: NOON - minutes * MINUTE, day: '2026-12-23', view, page, device: 'telefono', kind, detail, value });
+  const told = doingsOf([
+    row(90, 'a', '/scopa/regole', 'entered', 'www.google.com'), row(89, 'a', '/scopa/regole', 'seconds', '', 30),
+    row(88, 'b', '/scopa#', 'moved', '/scopa/regole'), row(87, 'b', '/scopa#', 'started', ''), row(80, 'b', '/scopa#', 'over', 'vinta'), row(79, 'b', '/scopa#', 'seconds', '', 400),
+    row(60, 'c', '/', 'entered', 'www.google.com'), row(59, 'c', '/', 'seconds', '', 5),
+    row(10, 'd', '/solitario', 'entered', ''), row(9, 'd', '/solitario', 'click', 'solitaire-begun'),
+    row(1, 'e', '/scopa#', 'moved', '/mai-vista'), row(0, 'e', '/scopa#', 'started', ''),
+  ], '2026-12-23');
+  assert.deepEqual(told.map(({ name, ever: { visits, begun, over, glanced, lasting, landed }, games }) => [name, { visits, begun, over, glanced, lasting }, landed['regole e dubbi'], games]), [
+    ['Google', { visits: 2, begun: 1, over: 1, glanced: 1, lasting: [1, 0, 0, 1, 0] }, { visits: 1, begun: 1 }, [{ page: 'scopa', visits: 1 }]],
+    ['non si sa', { visits: 1, begun: 1, over: 0, glanced: 0, lasting: [1, 0, 0, 0, 0] }, { visits: 0, begun: 0 }, [{ page: 'solitaire', visits: 1 }]],
+  ]);
+});
+
 test('what people write is never read as page code', () => {
-  const html = render(summarise({ events: events([[1, 'a', 'elsewhere', 'shown']]), plays: [PLAY] }, NOON, null), { dailies: [{ game: 'spider-1', today: 2, yesterday: 1, ever: 9, won: 9, signed: 4 }], feedback: [{ id: 1, at: NOON, game: 'scopa', text: '<img src=x onerror=alert(1)>' }], taps: [{ game: 'burraco', device: 'telefono', plays: 9, picked: 4, several: 2, aimed: 1, still: 0 }], primers: [{ arm: 'shown', plays: 8, stuck: 1, ended: 5 }], hands: [{ row: 1, game: 'scopa', bots: 'medium', ended: 1, won: 1 }, { row: 2, game: 'scopa', bots: 'medium', ended: 1, won: 0 }, { row: 3, game: 'scopa', bots: 'medium', ended: 0, won: null }], reported: [{ at: 0, name: 'Anna', text: '<script>', reports: 1 }] }, '', '', '');
+  const html = render(summarise({ events: events([[1, 'a', 'elsewhere', 'shown']]), plays: [PLAY] }, NOON, null), { dailies: [{ game: 'spider-1', today: 2, yesterday: 1, ever: 9, won: 9, signed: 4 }], feedback: [{ id: 1, at: NOON, game: 'scopa', text: '<img src=x onerror=alert(1)>' }], taps: [{ game: 'burraco', device: 'telefono', plays: 9, picked: 4, several: 2, aimed: 1, still: 0 }], primers: [{ arm: 'shown', plays: 8, stuck: 1, ended: 5 }], hands: [{ row: 1, game: 'scopa', bots: 'medium', ended: 1, won: 1 }, { row: 2, game: 'scopa', bots: 'medium', ended: 1, won: 0 }, { row: 3, game: 'scopa', bots: 'medium', ended: 0, won: null }], reported: [{ at: 0, name: 'Anna', text: '<script>', reports: 1 }] }, [], '', '', '');
   assert.ok(html.includes('<th>Burraco, telefono</th><td>9</td><td>4</td><td>2</td><td>1</td><td>0</td>'));
   assert.ok(html.includes('<th>Spider, 1 seme</th><td>2</td><td>1</td><td>9</td><td>9</td><td>4</td>'));
   assert.ok(html.includes('<th>con</th><td>8</td><td>1</td><td>5</td>'));

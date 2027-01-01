@@ -7,6 +7,8 @@ import { seatName } from '../seat.ts';
 
 export type Sentence = string | null;
 
+export const THROWN = 'che carta giochi? toccala o trascinala sul tavolo';
+
 export function told(...sentences: readonly Sentence[]): string {
   return sentences.filter(sentence => sentence !== null).join(' ');
 }

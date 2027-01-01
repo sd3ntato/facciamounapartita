@@ -5,11 +5,12 @@ import type { TableView } from '../../chiamata/table.ts';
 import { holderOf } from '../../briscola/weighing.ts';
 import { card, suitName } from '../../game/neapolitan.ts';
 import type { AnyView } from '../../views.ts';
-import { rivals, type Sentence, told } from '../review/situation.ts';
+import { rivals, THROWN, told, type Sentence } from '../review/situation.ts';
 import { seatName } from '../seat.ts';
 import { namesOf } from '../sides.ts';
 import { trickSituation } from '../trick/situation.ts';
 import { theRank } from './names.ts';
+import type { Situation } from '../page.ts';
 
 function offered({ points, rank }: Offer): string {
   return points === NEEDED ? theRank(rank) : `${theRank(rank)}, a ${String(points)} punti`;
@@ -36,8 +37,8 @@ function calledBy(view: AnyView, table: TableView): Sentence {
   return told(best.seat === view.you ? `Hai chiamato tu ${asked}.` : `${seatName(view, best.seat)} ha chiamato ${asked}.`, siding(view, table, best.seat));
 }
 
-export function situation(view: AnyView, table: TableView): string {
+export function situation(view: AnyView, table: TableView): Situation {
   const { called, phase, trick } = table;
-  if (phase === 'call') return bidding(view, table);
-  return told(calledBy(view, table), trickSituation(view, table, called === null ? null : holderOf(trick, card(called).suit), 0));
+  if (phase === 'call') return { asked: 'chiami o passi?', context: bidding(view, table) };
+  return { asked: THROWN, context: told(calledBy(view, table), trickSituation(view, table, called === null ? null : holderOf(trick, card(called).suit), 0)) };
 }
