@@ -89,7 +89,7 @@ export type Message<Table> =
   | { readonly type: 'seat'; readonly token: string | null }
   | { readonly type: 'view'; readonly view: View<Table> }
   | { readonly type: 'ranking'; readonly ranking: Ranking }
-  | { readonly type: 'recording'; readonly recording: Recording<unknown> }
+  | { readonly type: 'recordings'; readonly recordings: readonly Recording<unknown>[] }
   | { readonly type: 'cursor'; readonly seat: number; readonly pointer: Pointer }
   | { readonly type: 'talk'; readonly seat: number; readonly talk: Talk }
   | { readonly type: 'error'; readonly message: string };

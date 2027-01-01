@@ -33,9 +33,9 @@ function recorded<G, P, T>(rules: Rules<G, P, T>, seats: number, seed: string): 
   }
 }
 
-function reportsOf(game: Studied, recording: unknown): Report[] {
+function reportsOf(game: Studied, ...recordings: readonly unknown[]): Report[] {
   const reports: Report[] = [];
-  REVIEWERS[game].review({ game, recording, you: 0 }, report => { reports.push(report); }, HASTE);
+  REVIEWERS[game].review({ game, recordings, you: 0 }, report => { reports.push(report); }, HASTE);
   return reports;
 }
 
@@ -59,6 +59,18 @@ void test('a hand of every kind can be reviewed from the first move to the last'
     }
     assert.equal(rest.at(-1)?.type, 'done');
   }
+});
+
+void test('the hands of a match are reviewed one after the other', () => {
+  const hands = [recorded(BRISCOLA, 2, 'a'), recorded(BRISCOLA, 2, 'b')];
+  const [shots, ...rest] = reportsOf('briscola', ...hands);
+  assert.equal(shots?.type, 'shots');
+  assert.deepEqual(shots.deals, [0, 40]);
+  assert.equal(shots.shots.length, 80);
+  const judged = rest.filter(report => report.type === 'judged');
+  assert.ok(judged.every(({ index }, order) => order === 0 || index > (judged[order - 1]?.index ?? 0)));
+  assert.ok(judged.some(({ index, verdict }) => index >= 40 && verdict !== null));
+  assert.equal(judged.at(-1)?.index, 80);
 });
 
 void test('nobody else’s cards are told', () => {

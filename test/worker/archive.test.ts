@@ -4,8 +4,9 @@ import { gunzipSync } from 'node:zlib';
 import { botPlay } from '../../src/game/bots.ts';
 import { apply } from '../../src/game/command.ts';
 import { drafted, note } from '../../src/game/recording.ts';
+import { lineOf } from '../../src/game/replaying.ts';
 import { admit } from '../../src/game/seats.ts';
-import { archive, file } from '../../src/worker/archive.ts';
+import { archive, file, filed } from '../../src/worker/archive.ts';
 import type { Board } from '../../src/worker/board.ts';
 import { emptyRoom } from '../../src/worker/keeping.ts';
 import { SCOPA_KIND } from '../../src/worker/scopa.ts';
@@ -68,6 +69,29 @@ test('a finished hand is kept once, without names, and one left halfway when its
     await file(untouched);
     assert.deepEqual((await kept()).map(({ ended }) => ended), [1, 0]);
     assert.equal((await kept())[1]?.won, null);
+  } finally {
+    await here.close();
+  }
+});
+
+test('the earlier hands of a match are found again in order, and a new match forgets them', async () => {
+  const here = await world();
+  try {
+    const board = seated(here);
+    const { rules } = board.kind;
+    Object.assign(board.room, { quick: false, game: null });
+    apply(rules, board.room, 0, { type: 'start' }, () => true);
+    while (board.room.game?.phase !== 'over') {
+      if (board.room.game?.phase === 'scored') apply(rules, board.room, 0, { type: 'next' }, () => true);
+      else await advance(board);
+    }
+    const { hands } = board.room;
+    assert.ok(hands.length > 0);
+    const found = await filed<Game>(here.db, hands);
+    assert.deepEqual(found.map(({ id }) => id), hands);
+    for (const recording of found) assert.equal(lineOf(rules, recording).end.phase, 'scored');
+    apply(rules, board.room, 0, { type: 'next' }, () => true);
+    assert.deepEqual(board.room.hands, []);
   } finally {
     await here.close();
   }

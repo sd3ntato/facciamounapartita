@@ -230,18 +230,18 @@ function hunted<G, P, T extends AnyTable>(study: Study<G, P, T>, { seed, hands, 
   return found;
 }
 
+interface Hand<G> {
+  readonly deal: number;
+  readonly told: readonly { readonly moment: Moment<G>; readonly shot: Shot }[];
+  readonly start: readonly number[];
+  readonly own: number;
+}
+
 export function reviewed<G, P, T extends AnyTable>(study: Study<G, P, T>): Reviewer {
   const { rules } = study;
   const chosen = (game: G, seat: number, move: Named): P | undefined => study.options(game, seat).find(option => keyOf(option) === sameness(move));
-  const review: Reviewer['review'] = ({ recording, you }, tell, patience) => {
-    const { moments, end } = lineOf(rules, recording as Recording<G>);
-    const [opening] = moments;
-    if (opening === undefined) throw new Error('there is nothing to review');
-    const start = rules.scores(opening.game);
-    const told = moments.map(moment => ({ moment, shot: shotOf(rules, moment, you).shot })).filter(({ shot }) => !sameCards(shot.before, shot.after));
-    const own = told.filter(({ moment }) => moment.seat === you).length;
-    tell({ type: 'shots', shots: told.map(({ shot }) => shot), judged: own });
-    const hurried = { ...patience, time: Math.min(patience.time, patience.total / own) };
+  const judge = ({ deal, told, start, own }: Hand<G>, you: number, tell: (report: Report) => void, patience: Patience): void => {
+    const hurried = { ...patience, time: Math.min(patience.time, patience.total / Math.max(own, 1)) };
     let swing: number | null = null;
     told.forEach(({ moment }, index) => {
       if (moment.seat !== you) return;
@@ -250,9 +250,25 @@ export function reviewed<G, P, T extends AnyTable>(study: Study<G, P, T>): Revie
       swing = judged.swing;
       const better = judged.verdict.better === null ? undefined : chosen(moment.game, you, judged.verdict.better);
       const line = better === undefined ? [] : lineFrom(study, moment.game, you, better, you, start.length);
-      tell({ type: 'judged', index, chance: judged.chance, verdict: { ...judged.verdict, line } });
+      tell({ type: 'judged', index: deal + index, chance: judged.chance, verdict: { ...judged.verdict, line } });
     });
-    tell({ type: 'judged', index: told.length, chance: chanceOf(marginOf(study, start, end, you)), verdict: null });
+  };
+  const review: Reviewer['review'] = ({ recordings, you }, tell, patience) => {
+    let length = 0;
+    const hands = recordings.map(recording => {
+      const { moments, end } = lineOf(rules, recording as Recording<G>);
+      const [opening] = moments;
+      if (opening === undefined) throw new Error('there is nothing to review');
+      const told = moments.map(moment => ({ moment, shot: shotOf(rules, moment, you).shot })).filter(({ shot }) => !sameCards(shot.before, shot.after));
+      const deal = length;
+      length += told.length;
+      return { deal, told, end, start: rules.scores(opening.game), own: told.filter(({ moment: { game, seat } }) => seat === you && choicesOf(study, game, seat).length > 1).length };
+    });
+    const last = hands.at(-1);
+    if (last === undefined) throw new Error('there is nothing to review');
+    tell({ type: 'shots', shots: hands.flatMap(({ told }) => told.map(({ shot }) => shot)), deals: hands.map(({ deal }) => deal), judged: hands.reduce((sum, { own }) => sum + own, 0) });
+    for (const hand of hands) judge(hand, you, tell, patience);
+    tell({ type: 'judged', index: length, chance: chanceOf(marginOf(study, last.start, last.end, you)), verdict: null });
     tell({ type: 'done' });
   };
   const attempt: Reviewer['attempt'] = ({ state, play }) => {

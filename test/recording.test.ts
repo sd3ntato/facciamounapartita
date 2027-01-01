@@ -20,7 +20,7 @@ function sent<G>(recording: Recording<G>): Recording<G> {
 }
 
 function begun<G, P, T>(rules: Rules<G, P, T>): Room<G> {
-  const room: Room<G> = { size: 2, quick: true, daily: null, cup: null, past: 0, seats: [], game: null, recording: null };
+  const room: Room<G> = { size: 2, quick: true, daily: null, cup: null, past: 0, seats: [], game: null, recording: null, hands: [] };
   admit(room, 'Anna', null, null);
   apply(rules, room, 0, { type: 'bot', level: rules.ponder === null ? 'easy' : 'medium' }, () => true);
   apply(rules, room, 0, { type: 'start' }, () => true);
@@ -69,10 +69,11 @@ test('a new recording begins only when new cards are dealt', () => {
   const room = begun(SCOPA);
   const { game, recording } = room;
   assert.ok(game !== null && recording !== null);
-  record(room, game);
+  record(room, game, []);
   assert.equal(room.recording, recording);
   apply(SCOPA, room, 0, { type: 'next' }, () => true);
   assert.equal(room.recording, recording);
+  assert.deepEqual(room.hands, []);
 });
 
 test('a hand is played again also when a bot takes over from who had just drawn from the pile', () => {

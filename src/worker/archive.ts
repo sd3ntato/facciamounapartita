@@ -1,4 +1,4 @@
-import { type Hander, handOver } from '../game/recording.ts';
+import { type Hander, handOver, type Recording } from '../game/recording.ts';
 import type { Room } from '../game/room.ts';
 import type { Board } from './board.ts';
 import { dayOf } from './visits.ts';
@@ -7,6 +7,18 @@ const INSERT = 'INSERT INTO hands (id, day, at, game, people, bots, ended, won, 
 
 function packed(text: string): Promise<ArrayBuffer> {
   return new Response(new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+}
+
+async function unpacked<G>(data: readonly number[]): Promise<Pick<Recording<G>, 'start' | 'steps'>> {
+  return new Response(new Blob([new Uint8Array(data)]).stream().pipeThrough(new DecompressionStream('gzip'))).json();
+}
+
+export async function filed<G>(db: D1Database, hands: readonly string[]): Promise<Recording<G>[]> {
+  const { results } = await db.prepare('SELECT id, at, data FROM hands WHERE id IN (SELECT value FROM json_each(?)) ORDER BY at').bind(JSON.stringify(hands)).all<{ readonly id: string; readonly at: number; readonly data: readonly number[] }>();
+  return Promise.all(results.map(async ({ id, at, data }) => {
+    const { start, steps } = await unpacked<G>(data);
+    return { id, at, start, steps };
+  }));
 }
 
 export async function file<G, P, T>({ env, kind: { name, rules }, room }: Board<G, P, T>): Promise<void> {

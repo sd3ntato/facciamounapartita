@@ -22,7 +22,7 @@ export function receive<G, P, T>(board: Board<G, P, T>, socket: WebSocket, messa
     else if (order.type === 'daily') await challenge(board, socket, order, address);
     else if (order.type === 'sign') await sign(board, socket, order, address);
     else if (order.type === 'cover') await cover(board, socket, address);
-    else if (order.type === 'review') review(board, socket);
+    else if (order.type === 'review') await review(board, socket);
     else if (order.type === 'rewind') await rewind(board, socket, address);
     else await play(board, socket, order, address);
   });

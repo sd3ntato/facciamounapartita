@@ -27,12 +27,12 @@ export interface Verdict {
 
 export interface Assignment {
   readonly game: Studied;
-  readonly recording: unknown;
+  readonly recordings: readonly unknown[];
   readonly you: number;
 }
 
 export type Report =
-  | { readonly type: 'shots'; readonly shots: readonly Shot[]; readonly judged: number }
+  | { readonly type: 'shots'; readonly shots: readonly Shot[]; readonly deals: readonly number[]; readonly judged: number }
   | { readonly type: 'judged'; readonly index: number; readonly chance: number; readonly verdict: Verdict | null }
   | { readonly type: 'done' };
 

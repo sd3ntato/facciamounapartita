@@ -20,6 +20,7 @@ interface Session {
   readonly verdicts: Map<number, Verdict>;
   latest: AnyView;
   shots: readonly Shot[];
+  deals: readonly number[];
   at: number;
   aside: { readonly line: readonly Shot[]; readonly step: number } | null;
   expected: number;
@@ -36,7 +37,7 @@ function wrong({ grade }: Verdict): boolean {
 }
 
 export function reviewable(view: AnyView): boolean {
-  return view.you !== null && view.daily === null && studied(page().game) && (!bluffed(page().game) || onlyBots(view));
+  return view.table?.phase === 'over' && view.you !== null && view.daily === null && studied(page().game) && (!bluffed(page().game) || onlyBots(view));
 }
 
 function place(table: AnyTable, moving: boolean): void {
@@ -47,8 +48,20 @@ function shotAt({ aside, shots, at }: Session): Shot | null {
   return aside === null ? shots[at] ?? null : aside.line[aside.step] ?? null;
 }
 
-function lay(shot: Shot): void {
+function still(): void {
   clearTimeout(settling);
+  settling = 0;
+}
+
+function settle(table: AnyTable, moving: boolean): void {
+  settling = window.setTimeout(() => {
+    settling = 0;
+    place(table, moving);
+  }, RESTING);
+}
+
+function lay(shot: Shot): void {
+  still();
   place(shot.before, false);
 }
 
@@ -71,9 +84,11 @@ function forward(): void {
   }
   if (aside === null) session.at = at + 1;
   else session.aside = { ...aside, step: aside.step + 1 };
-  clearTimeout(settling);
+  if (settling !== 0) lay(shot);
   place(shot.after, true);
-  if (JSON.stringify(shot.after) !== JSON.stringify(shot.rested)) settling = window.setTimeout(() => { place(shot.rested, true); }, RESTING);
+  const dealt = aside === null && session.deals.includes(session.at);
+  if (dealt) settle(entry(shots, at + 1, 'shot').before, false);
+  else if (JSON.stringify(shot.after) !== JSON.stringify(shot.rested)) settle(shot.rested, true);
 }
 
 function backward(): void {
@@ -112,8 +127,8 @@ function summary({ verdicts, expected, done }: Session): string {
   if (!done) return `guardo le tue mosse, ${String(verdicts.size)} su ${String(expected)}…`;
   const count = (grade: Verdict['grade']): number => [...verdicts.values()].filter(verdict => verdict.grade === grade).length;
   const [slips, errors] = [count('inaccurate'), count('mistake')];
-  if (slips + errors === 0) return 'nessun errore';
-  return [slips === 0 ? '' : slips === 1 ? 'una imprecisa' : `${String(slips)} imprecise`, errors === 0 ? '' : errors === 1 ? 'una sbagliata' : `${String(errors)} sbagliate`].filter(part => part !== '').join(', ');
+  const unjudged = expected - verdicts.size;
+  return [slips + errors === 0 ? 'nessun errore' : '', slips === 0 ? '' : slips === 1 ? 'una imprecisa' : `${String(slips)} imprecise`, errors === 0 ? '' : errors === 1 ? 'una sbagliata' : `${String(errors)} sbagliate`, unjudged === 0 ? '' : `${String(unjudged)} senza giudizio`].filter(part => part !== '').join(', ');
 }
 
 function mark(shot: Shot, verdict: Verdict | null): void {
@@ -133,10 +148,11 @@ function tell(now: Session, shot: Shot): void {
   const name = shot.seat === now.view.you ? 'tu' : entry(now.view.seats, shot.seat, 'seat').name;
   const move = element('reviewed-move', HTMLElement);
   move.replaceChildren(make('b', '', name), ` ${moveText(shot.move, shot.seat === now.view.you ? 'you' : 'they', naming)}`);
-  const verdict = now.aside === null ? now.verdicts.get(now.at) ?? null : null;
   const grade = element('reviewed-grade', HTMLElement);
+  element('reviewed-better', HTMLElement).before(...now.aside === null ? [move, grade] : [grade, move]);
+  const verdict = now.aside === null ? now.verdicts.get(now.at) ?? null : null;
   grade.className = verdict?.grade ?? '';
-  grade.textContent = now.aside !== null ? 'poteva continuare così' : verdict === null ? '' : gradeText(verdict, page().game);
+  grade.textContent = now.aside !== null ? 'poteva continuare così:' : verdict === null ? '' : gradeText(verdict, page().game);
   element('reviewed-better', HTMLElement).textContent = verdict?.better === null || verdict === null ? '' : `meglio ${moveText(verdict.better, 'plain', naming)}`;
   show('explore', now.aside !== null || (verdict?.line.length ?? 0) > 0);
   element('explore', HTMLButtonElement).textContent = now.aside === null ? 'e poi?' : 'torna alla partita';
@@ -144,8 +160,11 @@ function tell(now: Session, shot: Shot): void {
 }
 
 function render(): void {
-  if (store.view !== null) show('review', reviewable(store.view));
+  const offered = store.view !== null && reviewable(store.view);
+  show('review', offered);
+  show('turn', !offered);
   if (session === null) return;
+  const { chances, verdicts, shots, deals, at } = session;
   const shot = shotAt(session);
   const chance = chanceNow(session);
   const bar = element('odds', HTMLElement);
@@ -153,13 +172,13 @@ function render(): void {
   bar.style.setProperty('--odds', String(chance ?? 0.5));
   element('odds-text', HTMLElement).textContent = chance === null ? '' : `${String(Math.round(chance * 100))}%`;
   element('summary', HTMLElement).textContent = summary(session);
-  element('step', HTMLElement).textContent = session.aside === null ? `${String(session.at + 1)} di ${String(session.shots.length)}` : '';
+  const hand = deals.filter(deal => deal <= at).length;
+  element('step', HTMLElement).textContent = session.aside !== null ? '' : deals.length > 1 ? `mano ${String(hand)}, ${String(at + 1)} di ${String(shots.length)}` : `${String(at + 1)} di ${String(shots.length)}`;
   element('step-back', HTMLButtonElement).disabled = session.at === 0 && session.aside === null;
   element('step-on', HTMLButtonElement).disabled = session.shots.length === 0 || (session.aside !== null && shot === null);
   show('next-wrong', session.aside === null);
   element('next-wrong', HTMLButtonElement).disabled = nextWrong(session) === null;
-  const { chances, verdicts, shots, at } = session;
-  drawCurve({ chances, marks: new Map([...verdicts].filter(([, verdict]) => wrong(verdict)).map(([index, { grade }]) => [index, grade])), length: shots.length, at }, goTo);
+  drawCurve({ chances, deals, marks: new Map([...verdicts].filter(([, verdict]) => wrong(verdict)).map(([index, { grade }]) => [index, grade])), length: shots.length, at }, goTo);
   if (shot !== null) tell(session, shot);
 }
 
@@ -167,7 +186,7 @@ export function close(): void {
   if (session === null) return;
   const { latest, worker } = session;
   worker.terminate();
-  clearTimeout(settling);
+  still();
   session = null;
   panel('review-panel', false);
   breakContinuity();
@@ -189,6 +208,7 @@ function hear(report: Report): void {
   if (session === null) return;
   if (report.type === 'shots') {
     session.shots = report.shots;
+    session.deals = report.deals;
     session.expected = report.judged;
     if (report.shots.length > 0) goTo(0);
     return;
@@ -201,18 +221,18 @@ function hear(report: Report): void {
   render();
 }
 
-export function startReview(recording: Recording<unknown>): void {
+export function startReview(recordings: readonly Recording<unknown>[]): void {
   const { view } = store;
   if (view === null || view.you === null || session !== null) return;
   const worker = new Worker('/review.js', { type: 'module' });
   panel('review-panel', true);
-  session = { worker, view, latest: view, chances: new Map(), verdicts: new Map(), shots: [], at: 0, aside: null, expected: 0, done: false };
+  session = { worker, view, latest: view, chances: new Map(), verdicts: new Map(), shots: [], deals: [], at: 0, aside: null, expected: 0, done: false };
   worker.addEventListener('message', ({ data }: MessageEvent<Report>) => { hear(data); });
   worker.addEventListener('error', event => {
     reportError(event.error ?? new Error(event.message));
     close();
   });
-  const errand: Errand = { type: 'review', assignment: { game: studiedGame(), recording, you: view.you } };
+  const errand: Errand = { type: 'review', assignment: { game: studiedGame(), recordings, you: view.you } };
   worker.postMessage(errand);
 }
 

@@ -40,7 +40,7 @@ function listen(code: string, message: Message<AnyTable>): void {
     else rejected({ text: worded(message.message), lasting: true });
     refused(message.message);
   }
-  if (message.type === 'recording') startReview(message.recording);
+  if (message.type === 'recordings') startReview(message.recordings);
   if (message.type === 'ranking') ranked(code, message.ranking);
   if (message.type === 'cursor') showCursor(message.seat, message.pointer);
   if (message.type === 'talk') heard(message.seat, message.talk);

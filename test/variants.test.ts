@@ -116,7 +116,7 @@ test('scopone deals every card, leaves the table empty and ends at twenty-one', 
 });
 
 test('a table only starts with the seats its game is played with', () => {
-  const seated = <G>(count: number): Room<G> => ({ size: 4, quick: false, daily: null, cup: null, past: 0, seats: SEATS.slice(0, count), game: null, recording: null });
+  const seated = <G>(count: number): Room<G> => ({ size: 4, quick: false, daily: null, cup: null, past: 0, seats: SEATS.slice(0, count), game: null, recording: null, hands: [] });
   const begin = <G, P, T>(rules: Rules<G, P, T>, count: number) => (): void => { apply(rules, seated(count), 0, { type: 'start' }, () => true); };
   assert.throws(begin(SCOPONE, 3), /servono almeno 4 giocatori/);
   assert.throws(begin(TRESSETTE, 3), /si gioca in 2 o in 4/);
