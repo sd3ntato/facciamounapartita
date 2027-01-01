@@ -4,7 +4,7 @@ import { bestMove, COLUMNS, DEAL, dealable, fits, type Level, LEVELS, type Move,
 import { wireDecks } from '../decking.ts';
 import { FRENCH } from '../decks.ts';
 import { element, make } from '../dom.ts';
-import { picture } from '../french.ts';
+import { pictureInColumn } from '../french.ts';
 import { wireSaving } from '../saving.ts';
 import { count } from '../shapes.ts';
 import { wireVisits } from '../visits.ts';
@@ -13,7 +13,7 @@ import { spotOf, spots, wireDragging } from './dragging.ts';
 import { playing } from './playing.ts';
 
 const LEVEL_KEY = 'spider-level';
-const DRAWING = { picture: (id: number) => picture(shownAs(id, level).id), height: FRENCH.height };
+const DRAWING = { picture: (id: number) => pictureInColumn(shownAs(id, level).id), height: FRENCH.height };
 
 function savedLevel(): Level {
   return LEVELS.find(known => String(known) === localStorage.getItem(LEVEL_KEY)) ?? 1;

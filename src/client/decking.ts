@@ -1,5 +1,7 @@
 import type { Streak } from '../social.ts';
 import type { DeckAct } from '../visiting.ts';
+import { CUTS } from '../phone.ts';
+import { cardAddress } from './cutting.ts';
 import { chosenDeck, condition, type Deck, deckNamed, FAMILIES, type Family, familyOf, isOpen, saveDeck } from './decks.ts';
 import { element, make } from './dom.ts';
 import { savedGrant, saveLeft } from './memory.ts';
@@ -28,11 +30,14 @@ function whenBack(act: () => void): void {
 
 function dress(): void {
   for (const image of document.querySelectorAll<HTMLImageElement>(DRESSED)) {
-    const [, folder, file] = new URL(image.src).pathname.split('/');
+    const [, folder, ...path] = new URL(image.src).pathname.split('/');
+    const file = path.at(-1);
     const shown = deckNamed(folder ?? null);
     if (shown === null || file === undefined) continue;
     const chosen = chosenDeck(familyOf(shown));
-    if (chosen !== shown) image.src = `/${chosen.folder}/${file}`;
+    if (chosen === shown) continue;
+    image.closest('picture')?.querySelector('source')?.remove();
+    image.src = cardAddress(chosen, file.replace('.webp', ''), CUTS.find(cut => cut === path[0]) ?? 'hand');
   }
 }
 
@@ -60,7 +65,7 @@ export function sample(deck: Deck): HTMLSpanElement {
     image.alt = '';
     image.width = 300;
     image.height = height;
-    image.src = `/${deck.folder}/${card}.webp`;
+    image.src = cardAddress(deck, card, 'hand');
     return image;
   }));
   return trio;
