@@ -32,7 +32,13 @@ svg{display:block;margin-top:4px}
 .bar{fill:var(--bar)}
 .hit{fill:transparent}
 g:hover .hit{fill:#ffffff12}
-g:hover .bar{fill:var(--lit)}
+g:is(:hover,.on) .bar{fill:var(--lit)}
+g.on .hit{fill:#ffffff12}
+#trend{position:relative}
+#slice{position:absolute;z-index:1;top:100%;left:0;right:0;padding:12px 14px;border:1px solid var(--edge);border-radius:10px;background:var(--sheet);box-shadow:0 8px 24px #0008}
+.sliced{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px 28px;align-items:start}
+#slice .lasting{display:block;margin:0}
+#slice button{width:auto;height:auto;margin-top:8px;padding:4px 10px;font-size:12px;line-height:1.4}
 line{stroke:var(--edge)}
 text{fill:var(--dim);font-size:11px}
 .value,.when{fill:var(--ink);pointer-events:none}
@@ -104,6 +110,9 @@ let drawn = 5;
 const FOLDED = 5;
 const MORE = 10;
 const unfolded = new Map();
+const REST = 90;
+let pointed = '';
+let resting;
 let holding;
 async function ask(path) {
   const answer = await fetch(`${path}?zoom=${zoom}&giorni=${days}${games.map(one => `&gioco=${one}`).join('')}`);
@@ -131,6 +140,26 @@ function parsed(text) {
   unfold(holder);
   return holder;
 }
+function light() {
+  for (const bar of main.querySelectorAll('#strip g')) bar.classList.toggle('on', bar.dataset.from === pointed);
+}
+async function cut(from) {
+  pointed = from;
+  light();
+  const answer = await fetch(`/fetta?da=${from}&minuti=${main.querySelector('#strip').dataset.slot}`);
+  const text = await answer.text();
+  if (!answer.ok) throw new Error(text);
+  if (pointed !== from) return;
+  const slice = main.querySelector('#slice');
+  slice.replaceChildren(...parsed(text).childNodes);
+  slice.hidden = false;
+}
+function uncut() {
+  clearTimeout(resting);
+  pointed = '';
+  light();
+  main.querySelector('#slice').hidden = true;
+}
 function putTrend(next, asked) {
   const old = main.querySelector('#trend');
   drawn = asked;
@@ -145,6 +174,7 @@ function putTrend(next, asked) {
   strip.innerHTML = fresh.innerHTML;
   Object.assign(strip.dataset, fresh.dataset);
   strip.scrollLeft = latest ? strip.scrollWidth : (middle - strip.dataset.from) / strip.dataset.minutes * strip.scrollWidth - half;
+  light();
   if (pressed !== undefined) main.querySelector(`[data-zoom="${pressed}"]`).focus();
 }
 function putFigures(next, asked) {
@@ -210,6 +240,7 @@ async function draw() {
 function step(by) {
   if (drawn !== zoom || main.querySelector(`[data-zoom="${by}"]`).disabled) return;
   zoom += by;
+  uncut();
   draw().catch(failed);
 }
 function hold(by, wait) {
@@ -218,6 +249,16 @@ function hold(by, wait) {
     hold(by, REPEAT);
   }, wait);
 }
+main.addEventListener('pointerover', ({ target }) => {
+  if (target.closest('#trend') === null) {
+    if (pointed !== '') uncut();
+    return;
+  }
+  const from = target.closest('g')?.dataset.from;
+  clearTimeout(resting);
+  if (from !== undefined && from !== pointed) resting = setTimeout(() => { cut(from).catch(failed); }, REST);
+});
+document.documentElement.addEventListener('pointerleave', () => { if (pointed !== '') uncut(); });
 main.addEventListener('pointerdown', ({ target, button }) => {
   if (button !== 0 || target.dataset.zoom === undefined) return;
   const by = Number(target.dataset.zoom);

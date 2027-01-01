@@ -1,6 +1,6 @@
 import type { EventRow } from './rows.ts';
-import { daysBefore } from './days.ts';
-import { ALONE, type Figures, gameOf, SHARED, sourceOf } from './summary.ts';
+import { daysBefore, wallMinute } from './days.ts';
+import { ALONE, type Figures, gameOf, gamesDuring, SHARED, sourceOf } from './summary.ts';
 import { comebacks } from './visits.ts';
 
 const PAUSE = 30 * 60_000;
@@ -40,7 +40,14 @@ export interface Doings {
   readonly games: readonly Frequent[];
 }
 
+export interface Slice {
+  readonly times: Times;
+  readonly landings: readonly (Frequent & Landed)[];
+  readonly games: readonly Frequent[];
+}
+
 interface Journey {
+  readonly minute: number;
   readonly source: string;
   readonly landing: string;
   readonly day: string;
@@ -62,7 +69,7 @@ function journeysIn(events: readonly EventRow[], back: ReadonlySet<number>): Jou
       const before = latest.get(`${device} ${pathOf(kind === 'moved' ? detail : page)}`);
       const previous = before === undefined || at - before.at > PAUSE ? undefined : owners.get(before.view);
       if (kind === 'entered' || back.has(row.id)) {
-        const journey = { source: sourceOf(row), landing: pathOf(page), day, events: early.get(view) ?? [] };
+        const journey = { minute: wallMinute(at), source: sourceOf(row), landing: pathOf(page), day, events: early.get(view) ?? [] };
         journeys.push(journey);
         owners.set(view, journey);
       } else if ((kind === 'moved' || kind === 'returned') && previous !== undefined) owners.set(view, previous);
@@ -150,4 +157,16 @@ export function doingsBySource(events: readonly EventRow[], today: string): Doin
 export function doingsByFigure(events: readonly EventRow[], today: string): Doings[] {
   const journeys = journeysIn(events, comebacks(events));
   return AMONG.map(([name, among]) => doingsIn(name, journeys.filter(journey => journey.events.some(among)), today));
+}
+
+export function sliceOf(events: readonly EventRow[], from: number, minutes: number): Slice {
+  const during = (minute: number): boolean => minute >= from && minute < from + minutes;
+  const journeys = journeysIn(events, comebacks(events)).filter(({ minute }) => during(minute));
+  const landings = [...new Set(journeys.map(({ landing }) => landing))].map(page => ({ page, ...landedOf(journeys.filter(({ landing }) => landing === page)) }));
+  const games = gamesDuring(events.filter(({ at }) => during(wallMinute(at))), null).filter(({ started }) => started > 0);
+  return {
+    times: timesOf(journeys),
+    landings: landings.sort((a, b) => b.visits - a.visits),
+    games: games.map(({ game, started }) => ({ page: game, visits: started })).sort((a, b) => b.visits - a.visits),
+  };
 }

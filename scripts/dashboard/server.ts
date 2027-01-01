@@ -4,11 +4,11 @@ import { GAMES } from '../../src/game/kin.ts';
 import type { GameName } from '../../src/game/rules.ts';
 import { read } from './database.ts';
 import { type Days, dayOf, daysAsked } from './days.ts';
-import { type Doings, doingsByFigure, doingsBySource } from './journeys.ts';
-import { render, renderFigures, renderGames, renderPlayed, renderTrend } from './render.ts';
+import { type Doings, doingsByFigure, doingsBySource, sliceOf } from './journeys.ts';
+import { render, renderFigures, renderGames, renderPlayed, renderSlice, renderTrend } from './render.ts';
 import type { Rows } from './rows.ts';
 import { aloneDuring, gamesDuring, summarise, trendOf } from './summary.ts';
-import { CLOSEST, WIDEST } from './zoom.ts';
+import { CLOSEST, slotLabel, WIDEST } from './zoom.ts';
 
 const PORT = 4040;
 const HOST = '127.0.0.1';
@@ -44,6 +44,12 @@ function gamesIn(url: URL): GameName[] {
   });
 }
 
+function minutesIn(url: URL, name: string): number {
+  const minutes = Number(url.searchParams.get(name) ?? Number.NaN);
+  if (!Number.isInteger(minutes) || minutes <= 0) throw new Error(`there is no ${name} in ${url.search}`);
+  return minutes;
+}
+
 function daysIn(url: URL): Days | null {
   return daysAsked(url.searchParams.get('giorni') ?? '', dayOf(Date.now()));
 }
@@ -73,6 +79,12 @@ async function answer(asked: string | undefined): Promise<string | Buffer | null
       const zoom = zoomIn(url);
       const { events } = known ?? await shared();
       return renderTrend(trendOf(events, Date.now(), zoom), zoom);
+    }
+    case '/fetta': {
+      const from = minutesIn(url, 'da');
+      const slot = minutesIn(url, 'minuti');
+      const { events } = known ?? await shared();
+      return renderSlice(slotLabel({ from, slot }, 0), sliceOf(events, from, slot));
     }
     case '/tabelle': {
       const games = gamesIn(url);

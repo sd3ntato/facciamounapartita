@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { render, renderFigures } from '../scripts/dashboard/render.ts';
 import type { EventRow, PlayRow } from '../scripts/dashboard/rows.ts';
-import { doingsByFigure, doingsBySource } from '../scripts/dashboard/journeys.ts';
+import { doingsByFigure, doingsBySource, sliceOf } from '../scripts/dashboard/journeys.ts';
 import { daysAsked, wallMinute } from '../scripts/dashboard/days.ts';
 import { aloneDuring, gamesDuring, summarise, trendOf } from '../scripts/dashboard/summary.ts';
 import { told as tellEvent } from '../scripts/dashboard/telling.ts';
@@ -69,6 +69,8 @@ test('what a visitor does is told under where they came from, across the pages o
     ['Google', { visits: 2, begun: 1, over: 1, glanced: 1, lasting: [1, 0, 0, 1, 0] }, [{ page: '/scopa/regole', today: { visits: 1, begun: 1 }, yesterday: none, ever: { visits: 1, begun: 1 } }, { page: '/', today: { visits: 1, begun: 0 }, yesterday: none, ever: { visits: 1, begun: 0 } }], [{ page: 'scopa', visits: 1 }]],
     ['non si sa', { visits: 1, begun: 1, over: 0, glanced: 0, lasting: [1, 0, 0, 0, 0] }, [{ page: '/solitario', today: { visits: 1, begun: 1 }, yesterday: none, ever: { visits: 1, begun: 1 } }], [{ page: 'solitaire', visits: 1 }]],
   ]);
+  const { times, landings, games } = sliceOf(rows, wallMinute(NOON) - 90, 30);
+  assert.deepEqual([times.visits, times.begun, landings, games], [1, 1, [{ page: '/scopa/regole', visits: 1, begun: 1 }], [{ page: 'scopa', visits: 1 }]]);
   const people = doingsByFigure(rows, '2026-12-23');
   assert.deepEqual(['visits', 'phones', 'computers', 'fresh'].map(wanted => people.find(({ name }) => name === wanted)?.ever.visits), [4, 4, 0, 1]);
 });
