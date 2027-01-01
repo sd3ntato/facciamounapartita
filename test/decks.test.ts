@@ -31,7 +31,7 @@ test('the pages show the phone cards on phones, and leave the Neapolitan ones al
 });
 
 test('decks open with the account and with the days in a row', () => {
-  assert.deepEqual([null, 0, 1, 2, 3, 9].map(best => open(best === null ? null : { days: 1, best })), [18, 20, 20, 22, 24, 24]);
+  assert.deepEqual([null, 0, 1, 2, 3, 9].map(best => open(best === null ? null : { days: 1, best })), [17, 19, 19, 21, 23, 23]);
   assert.deepEqual([allWon({ days: 0, best: 2 }), allWon({ days: 0, best: 3 })], [false, true]);
 });
 

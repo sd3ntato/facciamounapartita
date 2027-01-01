@@ -44,7 +44,6 @@ export const CODE: Dictionary = {
     blu: 'blue',
     notte: 'night',
     cotto: 'terracotta',
-    '4 colori': '4 colours',
     minimale: 'minimal',
     bottega: 'workshop',
     giardino: 'garden',
