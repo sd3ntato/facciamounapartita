@@ -42,6 +42,7 @@ svg:has(g:hover) .tick{visibility:hidden}
 .picks button{width:auto;padding:0 12px;font-size:13px}
 .picks [aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--ground)}
 #games .picks{margin:0 0 12px}
+#played table+table{margin-top:24px}
 #period{margin-bottom:12px;color:var(--dim)}
 #period input{padding:4px 8px;border:1px solid var(--edge);border-radius:8px;background:var(--sheet);color:var(--ink);font:inherit;font-size:13px}
 .picks+.columns{margin-top:20px}
@@ -118,6 +119,10 @@ async function choose(wanted) {
   game = wanted;
   putFigures(parsed(await ask('/tabelle')).firstElementChild, wanted);
 }
+function putPlayed(html) {
+  const played = main.querySelector('#played');
+  if (played.innerHTML !== html) played.innerHTML = html;
+}
 function putTable(name, table) {
   const old = main.querySelector(`${name} table`);
   if (old.outerHTML !== table.outerHTML) old.replaceWith(table);
@@ -125,7 +130,7 @@ function putTable(name, table) {
 async function during(wanted) {
   days = wanted;
   const text = await ask('/giochi');
-  if (wanted === days) putTable('#games', parsed(text).firstElementChild);
+  if (wanted === days) putPlayed(parsed(`<div>${text}</div>`).firstElementChild.innerHTML);
 }
 function period() {
   const [from, to] = main.querySelectorAll('#period input');
@@ -151,7 +156,7 @@ function putAll(text, asked, chosen, counted) {
     if (part.id === 'trend') putTrend(part, asked);
     else if (part.id === 'figures') putFigures(part, chosen);
     else if (part.id === 'halves') {
-      if (counted === days) putTable('#games', part.querySelector('#games table'));
+      if (counted === days) putPlayed(part.querySelector('#played').innerHTML);
       putTable('#sources', part.querySelector('#sources table'));
     }
     else if (old.outerHTML !== part.outerHTML) old.replaceWith(part);

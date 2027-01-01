@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Fiches finte online per poker e giochi di carte, gratis</title>
+<meta name="description" content="Fiches virtuali sul telefono per giocare a poker, stoppa o sette e mezzo dal vivo con un mazzo vero. Ognuno ha le sue, il piatto si vede su tutti i telefoni. Gratis, senza app.">
+<link rel="canonical" href="https://facciamounapartita.it/fiches">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="it_IT">
+<meta property="og:site_name" content="Facciamo una partita">
+<meta property="og:title" content="Le fiches sul telefono">
+<meta property="og:description" content="Per giocare a carte dal vivo quando le fiches non ci sono.">
+<meta property="og:image" content="https://facciamounapartita.it/previews/fiches.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pile di fiches colorate">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/icons/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/favicon.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/icons/touch.png">
+<script src="/theme.js"></script>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/party.css">
+<link rel="stylesheet" href="/fiches.css">
+</head>
+<body>
+<a id="others" class="small" href="/">← altri giochi</a>
+<nav id="tools"><button id="sound" class="icon" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9Z"/><path class="waves" d="M16.5 9a4 4 0 0 1 0 6M19 6.5a7.5 7.5 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button></nav>
+<main id="counter" class="party">
+<h1>fiches finte</h1>
+<form id="entrance">
+<div id="welcome"><p class="grey">quante fiches a testa?</p><ul id="kinds"></ul><p id="worth"></p></div>
+<p class="line"><input id="name" type="text" aria-label="il tuo nome" placeholder="il tuo nome" maxlength="16" autocomplete="nickname"><button id="enter" class="solid">comincia</button></p>
+<p class="small grey"><a id="again" hidden>torna al tavolo di prima</a></p>
+</form>
+<section id="room" hidden>
+<div id="counting">
+<section id="middle"><p><strong id="pot-worth"></strong> <span class="grey">nel piatto</span></p><div id="pot"></div><p><button id="take" type="button">prendi il piatto</button></p></section>
+<p id="mine-worth"></p>
+<div id="mine" class="piles"></div>
+<p class="line"><button id="share" type="button">manda il link</button></p>
+</div>
+</section>
+<section id="about">
+<h2>a cosa servono</h2>
+<p>A giocare dal vivo quando avete le carte ma non le fiches. Ognuno tiene le sue sul proprio telefono e il piatto è lo stesso per tutti. Vanno bene per il poker, la stoppa, la bestia, il sette e mezzo e ogni gioco in cui si punta. Non valgono soldi.</p>
+<h2>come si usano</h2>
+<ul>
+<li>scegli quante fiches dare a testa e premi «comincia»</li>
+<li>manda il link agli altri, fino a venti persone: entrano con un nome e ricevono le stesse fiches</li>
+<li>per puntare tocchi una tua fiche e va nel piatto; se hai sbagliato la ritocchi e torna da te</li>
+<li>chi vince preme «prendi il piatto»</li>
+</ul>
+<h2>quante fiches a testa?</h2>
+<p>All’inizio ne trovi 23 a testa, per 140 punti: dieci da 1, sei da 5, cinque da 10 e due da 25. Ci sono anche quelle da 100. Per una partita più lunga aumenta quelle grandi e lascia una decina di fiches piccole, che servono per le prime puntate.</p>
+<h2>serve un’app?</h2>
+<p>No, si apre nel browser e non serve registrarsi. Se chiudi la pagina, col link ritrovi il tuo posto e le tue fiches. Dopo sette giorni senza giocare il tavolo si cancella.</p>
+</section>
+<p id="said" class="small" role="status"></p>
+<p class="small grey"><a href="/">altri giochi</a> · <a href="/privacy">privacy</a></p>
+</main>
+<script type="module" src="/fiches.js"></script>
+</body>
+</html>

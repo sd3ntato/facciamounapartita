@@ -1,7 +1,7 @@
 import { flag, list, maybe, oneOf, record } from '../../fields.ts';
 import { GAMES } from '../../game/kin.ts';
 import type { GameName } from '../../game/rules.ts';
-import { BONDS, type Cup, CUP_STATES, type CupLine, type Invite, type Match, type Me, type Notice, NOTICE_KINDS, type Person, type Player, type Post, PRESENCES, type Rated, type Standing, type Streak, type Tie, type Wall } from '../../social.ts';
+import { BONDS, favouritesIn, type Cup, CUP_STATES, type CupLine, type Invite, type Match, type Me, type Notice, NOTICE_KINDS, type Person, type Player, type Post, PRESENCES, type Rated, type Standing, type Streak, type Tie, type Wall } from '../../social.ts';
 import type { Placed, Ranking } from '../../ranking.ts';
 import { count, whole } from '../shapes.ts';
 
@@ -52,7 +52,7 @@ function streakOf(value: unknown): Streak {
 }
 
 export function meOf(value: unknown): Me {
-  const { profile, friends, asking, asked, blocked, invites, matches, unread, locked, streak } = record(value);
+  const { profile, friends, asking, asked, blocked, invites, matches, unread, locked, streak, favourites } = record(value);
   return {
     profile: maybe(profile, person),
     friends: listOf(friend => ({ ...person(friend), presence: oneOf(record(friend).presence, PRESENCES) }))(friends),
@@ -64,6 +64,7 @@ export function meOf(value: unknown): Me {
     unread: count(unread),
     locked: flag(locked),
     streak: streakOf(streak),
+    favourites: maybe(favourites, favouritesIn),
   };
 }
 
