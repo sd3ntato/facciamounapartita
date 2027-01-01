@@ -1,17 +1,21 @@
 import type { EventRow } from './rows.ts';
 import { daysBefore } from './days.ts';
-import { GAMES } from '../../src/game/kin.ts';
-import { ALONE, gameOf, sourceOf } from './summary.ts';
+import { ALONE, type Figures, gameOf, SHARED, sourceOf } from './summary.ts';
+import { comebacks } from './visits.ts';
 
 const PAUSE = 30 * 60_000;
 const COMMONEST = 3;
 export const UNTIL = [10, 60, 300, 900, Infinity] as const;
-export const LANDINGS = ['giochi', 'regole e dubbi', 'pagina iniziale', 'altre pagine'] as const;
-type Landing = (typeof LANDINGS)[number];
-
 export interface Landed {
   readonly visits: number;
   readonly begun: number;
+}
+
+export interface Landing {
+  readonly page: string;
+  readonly today: Landed;
+  readonly yesterday: Landed;
+  readonly ever: Landed;
 }
 
 export interface Times {
@@ -20,7 +24,6 @@ export interface Times {
   readonly over: number;
   readonly glanced: number;
   readonly lasting: readonly number[];
-  readonly landed: Readonly<Record<Landing, Landed>>;
 }
 
 export interface Frequent {
@@ -33,6 +36,7 @@ export interface Doings {
   readonly today: Times;
   readonly yesterday: Times;
   readonly ever: Times;
+  readonly landings: readonly Landing[];
   readonly games: readonly Frequent[];
 }
 
@@ -47,31 +51,28 @@ function pathOf(page: string): string {
   return page.replace(/#$/u, '');
 }
 
-function journeysIn(events: readonly EventRow[]): Journey[] {
+function journeysIn(events: readonly EventRow[], back: ReadonlySet<number>): Journey[] {
   const journeys: Journey[] = [];
   const owners = new Map<string, Journey>();
+  const early = new Map<string, EventRow[]>();
   const latest = new Map<string, { readonly view: string; readonly at: number }>();
   for (const row of events) {
     const { at, day, detail, device, kind, page, view } = row;
-    if (!owners.has(view)) {
+    if (back.has(row.id) || !owners.has(view)) {
       const before = latest.get(`${device} ${pathOf(kind === 'moved' ? detail : page)}`);
-      const owner = before === undefined || at - before.at > PAUSE ? undefined : owners.get(before.view);
-      if (kind === 'entered') {
-        const journey = { source: sourceOf(row), landing: pathOf(page), day, events: [] };
+      const previous = before === undefined || at - before.at > PAUSE ? undefined : owners.get(before.view);
+      if (kind === 'entered' || back.has(row.id)) {
+        const journey = { source: sourceOf(row), landing: pathOf(page), day, events: early.get(view) ?? [] };
         journeys.push(journey);
         owners.set(view, journey);
-      } else if ((kind === 'moved' || kind === 'returned') && owner !== undefined) owners.set(view, owner);
+      } else if ((kind === 'moved' || kind === 'returned') && previous !== undefined) owners.set(view, previous);
     }
-    owners.get(view)?.events.push(row);
+    const owner = owners.get(view);
+    if (owner === undefined) early.set(view, [...early.get(view) ?? [], row]);
+    else owner.events.push(row);
     latest.set(`${device} ${pathOf(page)}`, { view, at });
   }
   return journeys;
-}
-
-function landingOf(path: string): Landing {
-  if (path === '/' || path === '') return 'pagina iniziale';
-  if (/\/(?:regole|rules|regles|dubbi|strategia)$/u.test(path)) return 'regole e dubbi';
-  return GAMES.some(game => game === gameOf(path)) || path.startsWith('/solitario') ? 'giochi' : 'altre pagine';
 }
 
 function begins({ kind, detail }: EventRow): boolean {
@@ -95,17 +96,12 @@ function secondsIn({ events }: Journey): number {
 function timesOf(journeys: readonly Journey[]): Times {
   const count = (wanted: (journey: Journey) => boolean): number => journeys.filter(wanted).length;
   const lengths = journeys.map(secondsIn);
-  const landed = (wanted: Landing): Landed => {
-    const ours = journeys.filter(({ landing }) => landingOf(landing) === wanted);
-    return { visits: ours.length, begun: ours.filter(({ events }) => events.some(begins)).length };
-  };
   return {
     visits: journeys.length,
     begun: count(({ events }) => events.some(begins)),
     over: count(({ events }) => events.some(ends)),
     glanced: count(({ events }) => !events.some(begins) && new Set(events.map(({ page }) => pathOf(page))).size === 1),
     lasting: UNTIL.map((until, index) => lengths.filter(seconds => seconds < until && seconds >= (UNTIL[index - 1] ?? 0)).length),
-    landed: { 'giochi': landed('giochi'), 'regole e dubbi': landed('regole e dubbi'), 'pagina iniziale': landed('pagina iniziale'), 'altre pagine': landed('altre pagine') },
   };
 }
 
@@ -113,18 +109,45 @@ function frequent(pages: readonly string[]): Frequent[] {
   return [...new Set(pages)].map(page => ({ page, visits: pages.filter(other => other === page).length })).sort((a, b) => b.visits - a.visits).slice(0, COMMONEST);
 }
 
-export function doingsOf(events: readonly EventRow[], today: string): Doings[] {
-  const journeys = journeysIn(events);
+function landedOf(journeys: readonly Journey[]): Landed {
+  return { visits: journeys.length, begun: journeys.filter(({ events }) => events.some(begins)).length };
+}
+
+function doingsIn(name: string, journeys: readonly Journey[], today: string): Doings {
   const yesterday = daysBefore(today, 1);
-  return [...new Set(journeys.map(({ source }) => source))].map(name => {
-    const ours = journeys.filter(({ source }) => source === name);
-    const on = (wanted: string): Times => timesOf(ours.filter(({ day }) => day === wanted));
-    return {
-      name,
-      today: on(today),
-      yesterday: on(yesterday),
-      ever: timesOf(ours),
-      games: frequent(ours.flatMap(journey => [...new Set(journey.events.filter(begins).map(gameBegun))])),
-    };
+  const on = (wanted: string): Journey[] => journeys.filter(({ day }) => day === wanted);
+  const landings = [...new Set(journeys.map(({ landing }) => landing))].map((page): Landing => {
+    const from = (some: readonly Journey[]): Landed => landedOf(some.filter(({ landing }) => landing === page));
+    return { page, today: from(on(today)), yesterday: from(on(yesterday)), ever: from(journeys) };
   });
+  return {
+    name,
+    today: timesOf(on(today)),
+    yesterday: timesOf(on(yesterday)),
+    ever: timesOf(journeys),
+    landings: landings.sort((a, b) => b.ever.visits - a.ever.visits),
+    games: frequent(journeys.flatMap(({ events }) => [...new Set(events.filter(begins).map(gameBegun))])),
+  };
+}
+
+const AMONG: readonly (readonly [keyof Figures, (row: EventRow) => boolean])[] = [
+  ['visits', () => true],
+  ['phones', ({ device }) => device === 'telefono'],
+  ['computers', ({ device }) => device === 'computer'],
+  ['tablets', ({ device }) => device === 'tablet'],
+  ['fresh', ({ kind, detail }) => kind === 'familiar' && detail === 'new'],
+  ['back', ({ kind, detail }) => kind === 'familiar' && detail !== 'new' && detail !== 'today'],
+  ['dark', ({ kind, detail }) => kind === 'theme' && detail === 'dark'],
+  ['signed', ({ kind }) => kind === 'signed'],
+  ['shared', ({ kind, detail }) => kind === 'click' && SHARED.includes(detail)],
+];
+
+export function doingsBySource(events: readonly EventRow[], today: string): Doings[] {
+  const journeys = journeysIn(events, new Set());
+  return [...new Set(journeys.map(({ source }) => source))].map(name => doingsIn(name, journeys.filter(({ source }) => source === name), today));
+}
+
+export function doingsByFigure(events: readonly EventRow[], today: string): Doings[] {
+  const journeys = journeysIn(events, comebacks(events));
+  return AMONG.map(([name, among]) => doingsIn(name, journeys.filter(journey => journey.events.some(among)), today));
 }

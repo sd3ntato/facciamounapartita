@@ -1,10 +1,9 @@
 import { GAMES, TITLES } from '../../src/game/kin.ts';
 import { clock, dayOf, longDay } from './days.ts';
-import { type Doings, LANDINGS, type Times } from './journeys.ts';
+import type { Doings, Landed, Landing, Times } from './journeys.ts';
 import type { Presence } from './presence.ts';
 import type { Hander } from '../../src/game/recording.ts';
 import type { DailyRow, HandRow, PlayRow, PrimerRow, Rows, TapRow } from './rows.ts';
-import type { GameName } from '../../src/game/rules.ts';
 import { type AloneTotals, type Counted, type DeckUse, type Figures, gameOf, type GameTotals, type Summary, type Trend, type Wandering } from './summary.ts';
 import { CLOSEST, slotLabel, type Span, tickEvery, tickLabel, WIDEST } from './zoom.ts';
 
@@ -64,20 +63,32 @@ function lasting(title: string, { lasting: counts }: Times): string {
   return `<figure><figcaption>${title}</figcaption><svg viewBox="0 0 ${String(COLUMN * counts.length)} ${String(ABOVE + TALLEST + 16)}" role="img" aria-label="quanto restano, ${title}">${drawn.join('')}</svg></figure>`;
 }
 
-function doing({ today, yesterday, ever, games }: Doings): string {
-  const periods = [today, yesterday, ever];
-  const row = (label: string, shown: (times: Times) => string): string => `<tr><th>${label}</th>${periods.map(times => `<td>${shown(times)}</td>`).join('')}</tr>`;
-  const landings = LANDINGS.map(landing => row(landing, ({ landed }) => landed[landing].visits === 0 ? '–' : `${String(landed[landing].begun)} di ${String(landed[landing].visits)}`));
+function placed(path: string): string {
+  const [first = '', ...rest] = path.split('/').slice(1).map(part => part.replaceAll('-', ' '));
+  return safe([NAMES.get(gameOf(path)) ?? `${first.charAt(0).toUpperCase()}${first.slice(1)}`, ...rest].join(', '));
+}
+
+function landing({ page, today, yesterday, ever }: Landing): string {
+  const playing = ({ visits, begun }: Landed): string => visits === 0 ? '–' : `${String(begun)} di ${String(visits)}`;
+  return `<tr><th>${placed(page)}</th>${[today, yesterday, ever].map(landed => `<td>${playing(landed)}</td>`).join('')}</tr>`;
+}
+
+function doing(scope: string, { name, today, yesterday, ever, landings, games }: Doings): string {
+  const row = (label: string, shown: (times: Times) => number): string => `<tr><th>${label}</th>${[today, yesterday, ever].map(times => `<td>${String(shown(times))}</td>`).join('')}</tr>`;
   const played = games.length === 0 ? '' : `<p>i più giocati, in totale: ${games.map(({ page, visits }) => `${named(page)} ${String(visits)}`).join(', ')}</p>`;
-  return `<div class="did">${byDay('che cosa fanno', DID.map(([label, count]) => row(label, times => String(count(times)))))}${byDay('quanti giocano, per pagina d’arrivo', landings)}<p>quanto restano: fino a 10 secondi, 1 minuto, 5, 15, oltre</p><div class="lasting">${lasting('oggi', today)}${lasting('ieri', yesterday)}${lasting('totale', ever)}</div>${played}</div>`;
+  return `<div class="did">${byDay('che cosa fanno', DID.map(([label, count]) => row(label, count)))}<div data-unfolds="${scope} ${safe(name)}">${byDay('dove arrivano, e quanti giocano', landings.map(landing))}<button type="button"></button></div><p>quanto restano: fino a 10 secondi, 1 minuto, 5, 15, oltre</p><div class="lasting">${lasting('oggi', today)}${lasting('ieri', yesterday)}${lasting('totale', ever)}</div>${played}</div>`;
+}
+
+function doingOf(scope: string, name: string, doings: readonly Doings[]): string {
+  return doings.filter(one => one.name === name && one.ever.visits > 0).map(one => doing(scope, one)).join('');
 }
 
 function arriving(sources: readonly Counted[], doings: readonly Doings[]): string {
-  return byDay('', sources.map(({ name, today, yesterday, ever }) => `<tr tabindex="0"><th>${safe(name)}${doings.filter(one => one.name === name).map(doing).join('')}</th>${[today, yesterday, ever].map(count => `<td>${String(count)}</td>`).join('')}</tr>`));
+  return byDay('', sources.map(({ name, today, yesterday, ever }) => `<tr tabindex="0"><th>${safe(name)}${doingOf('da', name, doings)}</th>${[today, yesterday, ever].map(count => `<td>${String(count)}</td>`).join('')}</tr>`));
 }
 
-function compared(title: string, pairs: readonly Pair[], { today, yesterday, ever }: Pick<Summary, 'today' | 'yesterday' | 'ever'>): string {
-  const rows = pairs.map(([label, key]) => `<tr${key === 'errors' && today.errors > 0 ? ' class="wrong"' : ''}><th>${label}</th>${[today, yesterday, ever].map(figures => `<td>${shownAs(key, figures)}</td>`).join('')}</tr>`);
+function compared(title: string, pairs: readonly Pair[], { today, yesterday, ever }: Pick<Summary, 'today' | 'yesterday' | 'ever'>, doings: readonly Doings[]): string {
+  const rows = pairs.map(([label, key]) => `<tr${key === 'errors' && today.errors > 0 ? ' class="wrong"' : ''}><th>${label}${doingOf('tra', key, doings)}</th>${[today, yesterday, ever].map(figures => `<td>${shownAs(key, figures)}</td>`).join('')}</tr>`);
   return byDay(title, rows);
 }
 
@@ -122,14 +133,14 @@ function now(active: readonly Presence[]): string {
   return `<section id="now" data-active="${String(active.length)}"><div><h2>attivi adesso</h2><strong>${String(active.length)}</strong><p>${String(plays.length)} in partita, ${String(active.length - plays.length)} sul sito</p><p>${String(active.filter(({ seeking }) => seeking).length)} in cerca di un avversario</p></div>${listed(plays.map(playing), 'nessuno sta giocando')}</section>`;
 }
 
-function pick(game: GameName | null, chosen: GameName | null): string {
-  return `<button type="button" data-game="${game ?? ''}" aria-pressed="${String(game === chosen)}">${game === null ? 'tutti' : named(game)}</button>`;
+export function renderFigures(shown: Summary, { accounts, profiles }: Pick<Rows, 'accounts' | 'profiles'>, doings: readonly Doings[]): string {
+  return `<section id="figures"><div class="columns kpi">${compared('persone', PEOPLE, shown, doings)}${compared('partite', PLAYED, shown, [])}</div>
+<p class="quiet">${shown.since === null ? '' : `I totali partono dal ${longDay(shown.since)}. `}Account creati finora: ${String(accounts)}. Con un profilo pubblico, cioè nome e carta scelti: ${String(profiles)}.</p></section>`;
 }
 
-export function renderFigures(shown: Summary, { accounts, profiles }: Pick<Rows, 'accounts' | 'profiles'>, game: GameName | null): string {
-  return `<section id="figures"><p class="picks">${[null, ...GAMES].map(one => pick(one, game)).join('')}</p>
-<div class="columns kpi">${compared('persone', PEOPLE, shown)}${compared('partite', PLAYED, shown)}</div>
-<p class="quiet">${shown.since === null ? '' : `I totali partono dal ${longDay(shown.since)}. `}Account creati finora: ${String(accounts)}. Con un profilo pubblico, cioè nome e carta scelti: ${String(profiles)}.</p></section>`;
+function choosing(): string {
+  const choices = GAMES.map(game => `<label><input type="checkbox" name="gioco" value="${game}">${named(game)}</label>`);
+  return `<details id="choice"><summary>tutti i giochi</summary><div><button type="button" id="every">tutti i giochi</button>${choices.join('')}</div></details>`;
 }
 
 export function renderPlayed(games: readonly GameTotals[], alone: readonly AloneTotals[]): string {
@@ -190,7 +201,7 @@ function rivals(hands: readonly HandRow[]): string {
 }
 
 export function render(shown: Summary, { dailies, feedback, hands, taps, primers, reported }: Pick<Rows, 'dailies' | 'feedback' | 'hands' | 'taps' | 'primers' | 'reported'>, doings: readonly Doings[], figures: string, trend: string, games: string): string {
-  return `<header><h1>facciamo una partita</h1><p class="quiet">aggiornato alle ${clock(shown.at)}</p></header>
+  return `<header><h1>facciamo una partita</h1>${choosing()}<p class="quiet">aggiornato alle ${clock(shown.at)}</p></header>
 ${now(shown.active)}
 ${figures}
 ${trend}

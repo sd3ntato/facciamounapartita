@@ -20,7 +20,7 @@
 @media (max-width:640px) and (min-height:501px){
 .paneled{--card:min(22vw,calc((100dvh - var(--panel))*.13));--pile:min(12vw,calc((100dvh - var(--panel))*.08))}
 .paneled .offer.right{top:36%}
-.paneled .offer.left{left:calc(var(--pile)*2.6);top:26px;translate:0 0}
+.paneled .offer.left{left:calc(var(--pile)*2.6 + 8px);top:26px;translate:0 0}
 }
 @media (max-width:640px) and (min-height:501px) and (max-height:600px){.paneled #asking{left:66%}}
 @media (max-width:379px){.offer:is(.left,.right){padding:2px 6px;font-size:12px}}

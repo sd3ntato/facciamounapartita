@@ -27,3 +27,8 @@
 #piles{left:calc(var(--heap) + 12px)}
 #lying,#lying.many{inset:0 calc(var(--heap)*2 + 36px) 0 calc(var(--heap)*2 + var(--pile) + 40px)}
 }
+@media (max-width:640px) and (min-height:501px){
+.paneled .heap.across{left:0;translate:none}
+.paneled .heap.below{left:auto;right:8px;translate:none}
+.paneled :is(#lying,#lying.many){inset:0 calc(var(--heap) + 18px) 0 calc(var(--heap) + 14px)}
+}

@@ -4,7 +4,7 @@ import { GAMES } from '../../src/game/kin.ts';
 import type { GameName } from '../../src/game/rules.ts';
 import { read } from './database.ts';
 import { type Days, dayOf, daysAsked } from './days.ts';
-import { doingsOf } from './journeys.ts';
+import { type Doings, doingsByFigure, doingsBySource } from './journeys.ts';
 import { render, renderFigures, renderGames, renderPlayed, renderTrend } from './render.ts';
 import type { Rows } from './rows.ts';
 import { aloneDuring, gamesDuring, summarise, trendOf } from './summary.ts';
@@ -36,16 +36,20 @@ function zoomIn(url: URL): number {
   return zoom;
 }
 
-function gameIn(url: URL): GameName | null {
-  const asked = url.searchParams.get('gioco');
-  if (asked === '') return null;
-  const game = GAMES.find(one => one === asked);
-  if (game === undefined) throw new Error(`there is no game ${url.search}`);
-  return game;
+function gamesIn(url: URL): GameName[] {
+  return url.searchParams.getAll('gioco').map(asked => {
+    const game = GAMES.find(one => one === asked);
+    if (game === undefined) throw new Error(`there is no game ${url.search}`);
+    return game;
+  });
 }
 
 function daysIn(url: URL): Days | null {
   return daysAsked(url.searchParams.get('giorni') ?? '', dayOf(Date.now()));
+}
+
+function doingsAmong({ events }: Rows, games: readonly GameName[]): Doings[] {
+  return games.length === 0 ? doingsByFigure(events, dayOf(Date.now())) : [];
 }
 
 async function answer(asked: string | undefined): Promise<string | Buffer | null> {
@@ -54,11 +58,11 @@ async function answer(asked: string | undefined): Promise<string | Buffer | null
     case '/': return page;
     case '/dati': {
       const zoom = zoomIn(url);
-      const game = gameIn(url);
+      const games = gamesIn(url);
       const days = daysIn(url);
       const rows = await shared();
-      const shown = summarise(rows, Date.now(), game);
-      return render(shown, rows, doingsOf(rows.events, dayOf(Date.now())), renderFigures(shown, rows, game), renderTrend(trendOf(rows.events, Date.now(), zoom), zoom), renderGames(gamesDuring(rows.events, days), aloneDuring(rows.events, days), shown));
+      const shown = summarise(rows, Date.now(), games);
+      return render(shown, rows, doingsBySource(rows.events, dayOf(Date.now())), renderFigures(shown, rows, doingsAmong(rows, games)), renderTrend(trendOf(rows.events, Date.now(), zoom), zoom), renderGames(gamesDuring(rows.events, days), aloneDuring(rows.events, days), shown));
     }
     case '/giochi': {
       const days = daysIn(url);
@@ -71,9 +75,9 @@ async function answer(asked: string | undefined): Promise<string | Buffer | null
       return renderTrend(trendOf(events, Date.now(), zoom), zoom);
     }
     case '/tabelle': {
-      const game = gameIn(url);
+      const games = gamesIn(url);
       const rows = known ?? await shared();
-      return renderFigures(summarise(rows, Date.now(), game), rows, game);
+      return renderFigures(summarise(rows, Date.now(), games), rows, doingsAmong(rows, games));
     }
     default: return null;
   }
