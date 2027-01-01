@@ -6,6 +6,7 @@ import { PAGES } from './pages.ts';
 import { type Strategy, STRATEGIES } from './strategies.ts';
 import { type Place, placeIn } from './places.ts';
 import { filled } from './template.ts';
+import { trial } from './trial.ts';
 
 export interface Lessons {
   readonly game: Studied;
@@ -38,12 +39,13 @@ export interface Pieces {
   readonly place: Place;
   readonly others: string;
   readonly practise: (count: number) => string;
+  readonly tap: string;
 }
 
-export function lessonsPage(template: string, { game, course }: Lessons, { strategy: { heading, description, intro, themes }, art, place, others, practise }: Pieces): string {
+export function lessonsPage(template: string, { game, course }: Lessons, { strategy: { heading, description, intro, themes }, art, place, others, practise, tap }: Pieces): string {
   const told = themes.map(({ id, title, text }) => {
     const count = course.positions.filter(({ theme }) => theme === id).length;
-    return count === 0 ? [] : [`<h2 id="${id}">${title}</h2>\n<p>${text}</p>\n<p class="try"><a href="${place.address}#esercizi-${id}">${practise(count)}</a></p>`];
+    return count === 0 ? [] : [`<h2 id="${id}">${title}</h2>\n<p>${text}</p>\n${trial({ address: `${place.address}#esercizi-${id}`, caption: practise(count), tap })}`];
   });
   return filled(template, { ...place, game, heading, description, intro, art, others, title: TITLES[game].toLowerCase(), themes: told.flat().join('\n') });
 }
@@ -55,6 +57,7 @@ function italian({ game }: Lessons): Pieces {
     place: placeIn('it', game, '/strategia'),
     others: othersThan(game).filter(studied).slice(0, NEIGHBOURS).map(other => `<a href="/${other}/strategia">strategia: ${TITLES[other].toLowerCase()}</a>`).join(' · '),
     practise: counted,
+    tap: 'tocca per provare',
   };
 }
 

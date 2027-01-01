@@ -4,7 +4,7 @@ import { render, renderFigures } from '../scripts/dashboard/render.ts';
 import type { EventRow, PlayRow } from '../scripts/dashboard/rows.ts';
 import { doingsByFigure, doingsBySource, sliceOf } from '../scripts/dashboard/journeys.ts';
 import { daysAsked, wallMinute } from '../scripts/dashboard/days.ts';
-import { aloneDuring, gamesDuring, summarise, trendOf } from '../scripts/dashboard/summary.ts';
+import { aloneDuring, gamesDuring, googleOf, summarise, trendOf } from '../scripts/dashboard/summary.ts';
 import { told as tellEvent } from '../scripts/dashboard/telling.ts';
 import { CLOSEST, slotLabel, slotted, spanAt, tickEvery, WIDEST } from '../scripts/dashboard/zoom.ts';
 import { GAMES } from '../src/game/kin.ts';
@@ -76,7 +76,7 @@ test('what a visitor does is told under where they came from, across the pages o
 });
 
 test('what people write is never read as page code', () => {
-  const html = render(summarise({ events: events([[1, 'a', 'elsewhere', 'shown']]), plays: [PLAY] }, NOON, []), { dailies: [{ game: 'spider-1', today: 2, yesterday: 1, ever: 9, won: 9, signed: 4 }], feedback: [{ id: 1, at: NOON, game: 'scopa', text: '<img src=x onerror=alert(1)>' }], taps: [{ game: 'burraco', device: 'telefono', plays: 9, picked: 4, several: 2, aimed: 1, still: 0 }], primers: [{ arm: 'shown', plays: 8, stuck: 1, ended: 5 }], hands: [{ row: 1, game: 'scopa', bots: 'medium', ended: 1, won: 1 }, { row: 2, game: 'scopa', bots: 'medium', ended: 1, won: 0 }, { row: 3, game: 'scopa', bots: 'medium', ended: 0, won: null }], reported: [{ at: 0, name: 'Anna', text: '<script>', reports: 1 }] }, [], '', '', '');
+  const html = render(summarise({ events: events([[1, 'a', 'elsewhere', 'shown']]), plays: [PLAY] }, NOON, []), { dailies: [{ game: 'spider-1', today: 2, yesterday: 1, ever: 9, won: 9, signed: 4 }], feedback: [{ id: 1, at: NOON, game: 'scopa', text: '<img src=x onerror=alert(1)>' }], taps: [{ game: 'burraco', device: 'telefono', plays: 9, picked: 4, several: 2, aimed: 1, still: 0 }], primers: [{ arm: 'shown', plays: 8, stuck: 1, ended: 5 }], hands: [{ row: 1, game: 'scopa', bots: 'medium', ended: 1, won: 1 }, { row: 2, game: 'scopa', bots: 'medium', ended: 1, won: 0 }, { row: 3, game: 'scopa', bots: 'medium', ended: 0, won: null }], reported: [{ at: 0, name: 'Anna', text: '<script>', reports: 1 }] }, [], '', '', '', '');
   assert.ok(html.includes('<th>Burraco, telefono</th><td>9</td><td>4</td><td>2</td><td>1</td><td>0</td>'));
   assert.ok(html.includes('<th>Spider, 1 seme</th><td>2</td><td>1</td><td>9</td><td>9</td><td>4</td>'));
   assert.ok(html.includes('<th>con</th><td>8</td><td>1</td><td>5</td>'));
@@ -224,4 +224,16 @@ test('solitaires are counted when they begin and when they are won', () => {
   const rows = events([[1500, 'a', 'click', 'spider-begun'], [9, 'b', 'click', 'spider-begun'], [1, 'b', 'click', 'spider-won'], [1, 'b', 'click', 'share']]);
   const spider = (asked: string): number[] => aloneDuring(rows, daysAsked(asked, '2026-12-23')).filter(({ name }) => name === 'spider').flatMap(({ begun, won }) => [begun, won]);
   assert.deepEqual(['oggi', 'ieri', 'totale'].map(spider), [[1, 1], [1, 0], [2, 1]]);
+});
+
+test('an error of the browser itself is not counted as one of ours', () => {
+  const rows = events([[2, 'a', 'error', 'Uncaught Error: Error invoking postMessage: Java object is gone'], [1, 'a', 'error', 'Uncaught Error: #pot .chips is not on the table']]);
+  assert.equal(summarise({ events: rows, plays: [] }, NOON, []).today.errors, 1);
+});
+
+test('the Google chart holds as many arrivals as the table, at every zoom', () => {
+  const rows = events([[1500, 'y', 'entered', 'www.google.com'], [40, 'a', 'entered', 'www.google.it'], [30, 'b', 'entered', 'www.reddit.com'], [20, 'a', 'moved', '/']]);
+  const counted = summarise({ events: rows, plays: [] }, NOON, []).sources.find(({ name }) => name === 'Google');
+  assert.deepEqual(googleOf(rows, NOON, WIDEST).values, [1, 1]);
+  for (let zoom = WIDEST; zoom <= CLOSEST; zoom += 1) assert.equal(googleOf(rows, NOON, zoom).values.reduce((sum, value) => sum + value, 0), counted?.ever);
 });

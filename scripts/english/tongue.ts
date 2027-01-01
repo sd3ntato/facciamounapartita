@@ -93,5 +93,14 @@ export const ENGLISH: Tongue = {
   wording: new URL('wording.ts', import.meta.url),
   partners: 'you play in pairs: your partner sits opposite, and your points are added together',
   strategyOf: title => `strategy: ${title}`,
+  trials: {
+    tap: 'tap to try',
+    yours: title => `your turn: ${title}.`,
+    rules: {
+      scopa: { 'your turn': 'prendere', 'the scopa': 'vuota', 'the points': 'lasciare' },
+      briscola: { 'the trick': 'carichi', winning: 'briscole' },
+      belote: { 'choosing trumps': 'chiamare', 'which card you can play': 'rispondere' },
+    },
+  },
   practise: count => (count === 1 ? 'try the exercise' : `try the ${String(count)} exercises`),
 };

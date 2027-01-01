@@ -17,6 +17,7 @@ const COMMONEST = 12;
 const WINDOW_STEP = 100;
 const BROWSER_NAMES: Readonly<Record<Browser, string>> = { saved: 'app salvata', facebook: 'dentro Facebook', instagram: 'dentro Instagram', google: 'dentro l’app di Google', samsung: 'Samsung', edge: 'Edge', opera: 'Opera', duckduckgo: 'DuckDuckGo', firefox: 'Firefox', app: 'dentro un’altra app', chrome: 'Chrome', safari: 'Safari', other: 'altro browser' };
 const SYSTEM_NAMES: Readonly<Record<System, string>> = { ipad: 'iPad', iphone: 'iPhone', android: 'Android', windows: 'Windows', mac: 'Mac', chromeos: 'ChromeOS', linux: 'Linux', other: 'altro sistema' };
+const INTRUDERS = ['Java object is gone', '__gCrWeb'];
 export const SHARED: readonly string[] = ['share', 'copy', 'recommend', 'to-message', 'to-story', 'to-whatsapp', 'to-telegram', 'to-facebook', 'to-copy', 'to-picture'];
 const AGAIN = 'next';
 const LEAVING: readonly string[] = ['elsewhere-home', ...GAMES.map(game => `elsewhere-${game}`)];
@@ -87,6 +88,11 @@ export interface Wandering {
 
 export interface DeckUse extends Readonly<Record<DeckAct, number>> {
   readonly name: string;
+}
+
+export interface Course {
+  readonly span: Span;
+  readonly values: readonly number[];
 }
 
 export interface Trend {
@@ -230,7 +236,7 @@ function figures(during: Stretch, games: readonly GameName[]): Figures {
     shared: views(events, ({ kind, detail }) => kind === 'click' && SHARED.includes(detail)),
     searched: views(events, ({ kind, detail }) => kind === 'opened' && detail.startsWith('search')),
     found: views(events, ({ kind }) => kind === 'found'),
-    errors: events.filter(({ kind }) => kind === 'error').length,
+    errors: events.filter(({ kind, detail }) => kind === 'error' && !INTRUDERS.some(intruder => detail.includes(intruder))).length,
   };
 }
 
@@ -291,10 +297,22 @@ export function summarise({ events, plays }: Pick<Rows, 'events' | 'plays'>, now
   };
 }
 
-export function trendOf(events: readonly EventRow[], now: number, zoom: number): Trend {
+function spanOver(events: readonly EventRow[], now: number, zoom: number): Span {
   const minutes = [wallMinute(now), ...events.map(({ at }) => wallMinute(at))];
   const ends = minutes.reduce(({ first, last }, minute) => ({ first: Math.min(first, minute), last: Math.max(last, minute) }), { first: Infinity, last: -Infinity });
-  const span = spanAt(ends.first, ends.last, zoom);
-  const during = (rows: readonly EventRow[], weight: (row: EventRow) => number): number[] => slotted(span, rows.map(row => ({ minute: wallMinute(row.at), weight: weight(row) })));
-  return { span, visits: during(arrivals(stretch(events, null, comebacks(events), []), []), () => 1), started: during(events.filter(({ kind }) => kind === 'started'), weightOf) };
+  return spanAt(ends.first, ends.last, zoom);
+}
+
+function along(span: Span, rows: readonly EventRow[], weight: (row: EventRow) => number): number[] {
+  return slotted(span, rows.map(row => ({ minute: wallMinute(row.at), weight: weight(row) })));
+}
+
+export function trendOf(events: readonly EventRow[], now: number, zoom: number): Trend {
+  const span = spanOver(events, now, zoom);
+  return { span, visits: along(span, arrivals(stretch(events, null, comebacks(events), []), []), () => 1), started: along(span, events.filter(({ kind }) => kind === 'started'), weightOf) };
+}
+
+export function googleOf(events: readonly EventRow[], now: number, zoom: number): Course {
+  const span = spanOver(events, now, zoom);
+  return { span, values: along(span, events.filter(row => row.kind === 'entered' && sourceOf(row) === 'Google'), () => 1) };
 }

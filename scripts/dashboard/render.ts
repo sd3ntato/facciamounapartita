@@ -4,11 +4,12 @@ import type { Doings, Landed, Landing, Slice, Times } from './journeys.ts';
 import type { Presence } from './presence.ts';
 import type { Hander } from '../../src/game/recording.ts';
 import type { DailyRow, HandRow, PlayRow, PrimerRow, Rows, TapRow } from './rows.ts';
-import { type AloneTotals, type Counted, type DeckUse, type Figures, gameOf, type GameTotals, type Summary, type Trend, type Wandering } from './summary.ts';
+import { type AloneTotals, type Counted, type Course, type DeckUse, type Figures, gameOf, type GameTotals, type Summary, type Trend, type Wandering } from './summary.ts';
 import { CLOSEST, slotLabel, type Span, tickEvery, tickLabel, WIDEST } from './zoom.ts';
 
 const NAMES = new Map([...Object.entries(TITLES), ['', 'pagina iniziale'], ['tornei', 'Tornei'], ['solitaire', 'Solitario'], ['pyramid', 'Piramide'], ['spider', 'Spider'], ['spider-1', 'Spider, 1 seme'], ['spider-2', 'Spider, 2 semi'], ['spider-4', 'Spider, 4 semi']]);
 const FRAME = 1052;
+const HALF = 510;
 const NARROWEST = 24;
 const LABEL = 100;
 const HEIGHT = 140;
@@ -107,8 +108,8 @@ function compared(title: string, pairs: readonly Pair[], { today, yesterday, eve
   return byDay(title, rows);
 }
 
-function bars(title: string, span: Span, values: readonly number[]): string {
-  const step = Math.max(NARROWEST, FRAME / values.length);
+function bars(title: string, { span, values }: Course, frame: number): string {
+  const step = Math.max(NARROWEST, frame / values.length);
   const width = step * values.length;
   const most = Math.max(...values, 1);
   const room = HEIGHT - FLOOR - CEILING;
@@ -131,8 +132,16 @@ function zoomer(step: number, mark: string, label: string, able: boolean): strin
   return `<button type="button" data-zoom="${String(step)}" aria-label="${label}"${able ? '' : ' disabled'}>${mark}</button>`;
 }
 
+function zoomable({ name, slot, from, count }: Span, zoom: number, charts: string): string {
+  return `<div class="zoom"><h2>ogni barra: ${name}</h2>${zoomer(-1, '−', 'barre più larghe', zoom > WIDEST)}${zoomer(1, '+', 'barre più strette', zoom < CLOSEST)}</div><div class="strip" data-from="${String(from)}" data-minutes="${String(count * slot)}" data-slot="${String(slot)}">${charts}</div>`;
+}
+
 export function renderTrend({ span, visits, started }: Trend, zoom: number): string {
-  return `<section id="trend"><div class="zoom"><h2>ogni barra: ${span.name}</h2>${zoomer(-1, '−', 'barre più larghe', zoom > WIDEST)}${zoomer(1, '+', 'barre più strette', zoom < CLOSEST)}</div><div id="strip" data-from="${String(span.from)}" data-minutes="${String(span.count * span.slot)}" data-slot="${String(span.slot)}">${bars('visite', span, visits)}${bars('partite iniziate', span, started)}</div><div id="slice" hidden></div></section>`;
+  return `<section id="trend" data-trend="zoom">${zoomable(span, zoom, `${bars('visite', { span, values: visits }, FRAME)}${bars('partite iniziate', { span, values: started }, FRAME)}`)}<div id="slice" hidden></div></section>`;
+}
+
+export function renderGoogle(course: Course, zoom: number): string {
+  return `<div id="google" data-trend="google">${zoomable(course.span, zoom, bars('arrivi da Google', course, HALF))}</div>`;
 }
 
 function listed(rows: readonly string[], empty: string): string {
@@ -215,14 +224,14 @@ function rivals(hands: readonly HandRow[]): string {
   return `<table><thead><tr><th></th>${['mani', 'lasciate a metà (si sa dopo una settimana)', 'partite vinte dalle persone', 'vinte dai bot'].map(title => `<th>${title}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
 }
 
-export function render(shown: Summary, { dailies, feedback, hands, taps, primers, reported }: Pick<Rows, 'dailies' | 'feedback' | 'hands' | 'taps' | 'primers' | 'reported'>, doings: readonly Doings[], figures: string, trend: string, games: string): string {
+export function render(shown: Summary, { dailies, feedback, hands, taps, primers, reported }: Pick<Rows, 'dailies' | 'feedback' | 'hands' | 'taps' | 'primers' | 'reported'>, doings: readonly Doings[], figures: string, trend: string, games: string, google: string): string {
   return `<header><h1>facciamo una partita</h1>${choosing()}<p class="quiet">aggiornato alle ${clock(shown.at)}</p></header>
 ${now(shown.active)}
 ${figures}
 ${trend}
 <div class="columns" id="halves">
 ${games}
-<section class="kpi" id="sources"><h2>da dove arrivano</h2>${arriving(shown.sources, doings)}</section>
+<section class="kpi" id="sources"><h2>da dove arrivano</h2>${arriving(shown.sources, doings)}${google}</section>
 </div>
 <section id="machines"><h2>con cosa arrivano</h2>${shown.browsers.length === 0 ? '<p class="quiet">ancora nessuno contato</p>' : `<div class="columns kpi">${counting('browser', shown.browsers)}${counting('finestra', shown.windows)}${counting('schermo', shown.screens)}</div>`}</section>
 <section><h2>sfida del giorno</h2>${daily(dailies)}</section>
