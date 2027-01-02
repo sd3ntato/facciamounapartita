@@ -85,8 +85,8 @@ export function laidOut(deck: readonly number[], level: Level): Spider {
   return { level, columns, stock: deck.slice(LYING), done: [] };
 }
 
-export function dealable({ columns, stock }: Spider): boolean {
-  return stock.length > 0 && (columns.every(({ cards }) => cards.length > 0) || columns.reduce((total, { cards }) => total + cards.length, 0) < COLUMNS);
+export function dealable({ stock }: Spider): boolean {
+  return stock.length > 0;
 }
 
 export function fits(table: Spider, { from, count, to }: Move): boolean {

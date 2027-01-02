@@ -1,11 +1,11 @@
 import type { Theme } from '../visiting.ts';
+import { savedTaste } from './tastes.ts';
 
-const THEME_KEY = 'scala40-theme';
 const GROUNDS: Readonly<Record<Theme, string>> = { light: '#fafafa', dark: '#212121' };
 export const DARK = matchMedia('(prefers-color-scheme: dark)');
 
 export function savedTheme(): Theme | null {
-  const saved = localStorage.getItem(THEME_KEY);
+  const saved = savedTaste('theme');
   return saved === 'light' || saved === 'dark' ? saved : null;
 }
 
@@ -26,10 +26,4 @@ export function applyTheme(): void {
   const theme = shownTheme();
   document.documentElement.dataset.theme = theme;
   groundMeta().content = GROUNDS[theme];
-}
-
-export function saveTheme(theme: Theme | null): void {
-  if (theme === null) localStorage.removeItem(THEME_KEY);
-  else localStorage.setItem(THEME_KEY, theme);
-  applyTheme();
 }

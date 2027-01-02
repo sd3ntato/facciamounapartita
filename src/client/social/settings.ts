@@ -1,9 +1,10 @@
 import { NAME_RULE, validName } from '../../game/naming.ts';
 import { TOO_WEAK, weak } from '../../password.ts';
 import { AVATARS } from '../../social.ts';
-import { renderDecks, whenBack, wireWishes } from '../decking.ts';
+import { renderDecks, wireWishes } from '../decking.ts';
 import { FAMILIES } from '../decks.ts';
 import { element, make } from '../dom.ts';
+import { whenBack } from '../dressing.ts';
 import { forgetGrant, leftFrom, saveGrant } from '../memory.ts';
 import { reason, write } from './asking.ts';
 import { awaitedFriend } from './awaited.ts';
@@ -13,10 +14,9 @@ import { openSocial } from './opening.ts';
 import { certain, onSubmit, portrait, quiet, say } from './parts.ts';
 import { newRecovery, proven, renew } from './password.ts';
 import { nothing, profileOf } from './shapes.ts';
-import { saveTheme, savedTheme } from '../theme.ts';
-import { LANGUAGES } from '../../languages.ts';
-import { saveLanguage, savedLanguage } from '../speaking.ts';
-import { THEMES } from '../../visiting.ts';
+import { shareTastes } from './tastes.ts';
+import { chooseTaste, savedTaste } from '../tastes.ts';
+import { applyTheme } from '../theme.ts';
 
 const PASSWORD_FIRST = 'prima scrivi qui sopra la password di adesso';
 let filled = '';
@@ -53,15 +53,20 @@ onSubmit('profile', async () => {
   else if (newcomer && awaitedFriend() !== null) location.assign(leftFrom() ?? '/');
   say('salvato');
 });
-function wireChoice<T extends string>(id: string, known: readonly T[], saved: T | null, save: (chosen: T | null) => void): void {
-  for (const radio of document.querySelectorAll<HTMLInputElement>(`#${id} input`)) {
-    radio.checked = radio.value === (saved ?? '');
-    radio.addEventListener('change', () => { save(known.find(one => one === radio.value) ?? null); });
-  }
+
+const CHOICES = [{ id: 'themes', taste: 'theme' }, { id: 'languages', taste: 'language' }] as const;
+
+function renderChoices(): void {
+  for (const { id, taste } of CHOICES) for (const radio of document.querySelectorAll<HTMLInputElement>(`#${id} input`)) radio.checked = radio.value === savedTaste(taste);
 }
 
-wireChoice('themes', THEMES, savedTheme(), saveTheme);
-wireChoice('languages', LANGUAGES, savedLanguage(), saveLanguage);
+for (const { id, taste } of CHOICES) element(id, HTMLElement).addEventListener('change', ({ target }) => {
+  if (!(target instanceof HTMLInputElement)) throw new Error('a choice is not a radio');
+  chooseTaste(taste, target.value);
+  applyTheme();
+  shareTastes();
+});
+
 element('recover', HTMLButtonElement).addEventListener('click', () => {
   const { value } = element('current', HTMLInputElement);
   if (value === '') {
@@ -97,12 +102,13 @@ onSubmit('renewing', async () => {
   say('password cambiata: sugli altri dispositivi devi rientrare');
 });
 
-function renderCards(): void {
+function renderTastes(): void {
+  renderChoices();
   renderDecks(element('decks', HTMLElement), FAMILIES);
 }
 
 openSocial(known => {
-  renderCards();
+  renderTastes();
   element('renewing', HTMLFormElement).hidden = known?.locked !== true;
   element('profile', HTMLFormElement).hidden = known === null;
   element('goodbye', HTMLElement).hidden = known === null;
@@ -118,4 +124,4 @@ openSocial(known => {
   for (const radio of document.querySelectorAll<HTMLInputElement>('#avatars input')) radio.checked = radio.value === profile.avatar;
 });
 wireWishes();
-whenBack(renderCards);
+whenBack(renderTastes);

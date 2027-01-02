@@ -1,15 +1,10 @@
 import { type Language, languageOf, preferred } from '../languages.ts';
+import { chooseTaste, savedTaste } from './tastes.ts';
 
-const KEY = 'language';
 const OFFERS: Readonly<Record<Language, string>> = { it: 'gioca in italiano', en: 'play in English', fr: 'jouer en français' };
 
 export function savedLanguage(): Language | null {
-  return languageOf(localStorage.getItem(KEY) ?? '');
-}
-
-export function saveLanguage(language: Language | null): void {
-  if (language === null) localStorage.removeItem(KEY);
-  else localStorage.setItem(KEY, language);
+  return languageOf(savedTaste('language'));
 }
 
 function pageIn(language: Language | null): string | null {
@@ -40,7 +35,7 @@ export function followLanguage(): void {
   }
   document.addEventListener('click', event => {
     const link = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>('a[hreflang]') : null;
-    if (link !== null) saveLanguage(languageOf(link.hreflang));
+    if (link !== null) chooseTaste('language', languageOf(link.hreflang) ?? '');
   });
   const wanted = saved === null ? preferred(navigator.languages) : null;
   const address = pageIn(wanted);

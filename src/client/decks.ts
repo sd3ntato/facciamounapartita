@@ -1,4 +1,6 @@
 import type { Streak } from '../social.ts';
+import type { Taste } from '../tastes.ts';
+import { savedTaste } from './tastes.ts';
 
 export interface Deck {
   readonly folder: string;
@@ -8,8 +10,7 @@ export interface Deck {
 }
 
 export interface Family {
-  readonly name: string;
-  readonly key: string;
+  readonly name: Taste;
   readonly classic: Deck;
   readonly decks: readonly Deck[];
   readonly samples: readonly string[];
@@ -21,7 +22,6 @@ const ENGLISH: Deck = { folder: 'cards', region: 'francesi', name: 'classiche', 
 
 export const ITALIAN: Family = {
   name: 'italian',
-  key: 'scala40-deck',
   classic: NEAPOLITAN,
   decks: [
     NEAPOLITAN,
@@ -41,7 +41,6 @@ export const ITALIAN: Family = {
 
 export const FRENCH: Family = {
   name: 'french',
-  key: 'scala40-french-deck',
   classic: ENGLISH,
   decks: [
     ENGLISH,
@@ -77,13 +76,9 @@ export function familyOf(deck: Deck): Family {
   return family;
 }
 
-export function chosenDeck({ key, classic, decks }: Family): Deck {
-  const folder = localStorage.getItem(key);
+export function chosenDeck({ name, classic, decks }: Family): Deck {
+  const folder = savedTaste(name);
   return decks.find(deck => deck.folder === folder) ?? classic;
-}
-
-export function saveDeck(deck: Deck): void {
-  localStorage.setItem(familyOf(deck).key, deck.folder);
 }
 
 export function isOpen({ days }: Deck, streak: Streak | null): boolean {

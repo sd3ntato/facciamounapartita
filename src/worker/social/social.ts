@@ -10,6 +10,7 @@ import { answered, befriend, block, invite } from './friends.ts';
 import { me } from './me.ts';
 import { notices } from './notices.ts';
 import { keepFavourites } from './favourites.ts';
+import { keepTastes } from './tastes.ts';
 import { attach, pictureNamed, sentPicture } from './pictures.ts';
 import { player, ranking } from './players.ts';
 import { deleteAccount, mute, rename, saveProfile } from './profiles.ts';
@@ -19,7 +20,7 @@ import { absolve, like, post, remove, report, wall } from './wall.ts';
 type Action = (ask: Ask) => Promise<unknown>;
 
 const READS: Readonly<Record<string, Action>> = { me, salt, notices, player, ranking, wall, cups, cup, solitary };
-const WRITES: Readonly<Record<string, Action>> = { 'leave-all': leaveAll, profile: saveProfile, delete: deleteAccount, friend: befriend, block, invite, answered, like, report, absolve, remove, complain, mute, rename, retire, enter, expel, cancel, award, claim, solved, favourites: keepFavourites, 'sign-solved': signSolved };
+const WRITES: Readonly<Record<string, Action>> = { 'leave-all': leaveAll, profile: saveProfile, delete: deleteAccount, friend: befriend, block, invite, answered, like, report, absolve, remove, complain, mute, rename, retire, enter, expel, cancel, award, claim, solved, favourites: keepFavourites, tastes: keepTastes, 'sign-solved': signSolved };
 const TOLD: Readonly<Record<string, Action>> = { post, 'new-cup': createCup, register, 'enter-with': enterWith, password: changePassword, recovery: renewRecovery };
 
 export interface Social {
