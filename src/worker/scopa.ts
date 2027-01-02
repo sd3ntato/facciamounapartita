@@ -18,7 +18,7 @@ function mended(room: Room<Game>): Room<Game> {
   const { game } = room;
   if (game === null) return room;
   const players = game.players.map(player => Object.assign({ bonus: 0, shown: false }, player));
-  return { ...room, game: { ...Object.assign({ quick: false, matta: [], call: null }, game), players } };
+  return { ...room, game: { ...Object.assign({ matta: [], call: null }, game), players } };
 }
 
 export const SCOPA_KIND: Kind<Game, Play, TableView> = { name: 'scopa', rules: SCOPA, parse, fleeting: () => false, mended };

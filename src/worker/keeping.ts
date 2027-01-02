@@ -10,7 +10,7 @@ export function emptyRoom<G>(size: Size): Room<G> {
 
 export async function load<G>(storage: DurableObjectStorage, size: Size): Promise<Room<G>> {
   const room = { ...emptyRoom<G>(size), ...await storage.get<Room<G>>(KEY) };
-  room.seats = room.seats.map(seat => Object.assign({ bot: false, covered: false, profile: null, level: seat.bot ? 'easy' : null }, seat));
+  room.seats = room.seats.map(seat => Object.assign({ profile: null, level: seat.bot ? 'easy' : null }, seat));
   return room.recording === null ? { ...room, past: 0 } : room;
 }
 
