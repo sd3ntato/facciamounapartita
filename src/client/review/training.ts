@@ -89,8 +89,8 @@ function write(id: string, text: string): void {
 
 function reserve(): void {
   const { style } = document.body;
-  style.removeProperty('--panel');
-  style.setProperty('--panel', `${String(Math.max(SHORTEST, element('lesson-panel', HTMLElement).offsetHeight))}px`);
+  style.removeProperty('--reserved');
+  style.setProperty('--reserved', `${String(Math.max(SHORTEST, element('lesson-panel', HTMLElement).offsetHeight))}px`);
 }
 
 function pose(at: number): void {

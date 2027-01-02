@@ -1,5 +1,6 @@
 #pot{min-height:var(--chip);margin-top:8px}
 @media (max-width:820px) and (max-height:600px){#pot{margin-top:2px}}
+@media (max-width:640px) and (min-height:501px) and (max-height:600px){.paneled #pot{margin-top:12px}}
 @media (max-height:500px) and (min-width:480px){#right{top:46%}}
 .offer.left{left:calc(var(--pile)*(var(--tall) + .9))}
 @media (min-width:641px){

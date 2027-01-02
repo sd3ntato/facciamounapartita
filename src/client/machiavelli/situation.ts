@@ -6,6 +6,6 @@ import { left, told } from '../review/situation.ts';
 import type { Situation } from '../page.ts';
 
 export function situation(view: AnyView, { hand, players, settled, stock }: TableView): Situation {
-  const groups = settled.length === 1 ? 'un gruppo' : `${String(settled.length)} gruppi`;
-  return { asked: 'cali o peschi? trascina le carte sul tavolo e tocca «fine turno», oppure tocca il mazzo', context: told(`Sul tavolo c${settled.length === 1 ? '’è' : 'i sono'} ${groups}, e puoi riordinarli per calare.`, `Hai ${cardsOf(hand?.length ?? 0)}.`, held(view, players), left(stock)) };
+  const groups = settled.length === 1 ? 'c’è un gruppo, e puoi riordinarlo' : `ci sono ${String(settled.length)} gruppi, e puoi riordinarli`;
+  return { asked: 'cali o peschi? trascina le carte sul tavolo e tocca «fine turno», oppure tocca il mazzo', context: told(`Sul tavolo ${groups} per calare.`, `Hai ${cardsOf(hand?.length ?? 0)}.`, held(view, players), left(stock)) };
 }

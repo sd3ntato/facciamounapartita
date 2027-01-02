@@ -74,6 +74,7 @@ body:has(main#game:not([hidden])) #calling{top:8px;bottom:auto;max-width:calc(10
 .switch :is(input,span){grid-area:1/1}
 .switch input{appearance:none;margin:0;padding:0;border:0}
 .switch span{padding:5px 16px;border-radius:999px;color:var(--dim);text-align:center}
+@media (max-width:379px){.switch span{padding-inline:12px}}
 .switch :checked+span{background:var(--ground);color:var(--ink)}
 .switch :focus-visible+span{outline:2px solid var(--focus)}
 .tick{display:inline-flex;align-items:center;gap:8px;cursor:pointer}

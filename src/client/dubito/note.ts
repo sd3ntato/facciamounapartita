@@ -4,7 +4,7 @@ import { seatName, seatStatus } from '../seat.ts';
 import { rankName } from './names.ts';
 
 export function theRanks(rank: number): string {
-  return `${rank === 1 ? 'gli' : rank === 12 ? 'le' : 'i'} ${rankName(rank, 2)}`;
+  return `${rank === 1 || rank === 8 ? 'gli' : rank === 12 ? 'le' : 'i'} ${rankName(rank, 2)}`;
 }
 
 function told(view: AnyView, { claim, doubt }: TableView): string {

@@ -69,9 +69,9 @@ body:not(.framed) #lesson-panel .told{padding-bottom:14px;mask-image:linear-grad
 .held .finger{position:absolute;left:-17px;top:-17px}
 @media (max-width:374px) and (min-height:501px){.told{font-size:13px;line-height:1.35}}
 .framed :is(#lesson-head,#lesson-text,#aside,#leave,.tally a){display:none!important}
-.framed.paneled{--panel:200px}
-@media (max-width:300px){.framed.paneled{--panel:216px}}
+.framed.paneled{--panel:var(--reserved,200px)}
+@media (max-width:300px){.framed.paneled{--panel:var(--reserved,216px)}}
 html:has(.framed){overscroll-behavior:auto!important;touch-action:pan-y!important}
 .framed :is(.card,[data-card],.chips button){touch-action:none}
-.framed #lesson-panel{height:auto;max-height:var(--panel)}
-.framed #lesson-panel .told{flex:0 1 auto;min-height:0}
+.framed #lesson-panel{height:auto;min-height:var(--reserved,0);max-height:var(--panel)}
+.framed #lesson-panel .told{flex:1 1 auto;min-height:0}

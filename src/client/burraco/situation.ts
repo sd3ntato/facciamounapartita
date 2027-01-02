@@ -15,5 +15,5 @@ function pots({ sides }: TableView, own: number): string {
 
 export function situation(view: AnyView, table: TableView): Situation {
   const { phase, pile } = table;
-  return { asked: laidAsked(phase, 'discards'), context: laidSituation(view, table, scattered(phase, pile.length), pots(table, sideOf(ownSeat(view)))) };
+  return { asked: laidAsked(phase, 'discards'), context: laidSituation(view, table, scattered(phase, pile.length, 'discards'), pots(table, sideOf(ownSeat(view)))) };
 }
