@@ -9,7 +9,7 @@ import type { Game } from '../src/bolognese/state.ts';
 import { tableView } from '../src/bolognese/table.ts';
 import { entry } from '../src/game/errors.ts';
 import { shufflesOf } from '../src/game/random.ts';
-import { cardAt, FOOL, IDS, KING } from '../src/tarocchino/cards.ts';
+import { cardAt, FOOL, IDS, KING, suitOf, TRUMP } from '../src/tarocchino/cards.ts';
 
 function start(): Game {
   return newGame(3, false, shufflesOf('bolognese'));
@@ -141,4 +141,11 @@ void test('bots play three whole hands, keep every card, and who played alone de
     assert.deepEqual(cardsIn(game), IDS);
   }
   assert.deepEqual([hands, BOLOGNESE.scores(game).reduce((total, score) => total + score, 0)], [2, 0]);
+});
+
+void test('trumps are buried only when nothing else is left', () => {
+  for (const seed of ['a', 'b', 'c', 'd']) {
+    const ordered = burials(shufflesOf(seed)(IDS).slice(0, 26)).map(id => suitOf(id) === TRUMP);
+    assert.deepEqual(ordered, [...ordered].sort((one, other) => Number(one) - Number(other)));
+  }
 });

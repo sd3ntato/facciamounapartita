@@ -1,5 +1,5 @@
 :root{--tall:1.95}
-#hand .card.picked{transform:translateY(-10px)}
+#hand .card.picked{transform:translateY(-2px);outline:2px solid var(--ink);border-radius:6px}
 @media (min-width:641px) and (min-height:501px){
 :root,:root:has(.paneled){--wide:calc(100vw - 300px);--high:100vh;--card:min(calc(var(--high)*.106),calc(var(--wide)/8 - 6px),110px);--thrown:min(calc(var(--high)*.085),90px)}
 .paneled #me{left:0;right:0;justify-content:center;bottom:calc(var(--card)*var(--tall)*2 + 30px)}

@@ -15,6 +15,8 @@ const FOOLISH = 9;
 const SPENT = 0.35;
 const LEAD = 2;
 const SHORT = 6;
+const GUARDED = 30;
+const TREASURED = 1000;
 
 export type Laying = Pick<TableView, 'trick' | 'gone' | 'buried' | 'turn'> & { readonly players: readonly { readonly cards: number }[]; readonly bond: Bond };
 
@@ -29,7 +31,7 @@ export function prize(id: number): number {
 export function burials(hand: readonly number[]): number[] {
   const mates = (id: number): number => hand.filter(other => suitOf(other) === suitOf(id)).length;
   const guarded = (id: number): boolean => hand.some(other => suitOf(other) === suitOf(id) && card(other).rank === KING);
-  const pull = (id: number): number => (suitOf(id) === TRUMP ? -20 : -SHORT * mates(id) + prize(id) / 2 - (guarded(id) ? 5 : 0));
+  const pull = (id: number): number => (suitOf(id) === TRUMP ? -TREASURED - prize(id) - card(id).strength : -SHORT * mates(id) + prize(id) / 2 - (guarded(id) ? GUARDED : 0));
   return hand.filter(discardable).sort((one, other) => pull(other) - pull(one));
 }
 
