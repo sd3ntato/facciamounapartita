@@ -94,6 +94,9 @@ export const CODE: Dictionary = {
   'src/client/sounds.ts': { 'rimetti i suoni': 'remettre le son', 'togli i suoni': 'couper le son' },
   'src/client/signin.ts': { 'accesso non riuscito, riprova': 'connexion échouée, réessaie' },
   'src/client/review/telling.ts': {
+    'riprendi in mano': 'tu reprends en main',
+    'riprende in mano': 'reprend en main',
+    'riprendere in mano': 'reprendre en main',
     'rubi il mazzo con': 'tu voles le paquet avec',
     'ruba il mazzo con': 'vole le paquet avec',
     'rubare il mazzo con': 'voler le paquet avec',

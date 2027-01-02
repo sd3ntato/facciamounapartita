@@ -7,6 +7,7 @@ import type { AnyView } from '../../views.ts';
 import { renderCounts, renderEnding, showOutcome } from '../ending.ts';
 import { row } from '../rows.ts';
 import { handOver, victory } from '../sides.ts';
+import { signed } from '../signed.ts';
 
 export function sideRows(own: readonly Side[]): HTMLTableRowElement[] {
   return [
@@ -25,7 +26,7 @@ export function renderOutcome(view: AnyView, { outcome, phase, players, quick, r
     const own = firsts.map(seat => entry(sides, seat, 'side'));
     return [
       ...sideRows(own),
-      row('mano', own.map(({ gain }) => `+${String(gain)}`)),
+      row('mano', own.map(({ gain }) => signed(gain))),
       ...quick ? [] : [row('totale', firsts.map(seat => String(entry(players, seat, 'player').score)))],
     ];
   });

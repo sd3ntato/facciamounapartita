@@ -4,6 +4,7 @@ import { BRISCOLA } from '../src/briscola/rules.ts';
 import { isRedThree } from '../src/canasta/meld.ts';
 import { CANASTA_RULES } from '../src/canasta/rules.ts';
 import { CUCU } from '../src/cucu/rules.ts';
+import { entry } from '../src/game/errors.ts';
 import type { Studied } from '../src/game/kin.ts';
 import { shuffledAs, shufflesOf } from '../src/game/random.ts';
 import type { Recording, Step } from '../src/game/recording.ts';
@@ -71,6 +72,20 @@ void test('the hands of a match are reviewed one after the other', () => {
   assert.ok(judged.every(({ index }, order) => order === 0 || index > (judged[order - 1]?.index ?? 0)));
   assert.ok(judged.some(({ index, verdict }) => index >= 40 && verdict !== null));
   assert.equal(judged.at(-1)?.index, 80);
+});
+
+void test('cards put down a group at a time are told once each, and those taken back too', () => {
+  const { start, steps, ...rest } = recorded(RAMINO, 2, 'g');
+  const [draw] = steps;
+  assert.ok(draw !== undefined);
+  const { seat } = draw;
+  const game = RAMINO.play(structuredClone(start), seat, draw.play as Parameters<typeof RAMINO.play>[2]);
+  const hand = entry(game.players, seat, 'player').hand;
+  const at = { x: 0, y: 0 };
+  const staged = (...sizes: readonly number[]): Step => ({ ...draw, play: { type: 'stage', groups: sizes.map((size, key) => ({ key, cards: hand.slice(key * 3, key * 3 + size), at })), live: false } });
+  const [shots] = reportsOf('ramino', { ...rest, start, steps: [draw, staged(3), staged(3, 3), staged(3)] });
+  assert.equal(shots?.type, 'shots');
+  assert.deepEqual(shots.shots.slice(1).map(({ move }) => [move.type, move.cards]), [['lay', hand.slice(0, 3)], ['lay', hand.slice(3, 6)], ['recall', hand.slice(3, 6)]]);
 });
 
 void test('nobody else’s cards are told', () => {

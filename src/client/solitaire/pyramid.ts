@@ -65,7 +65,7 @@ function kings(): HTMLImageElement[] {
   return CARDS.filter(id => id % RANKS === RANKS - 1).slice(0, 3).map(id => drawn(id, DRAWING));
 }
 
-const match = playing({ name: 'pyramid', title: 'solitario piramide', fan: kings, slot: () => 'pyramid', puzzle: () => PYRAMID, moveOf, render });
+const match = playing({ name: 'pyramid', title: () => 'solitario piramide', fan: kings, slot: () => 'pyramid', puzzle: () => PYRAMID, moveOf, render });
 
 function leave(id: number): () => void {
   const card = cardOf(id);

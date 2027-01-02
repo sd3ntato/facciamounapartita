@@ -6,6 +6,7 @@ import { type Headline, ownFirst, renderEnding, showOutcome } from '../ending.ts
 import { listRow, renderRows, row } from '../rows.ts';
 import { seatName } from '../seat.ts';
 import { closedBy, victory } from '../sides.ts';
+import { signed } from '../signed.ts';
 
 function headline(view: View<TableView>, table: TableView): Headline {
   if (table.phase === 'over') return { title: table.winner === null && !table.quick ? 'nessuno è rimasto in gioco' : victory(view, { winners: table.winner === null ? [] : [table.winner], points: null }), detail: '' };
@@ -17,7 +18,7 @@ function headline(view: View<TableView>, table: TableView): Headline {
 function rows(view: View<TableView>, { players, quick }: TableView, penalties: readonly number[]): HTMLTableRowElement[] {
   const seats = ownFirst(players.map((_, seat) => seat), seat => seat === view.you);
   const names = seats.map(seat => seatName(view, seat));
-  const lost = seats.map(seat => `+${String(entry(penalties, seat, 'penalty'))}`);
+  const lost = seats.map(seat => signed(entry(penalties, seat, 'penalty')));
   const totals = seats.map(seat => {
     const { score, out } = entry(players, seat, 'player');
     return `${String(score)}${out ? ' · fuori' : ''}`;

@@ -51,7 +51,7 @@ function kings(): HTMLImageElement[] {
   return SUITS.slice(0, 3).map(suit => drawn(suit * RANKS + RANKS - 1, DRAWING));
 }
 
-const match = playing({ name: 'solitaire', title: 'solitario di Napoleone', fan: kings, slot: () => 'solitaire', puzzle: () => NAPOLEON, moveOf, render });
+const match = playing({ name: 'solitaire', title: () => 'solitario di Napoleone', fan: kings, slot: () => 'solitaire', puzzle: () => NAPOLEON, moveOf, render });
 
 function play(move: Move, from: DOMRect): void {
   const id = outer(match.table(), move.from);

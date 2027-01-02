@@ -7,6 +7,7 @@ import { renderCounts, renderEnding, showOutcome } from '../ending.ts';
 import { row } from '../rows.ts';
 import { seatName } from '../seat.ts';
 import { handOver, victory } from '../sides.ts';
+import { signed } from '../signed.ts';
 import { written } from './written.ts';
 
 export function lines(counts: readonly Count[], bonus: string | null): HTMLTableRowElement[] {
@@ -14,7 +15,7 @@ export function lines(counts: readonly Count[], bonus: string | null): HTMLTable
     row('carte', counts.map(({ thirds }) => written(thirds))),
     row('ultima presa', counts.map(({ last }) => (bonus === null ? (last ? '✓' : '') : last ? '1' : '0'))),
     ...bonus === null ? [] : [row(bonus, counts.map(({ called }) => String(called)))],
-    row('mano', counts.map(({ points }) => `+${String(points)}`)),
+    row('mano', counts.map(({ points }) => signed(points))),
   ];
 }
 

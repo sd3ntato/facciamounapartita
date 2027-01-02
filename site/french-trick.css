@@ -3,7 +3,7 @@
 #stock .back{visibility:hidden}
 #me{bottom:calc(var(--mine)*var(--tall) + 24px)}
 #own-won{left:16px}
-@media (min-width:641px) and (max-width:1200px){#hand{padding-left:calc(var(--mine) + 28px)}}
+@media (min-width:641px) and (max-width:1200px){#hand{padding-left:calc(var(--mine) + 28px)}#me{padding-left:calc(var(--mine) + 12px)}}
 @media (max-width:640px){
 :root{--mine:21px}
 #own-won{left:auto;right:98px;bottom:calc(100% - 20px)}

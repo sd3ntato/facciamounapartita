@@ -6,6 +6,7 @@ import { renderCounts, renderEnding, showOutcome } from '../ending.ts';
 import { row } from '../rows.ts';
 import { seatName } from '../seat.ts';
 import { handOver, victory } from '../sides.ts';
+import { signed } from '../signed.ts';
 
 export function renderOutcome(view: AnyView, { outcome, bidder, phase, players, quick, ready }: TableView): void {
   showOutcome(outcome !== null);
@@ -16,7 +17,7 @@ export function renderOutcome(view: AnyView, { outcome, bidder, phase, players, 
     return [
       row('carte', own.map(({ cards }) => String(cards))),
       ...own.some(({ melds, belote }) => melds + belote > 0) ? [row('dichiarazioni', own.map(({ melds, belote }) => String(melds + belote)))] : [],
-      row('mano', own.map(({ gain }) => `+${String(gain)}`)),
+      row('mano', own.map(({ gain }) => signed(gain))),
       ...quick ? [] : [row('totale', firsts.map(seat => String(entry(players, seat, 'player').score)))],
     ];
   });

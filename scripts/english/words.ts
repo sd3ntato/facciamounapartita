@@ -100,6 +100,9 @@ export const CODE: Dictionary = {
   'src/client/sounds.ts': { 'rimetti i suoni': 'turn sound on', 'togli i suoni': 'turn sound off' },
   'src/client/signin.ts': { 'accesso non riuscito, riprova': 'sign-in failed, try again' },
   'src/client/review/telling.ts': {
+    'riprendi in mano': 'take back in hand',
+    'riprende in mano': 'takes back in hand',
+    'riprendere in mano': 'taking back in hand',
     'rubi il mazzo con': 'steal the pile with',
     'ruba il mazzo con': 'steals the pile with',
     'rubare il mazzo con': 'stealing the pile with',

@@ -8,7 +8,7 @@ import type { Rules } from '../game/rules.ts';
 import { sameCards } from '../game/steps.ts';
 import type { AnyTable } from '../views.ts';
 import type { Answer, Assignment, Choice, Grade, Exercise, Named, Report, Request, Shot, Trial, Verdict } from './report.ts';
-import { named, sameness } from './naming.ts';
+import { laidNow, named, sameness } from './naming.ts';
 import type { Study } from './study.ts';
 import { decisionOf } from './deciding.ts';
 
@@ -165,7 +165,7 @@ function weighed<G, P, T>(study: Study<G, P, T>, start: readonly number[], { gam
 function shotOf<G, P, T extends AnyTable>(rules: Rules<G, P, T>, { game, seat, play }: Omit<Moment<G>, 'by'>, you: number): { readonly shot: Shot; readonly next: G } {
   const after = playedOn(rules, structuredClone(game), seat, play);
   const next = rested(rules, structuredClone(after));
-  return { shot: { seat, move: named(play), before: rules.table(game, you), after: rules.table(after, you), rested: rules.table(next, you) }, next };
+  return { shot: { seat, move: laidNow(named(play), rules.table(game, seat)), before: rules.table(game, you), after: rules.table(after, you), rested: rules.table(next, you) }, next };
 }
 
 function lineFrom<G, P, T extends AnyTable>({ rules }: Study<G, P, T>, game: G, seat: number, first: P, you: number, seats: number): Shot[] {

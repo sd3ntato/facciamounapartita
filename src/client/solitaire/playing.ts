@@ -15,7 +15,7 @@ const SECOND = 1000;
 
 export interface Solitaire<Table, Move> {
   readonly name: 'solitaire' | 'pyramid' | 'spider';
-  readonly title: string;
+  readonly title: () => string;
   readonly fan: () => readonly HTMLImageElement[];
   readonly slot: () => SolitaireName;
   readonly puzzle: () => Puzzle<Table, Move>;
@@ -77,7 +77,7 @@ export function playing<Table, Move>({ name, title, fan, slot, puzzle, moveOf, r
     paint();
   };
   const reveal = (detail: string): void => {
-    fillOutcome({ title, moves: match.moves.length, spent: match.spent, record: savedRecord(slot()), day, next: element(day === null ? 'another' : 'challenge', HTMLButtonElement) }, detail);
+    fillOutcome({ title: title(), moves: match.moves.length, spent: match.spent, record: savedRecord(slot()), day, next: element(day === null ? 'another' : 'challenge', HTMLButtonElement) }, detail);
     show('outcome', true);
   };
   const reopen = (): void => {
