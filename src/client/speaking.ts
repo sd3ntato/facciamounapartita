@@ -3,7 +3,7 @@ import { chooseTaste, savedTaste } from './tastes.ts';
 
 const OFFERS: Readonly<Record<Language, string>> = { it: 'gioca in italiano', en: 'play in English', fr: 'jouer en français' };
 
-export function savedLanguage(): Language | null {
+function savedLanguage(): Language | null {
   return languageOf(savedTaste('language'));
 }
 

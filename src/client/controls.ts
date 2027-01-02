@@ -48,7 +48,7 @@ export function wire(): void {
   show('copy', !shares());
   click('share', () => { void shareLink(); });
   click('copy', () => { void copyLink(); });
-  wireBoasting();
+  wireBoasting({ game: () => page().game, fan: () => [...document.querySelectorAll<HTMLImageElement>('#home > .fan img')] });
   click('bot', () => { send({ type: 'bot', level: 'easy' }); });
   click('start', () => { send({ type: 'start' }); });
   click('leave', leave);

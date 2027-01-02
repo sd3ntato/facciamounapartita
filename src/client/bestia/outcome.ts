@@ -3,7 +3,8 @@ import type { TableView } from '../../bestia/table.ts';
 import { entry } from '../../game/errors.ts';
 import type { AnyView } from '../../views.ts';
 import { amountOf } from '../betting/chips.ts';
-import { renderCounts, renderEnding, row, showOutcome } from '../ending.ts';
+import { renderCounts, renderEnding, showOutcome } from '../ending.ts';
+import { row } from '../rows.ts';
 import { victory } from '../sides.ts';
 import { signed } from '../signed.ts';
 

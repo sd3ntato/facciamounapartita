@@ -23,6 +23,7 @@
 <link rel="apple-touch-icon" href="/icons/touch.png">
 <script src="/theme.js"></script>
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/outcome.css">
 <link rel="stylesheet" href="/standings.css">
 <link rel="stylesheet" href="/aside.css">
 <link rel="stylesheet" href="/solitaire.css">
@@ -41,10 +42,11 @@
 </section>
 <p id="end" role="status"></p>
 <p id="tools"><button id="undo" type="button">annulla</button><button id="restart" type="button">ricomincia</button><button id="another" type="button">altra partita</button></p>
-<section id="daily"><h2>solitario del giorno</h2><ol id="best" hidden></ol><form id="signature" hidden><label for="signing" class="small">con che nome vuoi comparire?</label><input id="signing" type="text" maxlength="16" placeholder="il tuo nome" autocomplete="nickname" required> <button>ok</button></form><button id="challenge" type="button">gioca</button><p id="daily-note" class="quiet small" role="status">&nbsp;</p></section>
+<section id="daily"><h2>solitario del giorno</h2><div id="placing"><ol id="best" hidden></ol><form id="signature" hidden><label for="signing" class="small">con che nome vuoi comparire?</label><input id="signing" type="text" maxlength="16" placeholder="il tuo nome" autocomplete="nickname" required> <button>ok</button></form><p id="daily-note" class="quiet small" role="status">&nbsp;</p></div><button id="challenge" type="button">gioca</button></section>
 <p><button id="change-deck" type="button" class="link quiet small" data-family="french">cambia aspetto carte</button></p>
 <div class="save quiet small" hidden><button type="button" class="link" data-label="save-app" aria-expanded="false">salva l’app sul telefono</button><ol hidden></ol></div>
 <p id="more" class="quiet small"><a href="/solitario">solitario di Napoleone</a> · <a href="/solitario/piramide">solitario piramide</a> · <a href="/privacy">privacy</a></p>
+{{outcome}}
 </main>
 <script type="module" src="/spider.js"></script>
 </body>

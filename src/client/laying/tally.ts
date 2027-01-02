@@ -2,7 +2,8 @@ import { entry } from '../../game/errors.ts';
 import { homeOf } from '../../game/sides.ts';
 import type { AnyView } from '../../views.ts';
 import type { Final } from '../boast.ts';
-import { type Headline, renderCounts, renderEnding, row, showOutcome } from '../ending.ts';
+import { type Headline, renderCounts, renderEnding, showOutcome } from '../ending.ts';
+import { row } from '../rows.ts';
 import { closedBy, victory } from '../sides.ts';
 import { negative, signed } from '../signed.ts';
 

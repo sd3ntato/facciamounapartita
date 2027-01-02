@@ -1,7 +1,7 @@
+import type { GameName } from '../game/rules.ts';
 import type { Boast } from './boast.ts';
 import { element, show } from './dom.ts';
 import { postcard, SQUARE, STORY } from './postcard.ts';
-import { page } from './page.ts';
 import { handed, shares } from './sending.ts';
 import { publish } from './social/drafts.ts';
 
@@ -9,6 +9,11 @@ const DONE = 3000;
 const PROBE = new File([''], 'prova.jpg', { type: 'image/jpeg' });
 const MESSAGING = ['to-message', 'to-story'] as const;
 const LINKING = ['to-whatsapp', 'to-telegram', 'to-facebook', 'to-copy', 'to-picture'] as const;
+
+interface Source {
+  readonly game: () => GameName | null;
+  readonly fan: () => readonly HTMLImageElement[];
+}
 
 const answers = new Map<string, ReturnType<typeof setTimeout>>();
 const labels = new Map<string, string>();
@@ -60,12 +65,12 @@ export function renderBoast(told: Boast): void {
   element('to-facebook', HTMLAnchorElement).href = `https://www.facebook.com/sharer/sharer.php?u=${url}`;
 }
 
-function unfold(): void {
+function unfold({ fan }: Source): void {
   const native = shares();
   for (const id of MESSAGING) show(id, native);
   for (const id of LINKING) show(id, !native);
   if (native) show('to-story', 'canShare' in navigator && navigator.canShare({ files: [PROBE] }));
-  card = postcard(current(), native ? STORY : SQUARE);
+  card = postcard(current(), native ? STORY : SQUARE, fan());
   card.catch((error: unknown) => { console.error(error); });
   show('ways', true);
   element('boast', HTMLButtonElement).ariaExpanded = 'true';
@@ -77,8 +82,8 @@ function picture(): Promise<File> {
   return card;
 }
 
-async function sendToWall(): Promise<void> {
-  if (await publish({ text: current().text, game: page().game, cup: null, code: null })) answer('to-wall', 'fatto');
+async function sendToWall({ game }: Source): Promise<void> {
+  if (await publish({ text: current().text, game: game(), cup: null, code: null })) answer('to-wall', 'fatto');
 }
 
 async function copy(id: string): Promise<void> {
@@ -113,12 +118,12 @@ function on(id: string, action: () => Promise<void>): void {
   });
 }
 
-export function wireBoasting(): void {
+export function wireBoasting(source: Source): void {
   element('boast', HTMLButtonElement).addEventListener('click', () => {
-    if (element('ways', HTMLElement).hidden) unfold();
+    if (element('ways', HTMLElement).hidden) unfold(source);
     else fold();
   });
-  on('to-wall', sendToWall);
+  on('to-wall', () => sendToWall(source));
   on('to-message', sendMessage);
   on('to-story', sendStory);
   on('to-copy', () => copy('to-copy'));

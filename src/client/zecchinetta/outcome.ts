@@ -2,7 +2,8 @@ import { CHIPS } from '../../game/betting.ts';
 import { entry } from '../../game/errors.ts';
 import type { TableView } from '../../zecchinetta/table.ts';
 import type { AnyView } from '../../views.ts';
-import { renderCounts, renderEnding, row, showOutcome } from '../ending.ts';
+import { renderCounts, renderEnding, showOutcome } from '../ending.ts';
+import { row } from '../rows.ts';
 import { victory } from '../sides.ts';
 import { signed } from '../signed.ts';
 

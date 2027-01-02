@@ -57,8 +57,7 @@ function lay(brush: CanvasRenderingContext2D, image: HTMLImageElement, step: num
   brush.restore();
 }
 
-export async function postcard({ line, big, dare }: Boast, format: Format): Promise<File> {
-  const cards = [...document.querySelectorAll<HTMLImageElement>('#home > .fan img')];
+export async function postcard({ line, big, dare }: Boast, format: Format, cards: readonly HTMLImageElement[]): Promise<File> {
   await Promise.all(cards.map(card => card.decode()));
   const canvas = document.createElement('canvas');
   canvas.width = WIDTH * SCALE;

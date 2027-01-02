@@ -330,7 +330,7 @@ The game of Asino with a French deck and a known odd card: three jacks leave the
 
 ## Rules of Peppa tencia
 
-Thirteen cards each, three of them passed right, then left, then across, and none in the fourth hand. Suit must be followed and the highest card of the suit led takes the trick. The queen of spades costs thirteen points, the ace, king, queen and jack of hearts five, four, three and two, the other hearts one. Whoever takes all thirty-six scores nothing and the others thirty-six each. At one hundred the game ends and the lowest score wins.
+Thirteen cards each, three of them passed left, then right, then across, and none in the fourth hand. Suit must be followed and the highest card of the suit led takes the trick. The queen of spades costs thirteen points, the ace, king, queen and jack of hearts five, four, three and two, the other hearts one. Whoever takes all thirty-six scores nothing and the others thirty-six each. At one hundred the game ends and the lowest score wins.
 
 ## Rules of Trentuno
 

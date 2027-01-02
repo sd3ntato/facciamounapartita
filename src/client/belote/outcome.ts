@@ -2,7 +2,8 @@ import { TARGET } from '../../belote/score.ts';
 import type { TableView } from '../../belote/table.ts';
 import { entry } from '../../game/errors.ts';
 import type { AnyView } from '../../views.ts';
-import { renderCounts, renderEnding, row, showOutcome } from '../ending.ts';
+import { renderCounts, renderEnding, showOutcome } from '../ending.ts';
+import { row } from '../rows.ts';
 import { seatName } from '../seat.ts';
 import { handOver, victory } from '../sides.ts';
 

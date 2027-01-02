@@ -4,7 +4,7 @@ import { savedTaste } from './tastes.ts';
 const GROUNDS: Readonly<Record<Theme, string>> = { light: '#fafafa', dark: '#212121' };
 export const DARK = matchMedia('(prefers-color-scheme: dark)');
 
-export function savedTheme(): Theme | null {
+function savedTheme(): Theme | null {
   const saved = savedTaste('theme');
   return saved === 'light' || saved === 'dark' ? saved : null;
 }

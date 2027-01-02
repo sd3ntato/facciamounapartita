@@ -7,6 +7,7 @@ import { savedName, saveName } from '../memory.ts';
 import { todayOf } from '../shapes.ts';
 import { romeDay } from '../today.ts';
 import { read, reason, Rejection, write } from '../social/asking.ts';
+import { me } from '../social/me.ts';
 import { dailyOf } from '../social/shapes.ts';
 import { tell } from '../visits.ts';
 import { whoOf } from '../who.ts';
@@ -76,7 +77,7 @@ export function wireDaily(slot: () => SolitaireName, turnTo: (day: string | null
     today = { day: ranking.day, players: ranking.players, place: ranking.place };
     element('best', HTMLOListElement).replaceChildren(...ranking.best.map(rowOf));
     show('best', ranking.best.length > 0);
-    show('signature', ranking.name === null);
+    show('signature', ranking.name === null && (me()?.profile ?? null) === null);
     render();
   };
   const forget = (): void => {
@@ -106,8 +107,8 @@ export function wireDaily(slot: () => SolitaireName, turnTo: (day: string | null
     if (today === null) throw new Error('nobody can play an unknown day');
     playing = !playing;
     if (playing) tell('opened', `daily ${slot()}`);
-    turnTo(playing ? today.day : null);
     render();
+    turnTo(playing ? today.day : null);
   };
   const solve = async (day: string, moves: string): Promise<void> => {
     const name = slot();

@@ -3,54 +3,25 @@ import { bondOf, sidesOf } from '../game/pairing.ts';
 import type { AnyView } from '../views.ts';
 import { boastOf, challengeBoast, type Final } from './boast.ts';
 import { hideBoast, renderBoast } from './boasting.ts';
-import { element, make, show } from './dom.ts';
+import { element, show } from './dom.ts';
 import { forgetElsewhere, renderElsewhere } from './elsewhere.ts';
 import { page } from './page.ts';
 import { forgetPrize, renderPrize } from './prize.ts';
 import { renderRanking } from './ranking.ts';
 import { renderCup, renderNext, renderReplay } from './replay.ts';
+import { renderRows, row } from './rows.ts';
 import { foldSteps } from './saving.ts';
 import { namesOf } from './sides.ts';
 import { store } from './store.ts';
-
-export type Layout = 'facing' | 'columns' | 'listed';
 
 export interface Headline {
   readonly title: string;
   readonly detail: string;
 }
 
-function headed(label: string): HTMLTableCellElement {
-  const head = make('th', '', label);
-  head.scope = 'row';
-  return head;
-}
-
-function lined(cells: readonly HTMLTableCellElement[]): HTMLTableRowElement {
-  const line = make('tr', '', '');
-  line.append(...cells);
-  return line;
-}
-
-export function listRow(label: string, cells: readonly string[]): HTMLTableRowElement {
-  return lined([headed(label), ...cells.map(cell => make('td', '', cell))]);
-}
-
-export function row(label: string, cells: readonly string[]): HTMLTableRowElement {
-  const [left, right] = cells;
-  if (left === undefined || right === undefined || cells.length > 2) return listRow(label, cells);
-  return lined([make('td', '', left), headed(label), make('td', '', right)]);
-}
-
 export function ownFirst<T>(all: readonly T[], own: (one: T) => boolean): readonly T[] {
   const start = Math.max(all.findIndex(own), 0);
   return [...all.slice(start), ...all.slice(0, start)];
-}
-
-export function renderRows(rows: readonly HTMLTableRowElement[], layout: Layout): void {
-  const counts = element('counts', HTMLTableElement);
-  counts.className = layout;
-  counts.replaceChildren(...rows);
 }
 
 export function renderCounts(view: AnyView, lines: (firsts: readonly number[]) => HTMLTableRowElement[]): void {

@@ -10,7 +10,8 @@ import { wireSaving } from '../saving.ts';
 import { count } from '../shapes.ts';
 import { followAccount } from '../social/tastes.ts';
 import { wireVisits } from '../visits.ts';
-import { cardButtons, drawn, glide } from './cards.ts';
+import { applaud } from './applause.ts';
+import { cardButtons, drawn, GLIDE, glide } from './cards.ts';
 import { spotOf, spots, wireDragging } from './dragging.ts';
 import { playing } from './playing.ts';
 
@@ -46,14 +47,24 @@ function render(now: Table): void {
   }
 }
 
-const match = playing({ name: 'solitaire', slot: () => 'solitaire', puzzle: () => NAPOLEON, moveOf, render });
+function kings(): HTMLImageElement[] {
+  return SUITS.slice(0, 3).map(suit => drawn(suit * RANKS + RANKS - 1, DRAWING));
+}
+
+const match = playing({ name: 'solitaire', title: 'solitario di Napoleone', fan: kings, slot: () => 'solitaire', puzzle: () => NAPOLEON, moveOf, render });
 
 function play(move: Move, from: DOMRect): void {
   const id = outer(match.table(), move.from);
   if (id === null) throw new Error('an empty row has no card to move');
-  match.play(move);
+  const reveal = match.play(move);
   const landed = move.to === PILES ? table.querySelector<HTMLElement>(`#pile-${String(Math.floor(id / RANKS))} img`) : cardOf(id);
   if (landed !== null) glide(landed, from);
+  if (reveal === null) return;
+  applaud(reveal, {
+    cards: Array.from({ length: RANKS }, (_, step) => SUITS.map(suit => drawn(suit * RANKS + RANKS - 1 - step, DRAWING))).flat(),
+    from: SUITS.map(suit => element(`pile-${String(suit)}`, HTMLElement)),
+    delay: GLIDE,
+  });
 }
 
 wireDragging(table, {

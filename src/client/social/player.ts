@@ -1,7 +1,7 @@
 import { TITLES } from '../../game/kin.ts';
 import { type Bond, type Me, type Person, type Player, slugOf, type Standing } from '../../social.ts';
 import { element, make } from '../dom.ts';
-import { listRow } from '../ending.ts';
+import { listRow } from '../rows.ts';
 import { read, write } from './asking.ts';
 import { gameChoices } from './inviting.ts';
 import { me, refreshMe } from './me.ts';

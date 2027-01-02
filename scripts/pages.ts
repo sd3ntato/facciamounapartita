@@ -34,9 +34,8 @@ export interface GamePage {
   readonly guide: readonly GuideLine[];
 }
 
-export const TEMPLATE = new URL('game.html', import.meta.url);
 const SUGGESTED = 3;
-const SHARED_STYLES = ['style.css', 'table.css', 'cards.css', 'standings.css', 'phone.css', 'seek.css', 'aside.css', 'talk.css', 'review.css'];
+const SHARED_STYLES = ['style.css', 'table.css', 'cards.css', 'outcome.css', 'standings.css', 'phone.css', 'seek.css', 'aside.css', 'talk.css', 'review.css'];
 export const DECKS = { french: { folder: 'cards', type: 'webp', size: 'width="180" height="262"' }, neapolitan: { folder: 'napoletane', type: 'webp', size: 'width="300" height="484"' }, figures: { folder: 'figure', type: 'svg', size: 'width="300" height="484"' }, bolognese: { folder: 'tarocchino-bolognese', type: 'webp', size: 'width="320" height="624"' } } as const;
 
 const LAID_TABLE = '<section id="table"><section id="area"></section><section id="piles"><button id="stock" type="button"></button><button id="pile" type="button" data-drop="pile"></button></section></section>';
@@ -121,6 +120,7 @@ export const PAGES: Readonly<Record<GameName, GamePage>> = {
       { seats: [3], text: 'sette carte fanno un burraco. Si comincia ognuno per sé: chi finisce le carte per primo prende il pozzetto da 18 e resta solo contro gli altri due' },
       { seats: [3], text: 'gli altri due da lì sono compagni: uniscono le combinazioni, e il pozzetto da 11 va al primo dei due che finisce le carte' },
       'per chiudere servono pozzetto, un burraco e un’ultima carta da scartare che non sia un jolly o un 2',
+      'vince chi arriva a 2005',
     ],
     table: `<section id="table"><section id="area"></section><section id="piles"><button id="stock" type="button"></button><button id="pile" type="button" data-drop="pile"></button><div id="pots"></div></section></section>
 <section id="spread" data-drop="pile" hidden><div id="fan"></div><p><button id="take" type="button">prendi</button> <button id="putback" type="button">rimetti</button></p></section>`,
@@ -393,6 +393,7 @@ export const PAGES: Readonly<Record<GameName, GamePage>> = {
       'tocca una carta sul tavolo per dividere il gruppo in quel punto',
       'quando ogni gruppo è valido premi fine turno; con rimetti a posto il tavolo torna com’era',
       'chi finisce le carte vince la mano, gli altri prendono un punto per ogni carta rimasta',
+      'quando qualcuno arriva a 20 punti si finisce, e vince chi ne ha meno',
     ],
     table: MACHIAVELLI_TABLE,
   },
@@ -413,6 +414,8 @@ export const PAGES: Readonly<Record<GameName, GamePage>> = {
       'sette carte in scala fanno una pinnacola: se è senza jolly raddoppia le carte calate',
       'quattro carte uguali senza jolly fanno un poker',
       'per chiudere servono una pinnacola, un poker e un’ultima carta da scartare',
+      { seats: [4], text: 'vince la coppia che arriva a 1500' },
+      { seats: [2], text: 'vince chi arriva a 1000' },
     ],
     table: PINNACOLA_TABLE,
   },
@@ -436,6 +439,7 @@ export const PAGES: Readonly<Record<GameName, GamePage>> = {
       { seats: [2], text: 'sette carte uguali fanno una canasta: per chiudere ne servono 2' },
       { seats: [4], text: 'sette carte uguali fanno una canasta: per chiudere ne serve una' },
       'i tre rossi si mettono giù da soli, 100 punti l’uno; un tre nero scartato ferma il pozzo per un turno',
+      'vince chi arriva a 5000',
     ],
     table: LAID_TABLE,
   },
@@ -567,6 +571,7 @@ export const PAGES: Readonly<Record<GameName, GamePage>> = {
       'sei carte di fila e quattro carte uguali valgono il doppio, se non c’è un jolly o una pinella',
       'si chiude calando tutto e scartando l’ultima carta: 100 punti, 200 se lo fai in un colpo solo',
       'chi non ha calato niente quando un altro chiude perde 200 punti',
+      'vince chi arriva a 1500',
     ],
     table: PINNACOLA_TABLE,
   },
@@ -758,6 +763,7 @@ export const PAGES: Readonly<Record<GameName, GamePage>> = {
       'chi prende il monte scarta quattro carte coperte, che vanno a chi fa l’ultima presa',
       'si gioca come a tressette: bisogna rispondere al seme, il tre batte tutto, poi due e asso',
       'chi ha chiamato vince con almeno 6 punti su 11',
+      'si giocano sei mani: vince chi ha più punti',
     ],
     table: TERZIGLIO_TABLE,
   },
@@ -780,6 +786,7 @@ export const PAGES: Readonly<Record<GameName, GamePage>> = {
       ...TAROCCHINO_MELDS,
       'cricche e sequenze si segnano due volte: quelle che hai in mano all’inizio, e quelle tra le carte prese alla fine',
       ...TAROCCHINO_WILD,
+      'vince la coppia che arriva a 800',
       'vince la mano chi fa più punti: ogni dieci punti sono una posta, e chi gioca da solo la vince o la paga a tutti e due',
     ],
     table: TERZIGLIO_TABLE,
@@ -802,6 +809,7 @@ export const PAGES: Readonly<Record<GameName, GamePage>> = {
       'bisogna rispondere al seme, e chi non ce l’ha gioca briscola, a meno che stia prendendo il compagno',
       'chi ha preso la briscola deve fare almeno quanto gli altri, se no i punti vanno tutti a loro',
       'terze, quarte e quattro carte uguali valgono punti in più: si dichiarano da sole',
+      'vince la coppia che arriva a 1000',
     ],
     table: BELOTE_TABLE,
   },
@@ -832,6 +840,12 @@ function switched({ full, short }: Lengths): string {
 }
 
 const LEVELS = '<p id="levels" class="switch"><label><input type="radio" name="level" checked><span>facile</span></label><label><input id="medium" type="radio" name="level"><span>medio</span></label></p>';
+
+export const WAYS = (await readFile(new URL('ways.html', import.meta.url), 'utf8')).trim();
+
+export async function gameTemplate(): Promise<string> {
+  return (await readFile(new URL('game.html', import.meta.url), 'utf8')).replace('{{ways}}', WAYS);
+}
 
 const SAVING = '<div class="save quiet small" hidden><button type="button" class="link" data-label="save-app" aria-expanded="false">salva l’app sul telefono</button><ol hidden></ol></div>';
 
@@ -927,6 +941,6 @@ export function parts(game: GameName, page: GamePage, place: Place, partners: st
 const PRACTICE = /<section id="lesson-panel".*?<\/section>\n/su;
 
 export async function gamePages(): Promise<{ readonly file: string; readonly html: string }[]> {
-  const template = await readFile(TEMPLATE, 'utf8');
+  const template = await gameTemplate();
   return (Object.keys(PAGES) as GameName[]).map(game => ({ file: `${game}.html`, html: filled(studied(game) ? template : template.replace(PRACTICE, ''), parts(game, PAGES[game], placeIn('it', game, ''), PARTNERS)) }));
 }

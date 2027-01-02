@@ -114,8 +114,8 @@ function welcome(place: HTMLElement, pile: Pile, delay: number): void {
   burst(place, pile, delay);
 }
 
-export function celebrate(table: HTMLElement, { piles, runs, lain, starts, won }: Finish): void {
-  if (still()) return;
+export function celebrate(table: HTMLElement, { piles, runs, lain, starts, won }: Finish): number {
+  if (still()) return 0;
   calm();
   const place = make('div', 'finishing', '');
   place.setAttribute('aria-hidden', 'true');
@@ -131,6 +131,8 @@ export function celebrate(table: HTMLElement, { piles, runs, lain, starts, won }
   });
   const end = Math.max(...landed);
   for (const copy of place.querySelectorAll('img')) copy.animate({ visibility: ['hidden', 'hidden'] }, { duration: 1, delay: end, fill: 'forwards' });
-  if (won) piles.forEach((pile, index) => { welcome(place, pile, end + THUMP + index * CHEER); });
-  void Promise.all(place.getAnimations({ subtree: true }).map(({ finished: over }) => over)).then(() => { place.remove(); }, () => undefined);
+  const over = end + THUMP;
+  if (won) piles.forEach((pile, index) => { welcome(place, pile, over + index * CHEER); });
+  void Promise.all(place.getAnimations({ subtree: true }).map(({ finished }) => finished)).then(() => { place.remove(); }, () => undefined);
+  return over;
 }

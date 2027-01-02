@@ -68,6 +68,8 @@ const GAMES: Tongue['games'] = {
       'the last trick is worth 10 points, and sequences count by themselves',
       'the pair that took has to score at least half, otherwise all the points go to the others',
       'the king and queen of trumps in the same hand are belote and rebelote: 20 points',
+      'the first pair to 1000 wins',
+      'the first pair to 1000 wins',
     ],
     note: '4 players in pairs, with friends or the computer',
     strategy: {

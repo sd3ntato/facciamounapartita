@@ -55,12 +55,13 @@ function between([own, other]: readonly [number, number]): string {
   return own < 0 || other < 0 ? `${String(own)} a ${String(other)}` : `${String(own)} – ${String(other)}`;
 }
 
-function dateOf(day: string): string {
-  return new Date(`${day}T12:00:00Z`).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', timeZone: 'Europe/Rome' });
+export function ofDay(day: string): string {
+  const date = new Date(`${day}T12:00:00Z`).toLocaleDateString('it-IT', { day: 'numeric', month: 'long', timeZone: 'Europe/Rome' });
+  return /^(?:8|11) /u.test(date) ? `dell’${date}` : `del ${date}`;
 }
 
 export function challengeBoast(game: GameName, { day, own, other, place, players }: Ranking): Boast {
-  const line = `sfida del ${dateOf(day)}`;
+  const line = `sfida ${ofDay(day)}`;
   const among = players === 1 ? '' : `, ${String(place)}° su ${String(players)}`;
   return { text: `${capital(line)} ${atGame(TITLES[game].toLowerCase())}: ${String(own)} a ${String(other)}${among}. Con le stesse carte sai fare di meglio?`, line, big: between([own, other]), dare: 'sai fare di meglio?' };
 }

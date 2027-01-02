@@ -2,7 +2,8 @@ import { entry } from '../../game/errors.ts';
 import { TARGET } from '../../marafone/play.ts';
 import type { TableView } from '../../marafone/table.ts';
 import type { AnyView } from '../../views.ts';
-import { renderCounts, renderEnding, row, showOutcome } from '../ending.ts';
+import { renderCounts, renderEnding, showOutcome } from '../ending.ts';
+import { row } from '../rows.ts';
 import { handOver, victory } from '../sides.ts';
 import { lines } from '../tressette/outcome.ts';
 

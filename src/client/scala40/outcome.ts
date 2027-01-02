@@ -2,7 +2,8 @@ import { entry } from '../../game/errors.ts';
 import { LIMIT } from '../../scala40/score.ts';
 import type { TableView } from '../../scala40/table.ts';
 import type { View } from '../../views.ts';
-import { type Headline, listRow, ownFirst, renderEnding, renderRows, row, showOutcome } from '../ending.ts';
+import { type Headline, ownFirst, renderEnding, showOutcome } from '../ending.ts';
+import { listRow, renderRows, row } from '../rows.ts';
 import { seatName } from '../seat.ts';
 import { closedBy, victory } from '../sides.ts';
 

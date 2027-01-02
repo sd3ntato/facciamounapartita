@@ -17,6 +17,7 @@ const GAMES: Tongue['games'] = {
       'le dernier pli vaut 10 points de plus, et les annonces se comptent toutes seules',
       'l’équipe qui a pris doit faire au moins autant que l’autre, sinon elle est dedans et tous les points vont en face',
       'le roi et la dame d’atout dans la même main font belote et rebelote : 20 points',
+      'la première équipe à 1000 points gagne',
     ],
     note: 'à 4 par équipes, avec des amis ou l’ordinateur',
     strategy: {
