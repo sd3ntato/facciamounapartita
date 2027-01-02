@@ -13,7 +13,8 @@ const VOICES: Readonly<Record<Voice, number>> = { you: 0, they: 1, plain: 2 };
 
 const VERBS: Readonly<Record<string, Forms>> = {
   draw: ['peschi dal mazzo', 'pesca dal mazzo', 'pescare dal mazzo'],
-  take: ['prendi', 'prende', 'prendere'],
+  take: ['prendi dagli scarti', 'prende dagli scarti', 'prendere dagli scarti'],
+  pozzo: ['prendi dal pozzo', 'prende dal pozzo', 'prendere dal pozzo'],
   discard: ['scarti', 'scarta', 'scartare'],
   throw: ['giochi', 'gioca', 'giocare'],
   open: ['apri con', 'apre con', 'aprire con'],
@@ -90,7 +91,8 @@ export function moveText({ type, cards, amount }: Named, voice: Voice, naming: (
   if (type === 'name' && amount !== null) return `${verb(type)} ${suitName(entry(SUITS, amount, 'suit'))}`;
   if (type === 'accept' && amount !== null) return `${verb(type)} ${french.suitName(entry(french.SUITS, amount, 'suit'))}`;
   if (type === 'bid' && amount !== null) return `${verb(type)} ${entry(CONTRACTS, amount, 'contract')}`;
-  if (type === 'take') return `${verb(type)} ${POZZO.has(game) ? 'dal pozzo' : 'dagli scarti'}${cards.length === 0 ? '' : ` fino a ${listed(cards.map(naming))}`}`;
+  if (type === 'take' && POZZO.has(game)) return verb('pozzo');
+  if (type === 'take' && cards.length > 0) return `${verb(type)} fino a ${listed(cards.map(naming))}`;
   if (type === 'doubt') return verb(type);
   return [verb(type), ...cards.length === 0 ? [] : [cardsOf(cards, naming)], ...amount === null ? [] : [String(amount)]].join(' ');
 }

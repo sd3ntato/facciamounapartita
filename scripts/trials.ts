@@ -63,6 +63,7 @@ interface Speech {
 const ITALIAN: Speech = { tap: 'tocca per provare', yours: title => `prova tu: ${title}.` };
 const ENTIRE = '<b>prova una partita vera</b> contro il computer, senza uscire da questa pagina.';
 const SHOWN = 'Illustrate, con esempi di gioco interattivi.';
+const DESCRIBED = 'name="description" content="';
 const LINKS = '\n<p><a href="/';
 const FRAMES = "img-src 'self'; frame-src 'self'";
 
@@ -121,7 +122,7 @@ async function rewrite(file: string, change: (html: string) => string | Promise<
 export async function writeTrials(folder: string): Promise<void> {
   await Promise.all([
     ...GAMES.map(game => rewrite(`${folder}/${game}/regole.html`, async html => framing(announced(await trialsOf(game, html, RULES[game]))))),
-    ...Object.entries(DOUBTS).map(([game, spots]) => rewrite(`${folder}/${game}/dubbi.html`, async html => framing(await trialsOf(game as keyof typeof DOUBTS, html, spots)))),
+    ...Object.entries(DOUBTS).map(([game, spots]) => rewrite(`${folder}/${game}/dubbi.html`, async html => framing(replaced(await trialsOf(game as keyof typeof DOUBTS, html, spots), DESCRIBED, `${DESCRIBED}Con esempi interattivi. `)))),
   ]);
 }
 

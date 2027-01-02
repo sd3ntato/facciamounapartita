@@ -4,3 +4,4 @@
 #piles p:is(#namer,#said){max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #said{color:var(--ink)}
 #answers [aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--sheet)}
+@media (max-width:640px){.paneled #asking{bottom:24px}}

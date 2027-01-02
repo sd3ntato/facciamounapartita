@@ -95,6 +95,7 @@ export const CODE: Dictionary = {
   'src/client/review/telling.ts': {
     'peschi dal mazzo': 'tu pioches', 'pesca dal mazzo': 'pioche', 'pescare dal mazzo': 'piocher',
     'prendi dagli scarti': 'tu prends la défausse', 'prende dagli scarti': 'prend la défausse', 'prendere dagli scarti': 'prendre la défausse',
+    'prendi dal pozzo': 'tu prends la défausse', 'prende dal pozzo': 'prend la défausse', 'prendere dal pozzo': 'prendre la défausse',
     scarti: 'tu défausses', scarta: 'défausse', scartare: 'défausser',
     giochi: 'tu joues', gioca: 'joue', giocare: 'jouer',
     'apri con': 'tu ouvres avec', 'apre con': 'ouvre avec', 'aprire con': 'ouvrir avec',
@@ -184,7 +185,6 @@ export const CODE: Dictionary = {
     Ospite: 'Invité',
     'tocca a te: {0}': 'à toi : {0}',
     salta: 'passer',
-    'in questo esercizio si sceglie altro': 'cet exercice porte sur autre chose',
     tu: 'toi',
     'trovata!': 'trouvé !',
     'si può fare, ma c’è di meglio': 'possible, mais il y a mieux',

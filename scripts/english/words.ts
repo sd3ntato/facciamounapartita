@@ -101,6 +101,7 @@ export const CODE: Dictionary = {
   'src/client/review/telling.ts': {
     'peschi dal mazzo': 'draw from the deck', 'pesca dal mazzo': 'draws from the deck', 'pescare dal mazzo': 'drawing from the deck',
     'prendi dagli scarti': 'take from the discards', 'prende dagli scarti': 'takes from the discards', 'prendere dagli scarti': 'taking from the discards',
+    'prendi dal pozzo': 'take from the discards', 'prende dal pozzo': 'takes from the discards', 'prendere dal pozzo': 'taking from the discards',
     scarti: 'discard', scarta: 'discards', scartare: 'discarding',
     giochi: 'play', gioca: 'plays', giocare: 'playing',
     'apri con': 'open with', 'apre con': 'opens with', 'aprire con': 'opening with',
@@ -201,7 +202,6 @@ export const CODE: Dictionary = {
     Ospite: 'Guest',
     'tocca a te: {0}': 'your turn: {0}',
     salta: 'skip',
-    'in questo esercizio si sceglie altro': 'this exercise is about something else',
     tu: 'you',
     'trovata!': 'you found it!',
     'si può fare, ma c’è di meglio': 'you can, but there is something better',
