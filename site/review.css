@@ -73,5 +73,7 @@ body:not(.framed) #lesson-panel .told{padding-bottom:14px;mask-image:linear-grad
 @media (max-width:300px){.framed.paneled{--panel:var(--reserved,216px)}}
 html:has(.framed){overscroll-behavior:auto!important;touch-action:pan-y!important}
 .framed :is(.card,[data-card],.chips button){touch-action:none}
+@media (max-width:999px),(max-height:500px){
 .framed #lesson-panel{height:auto;min-height:var(--reserved,0);max-height:var(--panel)}
 .framed #lesson-panel .told{flex:1 1 auto;min-height:0}
+}
