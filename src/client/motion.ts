@@ -2,6 +2,7 @@ import { offset } from './offset.ts';
 
 export const FLIGHT = 400;
 const SETTLE = 200;
+const SHAKE = 400;
 const SEEN = 1;
 const FLIGHT_ID = 'flight';
 
@@ -26,6 +27,11 @@ export function still(): boolean {
 export function shift(item: HTMLElement, from: string, duration: number, easing: string, id: string): Animation | null {
   if (still()) return null;
   return item.animate([{ transform: from }, { transform: 'none' }], { duration, easing, composite: 'add', id });
+}
+
+export function shake(item: HTMLElement): void {
+  if (still()) return;
+  item.animate({ transform: ['none', 'translateX(-5px)', 'translateX(5px)', 'translateX(-3px)', 'translateX(3px)', 'none'], easing: 'ease-in-out' }, { duration: SHAKE, id: 'shake' });
 }
 
 function appear(item: HTMLElement, elapsed: number): void {

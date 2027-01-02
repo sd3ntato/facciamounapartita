@@ -1,11 +1,15 @@
 import { seatsOf } from '../game/seating.ts';
-import type { AnyView } from '../views.ts';
+import type { AnyTable, AnyView } from '../views.ts';
 import { element } from './dom.ts';
 import { hint } from './hinting.ts';
 import { tableCode } from './link.ts';
 import { listed } from './listing.ts';
+import { shake } from './motion.ts';
+import { isNews, QUIET, type Told, YOURS } from './news.ts';
 import { page } from './page.ts';
 import { store } from './store.ts';
+
+let told: Told | null = null;
 
 export function startable(view: AnyView): boolean {
   const seats: readonly number[] = seatsOf(page().game);
@@ -30,9 +34,21 @@ function describe(view: AnyView | null): string {
   return length < view.size ? `siete ${String(length)} su ${String(view.size)}: aspettate gli altri, o iniziate così` : 'ci siete tutti, inizia la partita';
 }
 
+function sceneOf({ you }: AnyView, table: AnyTable): string {
+  if (store.notice !== null) return YOURS;
+  const { turn } = page().look(table);
+  if (table.outcome !== null || (turn !== null && turn !== you)) return QUIET;
+  return turn === null ? table.phase : YOURS;
+}
+
 export function renderNote(): void {
-  const text = tableCode() === null ? '' : store.notice?.text ?? describe(store.view);
-  const started = store.view !== null && store.view.table !== null;
-  element('note', HTMLParagraphElement).textContent = started ? '' : text;
-  element('turn', HTMLParagraphElement).textContent = started ? text : '';
+  const { view, notice } = store;
+  const text = tableCode() === null ? '' : notice?.text ?? describe(view);
+  const table = view?.table ?? null;
+  const now = view === null || table === null ? null : { text, scene: sceneOf(view, table) };
+  const line = element('turn', HTMLParagraphElement);
+  element('note', HTMLParagraphElement).textContent = now === null ? text : '';
+  line.textContent = now === null ? '' : text;
+  if (now !== null && isNews(told, now)) shake(line);
+  told = now;
 }
