@@ -38,7 +38,6 @@ export const CODE: Dictionary = {
     blu: 'bleu',
     notte: 'nuit',
     cotto: 'terre cuite',
-    '4 colori': '4 couleurs',
     minimale: 'minimal',
     bottega: 'atelier',
     giardino: 'jardin',

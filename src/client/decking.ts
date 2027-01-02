@@ -1,5 +1,7 @@
 import type { Streak } from '../social.ts';
 import type { DeckAct } from '../visiting.ts';
+import { CUTS } from '../phone.ts';
+import { cardAddress } from './cutting.ts';
 import { chosenDeck, condition, type Deck, deckNamed, FAMILIES, type Family, familyOf, isOpen, saveDeck } from './decks.ts';
 import { element, make } from './dom.ts';
 import { savedGrant, saveLeft } from './memory.ts';
@@ -28,11 +30,14 @@ function whenBack(act: () => void): void {
 
 function dress(): void {
   for (const image of document.querySelectorAll<HTMLImageElement>(DRESSED)) {
-    const [, folder, file] = new URL(image.src).pathname.split('/');
+    const [, folder, ...path] = new URL(image.src).pathname.split('/');
+    const file = path.at(-1);
     const shown = deckNamed(folder ?? null);
     if (shown === null || file === undefined) continue;
     const chosen = chosenDeck(familyOf(shown));
-    if (chosen !== shown) image.src = `/${chosen.folder}/${file}`;
+    if (chosen === shown) continue;
+    image.closest('picture')?.querySelector('source')?.remove();
+    image.src = cardAddress(chosen, file.replace('.webp', ''), CUTS.find(cut => cut === path[0]) ?? 'hand');
   }
 }
 
@@ -60,10 +65,14 @@ export function sample(deck: Deck): HTMLSpanElement {
     image.alt = '';
     image.width = 300;
     image.height = height;
-    image.src = `/${deck.folder}/${card}.webp`;
+    image.src = cardAddress(deck, card, 'hand');
     return image;
   }));
   return trio;
+}
+
+function labelOf({ folder }: Deck): string {
+  return `mazzo ${folder}`;
 }
 
 function progress(days: number, of: number): HTMLElement[] {
@@ -89,13 +98,20 @@ function grantWish(): void {
   else sessionStorage.removeItem(WISH_KEY);
 }
 
-function choice(deck: Deck, renew: () => void): HTMLLIElement {
+function mark(deck: Deck, place: HTMLElement): void {
+  const family = familyOf(deck).decks.map(labelOf);
+  for (const button of place.querySelectorAll('button')) {
+    if (family.includes(button.dataset.label ?? '')) button.ariaPressed = String(button.dataset.label === labelOf(deck));
+  }
+}
+
+function choice(deck: Deck, place: HTMLElement): HTMLLIElement {
   const known = streak();
   const chosen = deck === chosenDeck(familyOf(deck));
   const open = isOpen(deck, known) || chosen;
   const button = make('button', '', '');
   button.type = 'button';
-  button.dataset.label = `mazzo ${deck.folder}`;
+  button.dataset.label = labelOf(deck);
   button.ariaPressed = String(chosen);
   button.append(sample(deck), make('span', '', deck.name));
   if (!open) {
@@ -111,7 +127,7 @@ function choice(deck: Deck, renew: () => void): HTMLLIElement {
       return;
     }
     wear(deck);
-    renew();
+    mark(deck, place);
   });
   const item = make('li', '', '');
   item.append(button);
@@ -120,13 +136,15 @@ function choice(deck: Deck, renew: () => void): HTMLLIElement {
 
 export function renderDecks(place: HTMLElement, families: readonly Family[]): void {
   const decks = families.flatMap(family => family.decks);
-  const focused = [...place.querySelectorAll('button')].findIndex(button => button === document.activeElement);
-  place.replaceChildren(...[...new Set(decks.map(({ region }) => region))].flatMap(region => {
+  const lists = [...new Set(decks.map(({ region }) => region))].flatMap(region => {
     const list = make('ul', 'decks', '');
     list.ariaLabel = region;
-    list.append(...decks.filter(deck => deck.region === region).map(deck => choice(deck, () => { renderDecks(place, families); })));
+    list.append(...decks.filter(deck => deck.region === region).map(deck => choice(deck, place)));
     return [make('h3', '', region), list];
-  }));
+  });
+  if (lists.length === place.children.length && lists.every((list, index) => list.isEqualNode(place.children[index] ?? null))) return;
+  const focused = [...place.querySelectorAll('button')].findIndex(button => button === document.activeElement);
+  place.replaceChildren(...lists);
   if (focused >= 0) place.querySelectorAll('button')[focused]?.focus({ preventScroll: true });
 }
 
