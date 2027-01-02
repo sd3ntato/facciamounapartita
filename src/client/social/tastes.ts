@@ -18,13 +18,15 @@ export function shareTastes(): void {
   send().catch((error: unknown) => { console.error(error); });
 }
 
-export function wireTastes(): void {
-  watchMe(known => {
-    if (known === null) return;
-    if (followTastes(known.tastes)) {
-      applyTheme();
-      dress();
-    }
-    shareTastes();
-  });
+export function followAccount(): void {
+  refreshMe().catch((error: unknown) => { console.error(error); });
 }
+
+watchMe(known => {
+  if (known === null) return;
+  if (followTastes(known.tastes)) {
+    applyTheme();
+    dress();
+  }
+  shareTastes();
+});

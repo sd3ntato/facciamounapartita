@@ -665,7 +665,7 @@ export const PAGES: Readonly<Record<GameName, GamePage>> = {
     leveled: true,
     guide: [
       'si gioca in 4, ognuno per sé, con 13 carte a testa',
-      'prima di giocare passi tre carte: a destra, poi a sinistra, poi di fronte, e alla quarta mano niente',
+      'prima di giocare passi tre carte: a sinistra, poi a destra, poi di fronte, e alla quarta mano niente',
       'se hai il seme giocato per primo devi rispondere, e prende la più alta di quel seme',
       'la donna di picche, la peppa, costa 13 punti',
       'l’asso di cuori ne costa 5, il re 4, la donna 3, il fante 2, gli altri cuori 1',
@@ -792,7 +792,7 @@ export const PAGES: Readonly<Record<GameName, GamePage>> = {
     deck: 'french',
     cards: ['JH', '9H', 'AS'],
     styles: ['trick.css', 'french-trick.css', 'asking.css', 'belote.css'],
-    lengths: { full: 'a 1000 punti', short: 'una mano' },
+    lengths: { full: '1000 punti', short: 'una mano' },
     leveled: true,
     guide: [
       'si gioca in quattro, a coppie, con trentadue carte: dal sette all’asso',
@@ -813,7 +813,7 @@ export const PAGES: Readonly<Record<GameName, GamePage>> = {
     deck: 'bolognese',
     cards: ['matto', 'angelo', 'D14'],
     styles: TAROCCHINO_STYLES,
-    lengths: { full: 'a 800 punti', short: 'una mano' },
+    lengths: { full: '800 punti', short: 'una mano' },
     leveled: true,
     guide: [
       'si gioca in quattro, a coppie, con sessantadue carte: quattro semi, ventuno trionfi e il matto',

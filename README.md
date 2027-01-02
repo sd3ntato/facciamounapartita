@@ -216,9 +216,9 @@ https://facciamounapartita.it/terziglio-bolognese
 
 After a game, the review goes through it move by move and marks the mistakes. Each game has a strategy page with exercises on the real table. Both run in the browser, playing the same hand many times with the hidden cards shuffled. `node scripts/exercises.ts <seconds> <game>` looks for new exercises.
 
-## English
+## English and French
 
-[Scopa](https://facciamounapartita.it/en/scopa) and [Briscola](https://facciamounapartita.it/en/briscola) are also in English. There is one source: the build reads the same pages and the same code, swaps the sentences for the ones in `scripts/english`, and stops if one is missing.
+[Scopa](https://facciamounapartita.it/en/scopa), [Briscola](https://facciamounapartita.it/en/briscola) and [Belote](https://facciamounapartita.it/en/belote) are also in English, and [Belote](https://facciamounapartita.it/fr/belote) is in French too. There is one source: the build reads the same pages and the same code, swaps the sentences for the ones in `scripts/english` and `scripts/french`, and stops if one is missing.
 
 ## Rules of Scala 40
 
@@ -270,7 +270,7 @@ The cards and points of Scopa, up to 51. A card takes one of its rank, cards tha
 
 ## Rules of Rubamazzo
 
-A 40 card deck, two or four players, everybody alone. A card takes one of its rank, otherwise cards that add up to it. What is taken lies in a pile with the last card on top, and a card of that rank steals the whole pile. The cards left on the table go to the last player who took, and the biggest pile wins.
+A 40 card deck, two, three or four players, everybody alone. A card takes one of its rank, otherwise cards that add up to it. What is taken lies in a pile with the last card on top, and a card of that rank steals the whole pile. The cards left on the table go to the last player who took, and the biggest pile wins.
 
 ## Rules of La fiera
 

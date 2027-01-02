@@ -74,7 +74,7 @@ export const PAGE: Words = {
   facile: 'facile',
   medio: 'moyen',
   'con chi cerca: una mano, poi c’è la rivincita': 'avec quelqu’un qui cherche : une donne, puis la revanche',
-  'a 1000 punti': 'en 1000 points',
+  '1000 punti': '1000 points',
   'una mano': 'une donne',
   'si gioca in 4, a coppie': 'on joue à 4, par équipes de deux',
   'cambia aspetto carte': 'changer le style des cartes',

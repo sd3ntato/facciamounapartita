@@ -108,10 +108,6 @@ Due mazzi francesi con quattro jolly, in 2 o in 4 ognuno per sé, con 100 fiches
 
 Carte napoletane, in 4 ognuno per sé, con 100 fiches finte a testa. A ogni mano tutti ne mettono 3 nel piatto, si danno 3 carte e se ne scopre una, la briscola. A turno si gioca o si passa; chi è passato può cambiare tutte e tre le carte, ma poi deve giocare. Si risponde al seme, se no si gioca una briscola. Ogni presa vale un terzo del piatto, e chi gioca senza prendere va in bestia: mette nel piatto dopo quanto c'era in questo, al massimo 30. Si giocano 3 giri da quattro mani, o uno solo. Le fiches non si comprano e non valgono soldi.
 
-## Community
-
-Chi vuole accede, con Google o con username e password, e sceglie un nome: ha un profilo con le partite giocate e vinte, una lista di amici da invitare, una bacheca pubblica, una classifica a punti per ogni gioco (solo partite tra persone) e tornei online a eliminazione diretta che chiunque può organizzare. Per giocare non serve.
-
 ## Scopa a 15
 
 Detta anche scopa di quindici. È la scopa, ma si prendono solo le carte che sommate a quella giocata fanno 15: la carta uguale non si prende. I punti sono gli stessi: carte, denari, settebello, primiera e scope. In 2, in 3, o in 4 a coppie, fino a 11 o una mano sola.
@@ -126,7 +122,7 @@ Detto anche fante nero. Dal mazzo di 52 si tolgono tre fanti e resta quello di p
 
 ## Peppa tencia
 
-In 4 ognuno per sé, 52 carte francesi, 13 a testa. Si passano tre carte: a destra, a sinistra, di fronte, e alla quarta mano niente. Si risponde al seme, prende la più alta, non c'è briscola. Donna di picche 13 punti, asso di cuori 5, re 4, donna 3, fante 2, altri cuori 1: 36 in tutto. Chi li prende tutti ne segna zero e gli altri 36. A 100 si finisce e vince chi ne ha meno.
+In 4 ognuno per sé, 52 carte francesi, 13 a testa. Si passano tre carte: a sinistra, a destra, di fronte, e alla quarta mano niente. Si risponde al seme, prende la più alta, non c'è briscola. Donna di picche 13 punti, asso di cuori 5, re 4, donna 3, fante 2, altri cuori 1: 36 in tutto. Chi li prende tutti ne segna zero e gli altri 36. A 100 si finisce e vince chi ne ha meno.
 
 ## Trentuno
 
@@ -281,3 +277,7 @@ Detto ottocento, si gioca a Bologna in quattro a coppie con 62 carte: quattro se
 - [Jouer à la belote en français](https://facciamounapartita.it/fr/belote)
 - [Règles de la belote en français](https://facciamounapartita.it/fr/belote/regles)
 - [Stratégie de la belote et exercices en français](https://facciamounapartita.it/fr/belote/strategie)
+
+## Community
+
+Chi vuole accede, con Google o con username e password, e sceglie un nome: ha un profilo con le partite giocate e vinte, una lista di amici da invitare, una bacheca pubblica, una classifica a punti per ogni gioco (solo partite tra persone) e tornei online a eliminazione diretta che chiunque può organizzare. Per giocare non serve.

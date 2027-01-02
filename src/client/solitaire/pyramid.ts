@@ -7,6 +7,7 @@ import { still } from '../motion.ts';
 import { picture } from '../neapolitan.ts';
 import { wireSaving } from '../saving.ts';
 import { count } from '../shapes.ts';
+import { followAccount } from '../social/tastes.ts';
 import { wireVisits } from '../visits.ts';
 import { cardButtons, glide } from './cards.ts';
 import { playing } from './playing.ts';
@@ -14,6 +15,7 @@ import { playing } from './playing.ts';
 const LEAVE = 200;
 
 wireVisits();
+followAccount();
 wireSaving();
 wireDecks('i giorni di fila contano nei giochi al tavolo, non nei solitari');
 const cardOf = cardButtons({ picture, height: ITALIAN.height });

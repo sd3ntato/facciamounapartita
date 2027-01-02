@@ -1,3 +1,4 @@
+import { keepEdge } from '../edge.ts';
 import { THRESHOLD } from '../gesture.ts';
 import { glide } from './cards.ts';
 
@@ -15,6 +16,7 @@ interface Lift {
   readonly x: number;
   readonly y: number;
   moving: boolean;
+  edged: boolean;
 }
 
 export function spots(table: HTMLElement): HTMLElement[] {
@@ -47,10 +49,13 @@ export function wireDragging(table: HTMLElement, { lifts, fits, put, tap }: Drag
   };
   const drop = (event: PointerEvent, landed: boolean): void => {
     if (lift?.pointer !== event.pointerId) return;
-    const { card, cards, moving } = lift;
+    const { card, cards, moving, edged } = lift;
     lift = null;
     mark(null);
-    if (!moving) return;
+    if (!moving) {
+      if (edged && landed) tap(card);
+      return;
+    }
     const boxes = cards.map(item => item.getBoundingClientRect());
     const to = landed ? targetAt(event, card) : null;
     for (const item of cards) {
@@ -68,7 +73,12 @@ export function wireDragging(table: HTMLElement, { lifts, fits, put, tap }: Drag
     dragged = false;
     const card = pressed(event.target);
     if (card === null || lift !== null || event.button !== 0) return;
-    lift = { card, cards: lifts(card), pointer: event.pointerId, x: event.clientX, y: event.clientY, moving: false };
+    lift = { card, cards: lifts(card), pointer: event.pointerId, x: event.clientX, y: event.clientY, moving: false, edged: false };
+  });
+  keepEdge(table, () => {
+    if (lift === null) return false;
+    lift.edged = true;
+    return true;
   });
   addEventListener('pointermove', event => {
     if (lift?.pointer !== event.pointerId) return;

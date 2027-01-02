@@ -1,6 +1,7 @@
 import { isDropped, isStarted, type Ledger } from '../../game/ledger.ts';
 import { element, make, show } from '../dom.ts';
 import { negative } from '../signed.ts';
+import { followAccount } from '../social/tastes.ts';
 import { wireVisits } from '../visits.ts';
 
 const ASKING = 4000;
@@ -65,6 +66,7 @@ export function onPoints(id: string, typed: (points: number) => void): void {
 
 export function keep<T, S extends Ledger<T>>(keeping: Keeping<T, S>): Kept<S> {
   wireVisits();
+  followAccount();
   let sheet = opened();
   let asked: number | null = null;
 

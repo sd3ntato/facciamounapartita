@@ -5,6 +5,7 @@ import { element, make, show } from '../dom.ts';
 import { gather } from '../party/party.ts';
 import { coinsIn, land, outside, sweep } from './flying.ts';
 import { sound, wireSound } from '../sounds.ts';
+import { followAccount } from '../social/tastes.ts';
 import { wireVisits } from '../visits.ts';
 
 const USUAL: Purse = [10, 6, 5, 2, 0];
@@ -143,3 +144,4 @@ element('take', HTMLButtonElement).addEventListener('click', () => { going.act({
 paintSetting();
 wireSound();
 wireVisits();
+followAccount();

@@ -8,7 +8,7 @@ import { callBack } from '../title.ts';
 import { write } from './asking.ts';
 import { me, refreshMe, watchMe } from './me.ts';
 import { nothing } from './shapes.ts';
-import { wireTastes } from './tastes.ts';
+import './tastes.ts';
 
 interface Call {
   readonly game: GameName;
@@ -92,7 +92,6 @@ function count(known: Me | null): void {
 }
 
 export function startPulse(): void {
-  wireTastes();
   watchMe(count);
   watchMe(render);
   setInterval(beatSlowlyWhenHidden, POLLING);
