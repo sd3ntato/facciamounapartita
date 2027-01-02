@@ -172,6 +172,7 @@ function render(): void {
   bar.style.setProperty('--odds', String(chance ?? 0.5));
   element('odds-text', HTMLElement).textContent = chance === null ? '' : `${String(Math.round(chance * 100))}%`;
   element('summary', HTMLElement).textContent = summary(session);
+  element('review-panel', HTMLElement).classList.toggle('judged', session.done);
   const hand = deals.filter(deal => deal <= at).length;
   element('step', HTMLElement).textContent = session.aside !== null ? '' : deals.length > 1 ? `mano ${String(hand)}, ${String(at + 1)} di ${String(shots.length)}` : `${String(at + 1)} di ${String(shots.length)}`;
   element('step-back', HTMLButtonElement).disabled = session.at === 0 && session.aside === null;

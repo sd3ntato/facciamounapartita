@@ -5,6 +5,7 @@ import { wireDecks } from '../decking.ts';
 import { FRENCH } from '../decks.ts';
 import { element, make } from '../dom.ts';
 import { pictureInColumn } from '../french.ts';
+import { renew } from '../renewing.ts';
 import { wireSaving } from '../saving.ts';
 import { count } from '../shapes.ts';
 import { wireVisits } from '../visits.ts';
@@ -51,7 +52,7 @@ function render(now: Spider): void {
   stock.disabled = now.stock.length === 0;
   stock.classList.toggle('spent', now.stock.length === 0);
   element('left', HTMLElement).textContent = String(now.stock.length / COLUMNS);
-  done.replaceChildren(...now.done.map(id => drawn(id + KING - 1, DRAWING)));
+  renew(done, now.done.map(id => drawn(id + KING - 1, DRAWING)));
 }
 
 const match = playing({ name: 'spider', slot: () => spiderName(level), puzzle: () => spiderOf(level), moveOf, render });

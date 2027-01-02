@@ -9,3 +9,4 @@
 @media (min-width:641px){#hand{margin-top:14px}}
 @media (max-width:999px),(max-height:500px){.paneled #piles{visibility:hidden}}
 @media (max-height:500px){#bets{translate:0 -16px}.paneled #bets{translate:none}.paneled .spot.across{margin-top:10px}}
+@media (max-width:379px){.shown .card+.card{margin-left:calc(var(--shown)*-.5)}}

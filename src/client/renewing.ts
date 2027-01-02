@@ -1,6 +1,8 @@
 const PASSING = ['class', 'style'];
 const NAMES = ['key', 'seat', 'won', 'card', 'drop', 'slides'] as const;
 
+const shelf = new Map<string, HTMLImageElement[]>();
+
 function lastingOf(item: Element): Attr[] {
   return [...item.attributes].filter(({ name }) => !PASSING.includes(name));
 }
@@ -37,8 +39,20 @@ function settle(place: HTMLElement, items: readonly HTMLElement[]): void {
   items.forEach((item, index) => { if (place.children[index] !== item) place.insertBefore(item, place.children[index] ?? null); });
 }
 
+function shelve(gone: readonly HTMLElement[]): void {
+  for (const image of gone.flatMap(item => [...item.querySelectorAll('img')])) shelf.set(image.outerHTML, [...shelf.get(image.outerHTML) ?? [], image]);
+}
+
+function reuse(fresh: readonly HTMLElement[]): void {
+  for (const image of fresh.flatMap(item => [...item.querySelectorAll('img')])) {
+    const drawn = shelf.get(image.outerHTML)?.pop();
+    if (drawn !== undefined) image.replaceWith(drawn);
+  }
+}
+
 export function renew(place: HTMLElement, fresh: readonly HTMLElement[]): HTMLElement[] {
-  const old = childrenOf(place);
+  const before = childrenOf(place);
+  const old = [...before];
   const claim = (item: HTMLElement, measure: (item: HTMLElement) => string): HTMLElement | null => {
     const wanted = measure(item);
     const at = old.findIndex(child => measure(child) === wanted);
@@ -49,6 +63,8 @@ export function renew(place: HTMLElement, fresh: readonly HTMLElement[]): HTMLEl
     const found = same[index] ?? claim(item, identityOf);
     return found === null ? item : adopt(found, item);
   });
+  shelve(before.filter(item => !items.includes(item)));
+  reuse(items.filter(item => !before.includes(item)));
   settle(place, items);
   return items;
 }

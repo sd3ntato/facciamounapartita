@@ -11,7 +11,7 @@
 #bets[hidden]{display:none}
 #hand .card.picked{transform:translateY(-16px)}
 @media (max-width:640px) and (min-height:501px){
-#game:has(#hand.many){padding-bottom:calc(var(--card)*1.75 + 64px + var(--row-gap,20px))}
+#game:has(#hand.many){padding-bottom:calc(var(--card)*1.75 + 64px + var(--row-gap,20px) + var(--lift))}
 #hand.many{display:grid;grid-template-columns:repeat(var(--row),calc((100% - var(--card))/(var(--row) - 1)));grid-auto-rows:calc(var(--card)*.8);justify-content:start;min-height:calc(var(--card)*(var(--tall) + .8) + 14px)}
 #hand.many .card{width:var(--card)}
 #hand.many .card+.card{margin-left:0}
