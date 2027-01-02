@@ -1,3 +1,4 @@
+import type { Play as BolognesePlay } from './bolognese/moves.ts';
 import type { Play as TarocchinoPlay } from './tarocchino/moves.ts';
 import type { Play as BelotePlay } from './belote/moves.ts';
 import type { Play as TerziglioPlay } from './terziglio/moves.ts';
@@ -80,7 +81,7 @@ export interface Speech {
   readonly talk: Talk;
 }
 
-export type Command = Lobby | Progress | Seating | Challenge | Signature | Cover | Rewind | Review | Speech | ScalaPlay | BriscolaPlay | ScopaPlay | BurracoPlay | StoppaPlay | ChiamataPlay | RubamazzoPlay | FairPlay | MachiavelliPlay | PinnacolaPlay | CanastaPlay | MarafonePlay | BestiaPlay | PokeratoPlay | DubitoPlay | CucuPlay | PeppaPlay | TrentunoPlay | ZecchinettaPlay | TelesinaPlay | TerziglioPlay | BelotePlay | TarocchinoPlay | SevenPlay | AsinoPlay;
+export type Command = Lobby | Progress | Seating | Challenge | Signature | Cover | Rewind | Review | Speech | ScalaPlay | BriscolaPlay | ScopaPlay | BurracoPlay | StoppaPlay | ChiamataPlay | RubamazzoPlay | FairPlay | MachiavelliPlay | PinnacolaPlay | CanastaPlay | MarafonePlay | BestiaPlay | PokeratoPlay | DubitoPlay | CucuPlay | PeppaPlay | TrentunoPlay | ZecchinettaPlay | TelesinaPlay | TerziglioPlay | BolognesePlay | BelotePlay | TarocchinoPlay | SevenPlay | AsinoPlay;
 
 export type Inbound<Play> = Move<Play> | Seating | Challenge | Signature | Cover | Rewind | Review | Cursor | Speech;
 

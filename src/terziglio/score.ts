@@ -8,6 +8,12 @@ import type { Game } from './state.ts';
 export const NEEDED = 6;
 export const STAKES: Readonly<Record<Contract, number>> = { chiamo: 1, solo: 2, solissimo: 4 };
 
+export function victors(scores: readonly number[], changes: readonly number[], quick: boolean): number[] {
+  if (quick) return changes.flatMap((change, seat) => (change > 0 ? [seat] : []));
+  const leaders = foremost(scores);
+  return leaders.length === scores.length ? [] : leaders;
+}
+
 export function settle(game: Game, last: number): void {
   const { best, players, stock, quick, round } = game;
   if (best === null) throw new Error('there is no call to settle');
@@ -20,8 +26,6 @@ export function settle(game: Game, last: number): void {
   const changes = players.map((_, seat) => (seat === best.seat ? stake * (players.length - 1) : -stake));
   players.forEach((player, seat) => { player.score += entry(changes, seat, 'change'); });
   const over = quick || round === roundsFor(players.length);
-  const leaders = foremost(players.map(({ score }) => score));
-  const winners = quick ? changes.flatMap((change, seat) => (change > 0 ? [seat] : [])) : leaders.length === players.length ? [] : leaders;
-  game.outcome = { thirds, made, swept, last, buried: stock, changes, winners: over ? winners : [] };
+  game.outcome = { thirds, made, swept, last, buried: stock, changes, winners: over ? victors(players.map(({ score }) => score), changes, quick) : [] };
   game.phase = over ? 'over' : 'scored';
 }

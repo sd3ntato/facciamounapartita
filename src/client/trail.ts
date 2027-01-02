@@ -27,6 +27,7 @@ export function onTable(table: AnyTable): number[] {
     case 'terziglio':
     case 'peppa-tencia':
     case 'belote':
+    case 'terziglio-bolognese':
     case 'tarocchino': return table.trick.map(({ card }) => card);
     case 'scopa':
     case 'scopa-a-15':

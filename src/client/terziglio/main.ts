@@ -24,7 +24,7 @@ import { takeBack, throwCard, thrown } from '../trick/throwing.ts';
 import { announce } from './announcing.ts';
 import { renderAsking } from './asking.ts';
 import { renderBoard } from './board.ts';
-import { look } from './look.ts';
+import { look, POINTS } from './look.ts';
 import { note } from './note.ts';
 import { renderOutcome } from './outcome.ts';
 import { situation } from './situation.ts';
@@ -68,7 +68,7 @@ openPage({
   picture,
   weight,
   ...handingInput(handing, throwIt),
-  look: table => look(terziglioTable(table)),
+  look: table => look(terziglioTable(table), POINTS),
   arrive: (view, before, continuous) => {
     const [old, now] = [tableIn(GAME, continuous), tableIn(GAME, view)];
     const settle = settling(view, before, continuous);

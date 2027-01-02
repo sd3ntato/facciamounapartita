@@ -1,0 +1,10 @@
+#monte{gap:0}
+#monte .back+.back{margin-left:calc(var(--thrown)*-.8)}
+#game:has(#asking:not([hidden])) #monte .back+.back{margin-left:calc(var(--thrown)*-.48)}
+@media (max-width:640px){#game:has(#asking:not([hidden])) #monte{top:66%}}
+@media (max-width:640px) and (max-height:720px){#game:has(#asking:not([hidden])) #monte{display:none}}
+@media (min-width:641px) and (max-height:640px){#game:has(#asking:not([hidden])) #monte{top:17%}}
+@media (min-width:641px) and (min-height:501px){
+#hand:has(.card:nth-child(19)){--across:13;--card:min(calc(var(--high)*.106),calc(var(--wide)/13 - 6px),110px)}
+}
+@media (max-width:640px){.paneled #piles{display:block}.paneled #piles p{max-width:84px}.paneled #trick{left:62%}}

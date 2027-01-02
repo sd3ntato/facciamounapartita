@@ -1,3 +1,5 @@
+import { SIGHT as BOLOGNESE_SIGHT } from '../bolognese/foresee.ts';
+import { BOLOGNESE } from '../bolognese/rules.ts';
 import { SIGHT as TAROCCHINO_SIGHT } from '../tarocchino/foresee.ts';
 import { TAROCCHINO } from '../tarocchino/rules.ts';
 import { SIGHT as BELOTE_SIGHT } from '../belote/foresee.ts';
@@ -158,6 +160,7 @@ export const REVIEWERS: Readonly<Record<Studied, Reviewer>> = {
   tarocchino: reviewed(seen('tarocchino', TAROCCHINO, TAROCCHINO_SIGHT)),
   belote: reviewed(seen('belote', BELOTE_RULES, BELOTE_SIGHT)),
   terziglio: reviewed(seen('terziglio', TERZIGLIO, TERZIGLIO_SIGHT)),
+  'terziglio-bolognese': reviewed(seen('terziglio-bolognese', BOLOGNESE, BOLOGNESE_SIGHT)),
   marafone: reviewed(seen('marafone', MARAFONE, MARAFONE_SIGHT)),
   bestia: reviewed(seen('bestia', BESTIA, BESTIA_SIGHT)),
   stoppa: reviewed(tried('stoppa', STOPPA, hand => [...betting(), ...hand.map(card => ({ type: 'open' as const, card }))], stockOf)),

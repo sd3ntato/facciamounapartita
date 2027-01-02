@@ -202,9 +202,15 @@ https://facciamounapartita.it/belote
 
 ## Tarocchino bolognese
 
-Play Tarocchino, also known as Ottocento, the Bolognese tarot game with its sixty-two cards, drawn for this site.
+Play Tarocchino, also known as Ottocento, the Bolognese tarot game with its sixty-two cards, traced from a seventeenth-century deck.
 
 https://facciamounapartita.it/tarocchino
+
+## Terziglio bolognese
+
+Play the three-handed Tarocchino: each hand one plays alone against the other two, with the eight leftover cards or without them.
+
+https://facciamounapartita.it/terziglio-bolognese
 
 ## Reviews and exercises
 
@@ -414,14 +420,16 @@ npm run dev
 
 ## Cards
 
-Each deck has its vector files in a folder of `cards`, and `node scripts/cards.ts cards/<deck> site/<deck> 300` renders them (needs `rsvg-convert` and `cwebp`). The classic French deck, `cards`, is rendered at 180.
+Each deck but the Bolognese one has its vector files in a folder of `cards`, and `node scripts/cards.ts cards/<deck> site/<deck> 300` renders them (needs `rsvg-convert` and `cwebp`). The classic French deck, `cards`, is rendered at 180.
 
 The classic French deck (`cards/cards`) and the kings, queens and jacks of the parlour, four color, night, majolica and liberty ones come from Byron Knoll's [vector playing cards](https://github.com/notpeter/vector-playing-cards), released into the public domain. The big spade of the classic ace of spades, the two classic jokers, and everything else in the French decks are drawn for this site.
 
 The Neapolitan cards are traced from a deck printed by Luigi Pignalosa in Naples in the late nineteenth century, now at the [British Museum](https://commons.wikimedia.org/wiki/File:Print,_playing-card_(BM_1875,1211.172-211).jpg) and in the public domain.
 
+The Tarocchino cards are traced from a seventeenth-century Bolognese deck, [alla Torre](https://gallica.bnf.fr/ark:/12148/btv1b105109607), now at the Bibliothèque nationale de France and in the public domain. The cards it lacks are made for this site: the four moors, the queen of coins and the nine of batons start from its other cards, the six, seven, eight and nine of swords are drawn after its ten.
+
 The other Italian decks are drawn for this site: the lemon Neapolitan deck and the Sicilian ones start from the figures above, the Piacentine ones are drawn from scratch.
 
 ## License
 
-All rights reserved, see [LICENSE](LICENSE). The images taken from Byron Knoll's cards and from the Pignalosa deck are public domain.
+All rights reserved, see [LICENSE](LICENSE). The images taken from Byron Knoll's cards, from the Pignalosa deck and from the alla Torre deck are public domain.

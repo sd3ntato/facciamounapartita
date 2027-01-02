@@ -51,6 +51,7 @@ export function roomsOf(env: Env, game: GameName): Rooms {
     case 'zecchinetta': return { table: code => env.ZECCHINETTA_TABLES.getByName(code), queue: () => env.ZECCHINETTA_QUEUE.getByName(QUEUE) };
     case 'telesina': return { table: code => env.TELESINA_TABLES.getByName(code), queue: () => env.TELESINA_QUEUE.getByName(QUEUE) };
     case 'terziglio': return { table: code => env.TERZIGLIO_TABLES.getByName(code), queue: () => env.TERZIGLIO_QUEUE.getByName(QUEUE) };
+    case 'terziglio-bolognese': return { table: code => env.BOLOGNESE_TABLES.getByName(code), queue: () => env.BOLOGNESE_QUEUE.getByName(QUEUE) };
     case 'belote': return { table: code => env.BELOTE_TABLES.getByName(code), queue: () => env.BELOTE_QUEUE.getByName(QUEUE) };
     case 'tarocchino': return { table: code => env.TAROCCHINO_TABLES.getByName(code), queue: () => env.TAROCCHINO_QUEUE.getByName(QUEUE) };
     case 'marafone': return { table: code => env.MARAFONE_TABLES.getByName(code), queue: () => env.MARAFONE_QUEUE.getByName(QUEUE) };

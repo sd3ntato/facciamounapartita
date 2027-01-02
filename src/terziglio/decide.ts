@@ -22,7 +22,7 @@ const KEPT: readonly number[] = [0, 0.1, 0.2, 0.3, 0.8, 1, 1.4, 1.6, 4.4, 6];
 const GUARDED = 4;
 const WANTED: Readonly<Record<(typeof TOPS)[number], number>> = { 3: 3, 2: 2.4, 1: 1.5 };
 
-export function bondIn(best: Best | null): Bond {
+export function bondIn(best: Pick<Best, 'seat'> | null): Bond {
   return (one, other) => one === other || (best !== null && one !== best.seat && other !== best.seat);
 }
 

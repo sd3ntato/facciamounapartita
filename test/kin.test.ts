@@ -16,6 +16,7 @@ test('the other games start from the sister games and the ones with the same car
   }
   assert.deepEqual(othersThan('burraco').slice(0, 4), ['pinnacola', 'canasta', 'pinella', 'scala40']);
   assert.deepEqual(othersThan('scopa').slice(0, 6), ['scopone-scientifico', 'asso-piglia-tutto', 'cirulla', 'rubamazzo', 'scopa-a-15', 'briscola']);
+  assert.deepEqual(othersThan('terziglio-bolognese').slice(0, 2), ['tarocchino', 'tressette']);
   assert.deepEqual(othersThan('asino').slice(0, 2), ['uomo-nero', 'dubito']);
 });
 

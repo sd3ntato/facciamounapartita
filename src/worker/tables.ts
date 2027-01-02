@@ -1,3 +1,6 @@
+import type { Play as BolognesePlay } from '../bolognese/moves.ts';
+import type { Game as BologneseGame } from '../bolognese/state.ts';
+import type { TableView as BologneseView } from '../bolognese/table.ts';
 import type { Play as TarocchinoPlay } from '../tarocchino/moves.ts';
 import type { Game as TarocchinoGame } from '../tarocchino/state.ts';
 import type { TableView as TarocchinoView } from '../tarocchino/table.ts';
@@ -87,6 +90,7 @@ import { PEPPA_KIND } from './peppa.ts';
 import { TRENTUNO_KIND } from './petrangola.ts';
 import { ZECCHINETTA_KIND } from './zecchinetta.ts';
 import { TELESINA_KIND } from './telesina.ts';
+import { BOLOGNESE_KIND } from './bolognese.ts';
 import { TERZIGLIO_KIND } from './terziglio.ts';
 import { BELOTE_KIND } from './belote.ts';
 import { TAROCCHINO_KIND } from './tarocchino.ts';
@@ -416,6 +420,12 @@ export class TerziglioTable extends GameTable<TerziglioGame, TerziglioPlay, Terz
   }
 }
 
+export class BologneseTable extends GameTable<BologneseGame, BolognesePlay, BologneseView> {
+  constructor(ctx: DurableObjectState, env: Env) {
+    super(ctx, env, BOLOGNESE_KIND);
+  }
+}
+
 export class BeloteTable extends GameTable<BeloteGame, BelotePlay, BeloteView> {
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env, BELOTE_KIND);
@@ -503,6 +513,12 @@ export class TelesinaQueue extends WaitingRoom {
 export class TerziglioQueue extends WaitingRoom {
   protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
     return this.env.TERZIGLIO_TABLES.getByName(code).gather(guests, size, null);
+  }
+}
+
+export class BologneseQueue extends WaitingRoom {
+  protected override gather(code: string, guests: readonly Guest[], size: Size): Promise<string[]> {
+    return this.env.BOLOGNESE_TABLES.getByName(code).gather(guests, size, null);
   }
 }
 

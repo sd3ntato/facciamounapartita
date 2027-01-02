@@ -2,7 +2,7 @@ import { entry } from '../../game/errors.ts';
 import * as french from '../../game/french.ts';
 import { suitName, SUITS } from '../../game/neapolitan.ts';
 import type { GameName } from '../../game/rules.ts';
-import { CONTRACTS } from '../../terziglio/moves.ts';
+import { BIDS } from '../../review/naming.ts';
 import type { Grade, Named, Verdict } from '../../review/report.ts';
 import { listed } from '../listing.ts';
 
@@ -33,6 +33,7 @@ const VERBS: Readonly<Record<string, Forms>> = {
   bury: ['scarti', 'scarta', 'scartare'],
   name: ['scegli', 'sceglie', 'scegliere'],
   pass: ['passi', 'passa', 'passare'],
+  allow: ['dici va bene', 'dice va bene', 'dire va bene'],
   check: ['dici parola', 'dice parola', 'dire parola'],
   stay: ['ci stai', 'ci sta', 'starci'],
   more: ['chiedi carta', 'chiede carta', 'chiedere carta'],
@@ -63,6 +64,7 @@ const UNITS: Partial<Readonly<Record<GameName, Forms>>> = {
   trentuno: ['gettone', 'gettoni', ''],
   dubito: ['carta', 'carte', ''],
   stoppa: ['fiche', 'fiches', ''],
+  'terziglio-bolognese': ['posta', 'poste', ''],
   telesina: ['fiche', 'fiches', ''],
   bestia: ['fiche', 'fiches', ''],
   'la-fiera': ['fiche', 'fiches', ''],
@@ -90,7 +92,7 @@ export function moveText({ type, cards, amount }: Named, voice: Voice, naming: (
   if (type === 'claim') return `${verb('stage')} ${cards.length === 1 ? 'una carta' : `${String(cards.length)} carte`}`;
   if (type === 'name' && amount !== null) return `${verb(type)} ${suitName(entry(SUITS, amount, 'suit'))}`;
   if (type === 'accept' && amount !== null) return `${verb(type)} ${french.suitName(entry(french.SUITS, amount, 'suit'))}`;
-  if (type === 'bid' && amount !== null) return `${verb(type)} ${entry(CONTRACTS, amount, 'contract')}`;
+  if (type === 'bid' && amount !== null) return `${verb(type)} ${entry(BIDS, amount, 'contract')}`;
   if (type === 'take' && POZZO.has(game)) return verb('pozzo');
   if (type === 'take' && cards.length > 0) return `${verb(type)} fino a ${listed(cards.map(naming))}`;
   if (type === 'doubt') return verb(type);

@@ -103,6 +103,6 @@ test('the long games are challenged on one hand, from the day it was announced',
   endsInOneHand(CANASTA_RULES);
   endsInOneHand(BELOTE_RULES);
   endsInOneHand(TAROCCHINO);
-  assert.deepEqual(GAMES.filter(game => oneHandDaily(game, '2026-12-30')), ['scala40', 'burraco', 'ramino', 'machiavelli', 'pinnacola', 'canasta', 'pinella', 'ramino-pokerato', 'belote', 'tarocchino']);
+  assert.deepEqual(GAMES.filter(game => oneHandDaily(game, '2026-12-30')), ['scala40', 'burraco', 'ramino', 'machiavelli', 'pinnacola', 'canasta', 'pinella', 'ramino-pokerato', 'terziglio-bolognese', 'belote', 'tarocchino']);
   assert.deepEqual(GAMES.filter(game => oneHandDaily(game, '2026-12-29')), []);
 });

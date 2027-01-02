@@ -107,6 +107,8 @@
       { "name": "TELESINA_QUEUE", "class_name": "TelesinaQueue" },
       { "name": "TERZIGLIO_TABLES", "class_name": "TerziglioTable" },
       { "name": "TERZIGLIO_QUEUE", "class_name": "TerziglioQueue" },
+      { "name": "BOLOGNESE_TABLES", "class_name": "BologneseTable" },
+      { "name": "BOLOGNESE_QUEUE", "class_name": "BologneseQueue" },
       { "name": "BELOTE_TABLES", "class_name": "BeloteTable" },
       { "name": "BELOTE_QUEUE", "class_name": "BeloteQueue" },
       { "name": "TAROCCHINO_TABLES", "class_name": "TarocchinoTable" },
@@ -131,7 +133,8 @@
     { "tag": "v12", "new_sqlite_classes": ["BestiaTable", "BestiaQueue", "MarafoneTable", "MarafoneQueue"] },
     { "tag": "v13", "new_sqlite_classes": ["SevenTable", "SevenQueue", "CucuTable", "CucuQueue", "DubitoTable", "DubitoQueue", "PinellaTable", "PinellaQueue", "PokeratoTable", "PokeratoQueue"] },
     { "tag": "v14", "new_sqlite_classes": ["QuindiciTable", "QuindiciQueue", "AsinoTable", "AsinoQueue", "UomoNeroTable", "UomoNeroQueue", "PeppaTable", "PeppaQueue", "TrentunoTable", "TrentunoQueue", "ZecchinettaTable", "ZecchinettaQueue", "TelesinaTable", "TelesinaQueue", "TerziglioTable", "TerziglioQueue", "BeloteTable", "BeloteQueue", "TarocchinoTable", "TarocchinoQueue"] },
-    { "tag": "v15", "new_sqlite_classes": ["Counter"] }
+    { "tag": "v15", "new_sqlite_classes": ["Counter"] },
+    { "tag": "v16", "new_sqlite_classes": ["BologneseTable", "BologneseQueue"] }
   ],
   "d1_databases": [
     {

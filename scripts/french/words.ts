@@ -11,6 +11,7 @@ export const CODE: Dictionary = {
   'src/game/neapolitan.ts': { denari: 'deniers', coppe: 'coupes', spade: 'épées', bastoni: 'bâtons', asso: 'as', fante: 'valet', cavallo: 'cavalier', re: 'roi', '{0} di {1}': '{0} de {1}' },
   'src/game/french.ts': { picche: 'pique', cuori: 'cœur', quadri: 'carreau', fiori: 'trèfle' },
   'src/game/kin.ts': { 'La fiera': 'La fiera', Cucù: 'Cucù', 'alla ': 'à la ', ad: 'à l’', a: 'à la', 'della ': 'de la ', 'di {0}': 'de {0}' },
+  'src/bolognese/moves.ts': { 'posso?': 'posso?', 'faccio di mio': 'faccio di mio' },
   'src/game/errors.ts': { 'messaggio non valido': 'ça n’a pas marché' },
   'src/game/naming.ts': { 'il nome deve avere da 1 a {0} lettere o numeri': 'le nom doit avoir de 1 à {0} lettres ou chiffres' },
   'src/game/common.ts': { 'la mano non è ancora finita': 'la donne n’est pas encore finie' },
