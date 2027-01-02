@@ -1,7 +1,8 @@
 import type { TableView } from '../../petrangola/table.ts';
 import { entry } from '../../game/errors.ts';
 import type { AnyView } from '../../views.ts';
-import { renderCounts, renderEnding, row, showOutcome } from '../ending.ts';
+import { renderCounts, renderEnding, showOutcome } from '../ending.ts';
+import { row } from '../rows.ts';
 import { survival } from '../sides.ts';
 import { worthName } from './names.ts';
 

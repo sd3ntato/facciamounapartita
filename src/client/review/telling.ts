@@ -50,7 +50,19 @@ const VERBS: Readonly<Record<string, Forms>> = {
   doubt: ['dubiti', 'dubita', 'dubitare'],
   undo: ['rimetti a posto', 'rimette a posto', 'rimettere a posto'],
   done: ['finisci il turno', 'finisce il turno', 'finire il turno'],
+  steal: ['rubi il mazzo con', 'ruba il mazzo con', 'rubare il mazzo con'],
+  pull: ['peschi una carta', 'pesca una carta', 'pescare una carta'],
+  nudge: ['alzi', 'alza', 'alzare'],
   relinquished: ['lasci il turno', 'lascia il turno', 'lasciare il turno'],
+};
+
+const RAISED: Readonly<Record<string, Forms>> = { raise: ['alzi di', 'alza di', 'alzare di'] };
+
+const OWN_VERBS: Partial<Readonly<Record<GameName, Readonly<Record<string, Forms>>>>> = {
+  stoppa: RAISED,
+  telesina: RAISED,
+  'ramino-pokerato': RAISED,
+  'sette-e-mezzo': { stay: ['stai', 'sta', 'stare'] },
 };
 
 const FEW = 3;
@@ -61,6 +73,7 @@ const LABELS: Readonly<Record<Grade, string>> = { best: 'la mossa migliore', goo
 
 const UNITS: Partial<Readonly<Record<GameName, Forms>>> = {
   cucu: ['vita', 'vite', ''],
+  rubamazzo: ['carta', 'carte', ''],
   trentuno: ['gettone', 'gettoni', ''],
   dubito: ['carta', 'carte', ''],
   stoppa: ['fiche', 'fiches', ''],
@@ -78,7 +91,11 @@ function cardsOf(cards: readonly number[], naming: (id: number) => string): stri
 
 export function moveText({ type, cards, amount }: Named, voice: Voice, naming: (id: number) => string, game: GameName): string {
   const form = VOICES[voice];
-  const verb = (key: string): string => entry(VERBS[key] ?? [key, key, key], form, 'form');
+  const verb = (key: string): string => {
+    const forms = OWN_VERBS[game]?.[key] ?? VERBS[key];
+    if (forms === undefined) throw new Error(`the review has no word for ${key}`);
+    return entry(forms, form, 'form');
+  };
   if (type === 'lay') {
     const [card, ...taken] = cards;
     if (card === undefined || taken.length > FEW) return `${verb('stage')} ${cardsOf(cards, naming)}`;

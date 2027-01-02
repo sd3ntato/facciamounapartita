@@ -102,6 +102,7 @@ export function told({ kind, detail }: Pick<EventRow, 'kind' | 'detail'>): strin
     case 'theme':
     case 'machine':
     case 'moved':
+    case 'playing':
     case 'returned':
     case 'seeking':
     case 'seconds':

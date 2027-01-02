@@ -2,13 +2,21 @@ import { shuffled } from '../../game/random.ts';
 import { deckOfDay, type Puzzle, type SolitaireName, writtenMoves } from '../../solitaire/puzzle.ts';
 import { tellPlayed } from '../decking.ts';
 import { element, show } from '../dom.ts';
-import { tell } from '../visits.ts';
+import { send, tell } from '../visits.ts';
 import { wireDaily } from './daily.ts';
 import { wireGuide } from '../guide.ts';
+import { fillOutcome, hideOutcome, wireOutcome } from './outcome.ts';
+import { beaten, savedRecord } from './record.ts';
 import { type Match, savedMatch, saveMatch } from './saved.ts';
+
+const PAUSE = 60_000;
+const EVERY = 60_000;
+const SECOND = 1000;
 
 export interface Solitaire<Table, Move> {
   readonly name: 'solitaire' | 'pyramid' | 'spider';
+  readonly title: string;
+  readonly fan: () => readonly HTMLImageElement[];
   readonly slot: () => SolitaireName;
   readonly puzzle: () => Puzzle<Table, Move>;
   readonly moveOf: (value: unknown) => Move;
@@ -17,7 +25,7 @@ export interface Solitaire<Table, Move> {
 
 export interface Playing<Table, Move> {
   readonly table: () => Table;
-  readonly play: (move: Move) => void;
+  readonly play: (move: Move) => (() => void) | null;
   readonly reopen: () => void;
 }
 
@@ -27,12 +35,12 @@ function refocus(held: Element | null): void {
   buttons.find(button => button.isConnected && !button.disabled)?.focus({ preventScroll: true });
 }
 
-export function playing<Table, Move>({ name, slot, puzzle, moveOf, render }: Solitaire<Table, Move>): Playing<Table, Move> {
+export function playing<Table, Move>({ name, title, fan, slot, puzzle, moveOf, render }: Solitaire<Table, Move>): Playing<Table, Move> {
   let day: string | null = null;
   const place = (): string => (day === null ? slot() : `${slot()}-day`);
   const tableOf = ({ deck, moves }: Match<Move>): Table => moves.reduce(puzzle().moved, puzzle().laidOut(deck));
   const fresh = (): Match<Move> => {
-    const dealing = { deck: day === null ? puzzle().dealt(shuffled) : deckOfDay(puzzle(), slot(), day), moves: [], begun: false };
+    const dealing = { deck: day === null ? puzzle().dealt(shuffled) : deckOfDay(puzzle(), slot(), day), moves: [], begun: false, spent: 0 };
     saveMatch(place(), dealing);
     return dealing;
   };
@@ -49,21 +57,37 @@ export function playing<Table, Move>({ name, slot, puzzle, moveOf, render }: Sol
   };
   let match = opened();
   let table = tableOf(match);
+  let touched = Date.now();
+  let told = -Infinity;
   const paint = (): void => {
     const won = puzzle().isWon(table);
     const held = document.activeElement;
     render(table);
-    element('end', HTMLElement).textContent = won ? `hai vinto in ${String(match.moves.length)} mosse` : puzzle().isStuck(table) ? 'non ci sono più mosse' : '';
+    element('end', HTMLElement).textContent = !won && puzzle().isStuck(table) ? 'non ci sono più mosse' : '';
     element('undo', HTMLButtonElement).disabled = match.moves.length === 0 || won;
     element('restart', HTMLButtonElement).disabled = match.moves.length === 0;
     show('another', day === null);
     show('table', true);
     refocus(held);
+    hideOutcome();
   };
   const turnTo = (next: Match<Move>): void => {
     match = next;
     table = tableOf(match);
     paint();
+  };
+  const reveal = (detail: string): void => {
+    fillOutcome({ title, moves: match.moves.length, spent: match.spent, record: savedRecord(slot()), day, next: element(day === null ? 'another' : 'challenge', HTMLButtonElement) }, detail);
+    show('outcome', true);
+  };
+  const reopen = (): void => {
+    turnTo(opened());
+    if (puzzle().isWon(table)) reveal('');
+  };
+  const spent = (): number | null => {
+    const since = Date.now() - touched;
+    touched += since;
+    return match.spent === null ? null : match.spent + Math.max(0, Math.min(since, PAUSE));
   };
   const change = (next: Match<Move>): void => {
     saveMatch(place(), next);
@@ -71,17 +95,25 @@ export function playing<Table, Move>({ name, slot, puzzle, moveOf, render }: Sol
   };
   const daily = wireDaily(slot, chosen => {
     day = chosen;
-    turnTo(opened());
+    touched = Date.now();
+    reopen();
   });
-  element('undo', HTMLButtonElement).addEventListener('click', () => { change({ ...match, moves: match.moves.slice(0, -1) }); });
-  element('restart', HTMLButtonElement).addEventListener('click', () => { change({ ...match, moves: [] }); });
-  element('another', HTMLButtonElement).addEventListener('click', () => { change(fresh()); });
-  paint();
+  element('undo', HTMLButtonElement).addEventListener('click', () => { change({ ...match, moves: match.moves.slice(0, -1), spent: spent() }); });
+  element('restart', HTMLButtonElement).addEventListener('click', () => {
+    touched = Date.now();
+    change({ ...match, moves: [], spent: 0 });
+  });
+  element('another', HTMLButtonElement).addEventListener('click', () => {
+    touched = Date.now();
+    change(fresh());
+  });
+  reopen();
+  wireOutcome(fan);
   wireGuide(name);
   return {
     table: () => table,
     reopen: () => {
-      turnTo(opened());
+      reopen();
       daily.look();
     },
     play: move => {
@@ -89,10 +121,20 @@ export function playing<Table, Move>({ name, slot, puzzle, moveOf, render }: Sol
         tell('click', `${name}-begun`);
         tellPlayed();
       }
-      change({ ...match, moves: [...match.moves, move], begun: true });
-      if (!puzzle().isWon(table)) return;
+      change({ ...match, moves: [...match.moves, move], begun: true, spent: spent() });
+      if (!puzzle().isWon(table)) {
+        if (touched - told > EVERY) {
+          told = touched;
+          send('playing', name, Math.round((match.spent ?? 0) / SECOND));
+        }
+        return null;
+      }
+      told = -Infinity;
       tell('click', `${name}-won`);
       if (day !== null) daily.won(day, writtenMoves(puzzle(), match.moves));
+      const won = match;
+      const detail = beaten(slot(), won.moves.length);
+      return () => { if (match === won) reveal(detail); };
     },
   };
 }

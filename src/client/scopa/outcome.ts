@@ -3,7 +3,8 @@ import { coup, targetOf } from '../../scopa/score.ts';
 import type { Count, ScopaName } from '../../scopa/state.ts';
 import type { TableView } from '../../scopa/table.ts';
 import type { AnyView } from '../../views.ts';
-import { renderCounts, renderEnding, row, showOutcome } from '../ending.ts';
+import { renderCounts, renderEnding, showOutcome } from '../ending.ts';
+import { row } from '../rows.ts';
 import { handOver, victory } from '../sides.ts';
 
 function best(values: readonly number[]): string[] {

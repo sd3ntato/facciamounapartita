@@ -15,6 +15,7 @@ export interface Slide {
   readonly send: (at: Place, live: boolean) => void;
   sent: number;
   moved: boolean;
+  edged: boolean;
 }
 
 function shown(key: string): HTMLElement | null {

@@ -1,3 +1,4 @@
+import { RANKS } from '../../game/neapolitan.ts';
 import { PYRAMID } from '../../solitaire/puzzle.ts';
 import { CARDS, fits, levelOf, type Move, type Pyramid, reachable, TURN, turnable } from '../../solitaire/pyramid.ts';
 import { wireDecks } from '../decking.ts';
@@ -9,16 +10,18 @@ import { wireSaving } from '../saving.ts';
 import { count } from '../shapes.ts';
 import { followAccount } from '../social/tastes.ts';
 import { wireVisits } from '../visits.ts';
-import { cardButtons, glide } from './cards.ts';
+import { applaud } from './applause.ts';
+import { cardButtons, drawn, glide } from './cards.ts';
 import { playing } from './playing.ts';
 
 const LEAVE = 200;
+const DRAWING = { picture, height: ITALIAN.height };
 
 wireVisits();
 followAccount();
 wireSaving();
 wireDecks('i giorni di fila contano nei giochi al tavolo, non nei solitari');
-const cardOf = cardButtons({ picture, height: ITALIAN.height });
+const cardOf = cardButtons(DRAWING);
 const lying = element('lying', HTMLElement);
 const stock = element('stock', HTMLButtonElement);
 const waste = element('waste', HTMLElement);
@@ -58,7 +61,11 @@ function render(table: Pyramid): void {
   mark();
 }
 
-const match = playing({ name: 'pyramid', slot: () => 'pyramid', puzzle: () => PYRAMID, moveOf, render });
+function kings(): HTMLImageElement[] {
+  return CARDS.filter(id => id % RANKS === RANKS - 1).slice(0, 3).map(id => drawn(id, DRAWING));
+}
+
+const match = playing({ name: 'pyramid', title: 'solitario piramide', fan: kings, slot: () => 'pyramid', puzzle: () => PYRAMID, moveOf, render });
 
 function leave(id: number): () => void {
   const card = cardOf(id);
@@ -77,8 +84,14 @@ function leave(id: number): () => void {
 
 function take(move: Move): void {
   const leaving = move.map(leave);
-  match.play(move);
+  const reveal = match.play(move);
   for (const go of leaving) go();
+  if (reveal === null) return;
+  applaud(reveal, {
+    cards: CARDS.map(id => drawn(id, DRAWING)),
+    from: [lying],
+    delay: LEAVE,
+  });
 }
 
 function press(id: number): void {

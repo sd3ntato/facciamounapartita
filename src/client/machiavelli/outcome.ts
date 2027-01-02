@@ -2,7 +2,8 @@ import { entry } from '../../game/errors.ts';
 import { TARGET } from '../../machiavelli/score.ts';
 import type { TableView } from '../../machiavelli/table.ts';
 import type { AnyView } from '../../views.ts';
-import { listRow, ownFirst, renderEnding, renderRows, row, showOutcome } from '../ending.ts';
+import { ownFirst, renderEnding, showOutcome } from '../ending.ts';
+import { listRow, renderRows, row } from '../rows.ts';
 import { seatName } from '../seat.ts';
 import { closedBy, victory } from '../sides.ts';
 

@@ -12,6 +12,7 @@ import { wireSaving } from '../saving.ts';
 import { count } from '../shapes.ts';
 import { followAccount } from '../social/tastes.ts';
 import { wireVisits } from '../visits.ts';
+import { applaud } from './applause.ts';
 import { cardButtons, drawn, glide } from './cards.ts';
 import { spotOf, spots, wireDragging } from './dragging.ts';
 import { type Boxes, boxesOf, calm, celebrate, type Pile } from './finishing.ts';
@@ -24,6 +25,7 @@ const SYMBOLS: Readonly<Record<Suit, Pick<Pile, 'symbol' | 'red'>>> = {
   2: { symbol: '♦\uFE0E', red: true },
   3: { symbol: '♣\uFE0E', red: false },
 };
+const TOSSED = [0, 1, 2, 3];
 const DRAWING = { picture: (id: number) => pictureInColumn(shownAs(id, level).id), height: FRENCH.height };
 
 function savedLevel(): Level {
@@ -105,7 +107,7 @@ function showRun(column: HTMLElement): void {
   for (const card of column.querySelectorAll<HTMLElement>('.card:enabled')) nudge(card);
 }
 
-const match = playing({ name: 'spider', slot: () => spiderName(level), puzzle: () => spiderOf(level), moveOf, render });
+const match = playing({ name: 'spider', title: 'solitario spider', fan: () => TOSSED.slice(0, 3).reverse().map(from => drawn(KING - 1 - from, DRAWING)), slot: () => spiderName(level), puzzle: () => spiderOf(level), moveOf, render });
 
 function lifted(card: HTMLButtonElement): HTMLElement[] {
   const cards = [...card.closest('[data-spot]')?.querySelectorAll<HTMLElement>('.card') ?? []];
@@ -132,11 +134,11 @@ function play(move: Move, starts: Boxes, columnFor: (index: number) => HTMLEleme
   const finishes = moved(match.table(), move).done.length > match.table().done.length;
   const columns = finishes ? laid(starts, columnFor) : [];
   const lain = boxesOf(columns.flat());
-  match.play(move);
+  const reveal = match.play(move);
   for (const [card, box] of starts) if (card.isConnected) glide(card, box);
   if (!finishes) return;
   const now = match.table();
-  celebrate(table, {
+  const delay = celebrate(table, {
     piles: now.done.map((id, index) => {
       const king = done.children[index];
       if (!(king instanceof HTMLElement)) throw new Error('a finished run has no pile');
@@ -147,6 +149,13 @@ function play(move: Move, starts: Boxes, columnFor: (index: number) => HTMLEleme
     lain,
     starts,
     won: isWon(now),
+  });
+  if (reveal === null) return;
+  const shown = (from: number, id: number): HTMLImageElement => drawn(id + KING - 1 - from, DRAWING);
+  applaud(reveal, {
+    cards: TOSSED.flatMap(from => now.done.map(id => shown(from, id))),
+    from: [...done.children],
+    delay,
   });
 }
 

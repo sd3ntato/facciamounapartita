@@ -1,6 +1,7 @@
 import type { TableView } from '../../fair/table.ts';
 import type { AnyView } from '../../views.ts';
-import { renderCounts, renderEnding, row, showOutcome } from '../ending.ts';
+import { renderCounts, renderEnding, showOutcome } from '../ending.ts';
+import { row } from '../rows.ts';
 import { victory } from '../sides.ts';
 import { prizeName } from './names.ts';
 

@@ -5,7 +5,7 @@ import type { GameName } from '../../src/game/rules.ts';
 import { type Lessons, lessonsOf, lessonsPage, TEMPLATE as LESSONS } from '../courses.ts';
 import { ENGLISH } from '../english/tongue.ts';
 import { FRENCH } from '../french/tongue.ts';
-import { type GamePage, PAGES, parts, TEMPLATE } from '../pages.ts';
+import { type GamePage, gameTemplate, PAGES, parts } from '../pages.ts';
 import { ABROAD, addressIn, placeIn } from '../places.ts';
 import { filled } from '../template.ts';
 import { fanOf } from '../tiles.ts';
@@ -55,7 +55,7 @@ function strategyPage(template: string, tongue: Tongue, lessons: Lessons): strin
 async function writeTongue(tongue: Tongue): Promise<void> {
   const { language, page } = tongue;
   const folder = `dist/${language}`;
-  const [game, lessons] = await Promise.all([TEMPLATE, LESSONS].map(async file => translatedPage(await readFile(file, 'utf8'), page)));
+  const [game, lessons] = await Promise.all([gameTemplate(), readFile(LESSONS, 'utf8')].map(async file => translatedPage(await file, page)));
   if (game === undefined || lessons === undefined) throw new Error(`the pages in ${language} have no templates`);
   await mkdir(`${folder}/exercises`, { recursive: true });
   await Promise.all(ABROAD[language].map(async name => {

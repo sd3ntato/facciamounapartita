@@ -1,6 +1,7 @@
 import type { Place } from '../../geometry.ts';
 import { accompanied } from '../alone.ts';
 import { LIVE_EVERY } from '../channel.ts';
+import { keepEdge } from '../edge.ts';
 import { begin, holding, THRESHOLD } from '../gesture.ts';
 import { follow, restored, type Slide } from './sliding.ts';
 import { changed, store } from '../store.ts';
@@ -34,7 +35,10 @@ function finish(event: PointerEvent, dropped: boolean): void {
   const active = slide;
   if (active === null) return;
   slide = null;
-  if (!active.moved) return;
+  if (!active.moved) {
+    if (active.edged && dropped && event.target instanceof HTMLElement) event.target.click();
+    return;
+  }
   const at = dropped ? follow(active, event, false) : restored(active);
   if (at !== null) active.send(at, false);
   changed();
@@ -46,7 +50,12 @@ export function slidable(item: HTMLElement, key: string, origin: Place, send: (a
   item.addEventListener('pointerdown', event => {
     if (event.target instanceof Element && event.target.closest('.own') !== null) return;
     if (!begin(event, finish)) return;
-    slide = { key, origin: originOf(key), x: event.clientX, y: event.clientY, left: item.offsetLeft, top: item.offsetTop, send, sent: 0, moved: false };
+    slide = { key, origin: originOf(key), x: event.clientX, y: event.clientY, left: item.offsetLeft, top: item.offsetTop, send, sent: 0, moved: false, edged: false };
+  });
+  keepEdge(item, () => {
+    if (slide === null) return false;
+    slide.edged = true;
+    return true;
   });
   return item;
 }

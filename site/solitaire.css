@@ -30,4 +30,8 @@ html:has(#guide:not([hidden])){overflow:hidden}
 #guided{align-self:center}
 #more{padding:0 16px;text-align:center}
 #more a{color:inherit}
+.applause{position:fixed;inset:0;z-index:4;overflow:hidden;pointer-events:none}
+.applause img{position:absolute;translate:-50% -50%;width:var(--w);height:auto;border-radius:6%/3.7%;filter:var(--shade);box-shadow:0 1px 4px rgb(0 0 0/.25)}
+#solitaire #outcome{z-index:5}
+#placing{display:grid;gap:10px;width:100%}
 @media (max-height:480px){#solitaire{padding-top:40px;gap:8px}:root{--w:min(calc((100vw - 28px)/7.2),calc((100dvh - 136px)/6.8))}#end{min-height:21px;font-size:14px}}

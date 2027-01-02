@@ -11,7 +11,8 @@ function told(view: AnyView, { claim, doubt }: TableView): string {
   if (claim === null || doubt === null) throw new Error('nothing has been doubted');
   const own = claim.seat === view.you;
   const player = seatName(view, claim.seat);
-  if (doubt.seat === null) return doubt.honest ? `le ultime ${claim.count === 1 ? 'era vera' : 'erano vere'}` : own ? 'le ultime erano false: prendi tutto' : `le ultime erano false: ${player} prende tutto`;
+  const last = claim.count === 1;
+  if (doubt.seat === null) return doubt.honest ? (last ? 'l’ultima era vera' : 'le ultime erano vere') : `${last ? 'l’ultima era falsa' : 'le ultime erano false'}: ${own ? 'prendi' : `${player} prende`} tutto`;
   const doubting = doubt.seat === view.you;
   const doubter = doubting ? 'dubiti' : `${seatName(view, doubt.seat)} dubita`;
   if (doubt.honest) return `${doubter}, ma era vero: ${doubting ? 'prendi' : 'prende'} tutto`;
