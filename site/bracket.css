@@ -1,5 +1,5 @@
 .bracket{--gap:34px;position:relative;display:flex;gap:var(--gap);overflow-x:auto;padding:2px 2px 12px;scroll-snap-type:x proximity;scroll-padding:16px}
-.bracket .round{position:relative;display:flex;flex-direction:column;flex:1 0 164px;max-width:300px;scroll-snap-align:start}
+.bracket .round{position:relative;display:flex;flex-direction:column;flex:1 0 150px;max-width:300px;scroll-snap-align:start}
 .bracket h2{margin:0 0 8px;font-size:13px;font-weight:400;color:var(--dim)}
 .bracket ol{display:flex;flex-direction:column;flex:1;justify-content:space-around;margin:0;padding:0;list-style:none}
 .tie{position:relative;display:flex;flex-direction:column;justify-content:center;flex:1;padding:7px 0}
