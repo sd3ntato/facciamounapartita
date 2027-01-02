@@ -19,7 +19,7 @@ function pageIn(language: Language | null): string | null {
 }
 
 function offer(language: Language, address: string): void {
-  const home = document.querySelector('#home, main.page');
+  const home = document.querySelector('#home:not(:has(#goals)), main.page');
   if (home === null) return;
   const link = document.createElement('a');
   link.id = 'offered';

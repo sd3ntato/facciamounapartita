@@ -91,6 +91,16 @@ body:has(main#game:not([hidden])) #calling{top:8px;bottom:auto;max-width:calc(10
 #lost{min-height:100dvh;align-items:center;justify-content:center;gap:24px;text-align:center}
 #lost img{width:84px;height:auto;filter:var(--shade);transform:rotate(-8deg)}
 .button{display:inline-block;border:1px solid var(--edge);border-radius:999px;padding:6px 16px;background:var(--sheet);color:inherit;text-decoration:none}
+#home:has(#goals) a:not(.button){color:inherit}
+#tester{width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+#tester :is(label,p){flex-basis:100%}
+#email{flex:1;min-width:0}
+#goals{width:100%;display:grid;gap:12px}
+#goals li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px}
+#goals progress{width:100%;height:6px;appearance:none;border:0;border-radius:999px;overflow:hidden;background:var(--line)}
+#goals ::-webkit-progress-bar{background:var(--line)}
+#goals ::-webkit-progress-value{background:var(--online)}
+#goals ::-moz-progress-bar{background:var(--online)}
 #qr{border:1px solid #ddd;border-radius:16px;padding:6px;background:#fff}
 #games{display:flex;flex-direction:column;gap:14px;width:100%}
 #games>div{position:relative;display:grid}
