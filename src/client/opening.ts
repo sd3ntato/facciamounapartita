@@ -80,7 +80,7 @@ export function openPage(page: Page): void {
   wireAbsence();
   wireSound();
   wireHome();
-  wireDecks('le vedi solo tu, gli altri tengono le loro');
+  wireDecks(null);
   wirePrize();
   wireChallenge();
   wireSeeking();

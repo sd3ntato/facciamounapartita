@@ -50,7 +50,7 @@ export const CODE: Dictionary = {
     'gioca {0} giorni di fila': 'joue {0} jours de suite',
     'accedi e {0}': 'connecte-toi et {0}',
   },
-  'src/client/decking.ts': { '{0} su {1}': '{0} sur {1}', 'mazzo {0}': 'jeu {0}', 'cambia aspetto carte': 'changer le style des cartes', 'chiudi i mazzi': 'fermer les jeux' },
+  'src/client/decking.ts': { '{0} su {1}': '{0} sur {1}', 'mazzo {0}': 'jeu {0}', 'cambia aspetto carte': 'changer le style des cartes', 'chiudi i mazzi': 'fermer les jeux', 'per telefono': 'pour téléphone', intere: 'entières' },
   'src/client/absence.ts': {
     '{0} ha lasciato il tavolo: se non torna entro dieci minuti, passi tu.': '{0} a quitté la table : sans retour d’ici dix minutes, c’est toi qui passes.',
     '{0} ha lasciato il tavolo: la partita aspetta che torni.': '{0} a quitté la table : la partie attend son retour.',
@@ -315,7 +315,6 @@ export const CODE: Dictionary = {
     'notifiche, {0} da leggere': 'notifications, {0} non lues',
   },
   'src/client/tallied.ts': { 'il tuo account': 'ton compte', partita: 'partie', partite: 'parties', vinta: 'gagnée', vinte: 'gagnées', chiusura: 'fermeture', chiusure: 'fermetures' },
-  'src/client/opening.ts': { 'le vedi solo tu, gli altri tengono le loro': 'toi seul les vois, les autres gardent les leurs' },
   'src/client/counting.ts': { '1 carta': '1 carte', '{0} carte': '{0} cartes', '1 punto': '1 point', '{0} punti': '{0} points' },
   'src/client/betting/chips.ts': { lascia: 'se couche', passa: 'passe', '1 fiche': '1 jeton', '{0} fiches': '{0} jetons' },
   'src/client/boast.ts': {

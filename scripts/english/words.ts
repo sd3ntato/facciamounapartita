@@ -56,7 +56,7 @@ export const CODE: Dictionary = {
     'gioca {0} giorni di fila': 'play {0} days in a row',
     'accedi e {0}': 'sign in and {0}',
   },
-  'src/client/decking.ts': { '{0} su {1}': '{0} of {1}', 'mazzo {0}': '{0} deck', 'cambia aspetto carte': 'change card style', 'chiudi i mazzi': 'close the decks' },
+  'src/client/decking.ts': { '{0} su {1}': '{0} of {1}', 'mazzo {0}': '{0} deck', 'cambia aspetto carte': 'change card style', 'chiudi i mazzi': 'close the decks', 'per telefono': 'for phones', intere: 'full' },
   'src/client/absence.ts': {
     '{0} ha lasciato il tavolo: se non torna entro dieci minuti, passi tu.': '{0} has left the table: if they aren’t back in ten minutes, you go through.',
     '{0} ha lasciato il tavolo: la partita aspetta che torni.': '{0} has left the table: the game is waiting for them.',
@@ -332,7 +332,6 @@ export const CODE: Dictionary = {
     'notifiche, {0} da leggere': 'notifications, {0} unread',
   },
   'src/client/tallied.ts': { 'il tuo account': 'your account', partita: 'game', partite: 'games', vinta: 'won', vinte: 'won', chiusura: 'hand closed', chiusure: 'hands closed' },
-  'src/client/opening.ts': { 'le vedi solo tu, gli altri tengono le loro': 'only you see them, the others keep theirs' },
   'src/client/taking/board.ts': { 'mazzo {0}': 'deck {0}' },
   'src/client/counting.ts': { '1 carta': '1 card', '{0} carte': '{0} cards', '1 punto': '1 point', '{0} punti': '{0} points' },
   'src/client/scopa/look.ts': { '1 scopa': '1 sweep', '{0} scope': '{0} sweeps' },

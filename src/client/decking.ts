@@ -1,8 +1,8 @@
 import type { Streak } from '../social.ts';
 import type { DeckAct } from '../visiting.ts';
 import { CUTS } from '../phone.ts';
-import { cardAddress } from './cutting.ts';
-import { chosenDeck, condition, type Deck, deckNamed, FAMILIES, type Family, familyOf, isOpen, saveDeck } from './decks.ts';
+import { cardAddress, onPhone, savedWhole, saveWhole } from './cutting.ts';
+import { chosenDeck, condition, type Deck, deckNamed, FAMILIES, type Family, familyOf, FRENCH, isOpen, saveDeck } from './decks.ts';
 import { element, make } from './dom.ts';
 import { savedGrant, saveLeft } from './memory.ts';
 import { modal } from './modal.ts';
@@ -28,17 +28,24 @@ function whenBack(act: () => void): void {
   addEventListener('pageshow', ({ persisted }) => { if (persisted) act(); });
 }
 
-function dress(): void {
-  for (const image of document.querySelectorAll<HTMLImageElement>(DRESSED)) {
-    const [, folder, ...path] = new URL(image.src).pathname.split('/');
+function redraw(images: Iterable<HTMLImageElement>, deckFor: (shown: Deck) => Deck): void {
+  for (const image of images) {
+    const { pathname } = new URL(image.src);
+    const [, folder, ...path] = pathname.split('/');
     const file = path.at(-1);
     const shown = deckNamed(folder ?? null);
     if (shown === null || file === undefined) continue;
-    const chosen = chosenDeck(familyOf(shown));
-    if (chosen === shown) continue;
-    image.closest('picture')?.querySelector('source')?.remove();
-    image.src = cardAddress(chosen, file.replace('.webp', ''), CUTS.find(cut => cut === path[0]) ?? 'hand');
+    const cut = image.closest<HTMLElement>('[data-cut]')?.dataset.cut;
+    const address = cardAddress(deckFor(shown), file.replace('.webp', ''), CUTS.find(known => known === cut) ?? 'hand');
+    const source = image.closest('picture')?.querySelector('source') ?? null;
+    if (address === (source !== null && onPhone() ? source.srcset : pathname)) continue;
+    source?.remove();
+    image.src = address;
   }
+}
+
+function dress(): void {
+  redraw(document.querySelectorAll<HTMLImageElement>(DRESSED), deck => chosenDeck(familyOf(deck)));
 }
 
 export function wireDress(): void {
@@ -134,18 +141,40 @@ function choice(deck: Deck, place: HTMLElement): HTMLLIElement {
   return item;
 }
 
+function wholeness(place: HTMLElement): HTMLParagraphElement {
+  const line = make('p', 'switch', '');
+  const choices = [{ whole: false, name: 'per telefono' }, { whole: true, name: 'intere' }].map(({ whole, name }) => {
+    const radio = make('input', '', '');
+    radio.type = 'radio';
+    radio.name = 'whole';
+    radio.defaultChecked = whole === savedWhole();
+    radio.addEventListener('change', () => {
+      saveWhole(whole);
+      for (const choice of choices) choice.radio.defaultChecked = choice.radio === radio;
+      dress();
+      redraw(place.querySelectorAll<HTMLImageElement>('.trio img'), deck => deck);
+    });
+    const label = make('label', '', '');
+    label.append(radio, make('span', '', name));
+    return { radio, label };
+  });
+  line.append(...choices.map(({ label }) => label));
+  return line;
+}
+
 export function renderDecks(place: HTMLElement, families: readonly Family[]): void {
   const decks = families.flatMap(family => family.decks);
   const lists = [...new Set(decks.map(({ region }) => region))].flatMap(region => {
     const list = make('ul', 'decks', '');
     list.ariaLabel = region;
     list.append(...decks.filter(deck => deck.region === region).map(deck => choice(deck, place)));
-    return [make('h3', '', region), list];
+    const sized = onPhone() && decks.some(deck => deck.region === region && FRENCH.decks.includes(deck));
+    return [make('h3', '', region), ...(sized ? [wholeness(place)] : []), list];
   });
   if (lists.length === place.children.length && lists.every((list, index) => list.isEqualNode(place.children[index] ?? null))) return;
-  const focused = [...place.querySelectorAll('button')].findIndex(button => button === document.activeElement);
+  const focused = [...place.querySelectorAll<HTMLElement>('button, input')].findIndex(control => control === document.activeElement);
   place.replaceChildren(...lists);
-  if (focused >= 0) place.querySelectorAll('button')[focused]?.focus({ preventScroll: true });
+  if (focused >= 0) place.querySelectorAll<HTMLElement>('button, input')[focused]?.focus({ preventScroll: true });
 }
 
 export function wireWishes(): void {
@@ -166,13 +195,13 @@ export function tellPlayed(): void {
   if (family !== null) tellDeck('played', chosenDeck(family));
 }
 
-export function wireDecks(note: string): void {
+export function wireDecks(note: string | null): void {
   wireDress();
   wireWishes();
   const family = dealtFamily();
   if (family === null) return;
   const place = make('div', '', '');
-  const dialog = modal('choosing', 'cambia aspetto carte', 'chiudi i mazzi', [place, make('p', 'quiet small', note)]);
+  const dialog = modal('choosing', 'cambia aspetto carte', 'chiudi i mazzi', [place, ...(note === null ? [] : [make('p', 'quiet small', note)])]);
   watchMe(() => { if (dialog.open) renderDecks(place, [family]); });
   element('change-deck', HTMLButtonElement).addEventListener('click', () => {
     renderDecks(place, [family]);
