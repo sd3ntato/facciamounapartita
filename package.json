@@ -20,7 +20,6 @@
     "check": "tsc -p . && tsc -p src/client && tsc -p src/worker && tsc -p test/worker && eslint . && node --test test/*.test.ts test/worker/*.test.ts",
     "build": "node scripts/build.ts",
     "dev": "npm run build && wrangler dev",
-    "dashboard": "node scripts/dashboard/server.ts",
     "deploy": "npm run build && wrangler d1 migrations apply DB --remote && wrangler deploy"
   },
   "dependencies": {
