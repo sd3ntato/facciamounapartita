@@ -147,13 +147,13 @@ function tell(now: Session, shot: Shot): void {
   const naming = (id: number): string => page().picture(id).alt;
   const name = shot.seat === now.view.you ? 'tu' : entry(now.view.seats, shot.seat, 'seat').name;
   const move = element('reviewed-move', HTMLElement);
-  move.replaceChildren(make('b', '', name), ` ${moveText(shot.move, shot.seat === now.view.you ? 'you' : 'they', naming)}`);
+  move.replaceChildren(make('b', '', name), ` ${moveText(shot.move, shot.seat === now.view.you ? 'you' : 'they', naming, page().game)}`);
   const grade = element('reviewed-grade', HTMLElement);
   element('reviewed-better', HTMLElement).before(...now.aside === null ? [move, grade] : [grade, move]);
   const verdict = now.aside === null ? now.verdicts.get(now.at) ?? null : null;
   grade.className = verdict?.grade ?? '';
   grade.textContent = now.aside !== null ? 'poteva continuare così:' : verdict === null ? '' : gradeText(verdict, page().game);
-  element('reviewed-better', HTMLElement).textContent = verdict?.better === null || verdict === null ? '' : `meglio ${moveText(verdict.better, 'plain', naming)}`;
+  element('reviewed-better', HTMLElement).textContent = verdict?.better === null || verdict === null ? '' : `meglio ${moveText(verdict.better, 'plain', naming, page().game)}`;
   show('explore', now.aside !== null || (verdict?.line.length ?? 0) > 0);
   element('explore', HTMLButtonElement).textContent = now.aside === null ? 'e poi?' : 'torna alla partita';
   if (now.aside === null) mark(shot, verdict);

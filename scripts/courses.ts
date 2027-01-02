@@ -13,9 +13,17 @@ export interface Lessons {
   readonly course: Course;
 }
 
+function spread(exercises: readonly Exercise[]): Exercise[] {
+  const themes = new Set(exercises.map(({ theme }) => theme));
+  return [...themes].flatMap(id => {
+    const own = exercises.filter(({ theme }) => theme === id);
+    return [...own.filter((_, at) => at % 2 === 0), ...own.filter((_, at) => at % 2 === 1)];
+  });
+}
+
 export async function lessonsOf(game: Studied): Promise<Lessons> {
   const exercises = JSON.parse(await readFile(new URL(`../exercises/${game}.json`, import.meta.url), 'utf8')) as Exercise[];
-  const positions = exercises.map(({ theme, game: state, choices }) => ({ theme, game: state, choices, table: REVIEWERS[game].picture(state) }));
+  const positions = spread(exercises).map(({ theme, game: state, choices }) => ({ theme, game: state, choices, table: REVIEWERS[game].picture(state) }));
   const themes = STRATEGIES[game].themes.filter(({ id }) => positions.some(({ theme }) => theme === id));
   if (themes.length === 0) throw new Error(`${game} has no exercises: run scripts/exercises.ts`);
   return { game, course: { themes, positions } };

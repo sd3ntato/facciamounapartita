@@ -13,7 +13,7 @@ const VOICES: Readonly<Record<Voice, number>> = { you: 0, they: 1, plain: 2 };
 
 const VERBS: Readonly<Record<string, Forms>> = {
   draw: ['peschi dal mazzo', 'pesca dal mazzo', 'pescare dal mazzo'],
-  take: ['prendi dagli scarti', 'prende dagli scarti', 'prendere dagli scarti'],
+  take: ['prendi', 'prende', 'prendere'],
   discard: ['scarti', 'scarta', 'scartare'],
   throw: ['giochi', 'gioca', 'giocare'],
   open: ['apri con', 'apre con', 'aprire con'],
@@ -53,6 +53,8 @@ const VERBS: Readonly<Record<string, Forms>> = {
 
 const FEW = 3;
 
+const POZZO: ReadonlySet<GameName> = new Set<GameName>(['scala40', 'ramino', 'ramino-pokerato', 'canasta']);
+
 const LABELS: Readonly<Record<Grade, string>> = { best: 'la mossa migliore', good: 'va bene', inaccurate: 'imprecisa', mistake: 'sbagliata' };
 
 const UNITS: Partial<Readonly<Record<GameName, Forms>>> = {
@@ -71,7 +73,7 @@ function cardsOf(cards: readonly number[], naming: (id: number) => string): stri
   return cards.length > FEW ? `${String(cards.length)} carte` : listed(cards.map(naming));
 }
 
-export function moveText({ type, cards, amount }: Named, voice: Voice, naming: (id: number) => string): string {
+export function moveText({ type, cards, amount }: Named, voice: Voice, naming: (id: number) => string, game: GameName): string {
   const form = VOICES[voice];
   const verb = (key: string): string => entry(VERBS[key] ?? [key, key, key], form, 'form');
   if (type === 'lay') {
@@ -88,7 +90,7 @@ export function moveText({ type, cards, amount }: Named, voice: Voice, naming: (
   if (type === 'name' && amount !== null) return `${verb(type)} ${suitName(entry(SUITS, amount, 'suit'))}`;
   if (type === 'accept' && amount !== null) return `${verb(type)} ${french.suitName(entry(french.SUITS, amount, 'suit'))}`;
   if (type === 'bid' && amount !== null) return `${verb(type)} ${entry(CONTRACTS, amount, 'contract')}`;
-  if (type === 'take' && cards.length > 0) return `${verb(type)} fino a ${listed(cards.map(naming))}`;
+  if (type === 'take') return `${verb(type)} ${POZZO.has(game) ? 'dal pozzo' : 'dagli scarti'}${cards.length === 0 ? '' : ` fino a ${listed(cards.map(naming))}`}`;
   if (type === 'doubt') return verb(type);
   return [verb(type), ...cards.length === 0 ? [] : [cardsOf(cards, naming)], ...amount === null ? [] : [String(amount)]].join(' ');
 }

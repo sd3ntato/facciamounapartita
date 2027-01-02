@@ -18,9 +18,11 @@ function wire(link: HTMLAnchorElement, near: IntersectionObserver): void {
     event.preventDefault();
     near.unobserve(link);
     const shown = link.previousElementSibling;
-    const frame = shown instanceof HTMLIFrameElement ? shown : table(link);
+    const ready = shown instanceof HTMLIFrameElement;
+    const frame = ready ? shown : table(link);
     frame.inert = false;
     link.remove();
+    if (!ready) frame.scrollIntoView({ block: 'center' });
     frame.focus();
     tell('opened', `prova ${new URL(link.href).hash.slice(1)}`);
   });

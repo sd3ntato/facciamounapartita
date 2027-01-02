@@ -29,7 +29,8 @@ interface Training {
 const RESTING = 900;
 const PACE = 1500;
 const SHORTEST = 150;
-const PREPARING: readonly Command['type'][] = ['stage', 'undo'];
+const PREPARING: readonly string[] = ['stage', 'undo'];
+const LAYING: readonly string[] = ['lay', 'attach', 'swap'];
 
 let training: Training | null = null;
 let timer = 0;
@@ -124,13 +125,18 @@ function ask(errand: Errand): void {
   training.worker.postMessage(errand);
 }
 
+function prepares({ type }: Command, { choices }: Position): boolean {
+  return PREPARING.includes(type) || (LAYING.includes(type) && choices.every(({ move }) => move.type !== type));
+}
+
+function refuse(reason: string): void {
+  rejected({ text: reason, lasting: false });
+  element('lesson-grade', HTMLElement).className = 'grade inaccurate';
+  write('lesson-grade', reason);
+}
+
 function attempt(command: Command): void {
   if (training === null) return;
-  const { choices } = now(training);
-  if (!PREPARING.includes(command.type) && !choices.some(({ move }) => move.type === named(command).type) && command.type !== 'done') {
-    queueMicrotask(() => { rejected({ text: 'in questo esercizio si sceglie altro', lasting: false }); });
-    return;
-  }
   training.tried = command;
   ask({ type: 'attempt', trial: { game: studiedGame(), state: training.state, play: command } });
 }
@@ -146,11 +152,11 @@ function judge(current: Training, move: Named): void {
     tell('opened', `esercizio ${right ? 'giusto' : 'sbagliato'}`);
   }
   const text = element('lesson-move', HTMLElement);
-  text.replaceChildren(make('b', '', 'tu'), ` ${moveText(move, 'you', naming)}`);
+  text.replaceChildren(make('b', '', 'tu'), ` ${moveText(move, 'you', naming, page().game)}`);
   const grade = element('lesson-grade', HTMLElement);
   grade.className = `grade ${choice?.grade ?? 'inaccurate'}`;
   grade.textContent = finished ? 'trovata!' : choice === undefined ? 'si può fare, ma c’è di meglio' : gradeText(choice, page().game);
-  write('lesson-better', choice?.grade === 'best' ? '' : `${right ? 'anche' : 'meglio'} ${moveText(best.move, 'plain', naming)}`);
+  write('lesson-better', choice?.grade === 'best' ? '' : `${right ? 'anche' : 'meglio'} ${moveText(best.move, 'plain', naming, page().game)}`);
   write('lesson-text', '');
   write('lesson-situation', '');
   write('lesson-next', 'prossimo');
@@ -171,7 +177,7 @@ function perform(line: readonly Shot[], view: AnyView): void {
   const [shot, ...others] = line;
   if (shot === undefined) return;
   const name = shot.seat === view.you ? 'tu' : entry(view.seats, shot.seat, 'seat').name;
-  element('lesson-move', HTMLElement).replaceChildren(make('b', '', name), ` ${moveText(shot.move, shot.seat === view.you ? 'you' : 'they', naming)}`);
+  element('lesson-move', HTMLElement).replaceChildren(make('b', '', name), ` ${moveText(shot.move, shot.seat === view.you ? 'you' : 'they', naming, page().game)}`);
   placeTable(view, shot.after, true);
   rest(shot, view, () => { timer = window.setTimeout(() => { perform(others, view); }, PACE); });
 }
@@ -186,7 +192,7 @@ function heard(answer: Answer): void {
   if (isStale() || training === null) return;
   const view = viewOf(now(training));
   if (answer.type === 'refused') {
-    rejected({ text: worded(answer.reason), lasting: false });
+    refuse(worded(answer.reason));
     return;
   }
   if (answer.type === 'shown') {
@@ -198,7 +204,8 @@ function heard(answer: Answer): void {
   const { tried } = training;
   training.state = answer.state;
   placeTable(view, answer.shot.after, true);
-  if (tried === null || PREPARING.includes(tried.type)) return;
+  write('lesson-grade', '');
+  if (tried === null || prepares(tried, now(training))) return;
   lock(true);
   judge(training, named(tried));
   rest(answer.shot, view, () => undefined);

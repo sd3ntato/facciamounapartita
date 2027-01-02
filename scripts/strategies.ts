@@ -181,11 +181,11 @@ export const STRATEGIES: Readonly<Record<Studied, Strategy>> = {
   },
   ramino: {
     heading: 'Strategia del Ramino: esercizi interattivi',
-    description: 'Come si vince a Ramino: quali carte tenere, che cosa scartare e quando prendere dagli scarti. Esercizi interattivi con la mossa migliore.',
+    description: 'Come si vince a Ramino: quali carte tenere, che cosa scartare e quando prendere dal pozzo. Esercizi interattivi con la mossa migliore.',
     intro: 'Le mani sono corte: chi tiene carte alte sperando in una combinazione spesso le paga.',
     themes: [
       { id: 'scarto', title: 'che cosa scartare', text: `Le figure isolate vanno via per prime. Due carte vicine dello stesso seme aspettano due carte diverse, una con un buco una sola: tieni le prime. ${PILE_RISK}` },
-      { id: 'raccogliere', title: 'quando prendere dagli scarti', text: 'Quando completa un tris o una scala. Per due carte vicine non basta: dici a tutti che cosa ti serve.' },
+      { id: 'raccogliere', title: 'quando prendere dal pozzo', text: 'Quando completa un tris o una scala. Per due carte vicine non basta: dici a tutti che cosa ti serve.' },
       { id: 'pescare', title: 'quando pescare', text: 'Se la carta scoperta non chiude niente, quella del mazzo ha più possibilità di aiutarti.' },
     ],
   },
@@ -194,19 +194,19 @@ export const STRATEGIES: Readonly<Record<Studied, Strategy>> = {
     description: 'Come si vince a Burraco: quando raccogliere gli scarti, che cosa scartare e quando pescare. Esercizi sul tavolo, con la mossa migliore spiegata.',
     intro: 'I punti veri arrivano dai burrachi, puliti se si può. Per farli servono carte, e per chiudere bisogna aver preso il pozzetto.',
     themes: [
-      { id: 'raccogliere', title: 'quando raccogliere gli scarti', text: 'Il monte si prende tutto. Se è alto porta materiale per le scale, anche quando ti serve una carta sola.' },
+      { id: 'raccogliere', title: 'quando raccogliere gli scarti', text: 'Gli scarti si prendono tutti insieme. Se sono tanti portano materiale per le scale, anche quando ti serve una carta sola.' },
       { id: 'scarto', title: 'che cosa scartare', text: 'Non dare agli altri una carta che si attacca ai loro giochi. Le carte uguali a quelle già scartate sono di solito più sicure. Jolly e pinelle non si scartano quasi mai.' },
-      { id: 'pescare', title: 'quando pescare', text: 'Un monte piccolo e senza carte utili non vale la mano che si riempie, soprattutto vicino al pozzetto o alla chiusura.' },
+      { id: 'pescare', title: 'quando pescare', text: 'Pochi scarti senza carte utili non valgono la mano che si riempie, soprattutto vicino al pozzetto o alla chiusura.' },
     ],
   },
   canasta: {
     heading: 'Strategia della Canasta: esercizi interattivi',
     description: 'Canasta: quando prendere il pozzo, che cosa scartare e come difendersi. Esercizi interattivi con la mossa migliore.',
-    intro: 'Il mucchio degli scarti decide le partite: chi lo prende quando è alto ha le carte per due o tre canaste.',
+    intro: 'Il pozzo decide le partite: chi lo prende quando è alto ha le carte per due o tre canaste.',
     themes: [
-      { id: 'scarto', title: 'che cosa scartare', text: 'Quando il mucchio cresce conta soprattutto non regalarlo: scarta valori già passati, o un 3 nero, che per un turno lo blocca.' },
-      { id: 'raccogliere', title: 'quando prendere il mucchio', text: 'Quasi sempre, se si può e se è alto. Con poche carte in mano e la chiusura vicina, invece, può rallentarti.' },
-      { id: 'pescare', title: 'quando pescare', text: 'Con un mucchio di due o tre carte senza valore si pesca e si tiene la coppia per dopo.' },
+      { id: 'scarto', title: 'che cosa scartare', text: 'Quando il pozzo cresce conta soprattutto non regalarlo: scarta valori già passati, o un 3 nero, che per un turno lo blocca.' },
+      { id: 'raccogliere', title: 'quando prendere il pozzo', text: 'Quasi sempre, se si può e se è alto. Con poche carte in mano e la chiusura vicina, invece, può rallentarti.' },
+      { id: 'pescare', title: 'quando pescare', text: 'Con un pozzo di due o tre carte senza valore si pesca e si tiene la coppia per dopo.' },
     ],
   },
   pinnacola: {
