@@ -3,3 +3,4 @@
 @media (min-width:641px) and (min-height:501px){
 #hand:has(.card:nth-child(19)){--across:13;--card:min(calc(var(--high)*.106),calc(var(--wide)/13 - 6px),110px)}
 }
+@media (max-width:640px){.paneled #piles{display:block}.paneled #piles p{max-width:84px}.paneled #trick{left:62%}}

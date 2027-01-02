@@ -48,8 +48,14 @@ function choose(game: GameName, size: Size): void {
   else openTable(game, code);
 }
 
+function wireVariants(): void {
+  for (const variant of document.querySelectorAll<HTMLInputElement>('#variants input'))
+    variant.addEventListener('change', () => { element('full', HTMLSpanElement).textContent = variant.dataset.full ?? ''; });
+}
+
 export function wireHome(): void {
   wireNames();
+  wireVariants();
   for (const chosen of MODES)
     element(chosen, HTMLButtonElement).addEventListener('click', () => {
       mode = chosen;

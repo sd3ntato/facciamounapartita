@@ -828,7 +828,7 @@ export const PAGES: Readonly<Record<GameName, GamePage>> = {
 };
 
 function switched({ full, short }: Lengths): string {
-  return `<p id="lengths" class="switch"><label><input type="radio" name="length" checked><span>${full}</span></label><label><input id="quick" type="radio" name="length"><span>${short}</span></label></p><p id="brisk" class="quiet small" hidden>con chi cerca: ${short}, poi c’è la rivincita</p>`;
+  return `<p id="lengths" class="switch"><label><input type="radio" name="length" checked><span id="full">${full}</span></label><label><input id="quick" type="radio" name="length"><span>${short}</span></label></p><p id="brisk" class="quiet small" hidden>con chi cerca: ${short}, poi c’è la rivincita</p>`;
 }
 
 const LEVELS = '<p id="levels" class="switch"><label><input type="radio" name="level" checked><span>facile</span></label><label><input id="medium" type="radio" name="level"><span>medio</span></label></p>';
@@ -860,7 +860,7 @@ function variants(game: GameName): string {
   const choice = VARIANTS[game];
   if (choice === undefined) return '';
   const { offered, note, rules } = choice;
-  return `<p id="variants" class="switch">${offered.map(({ game: other, name }) => `<label><input type="radio" name="variant" value="${other}"${other === game ? ' checked' : ''}><span>${name}</span></label>`).join('')}</p><p class="quiet small">${note} · <a href="/${rules}/regole">regole</a></p>`;
+  return `<p id="variants" class="switch">${offered.map(({ game: other, name }) => `<label><input type="radio" name="variant" value="${other}" data-full="${PAGES[other].lengths?.full ?? ''}"${other === game ? ' checked' : ''}><span>${name}</span></label>`).join('')}</p><p class="quiet small">${note} · <a href="/${rules}/regole">regole</a></p>`;
 }
 
 function sizeButton({ game, size }: Table, label: string): string {
