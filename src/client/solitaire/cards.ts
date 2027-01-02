@@ -3,7 +3,7 @@ import { shift } from '../motion.ts';
 import { offset } from '../offset.ts';
 import type { Picture } from '../page.ts';
 
-const GLIDE = 220;
+export const GLIDE = 220;
 
 export interface Drawing {
   readonly picture: (id: number) => Picture;
