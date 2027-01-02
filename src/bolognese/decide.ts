@@ -3,7 +3,7 @@ import { shuffledAs } from '../game/random.ts';
 import { IDS } from '../tarocchino/cards.ts';
 import { burials, laying } from '../tarocchino/decide.ts';
 import { bondIn } from '../terziglio/decide.ts';
-import { BURIED, contractsOver } from './calling.ts';
+import { BURIED, contractsOver, declining } from './calling.ts';
 import { HAND } from './deal.ts';
 import type { Contract, Play } from './moves.ts';
 import { perform, proceed } from './play.ts';
@@ -23,7 +23,7 @@ function imagined({ players, dealer }: TableView, hand: readonly number[], seat:
   const hands = players.map((_, other) => (other === seat ? [...hand] : unseen.splice(-HAND)));
   return {
     players: hands.map(cards => ({ hand: cards, won: [], tricks: 0, declared: null, said: null, score: 0 })),
-    quick: true, round: 1, dealer, turn: seat, phase: 'call', best: null, stock: unseen, trick: [], outcome: null, ready: [],
+    quick: true, round: 1, dealer, turn: seat, phase: 'call', best: null, stock: unseen, trick: [], catcher: null, outcome: null, ready: [],
   };
 }
 
@@ -31,7 +31,7 @@ function earned(start: Game, seat: number, contract: Contract): number {
   let game = perform(start, seat, { type: 'bid', contract });
   while (game.phase !== 'over') {
     if (game.phase === 'taken') game = proceed(game);
-    else if (game.phase === 'call') game = perform(game, game.turn, { type: 'pass' });
+    else if (game.phase === 'call') game = perform(game, game.turn, { type: declining(game.best) });
     else {
       const table = tableView(game, game.turn);
       game = perform(game, game.turn, playing(table, table.hand ?? [], game.turn));
@@ -46,7 +46,7 @@ function speak(table: TableView, hand: readonly number[], seat: number): Play {
     worth: Array.from({ length: DEALS }, (_, round) => earned(imagined(table, hand, seat, round), seat, contract)).reduce((total, poste) => total + poste, 0) / DEALS,
   })).filter(({ worth }) => worth >= WORTH);
   const [first, ...others] = plans;
-  if (first === undefined) return { type: 'pass' };
+  if (first === undefined) return { type: declining(table.best) };
   return { type: 'bid', contract: others.reduce((best, plan) => (plan.worth > best.worth ? plan : best), first).contract };
 }
 

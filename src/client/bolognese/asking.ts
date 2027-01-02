@@ -1,4 +1,4 @@
-import { contractsOver } from '../../bolognese/calling.ts';
+import { contractsOver, declining } from '../../bolognese/calling.ts';
 import { SPOKEN } from '../../bolognese/moves.ts';
 import type { TableView } from '../../bolognese/table.ts';
 import type { AnyView } from '../../views.ts';
@@ -7,7 +7,7 @@ import { type Choice, choice, renderAnswers } from '../asking.ts';
 import { seatName } from '../seat.ts';
 
 function choicesIn({ best }: TableView): Choice[] {
-  return [choice(best === null ? 'passo' : 'va bene', () => { answer({ type: 'pass' }); }), ...contractsOver(best).map(contract => choice(SPOKEN[contract], () => { answer({ type: 'bid', contract }); }))];
+  return [choice(best === null ? 'passo' : 'va bene', () => { answer({ type: declining(best) }); }), ...contractsOver(best).map(contract => choice(SPOKEN[contract], () => { answer({ type: 'bid', contract }); }))];
 }
 
 export function renderAsking(view: AnyView, table: TableView): void {

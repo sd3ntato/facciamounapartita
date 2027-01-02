@@ -44,9 +44,10 @@ void test('who asks takes the eight cards only when both the others agree, even 
   perform(game, 0, { type: 'pass' });
   perform(game, 1, { type: 'bid', contract: 'asking' });
   assert.throws(() => perform(game, 2, { type: 'bid', contract: 'asking' }), /va bene o faccio di mio/);
-  perform(game, 2, { type: 'pass' });
+  assert.throws(() => perform(game, 2, { type: 'pass' }), /va bene o faccio di mio/);
+  perform(game, 2, { type: 'allow' });
   assert.deepEqual([game.phase, game.turn], ['call', 0]);
-  perform(game, 0, { type: 'pass' });
+  perform(game, 0, { type: 'allow' });
   assert.deepEqual([game.phase, game.turn, handOf(game, 1).length, game.players.map(({ said }) => said)], ['bury', 1, 26, ['va bene', 'asking', 'va bene']]);
   assert.throws(() => perform(game, 1, { type: 'bury', cards: handOf(game, 1).slice(0, 7) }), /devi scartare 8 carte/);
   const king = handOf(game, 1).find(id => id === cardAt(KING, 0)) ?? FOOL;
@@ -57,8 +58,8 @@ void test('who asks takes the eight cards only when both the others agree, even 
 void test('the buried cards are seen only by who buried them, and the next one leads', () => {
   const game = start();
   perform(game, 0, { type: 'bid', contract: 'asking' });
-  perform(game, 1, { type: 'pass' });
-  perform(game, 2, { type: 'pass' });
+  perform(game, 1, { type: 'allow' });
+  perform(game, 2, { type: 'allow' });
   const buried = burials(handOf(game, 0)).slice(0, 8);
   perform(game, 0, { type: 'bury', cards: buried });
   assert.deepEqual([game.phase, game.turn, handOf(game, 0).length], ['play', 1, 18]);
@@ -92,7 +93,29 @@ void test('without a trick the buried cards go to the others, and the fool too',
   const rest = IDS.slice(8).filter(id => id !== FOOL);
   const game = settled(start(), 0, 'asking', [[], rest, []], IDS.slice(0, 8), 1);
   entry(game.players, 0, 'player').won = [FOOL];
+  game.catcher = 1;
   assert.deepEqual(pilesOf(game, 1).map(({ length }) => length), [0, 62]);
+});
+
+void test('the fool is paid with a worthless card only when the others took its trick, whatever the piles count', () => {
+  const [low, high] = [cardAt(6, 0), cardAt(KING, 0)];
+  const own = [FOOL, low, high];
+  const rest = IDS.filter(id => !own.includes(id));
+  for (const spared of [0, 1]) {
+    const game = settled(start(), 0, 'asking', [[...own, ...rest.slice(0, spared)], rest.slice(spared + 8), []], rest.slice(spared, spared + 8), 1);
+    game.catcher = 0;
+    assert.ok(own.every(id => pilesOf(game, 1)[0]?.includes(id)));
+    game.catcher = 2;
+    const [alone, together] = pilesOf(game, 1);
+    assert.deepEqual([alone?.includes(FOOL), alone?.includes(low), together?.includes(low)], [true, false, true]);
+  }
+});
+
+void test('who takes the trick of the fool is remembered', () => {
+  const game = start();
+  Object.assign(game, { phase: 'taken', best: { seat: 0, contract: 'unaided' }, trick: [{ seat: 0, card: cardAt(6, 0) }, { seat: 1, card: FOOL }, { seat: 2, card: cardAt(KING, 0) }] });
+  assert.equal(proceed(game).catcher, 2);
+  assert.deepEqual(entry(game.players, 1, 'player').won, [FOOL]);
 });
 
 void test('on one’s own the eight cards go with the last trick', () => {

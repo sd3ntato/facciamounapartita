@@ -75,6 +75,7 @@ export function decisionOf(table: AnyTable, choices: readonly Choice[]): string 
     case 'rest':
     case 'barter': return choices.some(({ move }) => move.type === 'knock') ? 'cambiare' : 'ultimo';
     case 'accept':
+    case 'allow':
     case 'bid':
     case 'call': return 'chiamare';
     case 'check': return 'parola';

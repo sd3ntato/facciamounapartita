@@ -1,5 +1,6 @@
 import { entry } from '../game/errors.ts';
-import { evened, sideOf } from '../tarocchino/score.ts';
+import { FOOL } from '../tarocchino/cards.ts';
+import { paying, sideOf } from '../tarocchino/score.ts';
 import { victors } from '../terziglio/score.ts';
 import { ROUNDS } from './deal.ts';
 import type { Contract } from './moves.ts';
@@ -20,13 +21,15 @@ export function callerIn({ best }: Pick<Game, 'best'>): Best {
   return best;
 }
 
-export function pilesOf(game: Pick<Game, 'players' | 'stock' | 'best'>, last: number): readonly number[][] {
-  const { players, stock } = game;
+export function pilesOf(game: Pick<Game, 'players' | 'stock' | 'best' | 'catcher'>, last: number): readonly number[][] {
+  const { players, stock, catcher } = game;
   const { seat: alone, contract } = callerIn(game);
   const yielded = contract === 'asking' ? entry(players, alone, 'player').tricks === 0 : last !== alone;
   const keeper = yielded ? TOGETHER : ALONE;
   const won = [players.filter((_, seat) => seat === alone), players.filter((_, seat) => seat !== alone)];
-  return evened(won.map((side, index) => [...side.flatMap(player => player.won), ...index === keeper ? stock : []]));
+  const piles = won.map((side, index) => [...side.flatMap(player => player.won), ...index === keeper ? stock : []]);
+  const owing = won.findIndex(side => side.some(player => player.won.includes(FOOL)));
+  return catcher === null || owing === (catcher === alone ? ALONE : TOGETHER) ? piles : paying(piles, owing);
 }
 
 export function settle(game: Game, last: number): void {

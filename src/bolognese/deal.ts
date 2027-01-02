@@ -9,7 +9,7 @@ export const ROUNDS = 3;
 function dealt(scores: readonly number[], quick: boolean, round: number, dealer: number, shuffle: Shuffle): Game {
   const stock = shuffle(IDS);
   const players = scores.map((score): Player => ({ hand: stock.splice(-HAND), won: [], tricks: 0, declared: null, said: null, score }));
-  return { players, quick, round, dealer, turn: (dealer + 1) % scores.length, phase: 'call', best: null, stock, trick: [], outcome: null, ready: [] };
+  return { players, quick, round, dealer, turn: (dealer + 1) % scores.length, phase: 'call', best: null, stock, trick: [], catcher: null, outcome: null, ready: [] };
 }
 
 function scoresOf({ players }: Game): number[] {

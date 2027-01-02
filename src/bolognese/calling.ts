@@ -8,6 +8,10 @@ export function contractsOver(best: Best | null): Contract[] {
   return CONTRACTS.slice(best === null ? 0 : CONTRACTS.indexOf(best.contract) + 1);
 }
 
+export function declining(best: Best | null): 'pass' | 'allow' {
+  return best === null ? 'pass' : 'allow';
+}
+
 function pickUp(game: Game, seat: number): void {
   entry(game.players, seat, 'player').hand.push(...game.stock);
   Object.assign(game, { stock: [], turn: seat, phase: 'bury' });
@@ -20,8 +24,9 @@ function advance(game: Game, seat: number): void {
   else game.turn = next;
 }
 
-export function pass(game: Game, seat: number): void {
-  entry(game.players, seat, 'player').said = game.best === null ? 'passo' : 'va bene';
+export function decline(game: Game, seat: number, type: 'pass' | 'allow'): void {
+  refuse(type !== declining(game.best), type === 'pass' ? 'puoi dire va bene o faccio di mio' : 'nessuno ha chiesto il pozzo');
+  entry(game.players, seat, 'player').said = type === 'pass' ? 'passo' : 'va bene';
   advance(game, seat);
 }
 

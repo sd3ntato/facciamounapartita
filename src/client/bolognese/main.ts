@@ -41,9 +41,10 @@ function received(old: TableView | null, now: TableView | null, { you }: AnyView
   return (now.hand ?? []).filter(id => !held.includes(id)).map(id => ({ selector: `#hand [data-card="${String(id)}"]`, from: measured('#monte .back') }));
 }
 
-function advised(play: Play, { best }: TableView, naming: Naming): Advice {
+function advised(play: Play, naming: Naming): Advice {
   switch (play.type) {
-    case 'pass': return told(best === null ? 'passa' : 'di’ va bene', []);
+    case 'pass': return told('passa', []);
+    case 'allow': return told('di’ va bene', []);
     case 'bid': return told(`di’ «${SPOKEN[play.contract]}»`, []);
     case 'bury': return told('scarta le carte segnate', play.cards);
     case 'throw': return throwing(play, naming);
@@ -90,7 +91,7 @@ openPage({
     renderAsking(view, table);
     renderHanding(handing());
   },
-  advise: (shown, seat, naming) => advised(decide(bologneseTable(shown), seat), bologneseTable(shown), naming),
+  advise: (shown, seat, naming) => advised(decide(bologneseTable(shown), seat), naming),
   note: (view, table) => note(view, bologneseTable(table)),
   situation: (view, table) => situation(view, bologneseTable(table)),
   reached: (before, after, view) => reachedByHands(bologneseTable(before), bologneseTable(after), view, ''),

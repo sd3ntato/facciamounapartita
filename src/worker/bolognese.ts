@@ -11,7 +11,8 @@ import type { Kind } from './kind.ts';
 
 function parse(body: Record<string, unknown>): Play {
   switch (body.type) {
-    case 'pass': return { type: body.type };
+    case 'pass':
+    case 'allow': return { type: body.type };
     case 'bid': return { type: body.type, contract: oneOf(body.contract, CONTRACTS) };
     case 'bury': return { type: body.type, cards: list(body.cards, BURIED, card => below(card, DECK.length)) };
     case 'throw': return { type: body.type, card: below(body.card, DECK.length) };

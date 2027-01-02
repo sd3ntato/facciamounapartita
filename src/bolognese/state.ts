@@ -31,6 +31,7 @@ export interface Game {
   best: Best | null;
   stock: number[];
   trick: Thrown[];
+  catcher: number | null;
   outcome: Outcome | null;
   ready: number[];
 }

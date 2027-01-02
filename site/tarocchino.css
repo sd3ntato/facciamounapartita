@@ -10,4 +10,5 @@
 }
 @media (min-width:641px) and (max-width:999px) and (min-height:501px){:root:has(.paneled){--high:calc(100vh - 224px)}}
 @media (min-width:1000px) and (min-height:501px){:root:has(.paneled){--wide:calc(100vw - 560px)}}
+.paneled #hand .advised{transform:none}
 @media (max-width:640px){.paneled #own-won{display:none}}

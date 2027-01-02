@@ -4,7 +4,7 @@ import { single } from '../game/pairing.ts';
 import { playable } from '../tarocchino/cards.ts';
 import { burials, prize } from '../tarocchino/decide.ts';
 import { swapped } from '../terziglio/foresee.ts';
-import { BURIED, contractsOver } from './calling.ts';
+import { BURIED, contractsOver, declining } from './calling.ts';
 import type { Play } from './moves.ts';
 import type { Game } from './state.ts';
 
@@ -13,7 +13,7 @@ const WEIGHED = 10;
 function options({ players, phase, best, trick }: Game, seat: number): Play[] {
   const { hand } = entry(players, seat, 'player');
   switch (phase) {
-    case 'call': return [{ type: 'pass' }, ...contractsOver(best).map(contract => ({ type: 'bid' as const, contract }))];
+    case 'call': return [{ type: declining(best) }, ...contractsOver(best).map(contract => ({ type: 'bid' as const, contract }))];
     case 'bury': return swapped(burials(hand).slice(0, WEIGHED), BURIED).map(cards => ({ type: 'bury', cards }));
     default: return playable(hand, trick).map(card => ({ type: 'throw', card }));
   }

@@ -19,11 +19,9 @@ function spare(pile: readonly number[]): number | null {
   return cards[0] ?? null;
 }
 
-export function evened(piles: readonly number[][]): readonly number[][] {
-  const owing = piles.find(own => own.length % 2 === 1 && own.includes(FOOL));
-  if (owing === undefined) return piles;
-  const leaving = spare(owing) ?? FOOL;
-  return piles.map(own => (own === owing ? own.filter(id => id !== leaving) : [...own, leaving]));
+export function paying(piles: readonly number[][], owing: number): readonly number[][] {
+  const leaving = spare(entry(piles, owing, 'pile')) ?? FOOL;
+  return piles.map((own, side) => (side === owing ? own.filter(id => id !== leaving) : [...own, leaving]));
 }
 
 export function sideOf(pile: readonly number[], closing: boolean, among: readonly Pick<Player, 'declared'>[]): Side {
@@ -36,7 +34,9 @@ export function pilesOf({ players, stock, dealer }: Pick<Game, 'players' | 'stoc
   const pile = (side: number): number[] => players.flatMap(({ won }, seat) => (seat % 2 === side ? won : []));
   const tricks = players.reduce((total, player, seat) => total + (allied(seat, dealer, players.length) ? player.tricks : 0), 0);
   const keeper = (dealer + (tricks === 0 ? 1 : 0)) % 2;
-  return evened([0, 1].map(side => [...pile(side), ...side === keeper ? stock : []]));
+  const piles = [0, 1].map(side => [...pile(side), ...side === keeper ? stock : []]);
+  const owing = piles.findIndex(own => own.length % 2 === 1 && own.includes(FOOL));
+  return owing < 0 ? piles : paying(piles, owing);
 }
 
 export function settle(game: Game, last: number): void {

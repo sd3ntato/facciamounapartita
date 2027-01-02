@@ -432,4 +432,4 @@ The other Italian decks are drawn for this site: the lemon Neapolitan deck and t
 
 ## License
 
-All rights reserved, see [LICENSE](LICENSE). The images taken from Byron Knoll's cards from the Pignalosa deck and from the alla Torre deck are public domain.
+All rights reserved, see [LICENSE](LICENSE). The images taken from Byron Knoll's cards, from the Pignalosa deck and from the alla Torre deck are public domain.
