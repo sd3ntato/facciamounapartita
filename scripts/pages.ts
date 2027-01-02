@@ -37,7 +37,7 @@ export interface GamePage {
 export const TEMPLATE = new URL('game.html', import.meta.url);
 const SUGGESTED = 3;
 const SHARED_STYLES = ['style.css', 'table.css', 'cards.css', 'standings.css', 'phone.css', 'seek.css', 'aside.css', 'talk.css', 'review.css'];
-export const DECKS = { french: { folder: 'cards', type: 'webp', size: 'width="180" height="262"' }, neapolitan: { folder: 'napoletane', type: 'webp', size: 'width="300" height="484"' }, figures: { folder: 'figure', type: 'svg', size: 'width="300" height="484"' }, bolognese: { folder: 'tarocchino-bolognese', type: 'webp', size: 'width="300" height="484"' } } as const;
+export const DECKS = { french: { folder: 'cards', type: 'webp', size: 'width="180" height="262"' }, neapolitan: { folder: 'napoletane', type: 'webp', size: 'width="300" height="484"' }, figures: { folder: 'figure', type: 'svg', size: 'width="300" height="484"' }, bolognese: { folder: 'tarocchino-bolognese', type: 'webp', size: 'width="320" height="624"' } } as const;
 
 const LAID_TABLE = '<section id="table"><section id="area"></section><section id="piles"><button id="stock" type="button"></button><button id="pile" type="button" data-drop="pile"></button></section></section>';
 const MACHIAVELLI_TABLE = '<section id="table"><section id="area"></section><section id="piles"><button id="stock" type="button"></button><div id="finishing"><button id="done" type="button">fine turno</button><button id="restore" type="button" class="link quiet small">rimetti a posto</button></div></section></section>';
@@ -778,7 +778,7 @@ export const PAGES: Readonly<Record<GameName, GamePage>> = {
     tagline: 'l’ottocento, il gioco di Bologna con i tarocchi, online, gratis e senza pubblicità',
     deck: 'bolognese',
     cards: ['matto', 'angelo', 'D14'],
-    styles: ['neapolitan.css', 'trick.css', 'tressette.css', 'ten.css', 'handing.css', 'long-hand.css'],
+    styles: ['neapolitan.css', 'trick.css', 'tressette.css', 'ten.css', 'handing.css', 'long-hand.css', 'tarocchino.css'],
     lengths: { full: 'a 800 punti', short: 'una mano' },
     leveled: true,
     guide: [
