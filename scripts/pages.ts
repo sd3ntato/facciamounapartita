@@ -773,7 +773,7 @@ export const PAGES: Readonly<Record<GameName, GamePage>> = {
   },
   tarocchino: {
     heading: 'Tarocchino bolognese online gratis: l’ottocento, senza pubblicità',
-    description: 'Tarocchino bolognese online, gratis e senza registrazione: l’ottocento, in quattro a coppie con le 62 carte del tarocco. Con gli amici o contro il computer.',
+    description: 'Ottocento online gratis: il gioco più classico del tarocchino bolognese, in quattro a coppie, con un mazzo del Seicento. Con gli amici o contro il computer.',
     art: 'Carte del tarocco bolognese a ventaglio e la scritta tarocchino bolognese',
     tagline: 'l’ottocento, il gioco di Bologna con i tarocchi, online, gratis e senza pubblicità',
     deck: 'bolognese',
