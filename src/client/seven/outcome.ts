@@ -27,5 +27,5 @@ export function renderOutcome(view: AnyView, table: TableView): void {
   ]);
   const final = { winners, points: players.map(({ chips }) => chips) };
   if (phase === 'over') renderEnding(view, { title: victory(view, final), detail: broke(view, table) }, final, ready);
-  else renderEnding(view, { title: 'mazzo finito', detail: quick ? '' : `mazzo ${String(round)} di ${String(players.length)}` }, null, ready);
+  else renderEnding(view, { title: 'mazzo finito', detail: quick ? '' : `mazzo ${String(round)} di ${String(players.length)}`, next: 'prossimo mazzo' }, null, ready);
 }

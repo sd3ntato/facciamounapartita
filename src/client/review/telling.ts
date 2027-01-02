@@ -1,9 +1,11 @@
 import { entry } from '../../game/errors.ts';
 import * as french from '../../game/french.ts';
 import { suitName, SUITS } from '../../game/neapolitan.ts';
+import { topOf } from '../../game/betting.ts';
 import type { GameName } from '../../game/rules.ts';
 import { BIDS } from '../../review/naming.ts';
 import type { Grade, Named, Verdict } from '../../review/report.ts';
+import type { AnyTable } from '../../views.ts';
 import { listed } from '../listing.ts';
 
 type Voice = 'you' | 'they' | 'plain';
@@ -35,7 +37,10 @@ const VERBS: Readonly<Record<string, Forms>> = {
   pass: ['passi', 'passa', 'passare'],
   allow: ['dici va bene', 'dice va bene', 'dire va bene'],
   check: ['dici parola', 'dice parola', 'dire parola'],
-  stay: ['ci stai', 'ci sta', 'starci'],
+  fold: ['lasci', 'lascia', 'lasciare'],
+  see: ['vedi', 'vede', 'vedere'],
+  propose: ['offri', 'offre', 'offrire'],
+  withhold: ['non vendi', 'non vende', 'non vendere'],
   more: ['chiedi carta', 'chiede carta', 'chiedere carta'],
   hold: ['tieni la carta', 'tiene la carta', 'tenere la carta'],
   trade: ['scambi la carta', 'scambia la carta', 'scambiare la carta'],
@@ -45,9 +50,10 @@ const VERBS: Readonly<Record<string, Forms>> = {
   knock: ['bussi', 'bussa', 'bussare'],
   rest: ['stai', 'sta', 'stare'],
   barter: ['cambi', 'cambia', 'cambiare'],
-  enter: ['entri', 'entra', 'entrare'],
+  enter: ['giochi', 'gioca', 'giocare'],
   change: ['cambi le carte', 'cambia le carte', 'cambiare le carte'],
   doubt: ['dubiti', 'dubita', 'dubitare'],
+  capture: ['e prendi', 'e prende', 'e prendere'],
   recall: ['riprendi in mano', 'riprende in mano', 'riprendere in mano'],
   undo: ['rimetti a posto', 'rimette a posto', 'rimettere a posto'],
   done: ['finisci il turno', 'finisce il turno', 'finire il turno'],
@@ -55,15 +61,6 @@ const VERBS: Readonly<Record<string, Forms>> = {
   pull: ['peschi una carta', 'pesca una carta', 'pescare una carta'],
   nudge: ['alzi', 'alza', 'alzare'],
   relinquished: ['lasci il turno', 'lascia il turno', 'lasciare il turno'],
-};
-
-const RAISED: Readonly<Record<string, Forms>> = { raise: ['alzi di', 'alza di', 'alzare di'] };
-
-const OWN_VERBS: Partial<Readonly<Record<GameName, Readonly<Record<string, Forms>>>>> = {
-  stoppa: RAISED,
-  telesina: RAISED,
-  'ramino-pokerato': RAISED,
-  'sette-e-mezzo': { stay: ['stai', 'sta', 'stare'] },
 };
 
 const FEW = 3;
@@ -92,17 +89,37 @@ function cardsOf(cards: readonly number[], naming: (id: number) => string): stri
   return cards.length > FEW ? `${String(cards.length)} carte` : listed(cards.map(naming));
 }
 
-export function moveText({ type, cards, amount }: Named, voice: Voice, naming: (id: number) => string, game: GameName): string {
+function spoken(type: string, table: AnyTable): string {
+  switch (table.game) {
+    case 'stoppa':
+    case 'telesina':
+    case 'ramino-pokerato': {
+      const opened = topOf(table.players) > 0;
+      if (type === 'raise') return opened ? 'raise' : 'stake';
+      if (type === 'pass') return opened ? 'fold' : 'pass';
+      return type === 'stay' ? opened ? 'see' : 'check' : type;
+    }
+    case 'sette-e-mezzo': return type === 'raise' ? 'stake' : type === 'stay' ? 'rest' : type;
+    case 'la-fiera':
+      if (type === 'raise') return table.lot?.best === null ? 'propose' : 'raise';
+      return type === 'pass' && table.phase === 'market' ? 'withhold' : type;
+    case 'cucu': return type === 'trade' && table.turn === table.dealer ? 'pull' : type;
+    default: return type;
+  }
+}
+
+export function moveText({ type, cards, amount }: Named, voice: Voice, naming: (id: number) => string, game: GameName, before: AnyTable): string {
   const form = VOICES[voice];
   const verb = (key: string): string => {
-    const forms = OWN_VERBS[game]?.[key] ?? VERBS[key];
+    const forms = VERBS[spoken(key, before)];
     if (forms === undefined) throw new Error(`the review has no word for ${key}`);
     return entry(forms, form, 'form');
   };
   if (type === 'lay' && !CAPTURING.has(game)) return `${verb('stage')} ${cardsOf(cards, naming)}`;
   if (type === 'lay') {
     const [card, ...taken] = cards;
-    if (card === undefined || taken.length > FEW) return `${verb('stage')} ${cardsOf(cards, naming)}`;
+    if (card === undefined) throw new Error('a card is played without a card');
+    if (taken.length > FEW) return `${verb('throw')} ${naming(card)} ${verb('capture')} ${cardsOf(taken, naming)}`;
     return taken.length === 0 ? `${verb('throw')} ${naming(card)}` : `${verb('throw')} ${naming(card)} su ${listed(taken.map(naming))}`;
   }
   if (type === 'barter') {

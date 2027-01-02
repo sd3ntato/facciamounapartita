@@ -169,6 +169,7 @@ test('a tournament pairs who is there, takes the results from the tables and cro
     await assert.rejects(award(ask('google-Dina', late, { cup: id, winner: loser.toLowerCase(), loser: winner.toLowerCase() })), says('questa partita è già decisa'));
     const told = async (name: string) => (await notices(ask(`google-${name}`, late, {}))).map(({ kind }) => kind);
     assert.deepEqual([(await told(winner)).slice(0, 2), await told('Dina')], [['over', 'turn'], ['over', 'missed', 'soon']]);
+    assert.deepEqual((await told(loser)).slice(0, 2), ['absent', 'over']);
     assert.equal((await player(ask(null, late, { slug: winner.toLowerCase() }))).cups, 0);
   });
 });

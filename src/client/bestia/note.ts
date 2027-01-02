@@ -29,5 +29,5 @@ export function ownTurn(table: TableView): string {
 export function note(view: AnyView, table: TableView): string {
   const { phase, result, gone } = table;
   if (phase === 'settled' && result !== null) return told(view, result, gone.length > 0);
-  return playing(view, table, ownTurn(table));
+  return phase === 'scored' ? 'giro finito' : playing(view, table, ownTurn(table));
 }

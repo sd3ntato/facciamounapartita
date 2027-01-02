@@ -158,7 +158,7 @@ export interface Wall {
   readonly moderator: boolean;
 }
 
-export const NOTICE_KINDS = ['asked', 'accepted', 'replied', 'liked', 'invited', 'declined', 'soon', 'turn', 'over', 'void', 'missed', 'renamed'] as const;
+export const NOTICE_KINDS = ['asked', 'accepted', 'replied', 'liked', 'invited', 'declined', 'soon', 'turn', 'over', 'void', 'missed', 'absent', 'renamed'] as const;
 export type NoticeKind = (typeof NOTICE_KINDS)[number];
 
 export interface Notice {

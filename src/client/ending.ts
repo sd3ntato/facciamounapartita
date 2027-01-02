@@ -17,6 +17,7 @@ import { store } from './store.ts';
 export interface Headline {
   readonly title: string;
   readonly detail: string;
+  readonly next?: string;
 }
 
 export function ownFirst<T>(all: readonly T[], own: (one: T) => boolean): readonly T[] {
@@ -38,11 +39,11 @@ export function showOutcome(shown: boolean): void {
   foldSteps();
 }
 
-export function renderEnding(view: AnyView, { title, detail }: Headline, final: Final | null, ready: readonly number[]): void {
+export function renderEnding(view: AnyView, { title, detail, next = 'prossima mano' }: Headline, final: Final | null, ready: readonly number[]): void {
   element('winner', HTMLParagraphElement).textContent = title;
   element('ended', HTMLParagraphElement).textContent = detail;
   const challenge = final !== null && view.daily !== null;
-  if (final === null) renderNext('prossima mano');
+  if (final === null) renderNext(next);
   else if (challenge) renderNext('altra partita');
   else renderReplay(view, ready);
   renderCup(view, final !== null && final.winners.length > 0);

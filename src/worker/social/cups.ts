@@ -10,7 +10,7 @@ import { Refused } from '../requests.ts';
 import { roomsOf } from '../rooms.ts';
 import { type Ask, type Member, member, memberCalled, memberOf } from './asking.ts';
 import { advance, type Cup as Bracketed, concede, concludeAt, type Desk, pairUp } from './bracket.ts';
-import { cupNotice, missedNotice } from './notices.ts';
+import { cupNotice, missedNotice, notice } from './notices.ts';
 
 const MINUTE = 60_000;
 const DAY = 24 * 60 * MINUTE;
@@ -65,6 +65,12 @@ interface OpenTie {
   readonly at: number;
 }
 
+async function passOver(desk: Desk, id: string, winner: string, loser: string): Promise<boolean> {
+  const passed = await concede(desk, id, winner, loser);
+  if (passed) await notice(desk.db, desk.now, { account: loser, kind: 'absent', who: winner, post: null, cup: id, game: null }).run();
+  return passed;
+}
+
 async function passAbsent(desk: Desk, cup: DueRow): Promise<void> {
   const { db, env, now } = desk;
   const { meta } = await db.prepare('UPDATE cups SET checked = ?1 WHERE id = ?2 AND checked <= ?1 - ?3').bind(now, cup.id, MINUTE).run();
@@ -73,8 +79,8 @@ async function passAbsent(desk: Desk, cup: DueRow): Promise<void> {
   for (const { one, other, code, at } of results) {
     const { account, since } = await roomsOf(env, cup.game).table(code).holding();
     if (since > now - WALKOVER) continue;
-    if (account === one) await concede(desk, cup.id, other, one);
-    else if (account === other) await concede(desk, cup.id, one, other);
+    if (account === one) await passOver(desk, cup.id, other, one);
+    else if (account === other) await passOver(desk, cup.id, one, other);
     else if (at <= now - STALE) {
       await db.prepare('UPDATE ties SET done = 1 WHERE cup = ? AND code = ? AND done = 0').bind(cup.id, code).run();
       await concludeAt(desk, cup.game, code);
@@ -258,7 +264,7 @@ export async function claim(ask: Ask): Promise<null> {
   const { account, since } = await roomsOf(env, game).table(code).holding();
   refuse(account !== opponent, account === null ? 'al tavolo si aspettano tutti e due' : 'al tavolo tocca a te');
   refuse(now < since + GONE, 'ha giocato da poco: aspetta ancora qualche minuto');
-  refuse(!await concede(ask, id, own, opponent), 'questa partita è già decisa');
+  refuse(!await passOver(ask, id, own, opponent), 'questa partita è già decisa');
   return null;
 }
 
