@@ -23,8 +23,7 @@ export function tellDeck(act: DeckAct, { folder }: Deck): void {
   tell('deck', `${act} ${folder}`);
 }
 
-function whenBack(act: () => void): void {
-  act();
+export function whenBack(act: () => void): void {
   addEventListener('pageshow', ({ persisted }) => { if (persisted) act(); });
 }
 
@@ -49,6 +48,7 @@ function dress(): void {
 }
 
 export function wireDress(): void {
+  dress();
   whenBack(dress);
 }
 
@@ -143,10 +143,13 @@ function choice(deck: Deck, place: HTMLElement): HTMLLIElement {
 
 function wholeness(place: HTMLElement): HTMLParagraphElement {
   const line = make('p', 'switch', '');
+  line.role = 'radiogroup';
+  line.ariaLabel = 'disegno delle carte';
   const choices = [{ whole: false, name: 'per telefono' }, { whole: true, name: 'intere' }].map(({ whole, name }) => {
     const radio = make('input', '', '');
     radio.type = 'radio';
     radio.name = 'whole';
+    radio.autocomplete = 'off';
     radio.defaultChecked = whole === savedWhole();
     radio.addEventListener('change', () => {
       saveWhole(whole);
@@ -179,6 +182,7 @@ export function renderDecks(place: HTMLElement, families: readonly Family[]): vo
 
 export function wireWishes(): void {
   watchMe(known => { if (known !== null) grantWish(); });
+  grantWish();
   whenBack(grantWish);
 }
 

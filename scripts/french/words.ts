@@ -50,7 +50,7 @@ export const CODE: Dictionary = {
     'gioca {0} giorni di fila': 'joue {0} jours de suite',
     'accedi e {0}': 'connecte-toi et {0}',
   },
-  'src/client/decking.ts': { '{0} su {1}': '{0} sur {1}', 'mazzo {0}': 'jeu {0}', 'cambia aspetto carte': 'changer le style des cartes', 'chiudi i mazzi': 'fermer les jeux', 'per telefono': 'pour téléphone', intere: 'entières' },
+  'src/client/decking.ts': { '{0} su {1}': '{0} sur {1}', 'mazzo {0}': 'jeu {0}', 'cambia aspetto carte': 'changer le style des cartes', 'chiudi i mazzi': 'fermer les jeux', 'disegno delle carte': 'dessin des cartes', 'per telefono': 'pour téléphone', intere: 'entières' },
   'src/client/absence.ts': {
     '{0} ha lasciato il tavolo: se non torna entro dieci minuti, passi tu.': '{0} a quitté la table : sans retour d’ici dix minutes, c’est toi qui passes.',
     '{0} ha lasciato il tavolo: la partita aspetta che torni.': '{0} a quitté la table : la partie attend son retour.',
