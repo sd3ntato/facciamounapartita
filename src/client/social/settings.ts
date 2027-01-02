@@ -1,7 +1,7 @@
 import { NAME_RULE, validName } from '../../game/naming.ts';
 import { TOO_WEAK, weak } from '../../password.ts';
 import { AVATARS } from '../../social.ts';
-import { renderDecks, wireWishes } from '../decking.ts';
+import { renderDecks, whenBack, wireWishes } from '../decking.ts';
 import { FAMILIES } from '../decks.ts';
 import { element, make } from '../dom.ts';
 import { forgetGrant, leftFrom, saveGrant } from '../memory.ts';
@@ -97,8 +97,12 @@ onSubmit('renewing', async () => {
   say('password cambiata: sugli altri dispositivi devi rientrare');
 });
 
-openSocial(known => {
+function renderCards(): void {
   renderDecks(element('decks', HTMLElement), FAMILIES);
+}
+
+openSocial(known => {
+  renderCards();
   element('renewing', HTMLFormElement).hidden = known?.locked !== true;
   element('profile', HTMLFormElement).hidden = known === null;
   element('goodbye', HTMLElement).hidden = known === null;
@@ -114,3 +118,4 @@ openSocial(known => {
   for (const radio of document.querySelectorAll<HTMLInputElement>('#avatars input')) radio.checked = radio.value === profile.avatar;
 });
 wireWishes();
+whenBack(renderCards);
