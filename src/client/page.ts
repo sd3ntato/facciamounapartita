@@ -48,6 +48,7 @@ export interface Page {
   readonly spotAt: (x: number, y: number, id: number, carried: DOMRect) => Spot | null;
   readonly drop: (id: number, target: Target, from: DOMRect) => boolean;
   readonly tap: (id: number, from: DOMRect) => void;
+  readonly kept: (table: AnyTable) => string | null;
   readonly look: (table: AnyTable) => Look;
   readonly arrive: (view: AnyView, before: AnyView | null, continuous: AnyView | null) => () => void;
   readonly rejected: (reason: string) => void;

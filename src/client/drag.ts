@@ -2,6 +2,7 @@ import { arrangeAs, moveInHand } from './arranging.ts';
 import { begin, holding, THRESHOLD } from './gesture.ts';
 import { carry, highlight, lower, raise } from './ghost.ts';
 import { page } from './page.ts';
+import { denied } from './receive.ts';
 import { endRest, restAt } from './resting.ts';
 import { changed, store } from './store.ts';
 import { returned } from './studying.ts';
@@ -50,8 +51,11 @@ function release(event: PointerEvent, dropped: boolean): void {
   lower(ghost, over);
   if (target?.kind !== 'hand') store.arranged = arranged;
   if (target === undefined) {
-    if (dropped) returned();
-    changed();
+    if (dropped) {
+      returned();
+      denied();
+    }
+    else changed();
   }
   else if (page().drop(id, target, from)) {
     restAt(id, from);

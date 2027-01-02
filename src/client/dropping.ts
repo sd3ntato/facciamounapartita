@@ -1,8 +1,9 @@
 import { landing } from './area.ts';
 import type { Page } from './page.ts';
+import { denied } from './receive.ts';
 import { changed } from './store.ts';
 
-export function throwInput(can: () => boolean, act: (id: number, from: DOMRect) => void): Pick<Page, 'spotAt' | 'drop' | 'tap'> {
+export function throwInput(can: () => boolean, act: (id: number, from: DOMRect) => void): Pick<Page, 'spotAt' | 'drop' | 'tap' | 'kept'> {
   return {
     spotAt: (x, y) => {
       const element = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-drop]') ?? null;
@@ -15,6 +16,10 @@ export function throwInput(can: () => boolean, act: (id: number, from: DOMRect) 
       else act(id, from);
       return false;
     },
-    tap: act,
+    tap: (id, from) => {
+      if (can()) act(id, from);
+      else denied();
+    },
+    kept: () => null,
   };
 }
