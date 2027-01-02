@@ -8,6 +8,7 @@ import { callBack } from '../title.ts';
 import { write } from './asking.ts';
 import { me, refreshMe, watchMe } from './me.ts';
 import { nothing } from './shapes.ts';
+import './tastes.ts';
 
 interface Call {
   readonly game: GameName;

@@ -22,8 +22,8 @@ function paintWith(paint: Paint): void {
 export function openSocial(paint: Paint): void {
   wireVisits();
   element('said', HTMLParagraphElement).textContent = '';
-  watchMe(() => { paintWith(paint); });
   startPulse();
+  watchMe(() => { paintWith(paint); });
   wireAccount(grant => Promise.resolve(titleOf(grant)));
   paintWith(paint);
 }

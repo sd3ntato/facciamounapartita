@@ -1,4 +1,5 @@
 import { arrangeAs, moveInHand } from './arranging.ts';
+import { keepEdge } from './edge.ts';
 import { begin, holding, THRESHOLD } from './gesture.ts';
 import { carry, highlight, lower, raise } from './ghost.ts';
 import { page } from './page.ts';
@@ -64,6 +65,7 @@ function release(event: PointerEvent, dropped: boolean): void {
 }
 
 export function draggable(element: HTMLElement, id: number): void {
+  keepEdge(element, () => true);
   element.addEventListener('pointerdown', event => {
     if (!begin(event, release)) return;
     const box = element.getBoundingClientRect();

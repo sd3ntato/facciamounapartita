@@ -1,5 +1,6 @@
 import { primieraOf } from '../scopa/score.ts';
 import { element } from './dom.ts';
+import { followAccount } from './social/tastes.ts';
 import { wireVisits } from './visits.ts';
 
 const SUITS = 4;
@@ -60,3 +61,4 @@ element('clear', HTMLButtonElement).addEventListener('click', () => {
 });
 render();
 wireVisits();
+followAccount();

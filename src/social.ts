@@ -1,5 +1,6 @@
 import { list, text } from './fields.ts';
 import type { GameName } from './game/rules.ts';
+import type { Tastes } from './tastes.ts';
 
 export const SOCIAL = '/api/social/';
 export const OFFICIAL = 'facciamounapartita.it';
@@ -97,6 +98,7 @@ export interface Me {
   readonly locked: boolean;
   readonly streak: Streak;
   readonly favourites: readonly string[] | null;
+  readonly tastes: Tastes;
 }
 
 export interface Standing {

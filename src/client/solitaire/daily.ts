@@ -83,21 +83,22 @@ export function wireDaily(slot: () => SolitaireName, turnTo: (day: string | null
     show('best', false);
     show('signature', false);
   };
-  const ask = async (): Promise<Today> => {
-    const name = slot();
-    const asked = await read('solitary', { name }, todayOf);
-    const { margin } = keptOf(name, asked.day);
-    return margin === null ? asked : read('solitary', { name, margin: String(margin) }, todayOf);
-  };
   const resend = (): void => {
     const kept = storedOf(slot());
     if (kept === null || kept.unsent === null) return;
     solve(kept.day, kept.unsent).catch(kept.day === today?.day ? failed : reportError);
   };
   const refresh = async (): Promise<void> => {
+    const name = slot();
     forget();
-    today = await ask();
-    render();
+    const asked = await read('solitary', { name }, todayOf);
+    const { id, margin } = keptOf(name, asked.day);
+    const ranking = margin === null ? null : await write('placed', { name, id }, dailyOf);
+    if (name !== slot()) return;
+    if (ranking === null) {
+      today = asked;
+      render();
+    } else rank(ranking);
     resend();
   };
   const look = (): void => { refresh().catch(failed); };

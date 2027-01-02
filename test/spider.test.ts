@@ -77,13 +77,12 @@ test('a whole suit leaves the table, also when the stock completes it', () => {
   assert.deepEqual(moved(lying(full, 4, [0, 30, 31, 32, 33, 34, 35, 36, 37, 38]), DEAL).done, [0]);
 });
 
-test('the stock gives a card to every column, and never with an empty one', () => {
-  const table = laidOut(CARDS, 4);
-  const after = moved(table, DEAL);
+test('the stock gives a card to every column, the empty ones too', () => {
+  const after = moved(laidOut(CARDS, 4), DEAL);
   assert.deepEqual([after.stock.length, after.columns.map(({ cards }) => cards.length)], [40, [7, 7, 7, 7, 6, 6, 6, 6, 6, 6]]);
   const wide = lying({ 0: open(1, 2, 3, 4, 5), 1: open(6, 7, 8, 9, 10) }, 4, CARDS.slice(50, 60));
-  assert.equal(dealable(wide), false);
-  assert.throws(() => moved(wide, DEAL));
+  assert.deepEqual(moved(wide, DEAL).columns.map(({ cards }) => cards.length), [6, 6, 1, 1, 1, 1, 1, 1, 1, 1]);
+  assert.equal(dealable(lying({}, 4, [])), false);
 });
 
 test('it is stuck only when nothing can move and nothing can be dealt', () => {

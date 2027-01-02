@@ -1,17 +1,18 @@
 import type { Streak } from '../social.ts';
 import type { DeckAct } from '../visiting.ts';
-import { CUTS } from '../phone.ts';
-import { cardAddress, onPhone, savedWhole, saveWhole } from './cutting.ts';
-import { chosenDeck, condition, type Deck, deckNamed, FAMILIES, type Family, familyOf, FRENCH, isOpen, saveDeck } from './decks.ts';
+import { cardAddress, onPhone, savedWhole, WHOLE } from './cutting.ts';
+import { chosenDeck, condition, type Deck, deckNamed, FAMILIES, type Family, familyOf, FRENCH, isOpen } from './decks.ts';
 import { element, make } from './dom.ts';
+import { dress, redraw, whenBack, wireDress } from './dressing.ts';
 import { savedGrant, saveLeft } from './memory.ts';
 import { modal } from './modal.ts';
 import { here } from './social/awaited.ts';
 import { me, refreshMe, watchMe } from './social/me.ts';
+import { shareTastes } from './social/tastes.ts';
+import { chooseTaste } from './tastes.ts';
 import { tell } from './visits.ts';
 
 const WISH_KEY = 'scala40-wish';
-const DRESSED = '.fan img, .card img, .pile img, #done img';
 const LOCK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14v9H5ZM8 11V7.5a4 4 0 0 1 8 0V11"/></svg>';
 
 function streak(): Streak | null {
@@ -23,35 +24,6 @@ export function tellDeck(act: DeckAct, { folder }: Deck): void {
   tell('deck', `${act} ${folder}`);
 }
 
-export function whenBack(act: () => void): void {
-  addEventListener('pageshow', ({ persisted }) => { if (persisted) act(); });
-}
-
-function redraw(images: Iterable<HTMLImageElement>, deckFor: (shown: Deck) => Deck): void {
-  for (const image of images) {
-    const { pathname } = new URL(image.src);
-    const [, folder, ...path] = pathname.split('/');
-    const file = path.at(-1);
-    const shown = deckNamed(folder ?? null);
-    if (shown === null || file === undefined) continue;
-    const cut = image.closest<HTMLElement>('[data-cut]')?.dataset.cut;
-    const address = cardAddress(deckFor(shown), file.replace('.webp', ''), CUTS.find(known => known === cut) ?? 'hand');
-    const source = image.closest('picture')?.querySelector('source') ?? null;
-    if (address === (source !== null && onPhone() ? source.srcset : pathname)) continue;
-    source?.remove();
-    image.src = address;
-  }
-}
-
-function dress(): void {
-  redraw(document.querySelectorAll<HTMLImageElement>(DRESSED), deck => chosenDeck(familyOf(deck)));
-}
-
-export function wireDress(): void {
-  dress();
-  whenBack(dress);
-}
-
 function reread(): void {
   refreshMe().catch((error: unknown) => { console.error(error); });
 }
@@ -59,7 +31,8 @@ function reread(): void {
 export function wear(deck: Deck): void {
   sessionStorage.removeItem(WISH_KEY);
   if (deck !== chosenDeck(familyOf(deck))) tellDeck('chosen', deck);
-  saveDeck(deck);
+  chooseTaste(familyOf(deck).name, deck.folder);
+  shareTastes();
   dress();
 }
 
@@ -152,7 +125,8 @@ function wholeness(place: HTMLElement): HTMLParagraphElement {
     radio.autocomplete = 'off';
     radio.defaultChecked = whole === savedWhole();
     radio.addEventListener('change', () => {
-      saveWhole(whole);
+      chooseTaste('whole', whole ? WHOLE : '');
+      shareTastes();
       for (const choice of choices) choice.radio.defaultChecked = choice.radio === radio;
       dress();
       redraw(place.querySelectorAll<HTMLImageElement>('.trio img'), deck => deck);

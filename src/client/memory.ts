@@ -1,3 +1,4 @@
+import { forgetUnsent } from './tastes.ts';
 import { type Size, sizeOf } from '../game/room.ts';
 import { isGame } from '../game/kin.ts';
 import type { GameName } from '../game/rules.ts';
@@ -144,6 +145,7 @@ export function savedGrant(): Grant | null {
 }
 
 export function saveGrant(grant: Grant): void {
+  if (savedGrant() === null) forgetUnsent();
   localStorage.setItem(SESSION_KEY, JSON.stringify(grant));
 }
 

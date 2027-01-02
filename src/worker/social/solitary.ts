@@ -4,7 +4,7 @@ import { insistDecency } from '../../game/decency.ts';
 import { TOKEN_PATTERN } from '../../game/random.ts';
 import type { Ranking, Today } from '../../ranking.ts';
 import { movesToWin, SOLITAIRES, type SolitaireName } from '../../solitaire/puzzle.ts';
-import { countedToday, marginOf, rankingOf, vouch } from '../daily.ts';
+import { countedToday, rankingOf, vouch } from '../daily.ts';
 import { dayOf } from '../visits.ts';
 import type { Ask } from './asking.ts';
 import { validName } from '../../game/naming.ts';
@@ -24,7 +24,7 @@ function won(name: SolitaireName, day: string, moves: string): number {
 }
 
 export function solitary({ db, now, body }: Ask): Promise<Today> {
-  return countedToday(db, nameOf(body), dayOf(now), marginOf(typeof body.margin === 'string' ? body.margin : null));
+  return countedToday(db, nameOf(body), dayOf(now), null);
 }
 
 export async function solved({ db, now, account, body }: Ask): Promise<Ranking> {
@@ -35,6 +35,13 @@ export async function solved({ db, now, account, body }: Ask): Promise<Ranking> 
   await db.prepare(KEEP).bind(id, name, day, now, moves, -moves).run();
   if (await db.prepare('SELECT id FROM results WHERE id = ? AND game = ? AND day = ?').bind(id, name, day).first() === null) throw new GameError('questa partita è di un’altra sfida');
   await vouch(db, { id, day }, account, now);
+  return rankingOf(db, name, { id, day });
+}
+
+export async function placed({ db, now, body }: Ask): Promise<Ranking> {
+  const name = nameOf(body);
+  const [id, day] = [text(body.id, TOKEN_PATTERN), dayOf(now)];
+  if (await db.prepare('SELECT id FROM results WHERE id = ? AND game = ? AND day = ?').bind(id, name, day).first() === null) throw new GameError('questa partita non risulta vinta');
   return rankingOf(db, name, { id, day });
 }
 

@@ -3,6 +3,7 @@ import { offset } from './offset.ts';
 export const FLIGHT = 400;
 const SETTLE = 200;
 const SHAKE = 400;
+const NUDGE = 700;
 const SEEN = 1;
 const FLIGHT_ID = 'flight';
 
@@ -32,6 +33,11 @@ export function shift(item: HTMLElement, from: string, duration: number, easing:
 export function shake(item: HTMLElement): void {
   if (still()) return;
   item.animate({ transform: ['none', 'translateX(-5px)', 'translateX(5px)', 'translateX(-3px)', 'translateX(3px)', 'none'], easing: 'ease-in-out' }, { duration: SHAKE, id: 'shake' });
+}
+
+export function nudge(item: HTMLElement): void {
+  const keyframes = still() ? { filter: ['none', 'brightness(.8)', 'none'] } : { transform: ['none', 'translateY(14px)', 'translateY(14px)', 'none'], easing: 'ease-in-out' };
+  item.animate(keyframes, { duration: NUDGE, id: 'nudge' });
 }
 
 function appear(item: HTMLElement, elapsed: number): void {

@@ -77,7 +77,7 @@ export const PAGE: Words = {
   medio: 'medium',
   'con chi cerca: una mano, poi c’è la rivincita': 'with someone looking: one hand, then a rematch',
   '11 punti': '11 points',
-  'a 1000 punti': '1000 points',
+  '1000 punti': '1000 points',
   'una mano': 'one hand',
   'si gioca in 4, a coppie': 'four players, in pairs',
   'cambia aspetto carte': 'change card style',

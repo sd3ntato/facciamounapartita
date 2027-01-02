@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { LONGEST_PASSWORD, SHORTEST_PASSWORD } from '../../src/password.ts';
 import { filled } from '../template.ts';
 
 interface SocialPage {
@@ -99,7 +100,7 @@ ${strangers('Per avere un profilo').replace(/<p id="nameless".*/u, '<p id="namel
 <section><h2>tema</h2><p id="themes" class="switch" role="radiogroup" aria-label="tema"><label><input type="radio" name="theme" value="" checked><span>automatico</span></label><label><input type="radio" name="theme" value="light"><span>chiaro</span></label><label><input type="radio" name="theme" value="dark"><span>scuro</span></label></p></section>
 <section><h2>lingua</h2><p id="languages" class="switch" role="radiogroup" aria-label="lingua"><label><input type="radio" name="language" value="" checked><span>automatica</span></label><label><input type="radio" name="language" value="it"><span>italiano</span></label><label lang="en"><input type="radio" name="language" value="en"><span>English</span></label><label lang="fr"><input type="radio" name="language" value="fr"><span>français</span></label></p><p class="grey small">Per ora in inglese ci sono scopa, briscola e belote, in francese la belote. Il resto è in italiano.</p></section>
 <form id="renewing" class="fields" hidden><h2>password</h2><p class="grey small">Il nome qui sopra è il tuo username: se lo cambi, entri con quello nuovo.</p>
-<label><span class="grey small">adesso</span><input id="current" type="password" autocomplete="current-password" maxlength="128" required></label><label><span class="grey small">nuova</span><input id="renewed" type="password" autocomplete="new-password" minlength="8" maxlength="128" required></label><button class="solid">cambia password</button><button id="recover" type="button" class="link grey small">nuovo codice di recupero</button></form>
+<label><span class="grey small">adesso</span><input id="current" type="password" autocomplete="current-password" maxlength="${String(LONGEST_PASSWORD)}" required></label><label><span class="grey small">nuova</span><input id="renewed" type="password" autocomplete="new-password" minlength="${String(SHORTEST_PASSWORD)}" maxlength="${String(LONGEST_PASSWORD)}" required></label><button class="solid">cambia password</button><button id="recover" type="button" class="link grey small">nuovo codice di recupero</button></form>
 <p id="goodbye" hidden></p>`,
   },
   {
@@ -117,7 +118,7 @@ ${NAMELESS}
 <p id="google"><button id="with-google" type="button" data-label="accedi con Google">accedi con Google</button></p>
 <p id="either" class="grey small">oppure</p>
 <form id="access" class="fields"><p id="how" class="switch"><label><input id="known" type="radio" name="how" checked><span>ho un account</span></label><label><input id="fresh" type="radio" name="how"><span>sono nuovo</span></label></p>
-<label><span class="grey small">username</span><input id="called" type="text" name="username" maxlength="21" autocomplete="username" required></label><label><span class="grey small">password</span><input id="password" type="password" name="password" minlength="8" maxlength="128" autocomplete="current-password" required></label>
+<label><span class="grey small">username</span><input id="called" type="text" name="username" maxlength="21" autocomplete="username" required></label><label><span class="grey small">password</span><input id="password" type="password" name="password" minlength="${String(SHORTEST_PASSWORD)}" maxlength="${String(LONGEST_PASSWORD)}" autocomplete="current-password" required></label>
 <p id="promise" class="grey small" hidden>Lo username lo vedono tutti. La password ha almeno 8 caratteri.</p>
 <button id="go" class="solid">entra</button>
 <p id="forgotten" class="grey small">Password dimenticata? Scrivici username e codice di recupero a <a href="mailto:sd3ntato-aim@googlegroups.com">sd3ntato-aim@googlegroups.com</a>.</p></form>

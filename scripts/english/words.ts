@@ -433,7 +433,7 @@ export const CODE: Dictionary = {
   'src/client/belote/naming.ts': { terza: 'run of three', quarta: 'run of four', quinta: 'run of five', scala: 'run', 'quattro {0}': 'four {0}', '{0} di {1}': '{0} in {1}' },
   'src/client/belote/announcing.ts': { passo: 'pass', 'prendo: {0}': 'I take it: {0}' },
   'src/client/belote/asking.ts': { 'briscola {0}?': '{0} as trumps?', 'un altro seme come briscola?': 'another suit as trumps?', passo: 'pass', prendo: 'take it' },
-  'src/client/belote/look.ts': { '1 presa': '1 trick', '{0} prese': '{0} tricks', mazziere: 'dealer' },
+  'src/client/belote/look.ts': { '1 presa': '1 trick', '{0} prese': '{0} tricks', mazziere: 'dealer', '{0} · mazziere': '{0} · dealer' },
   'src/client/belote/board.ts': { tu: 'you', '{0}: {1}': '{0}: {1}', 'briscola: {0}': 'trumps: {0}', 'l’hai presa tu': 'you took it', 'l’ha presa {0}': '{0} took it' },
   'src/client/belote/main.ts': {
     'devi {0}': 'you have to {0}',

@@ -388,7 +388,7 @@ export const CODE: Dictionary = {
   'src/client/belote/naming.ts': { terza: 'tierce', quarta: 'cinquante', quinta: 'cent', scala: 'suite', 'quattro {0}': 'quatre {0}', '{0} di {1}': '{0} à {1}' },
   'src/client/belote/announcing.ts': { passo: 'je passe', 'prendo: {0}': 'je prends à {0}' },
   'src/client/belote/asking.ts': { 'briscola {0}?': 'atout {0} ?', 'un altro seme come briscola?': 'une autre couleur comme atout ?', passo: 'je passe', prendo: 'je prends' },
-  'src/client/belote/look.ts': { '1 presa': '1 pli', '{0} prese': '{0} plis', mazziere: 'donneur' },
+  'src/client/belote/look.ts': { '1 presa': '1 pli', '{0} prese': '{0} plis', mazziere: 'donneur', '{0} · mazziere': '{0} · donneur' },
   'src/client/belote/board.ts': { tu: 'toi', '{0}: {1}': '{0} : {1}', 'briscola: {0}': 'atout : {0}', 'l’hai presa tu': 'c’est toi qui as pris', 'l’ha presa {0}': '{0} a pris' },
   'src/client/belote/main.ts': {
     'devi {0}': 'tu dois {0}',

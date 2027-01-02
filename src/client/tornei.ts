@@ -1,6 +1,7 @@
 import { element } from './dom.ts';
 import { wireFeedback } from './opinions.ts';
 import { romeDay } from './today.ts';
+import { followAccount } from './social/tastes.ts';
 import { wireVisits } from './visits.ts';
 
 const today = romeDay();
@@ -31,3 +32,4 @@ for (const pick of picks) pick.addEventListener('click', () => { list(given(pick
 list('');
 wireFeedback('tornei');
 wireVisits();
+followAccount();

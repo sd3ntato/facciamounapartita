@@ -2,7 +2,7 @@ import type { GameName } from '../../game/rules.ts';
 import { INVITE_LASTS, type Match, type Me, ONLINE, type Person, type Presence } from '../../social.ts';
 import { streakOf } from '../accounts.ts';
 import { type Ask, memberOf, signed } from './asking.ts';
-import { favouritesOf } from './favourites.ts';
+import { keptBy } from './kept.ts';
 import { tidyCups } from './cups.ts';
 
 const FRESH = 60_000;
@@ -31,9 +31,9 @@ function presenceOf({ seen, busy }: FriendRow, now: number): Presence {
 export async function me(ask: Ask): Promise<Me> {
   const { db, now, body } = ask;
   const account = signed(ask);
-  const [profile, lock, streak, favourites] = await Promise.all([memberOf(ask), db.prepare('SELECT 1 FROM passwords WHERE account = ?').bind(account).first(), streakOf(db, account, now), favouritesOf(db, account)]);
+  const [profile, lock, streak, { favourites, tastes }] = await Promise.all([memberOf(ask), db.prepare('SELECT 1 FROM passwords WHERE account = ?').bind(account).first(), streakOf(db, account, now), keptBy(db, account)]);
   const locked = lock !== null;
-  if (profile === null) return { profile: null, friends: [], asking: [], asked: [], blocked: [], invites: [], matches: [], unread: 0, locked, streak, favourites };
+  if (profile === null) return { profile: null, friends: [], asking: [], asked: [], blocked: [], invites: [], matches: [], unread: 0, locked, streak, favourites, tastes };
   const playing = body.playing === 'yes';
   const busy = playing ? now : profile.busy;
   if (profile.seen < now - FRESH || (playing && profile.busy < now - FRESH)) await db.prepare('UPDATE profiles SET seen = ?, busy = ? WHERE account = ?').bind(now, busy, account).run();
@@ -63,5 +63,6 @@ export async function me(ask: Ask): Promise<Me> {
     locked,
     streak,
     favourites,
+    tastes,
   };
 }

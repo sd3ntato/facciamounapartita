@@ -7,10 +7,6 @@ export function pickedCards(): readonly number[] {
   return picked;
 }
 
-export function forgetPicked(): void {
-  picked = [];
-}
-
 export function keepPicked(hand: readonly number[] | null, picking: boolean): void {
   picked = picking ? picked.filter(id => hand?.includes(id) === true) : [];
 }

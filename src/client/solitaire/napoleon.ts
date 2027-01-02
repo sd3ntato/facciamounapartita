@@ -8,6 +8,7 @@ import { picture } from '../neapolitan.ts';
 import { renew } from '../renewing.ts';
 import { wireSaving } from '../saving.ts';
 import { count } from '../shapes.ts';
+import { followAccount } from '../social/tastes.ts';
 import { wireVisits } from '../visits.ts';
 import { cardButtons, drawn, glide } from './cards.ts';
 import { spotOf, spots, wireDragging } from './dragging.ts';
@@ -18,6 +19,7 @@ const SUITS: readonly Suit[] = [0, 1, 2, 3];
 const DRAWING = { picture, height: ITALIAN.height };
 
 wireVisits();
+followAccount();
 wireSaving();
 wireDecks('i giorni di fila contano nei giochi al tavolo, non nei solitari');
 const table = element('table', HTMLElement);
