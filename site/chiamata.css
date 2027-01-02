@@ -46,5 +46,7 @@
 #role span{max-width:104px}
 }
 @media (max-height:500px) and (max-width:820px){#piles{top:-6px}}
-@media (max-width:640px) and (min-height:501px){.paneled #piles p{max-width:84px}.paneled #trick{left:66%}}
+@media (max-width:640px) and (min-height:501px){.paneled{--thrown:44px}.paneled #piles p{max-width:84px}.paneled #trick{left:70%}}
 @media (max-width:640px) and (min-height:501px) and (max-height:600px){.paneled #trick{left:72%}.paneled .offer:is(.left,.right){top:0}.paneled .offer.early{left:34%}.paneled .offer.late{left:60%}}
+@media (min-width:480px) and (max-width:640px) and (min-height:501px){.paneled #trick{translate:0 -52px}}
+@media (max-width:340px) and (min-height:501px){.paneled #trick{left:72%}}

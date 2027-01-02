@@ -47,6 +47,7 @@ article p{margin:0}
 .yours td:first-child{border-radius:10px 0 0 10px}
 .yours td:last-child{border-radius:0 10px 10px 0}
 #card{display:flex;align-items:center;gap:16px}
+#face:empty{display:none}
 #gate{display:flex;flex-direction:column;gap:20px;box-sizing:border-box;width:min(300px,100%);margin:12px auto 0}
 #gate :is(h1,p),#gate~p{margin:0;text-align:center;text-wrap:balance}
 #gate~.grey{margin-top:16px}

@@ -11,6 +11,7 @@ import { filled } from '../template.ts';
 import { fanOf } from '../tiles.ts';
 import { speaking, translatedPage } from './translating.ts';
 import type { Told, Tongue } from './tongue.ts';
+import { writeTrialsAbroad } from '../trials.ts';
 
 const TONGUES: readonly Tongue[] = [ENGLISH, FRENCH];
 const WRITTEN = ['decks', 'lengths', 'levels', 'saving', 'strategy', 'sizes', 'pairs', 'team', 'table'] as const;
@@ -42,10 +43,10 @@ function tile(tongue: Tongue, game: GameName): string {
 
 function strategyPage(template: string, tongue: Tongue, lessons: Lessons): string {
   const { game } = lessons;
-  const { language, strategyOf, practise } = tongue;
+  const { language, strategyOf, practise, trials: { tap } } = tongue;
   const { strategy, art } = toldIn(tongue, game);
   return lessonsPage(template, lessons, {
-    strategy, art, practise,
+    strategy, art, practise, tap,
     place: placeIn(language, game, '/strategia'),
     others: others(tongue, game).map(other => `<a href="${addressIn(language, other, '/strategia')}">${strategyOf(TITLES[other].toLowerCase())}</a>`).join(' · '),
   });
@@ -65,6 +66,7 @@ async function writeTongue(tongue: Tongue): Promise<void> {
     await writeFile(`dist${addressIn(language, name, '/strategia')}.html`, strategyPage(lessons, tongue, taught));
     await writeFile(`${folder}/exercises/${name}.json`, JSON.stringify({ ...taught.course, themes: toldIn(tongue, name).strategy.themes }));
   }));
+  await writeTrialsAbroad('dist', language, tongue.trials, name => toldIn(tongue, name).strategy.themes);
   await writeFile(`${folder}.html`, filled(await readFile(`site/${language}.html`, 'utf8'), { games: ABROAD[language].map(name => tile(tongue, name)).join('\n') }));
 }
 

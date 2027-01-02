@@ -4,10 +4,11 @@ import { GAMES } from '../../src/game/kin.ts';
 import type { GameName } from '../../src/game/rules.ts';
 import { read } from './database.ts';
 import { type Days, dayOf, daysAsked } from './days.ts';
-import { render, renderFigures, renderGames, renderPlayed, renderTrend } from './render.ts';
+import { type Doings, doingsByFigure, doingsBySource, sliceOf } from './journeys.ts';
+import { render, renderFigures, renderGames, renderGoogle, renderPlayed, renderSlice, renderTrend } from './render.ts';
 import type { Rows } from './rows.ts';
-import { aloneDuring, gamesDuring, summarise, trendOf } from './summary.ts';
-import { CLOSEST, WIDEST } from './zoom.ts';
+import { aloneDuring, gamesDuring, googleOf, summarise, trendOf } from './summary.ts';
+import { CLOSEST, slotLabel, WIDEST } from './zoom.ts';
 
 const PORT = 4040;
 const HOST = '127.0.0.1';
@@ -29,50 +30,71 @@ function shared(): Promise<Rows> {
   return reading;
 }
 
-function zoomIn(url: URL): number {
-  const zoom = Number(url.searchParams.get('zoom') ?? Number.NaN);
+function zoomIn(url: URL, chart: 'zoom' | 'google'): number {
+  const zoom = Number(url.searchParams.get(chart) ?? Number.NaN);
   if (!Number.isInteger(zoom) || zoom < WIDEST || zoom > CLOSEST) throw new Error(`there is no zoom ${url.search}`);
   return zoom;
 }
 
-function gameIn(url: URL): GameName | null {
-  const asked = url.searchParams.get('gioco');
-  if (asked === '') return null;
-  const game = GAMES.find(one => one === asked);
-  if (game === undefined) throw new Error(`there is no game ${url.search}`);
-  return game;
+function gamesIn(url: URL): GameName[] {
+  return url.searchParams.getAll('gioco').map(asked => {
+    const game = GAMES.find(one => one === asked);
+    if (game === undefined) throw new Error(`there is no game ${url.search}`);
+    return game;
+  });
+}
+
+function minutesIn(url: URL, name: string): number {
+  const minutes = Number(url.searchParams.get(name) ?? Number.NaN);
+  if (!Number.isInteger(minutes) || minutes <= 0) throw new Error(`there is no ${name} in ${url.search}`);
+  return minutes;
 }
 
 function daysIn(url: URL): Days | null {
   return daysAsked(url.searchParams.get('giorni') ?? '', dayOf(Date.now()));
 }
 
+function doingsAmong({ events }: Rows, games: readonly GameName[]): Doings[] {
+  return games.length === 0 ? doingsByFigure(events, dayOf(Date.now())) : [];
+}
+
+function trendAsked(url: URL, { events }: Rows): string {
+  const zoom = zoomIn(url, 'zoom');
+  return renderTrend(trendOf(events, Date.now(), zoom, gamesIn(url)), zoom);
+}
+
+function googleAsked(url: URL, { events }: Rows): string {
+  const zoom = zoomIn(url, 'google');
+  return renderGoogle(googleOf(events, Date.now(), zoom, gamesIn(url)), zoom);
+}
+
+function everything(url: URL, rows: Rows): string {
+  const games = gamesIn(url);
+  const days = daysIn(url);
+  const shown = summarise(rows, Date.now(), games);
+  return render(shown, rows, doingsBySource(rows.events, dayOf(Date.now()), games), renderFigures(shown, rows, doingsAmong(rows, games)), trendAsked(url, rows), renderGames(gamesDuring(rows.events, days), aloneDuring(rows.events, days), shown), googleAsked(url, rows));
+}
+
 async function answer(asked: string | undefined): Promise<string | Buffer | null> {
   const url = new URL(`http://${HOST}${asked ?? ''}`);
   switch (url.pathname) {
     case '/': return page;
-    case '/dati': {
-      const zoom = zoomIn(url);
-      const game = gameIn(url);
-      const days = daysIn(url);
-      const rows = await shared();
-      const shown = summarise(rows, Date.now(), game);
-      return render(shown, rows, renderFigures(shown, rows, game), renderTrend(trendOf(rows.events, Date.now(), zoom), zoom), renderGames(gamesDuring(rows.events, days), aloneDuring(rows.events, days), shown));
-    }
+    case '/dati': return everything(url, await shared());
+    case '/filtro': return everything(url, known ?? await shared());
     case '/giochi': {
       const days = daysIn(url);
       const { events } = known ?? await shared();
       return renderPlayed(gamesDuring(events, days), aloneDuring(events, days));
     }
     case '/grafici': {
-      const zoom = zoomIn(url);
-      const { events } = known ?? await shared();
-      return renderTrend(trendOf(events, Date.now(), zoom), zoom);
-    }
-    case '/tabelle': {
-      const game = gameIn(url);
       const rows = known ?? await shared();
-      return renderFigures(summarise(rows, Date.now(), game), rows, game);
+      return `${trendAsked(url, rows)}${googleAsked(url, rows)}`;
+    }
+    case '/fetta': {
+      const from = minutesIn(url, 'da');
+      const slot = minutesIn(url, 'minuti');
+      const { events } = known ?? await shared();
+      return renderSlice(slotLabel({ from, slot }, 0), sliceOf(events, from, slot, gamesIn(url)));
     }
     default: return null;
   }

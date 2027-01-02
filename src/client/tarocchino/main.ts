@@ -26,6 +26,7 @@ import { takeBack, throwCard, thrown } from '../trick/throwing.ts';
 import { announce } from './announcing.ts';
 import { look } from './look.ts';
 import { renderOutcome } from './outcome.ts';
+import { situation } from './situation.ts';
 import { GAME, handing, tarocchinoTable } from './tables.ts';
 
 const settling = arriving([], (_, seat) => fanOf(seat));
@@ -83,5 +84,6 @@ openPage({
     return play.type === 'bury' ? told('scarta le carte segnate', play.cards) : throwing(play, naming);
   },
   note: (view, table) => noteOf(view, tarocchinoTable(table)),
+  situation: (view, table) => situation(view, tarocchinoTable(table)),
   reached: (before, after, view) => reachedByHands(tarocchinoTable(before), tarocchinoTable(after), view, ''),
 });

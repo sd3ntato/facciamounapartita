@@ -50,3 +50,8 @@
 #goods.left-over+#caption{display:none}
 .winner{display:none}
 }
+@media (max-width:640px) and (min-height:501px) and (max-height:860px){
+.paneled{--prize:24px}
+.paneled #goods.left-over{--goods:clamp(22px,min(7.4vw,5.4vh),32px);max-width:calc(var(--goods)*8 + 29px)}
+}
+@media (max-width:640px) and (min-height:501px) and (max-height:620px){.paneled{--goods:28px}}

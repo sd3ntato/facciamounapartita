@@ -5,7 +5,7 @@ import { savedGrant, saveLeft, stillSaved } from './memory.ts';
 import { forgetFriend, friendAwaitedHere, here } from './social/awaited.ts';
 import { refreshMe } from './social/me.ts';
 
-const SIGNING = ['/accedi', '/profilo'];
+const SIGNING = ['/accedi', '/profilo', '/impostazioni'];
 
 type Greeting = (grant: Grant) => Promise<string | null>;
 

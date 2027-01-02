@@ -8,6 +8,7 @@ import type { Choice } from './report.ts';
 
 const HEAVY: readonly number[] = [1, 3];
 const TAKING = 1;
+const OFFERED: readonly string[] = ['offer', 'change'];
 type Read = (id: number) => { readonly suit: number };
 
 const READERS: ReadonlyMap<GameName, Read> = new Map<GameName, Read>([['peppa-tencia', plain], ['belote', plain], ['tarocchino', tarot]]);
@@ -45,6 +46,14 @@ function laid(table: AnyTable, cards: readonly number[]): string {
   return cards.length > TAKING ? 'prendere' : 'lasciare';
 }
 
+function offered(choices: readonly Choice[]): string | null {
+  return choices.find(({ move }) => OFFERED.includes(move.type))?.move.type ?? null;
+}
+
+function staked({ game }: AnyTable, choices: readonly Choice[]): string {
+  return choices.some(({ move }) => move.type === 'check') ? 'parola' : BIDS.get(game) ?? 'puntare';
+}
+
 export function decisionOf(table: AnyTable, choices: readonly Choice[]): string {
   const { move: { type, cards } } = moved(choices);
   const [first] = cards;
@@ -69,10 +78,10 @@ export function decisionOf(table: AnyTable, choices: readonly Choice[]): string 
     case 'bid':
     case 'call': return 'chiamare';
     case 'check': return 'parola';
-    case 'pass':
+    case 'pass': return offered(choices) ?? staked(table, choices);
     case 'stay':
     case 'enter':
-    case 'raise': return choices.some(({ move }) => move.type === 'check') ? 'parola' : BIDS.get(table.game) ?? 'puntare';
+    case 'raise': return staked(table, choices);
     default: return type;
   }
 }

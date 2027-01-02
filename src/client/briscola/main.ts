@@ -14,6 +14,7 @@ import { canThrow, takeBack, throwCard, thrown } from '../trick/throwing.ts';
 import { renderBoard } from './board.ts';
 import { look } from './look.ts';
 import { renderOutcome } from './outcome.ts';
+import { situation } from './situation.ts';
 import { weight } from './weight.ts';
 
 const GAME = 'briscola';
@@ -39,5 +40,6 @@ openPage({
   },
   advise: (table, seat, naming) => throwing(decide(tableOf(GAME, table), seat), naming),
   note: (view, table) => note(view, tableOf(GAME, table), 'gioca una carta'),
+  situation: (view, table) => situation(view, tableOf(GAME, table)),
   reached: (before, after, view) => reachedGame(tableOf(GAME, before), tableOf(GAME, after), view),
 });

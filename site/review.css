@@ -46,7 +46,12 @@
 @media (max-width:640px),(max-height:500px){.judged .tally{display:none}}
 #lesson-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #lesson-title{font-weight:600}
-#lesson-text{color:var(--dim)}
+#lesson-move{font-weight:500}
+#lesson-situation,#lesson-text{color:var(--dim)}
+#hand.idle{pointer-events:none}
+#hand.idle .card{pointer-events:none}
+#lesson-text:not(:empty){margin-top:6px}
+body:not(.framed) #lesson-panel .told{padding-bottom:14px;mask-image:linear-gradient(#000 calc(100% - 14px),transparent)}
 #lesson-dots{display:flex;gap:5px;align-items:center}
 #lesson-dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
 #lesson-dots .right{background:var(--good)}
@@ -54,6 +59,7 @@
 #lesson-dots .now{outline:1.5px solid var(--ink);outline-offset:1.5px}
 #lesson-next{margin-left:auto}
 @media (min-height:501px) and (max-height:600px){.told{font-size:13px;line-height:1.3}}
+@media (max-width:640px) and (min-height:700px){body.paneled:not(.framed){--panel:246px}}
 @media (max-width:640px) and (min-height:501px){.paneled #left{top:36%}.paneled #right{top:46%}}
 .finger{width:34px;height:34px;border-radius:50%;background:color-mix(in srgb,var(--focus) 70%,transparent);box-shadow:0 0 0 2px var(--sheet)}
 #gesture{position:fixed;inset:0;z-index:7;overflow:hidden;pointer-events:none}
@@ -62,3 +68,10 @@
 .held .card{position:absolute;left:0;top:0;width:100%;margin:0;translate:-50% -50%}
 .held .finger{position:absolute;left:-17px;top:-17px}
 @media (max-width:374px) and (min-height:501px){.told{font-size:13px;line-height:1.35}}
+.framed :is(#lesson-head,#lesson-text,#aside,#leave,.tally a){display:none!important}
+.framed.paneled{--panel:var(--reserved,200px)}
+@media (max-width:300px){.framed.paneled{--panel:var(--reserved,216px)}}
+html:has(.framed){overscroll-behavior:auto!important;touch-action:pan-y!important}
+.framed :is(.card,[data-card],.chips button){touch-action:none}
+.framed #lesson-panel{height:auto;min-height:var(--reserved,0);max-height:var(--panel)}
+.framed #lesson-panel .told{flex:1 1 auto;min-height:0}

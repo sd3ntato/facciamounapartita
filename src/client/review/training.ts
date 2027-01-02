@@ -4,9 +4,10 @@ import type { Answer, Choice, Course, Errand, Named, Position, Shot, Theme } fro
 import type { Command } from '../../protocol.ts';
 import type { AnyView, SeatView } from '../../views.ts';
 import { divert } from '../channel.ts';
+import { framed } from '../device.ts';
 import { element, make, show } from '../dom.ts';
 import { savedName } from '../memory.ts';
-import { page, studiedGame } from '../page.ts';
+import { page, type Situation, studiedGame } from '../page.ts';
 import { rejected } from '../receive.ts';
 import { hideGesture, showGesture } from './demonstrating.ts';
 import { lock, panel, placeTable } from './placing.ts';
@@ -27,7 +28,9 @@ interface Training {
 
 const RESTING = 900;
 const PACE = 1500;
-const PREPARING: readonly Command['type'][] = ['stage', 'undo'];
+const SHORTEST = 150;
+const PREPARING: readonly string[] = ['stage', 'undo'];
+const LAYING: readonly string[] = ['lay', 'attach', 'swap'];
 
 let training: Training | null = null;
 let timer = 0;
@@ -60,13 +63,34 @@ function naming(id: number): string {
   return page().picture(id).alt;
 }
 
+function situationOf(position: Position): Situation {
+  return present(page().situation, 'the exercises have no context')(viewOf(position), position.table);
+}
+
+function playsFromHand({ choices, table }: Position): boolean {
+  return choices.some(({ move }) => move.cards.some(id => table.hand?.includes(id) === true));
+}
+
 function dots({ course, at, results }: Training): HTMLElement[] {
   const { theme } = entry(course.positions, at, 'exercise');
   return course.positions.flatMap((position, index) => (position.theme === theme ? [make('i', `${results.get(index) ?? ''}${index === at ? ' now' : ''}`.trim(), '')] : []));
 }
 
+function following({ course, at }: Training): number {
+  const { length } = course.positions;
+  const order = Array.from({ length }, (_, step) => (at + 1 + step) % length);
+  const { theme } = entry(course.positions, at, 'exercise');
+  return framed() ? entry(order.filter(index => entry(course.positions, index, 'exercise').theme === theme), 0, 'exercise') : entry(order, 0, 'exercise');
+}
+
 function write(id: string, text: string): void {
   element(id, HTMLElement).textContent = text;
+}
+
+function reserve(): void {
+  const { style } = document.body;
+  style.removeProperty('--reserved');
+  style.setProperty('--reserved', `${String(Math.max(SHORTEST, element('lesson-panel', HTMLElement).offsetHeight))}px`);
 }
 
 function pose(at: number): void {
@@ -80,13 +104,17 @@ function pose(at: number): void {
   const { title, text } = themeOf(training, position);
   write('lesson-title', title);
   write('lesson-text', text);
-  for (const id of ['lesson-move', 'lesson-grade', 'lesson-better']) write(id, '');
-  write('lesson-move', 'tocca a te: qual è la mossa migliore?');
+  for (const id of ['lesson-grade', 'lesson-better']) write(id, '');
+  const { asked, context } = situationOf(position);
+  write('lesson-situation', context);
+  write('lesson-move', `tocca a te: ${asked}`);
+  element('hand', HTMLElement).classList.toggle('idle', !playsFromHand(position));
   write('lesson-next', 'salta');
   show('lesson-again', false);
   show('lesson-show', false);
   element('lesson-dots', HTMLElement).replaceChildren(...dots(training));
   lock(false);
+  if (framed()) reserve();
   placeTable(viewOf(position), position.table, false);
   showGesture(position.choices);
 }
@@ -97,13 +125,18 @@ function ask(errand: Errand): void {
   training.worker.postMessage(errand);
 }
 
+function prepares({ type }: Command, { choices }: Position): boolean {
+  return PREPARING.includes(type) || (LAYING.includes(type) && choices.every(({ move }) => move.type !== type));
+}
+
+function refuse(reason: string): void {
+  rejected({ text: reason, lasting: false });
+  element('lesson-grade', HTMLElement).className = 'grade inaccurate';
+  write('lesson-grade', reason);
+}
+
 function attempt(command: Command): void {
   if (training === null) return;
-  const { choices } = now(training);
-  if (!PREPARING.includes(command.type) && !choices.some(({ move }) => move.type === named(command).type) && command.type !== 'done') {
-    queueMicrotask(() => { rejected({ text: 'in questo esercizio si sceglie altro', lasting: false }); });
-    return;
-  }
   training.tried = command;
   ask({ type: 'attempt', trial: { game: studiedGame(), state: training.state, play: command } });
 }
@@ -119,12 +152,13 @@ function judge(current: Training, move: Named): void {
     tell('opened', `esercizio ${right ? 'giusto' : 'sbagliato'}`);
   }
   const text = element('lesson-move', HTMLElement);
-  text.replaceChildren(make('b', '', 'tu'), ` ${moveText(move, 'you', naming)}`);
+  text.replaceChildren(make('b', '', 'tu'), ` ${moveText(move, 'you', naming, page().game)}`);
   const grade = element('lesson-grade', HTMLElement);
   grade.className = `grade ${choice?.grade ?? 'inaccurate'}`;
   grade.textContent = finished ? 'trovata!' : choice === undefined ? 'si può fare, ma c’è di meglio' : gradeText(choice, page().game);
-  write('lesson-better', choice?.grade === 'best' ? '' : `${right ? 'anche' : 'meglio'} ${moveText(best.move, 'plain', naming)}`);
+  write('lesson-better', choice?.grade === 'best' ? '' : `${right ? 'anche' : 'meglio'} ${moveText(best.move, 'plain', naming, page().game)}`);
   write('lesson-text', '');
+  write('lesson-situation', '');
   write('lesson-next', 'prossimo');
   show('lesson-again', !right);
   show('lesson-show', true);
@@ -143,7 +177,7 @@ function perform(line: readonly Shot[], view: AnyView): void {
   const [shot, ...others] = line;
   if (shot === undefined) return;
   const name = shot.seat === view.you ? 'tu' : entry(view.seats, shot.seat, 'seat').name;
-  element('lesson-move', HTMLElement).replaceChildren(make('b', '', name), ` ${moveText(shot.move, shot.seat === view.you ? 'you' : 'they', naming)}`);
+  element('lesson-move', HTMLElement).replaceChildren(make('b', '', name), ` ${moveText(shot.move, shot.seat === view.you ? 'you' : 'they', naming, page().game)}`);
   placeTable(view, shot.after, true);
   rest(shot, view, () => { timer = window.setTimeout(() => { perform(others, view); }, PACE); });
 }
@@ -158,7 +192,7 @@ function heard(answer: Answer): void {
   if (isStale() || training === null) return;
   const view = viewOf(now(training));
   if (answer.type === 'refused') {
-    rejected({ text: worded(answer.reason), lasting: false });
+    refuse(worded(answer.reason));
     return;
   }
   if (answer.type === 'shown') {
@@ -170,7 +204,8 @@ function heard(answer: Answer): void {
   const { tried } = training;
   training.state = answer.state;
   placeTable(view, answer.shot.after, true);
-  if (tried === null || PREPARING.includes(tried.type)) return;
+  write('lesson-grade', '');
+  if (tried === null || prepares(tried, now(training))) return;
   lock(true);
   judge(training, named(tried));
   rest(answer.shot, view, () => undefined);
@@ -195,7 +230,7 @@ export function startLessons(theme: string): void {
     training = { worker, course, results: new Map(), at: 0, state: null, tried: null };
     divert(attempt);
     panel('lesson-panel', true);
-    element('lesson-next', HTMLButtonElement).addEventListener('click', () => { if (training !== null) pose((training.at + 1) % course.positions.length); });
+    element('lesson-next', HTMLButtonElement).addEventListener('click', () => { if (training !== null) pose(following(training)); });
     element('lesson-again', HTMLButtonElement).addEventListener('click', () => { if (training !== null) pose(training.at); });
     element('lesson-show', HTMLButtonElement).addEventListener('click', () => {
       if (training === null) return;

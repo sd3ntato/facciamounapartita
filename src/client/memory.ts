@@ -2,6 +2,7 @@ import { type Size, sizeOf } from '../game/room.ts';
 import { isGame } from '../game/kin.ts';
 import type { GameName } from '../game/rules.ts';
 import type { Grant } from '../protocol.ts';
+import { framed } from './device.ts';
 import { page } from './page.ts';
 import { type Challenge, challengeOf, grantOf } from './shapes.ts';
 
@@ -21,8 +22,12 @@ function seatKey(code: string): string {
   return `${SEAT_KEY}${code}`;
 }
 
+function seats(): Storage {
+  return framed() ? sessionStorage : localStorage;
+}
+
 export function savedSeat(code: string): string | null {
-  return localStorage.getItem(seatKey(code));
+  return seats().getItem(seatKey(code));
 }
 
 export function seatsTaken(): number {
@@ -30,17 +35,17 @@ export function seatsTaken(): number {
 }
 
 export function saveSeat(game: GameName, code: string, token: string): void {
-  localStorage.setItem(seatKey(code), token);
-  localStorage.setItem(tableKey(game), code);
+  seats().setItem(seatKey(code), token);
+  seats().setItem(tableKey(game), code);
 }
 
 export function forgetSeat(code: string): void {
-  localStorage.removeItem(seatKey(code));
-  if (localStorage.getItem(tableKey(page().game)) === code) localStorage.removeItem(tableKey(page().game));
+  seats().removeItem(seatKey(code));
+  if (seats().getItem(tableKey(page().game)) === code) seats().removeItem(tableKey(page().game));
 }
 
 export function lastTable(): string | null {
-  const code = localStorage.getItem(tableKey(page().game));
+  const code = seats().getItem(tableKey(page().game));
   return code !== null && savedSeat(code) !== null ? code : null;
 }
 

@@ -27,6 +27,7 @@ import { renderAsking } from './asking.ts';
 import { renderBoard } from './board.ts';
 import { look } from './look.ts';
 import { renderOutcome } from './outcome.ts';
+import { situation } from './situation.ts';
 
 const GAME = 'belote';
 const settling = arriving(['#stock .card'], (_, seat) => fanOf(seat));
@@ -104,5 +105,6 @@ openPage({
   },
   advise: (shown, seat, naming) => advised(decide(mine(shown), seat), naming),
   note: (view, table) => noteOf(view, mine(table)),
+  situation: (view, table) => situation(view, mine(table)),
   reached: (before, after, view) => reachedByHands(mine(before), mine(after), view, ''),
 });

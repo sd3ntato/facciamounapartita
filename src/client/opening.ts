@@ -6,18 +6,19 @@ import { moveBubbles } from './bubbles.ts';
 import { wireChallenge } from './challenging.ts';
 import { wire } from './controls.ts';
 import { wireDecks } from './decking.ts';
-import { element } from './dom.ts';
+import { framed } from './device.ts';
+import { element, make } from './dom.ts';
 import { wireDrag } from './drag.ts';
 import { announceFound } from './found.ts';
 import { wireGestures } from './gesture.ts';
 import { wireHelp } from './help.ts';
 import { wireHint } from './hinting.ts';
-import { wireHome } from './home.ts';
+import { startTrial, wireHome } from './home.ts';
 import { startLessons } from './review/training.ts';
 import { wireReview } from './review/reviewing.ts';
 import { enterTable } from './entering.ts';
 import { keepFaces } from './face.ts';
-import { lessonAsked, tableCode } from './link.ts';
+import { lessonAsked, tableCode, trialAsked } from './link.ts';
 import { savedName, stillSaved } from './memory.ts';
 import { wirePrize } from './prize.ts';
 import { replay } from './motion.ts';
@@ -45,8 +46,17 @@ async function greeting(grant: Grant): Promise<string | null> {
   return tallied(grant, stats);
 }
 
+function leaveOutside(): void {
+  const base = make('base', '', '');
+  base.target = '_top';
+  document.head.append(base);
+}
+
 export function openPage(page: Page): void {
   usePage(page);
+  const inside = framed();
+  document.body.classList.toggle('framed', inside);
+  if (inside) leaveOutside();
   wireVisits();
   wireStudy();
   addEventListener('load', keepFaces);
@@ -80,9 +90,11 @@ export function openPage(page: Page): void {
   wireUndo();
   wireReview();
   element('name', HTMLInputElement).value = savedName() ?? '';
-  watchMe(changed);
-  startPulse();
-  wireAccount(greeting);
+  if (!inside) {
+    watchMe(changed);
+    startPulse();
+    wireAccount(greeting);
+  }
   const code = tableCode();
   if (code !== null) {
     enterTable(code);
@@ -92,4 +104,5 @@ export function openPage(page: Page): void {
   if (theme !== null && studied(page.game)) startLessons(theme);
   announceFound();
   paint();
+  if (inside && trialAsked()) startTrial();
 }

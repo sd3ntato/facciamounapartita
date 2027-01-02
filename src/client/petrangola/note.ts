@@ -3,7 +3,7 @@ import type { TableView } from '../../petrangola/table.ts';
 import type { AnyView } from '../../views.ts';
 import { listed } from '../listing.ts';
 import { seatName, seatStatus } from '../seat.ts';
-import { worthName } from './names.ts';
+import { heldName } from './names.ts';
 
 function lost(view: AnyView, { lowest, counts }: Result): string {
   if (!counts) return 'uscirebbero tutti: la mano non conta';
@@ -16,7 +16,7 @@ export function note(view: AnyView, { phase, result, turn, hand, knocker }: Tabl
   if (phase === 'over') return 'partita finita';
   if (result !== null) return lost(view, result);
   if (turn !== view.you) return phase === 'peek' ? `${seatStatus(view, turn)} guarda il monte` : `tocca a ${seatStatus(view, turn)}`;
-  const own = `hai ${worthName(hand ?? [])}`;
+  const own = `hai ${heldName(hand ?? [])}`;
   if (phase === 'peek') return `${own}: tieni le tue o prendi il monte?`;
   return knocker === null ? `${own}: cambia o bussa` : `${own}, ultimo turno: ${seatName(view, knocker)} ha bussato`;
 }

@@ -56,7 +56,7 @@ export function tickLabel({ from, slot }: Span, index: number): string {
   return slot < HOUR ? `${DATE.format(minute * MINUTE)}, ${time}` : time;
 }
 
-export function slotLabel({ from, slot }: Span, index: number): string {
+export function slotLabel({ from, slot }: Pick<Span, 'from' | 'slot'>, index: number): string {
   const start = (from + index * slot) * MINUTE;
   return slot === DAY ? DATE.format(start) : `${DATE.format(start)}, ${TIME.format(start)}–${TIME.format(start + slot * MINUTE)}`;
 }

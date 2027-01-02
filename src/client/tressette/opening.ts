@@ -20,6 +20,7 @@ import { newCalls } from './calling.ts';
 import { barring, ownTurn } from './following.ts';
 import { look } from './look.ts';
 import { renderOutcome } from './outcome.ts';
+import { situation } from './situation.ts';
 import { tressetteIn, tressetteTable } from './tables.ts';
 import { weight } from './weight.ts';
 
@@ -69,6 +70,7 @@ export function openTressette(game: TressetteName): void {
       const table = tressetteTable(shown);
       return note(view, table, ownTurn(table));
     },
+    situation: (view, shown) => situation(view, tressetteTable(shown)),
     reached: (before, after, view) => reachedByHands(tressetteTable(before), tressetteTable(after), view, ''),
   });
 }

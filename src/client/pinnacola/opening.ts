@@ -20,6 +20,7 @@ import { look } from './look.ts';
 import { note } from './note.ts';
 import { renderOutcome } from './outcome.ts';
 import { arrive } from './receive.ts';
+import { situation } from './situation.ts';
 import { ownTable } from './tables.ts';
 
 const DUEL = 2;
@@ -56,6 +57,7 @@ export function openPinnacola(variant: Variant): void {
     },
     advise: (shown, seat, naming) => advise(variant, { ...ownTable(variant, shown), draft: laying.staged }, seat, naming),
     note: (view, table) => note(view, ownTable(variant, table)),
+    situation: (view, table) => situation(view, ownTable(variant, table)),
     reached: (before, after, view) => reachedByHands(ownTable(variant, before), ownTable(variant, after), view, closer(view, ownTable(variant, after).outcome?.closer ?? null)),
   });
 }

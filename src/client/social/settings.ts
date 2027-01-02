@@ -10,7 +10,7 @@ import { awaitedFriend } from './awaited.ts';
 import { savedDraft } from './drafts.ts';
 import { me, refreshMe } from './me.ts';
 import { openSocial } from './opening.ts';
-import { certain, onSubmit, playerPath, portrait, quiet, say } from './parts.ts';
+import { certain, onSubmit, portrait, quiet, say } from './parts.ts';
 import { newRecovery, proven, renew } from './password.ts';
 import { nothing, profileOf } from './shapes.ts';
 import { saveTheme, savedTheme } from '../theme.ts';
@@ -108,7 +108,6 @@ openSocial(known => {
     filled = '';
     return;
   }
-  element('public', HTMLAnchorElement).href = playerPath(profile.name);
   if (filled === profile.name) return;
   filled = profile.name;
   field.value = profile.name;

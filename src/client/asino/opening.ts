@@ -45,6 +45,7 @@ export function openAsino(game: AsinoName): void {
     },
     advise: () => told('una carta vale l’altra', []),
     note: (view, table) => note(view, mine(table)),
+    situation: null,
     reached: (before, after, view) => reachedGame(mine(before), mine(after), view),
   });
 }

@@ -19,6 +19,7 @@ import { look } from './look.ts';
 import { note } from './note.ts';
 import { renderOutcome } from './outcome.ts';
 import { arrive } from './receive.ts';
+import { situation } from './situation.ts';
 import { ownTable } from './tables.ts';
 
 function current(): TableView {
@@ -67,5 +68,6 @@ openPage({
   },
   advise: (shown, seat, naming) => advise({ ...ownTable(shown), draft: laying.staged }, seat, naming),
   note: (view, table) => note(view, ownTable(table)),
+  situation: (view, table) => situation(view, ownTable(table)),
   reached: (before, after, view) => reachedByHands(ownTable(before), ownTable(after), view, closer(view, ownTable(after).outcome?.closer ?? null)),
 });

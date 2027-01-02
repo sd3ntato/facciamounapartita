@@ -9,7 +9,8 @@
 html{color-scheme:dark;--ground:#212121;--sheet:#2c2c2c;--ink:#ececec;--dim:#a4a4a4;--edge:#474747;--line:#383838;--bar:#7fb39b;--lit:#a9d3bf;--wrong:#f2887f}
 *{box-sizing:border-box;margin:0;padding:0}
 body{max-width:1100px;margin:auto;padding:32px 24px 64px;background:var(--ground);color:var(--ink);font:14px/1.45 -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums}
-header{display:flex;justify-content:space-between;align-items:baseline}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+header p{margin-left:auto}
 h1{font-size:20px}
 h2,figcaption{color:var(--dim);font-size:13px;font-weight:400}
 h2{margin-bottom:8px}
@@ -24,20 +25,38 @@ button{touch-action:manipulation;user-select:none;width:32px;height:32px;border:
 button:hover{border-color:var(--dim)}
 button:disabled{opacity:.35;cursor:default}
 figure{margin-bottom:24px}
-#strip{overflow-x:auto;overscroll-behavior-x:contain}
+#sources{min-width:0}
+#google{margin-top:28px}
+.strip{overflow-x:auto;overscroll-behavior-x:contain}
 figure{width:max-content}
 figcaption{position:sticky;left:0;width:max-content}
 svg{display:block;margin-top:4px}
 .bar{fill:var(--bar)}
 .hit{fill:transparent}
 g:hover .hit{fill:#ffffff12}
-g:hover .bar{fill:var(--lit)}
+g:is(:hover,.on) .bar{fill:var(--lit)}
+g.on .hit{fill:#ffffff12}
+#trend{position:relative}
+#slice{position:absolute;z-index:1;top:100%;left:0;right:0;padding:12px 14px;border:1px solid var(--edge);border-radius:10px;background:var(--sheet);box-shadow:0 8px 24px #0008}
+.sliced{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px 28px;align-items:start}
+#slice .lasting{display:block;margin:0}
+#slice button{width:auto;height:auto;margin-top:8px;padding:4px 10px;font-size:12px;line-height:1.4}
 line{stroke:var(--edge)}
 text{fill:var(--dim);font-size:11px}
 .value,.when{fill:var(--ink);pointer-events:none}
 .when{visibility:hidden}
 g:hover .when{visibility:visible}
 svg:has(g:hover) .tick{visibility:hidden}
+#choice{position:relative;width:max-content;max-width:100%;font-size:13px}
+#choice summary{display:flex;align-items:center;gap:10px;min-width:200px;height:32px;padding:0 12px;border:1px solid var(--edge);border-radius:8px;background:var(--sheet);cursor:pointer;user-select:none;list-style:none}
+#choice summary::-webkit-details-marker{display:none}
+#choice summary::after{content:"";width:6px;height:6px;margin:-3px 2px 0 auto;border:solid var(--dim);border-width:0 1.5px 1.5px 0;rotate:45deg}
+#choice summary:hover,#choice[open] summary{border-color:var(--dim)}
+#choice>div{position:absolute;z-index:2;top:calc(100% + 6px);left:0;width:min(640px,calc(100vw - 48px));max-height:60vh;overflow-y:auto;padding:10px;border:1px solid var(--edge);border-radius:10px;background:var(--sheet);box-shadow:0 8px 24px #0008;columns:3 170px;column-gap:8px}
+#choice label,#every{display:flex;align-items:center;gap:8px;width:100%;height:auto;padding:5px 8px;border:0;border-radius:6px;break-inside:avoid;background:none;font-size:13px;line-height:1.4;cursor:pointer}
+#choice label:hover,#every:hover{background:#ffffff12}
+#choice input{accent-color:var(--bar)}
+#every{column-span:all;margin-bottom:4px;color:var(--dim)}
 .picks{display:flex;flex-wrap:wrap;gap:8px;margin-top:36px}
 .picks button{width:auto;padding:0 12px;font-size:13px}
 .picks [aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--ground)}
@@ -45,7 +64,6 @@ svg:has(g:hover) .tick{visibility:hidden}
 #played table+table{margin-top:24px}
 #period{margin-bottom:12px;color:var(--dim)}
 #period input{padding:4px 8px;border:1px solid var(--edge);border-radius:8px;background:var(--sheet);color:var(--ink);font:inherit;font-size:13px}
-.picks+.columns{margin-top:20px}
 .columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:32px;margin-top:36px}
 main>section:not([id]){margin-top:36px}
 .wide{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
@@ -63,6 +81,21 @@ tbody :is(th,td){padding:5px 0;border-bottom:1px solid var(--line)}
 .kpi td{white-space:nowrap}
 .kpi td:nth-child(2){font-size:20px;font-weight:600}
 .kpi :is(th,td):nth-child(n+2){width:5em}
+tr:has(>th>.did){position:relative}
+tr:has(>th>.did):is(:hover,:focus-visible)>:is(th,td){background:#ffffff0a}
+.did{display:none;position:absolute;z-index:1;top:0;left:100%;width:calc(100% + 32px);padding:12px 14px;border:1px solid var(--edge);border-radius:10px;background:var(--sheet);box-shadow:0 8px 24px #0008;cursor:default}
+tr:is(:hover,:focus-visible,:has(:focus-visible))>th>.did{display:block}
+#sources .did{left:auto;right:100%}
+@media (max-width:659px){.did,#sources .did{top:100%;left:0;right:0;width:auto}}
+.did tbody td:nth-child(n){font-size:14px;font-weight:400}
+.did :is(th,td):nth-child(n+2){width:6em;padding-left:10px}
+.did [data-unfolds]{margin-top:14px}
+.did button{width:auto;height:auto;margin-top:8px;padding:4px 10px;font-size:12px;line-height:1.4}
+.did p{margin-top:12px;color:var(--dim);font-size:12px}
+.lasting{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:6px}
+.lasting figure{width:auto;margin:0}
+.lasting svg{width:100%}
+.lasting text{font-size:8px}
 #machines :is(th,td):nth-child(n+2){width:3.4em}
 </style>
 <p id="wrong" role="alert"></p>
@@ -72,13 +105,19 @@ const HOLD = 400;
 const REPEAT = 90;
 const main = document.querySelector('main');
 const wrong = document.querySelector('#wrong');
-let zoom = 5;
-let game = '';
+const zooms = { zoom: 5, google: 0 };
+const drawn = { ...zooms };
+let games = [];
 let days = 'oggi';
-let drawn = 5;
+const FOLDED = 5;
+const MORE = 10;
+const unfolded = new Map();
+const REST = 90;
+let pointed = '';
+let resting;
 let holding;
-async function ask(path) {
-  const answer = await fetch(`${path}?zoom=${zoom}&gioco=${game}&giorni=${days}`);
+async function ask(path, wanted = '') {
+  const answer = await fetch(`${path}?zoom=${zooms.zoom}&google=${zooms.google}&giorni=${days}${games.map(one => `&gioco=${one}`).join('')}${wanted}`);
   const text = await answer.text();
   if (!answer.ok) throw new Error(text);
   return text;
@@ -87,18 +126,49 @@ function failed(error) {
   console.error(error);
   wrong.textContent = `non riesco ad aggiornare: ${error.message}`;
 }
+function unfold(root) {
+  for (const list of root.querySelectorAll('[data-unfolds]')) {
+    const rows = [...list.querySelectorAll(':scope tbody tr')];
+    const seen = unfolded.get(list.dataset.unfolds) ?? FOLDED;
+    rows.forEach((row, index) => { row.hidden = index >= seen; });
+    const more = list.querySelector('button');
+    more.hidden = rows.length <= seen;
+    more.textContent = `mostra altre ${Math.min(MORE, rows.length - seen)}`;
+  }
+}
 function parsed(text) {
   const holder = document.createElement('main');
   holder.innerHTML = text;
+  unfold(holder);
   return holder;
 }
+function light() {
+  for (const bar of main.querySelectorAll('#trend g')) bar.classList.toggle('on', bar.dataset.from === pointed);
+}
+async function cut(from) {
+  pointed = from;
+  light();
+  const text = await ask('/fetta', `&da=${from}&minuti=${main.querySelector('#trend .strip').dataset.slot}`);
+  if (pointed !== from) return;
+  const slice = main.querySelector('#slice');
+  slice.replaceChildren(...parsed(text).childNodes);
+  slice.hidden = false;
+}
+function uncut() {
+  clearTimeout(resting);
+  pointed = '';
+  light();
+  main.querySelector('#slice').hidden = true;
+}
 function putTrend(next, asked) {
-  const old = main.querySelector('#trend');
-  drawn = asked;
+  const { trend } = next.dataset;
+  if (asked[trend] !== zooms[trend]) return;
+  const old = main.querySelector(`[data-trend=${trend}]`);
+  drawn[trend] = asked[trend];
   if (old.outerHTML === next.outerHTML) return;
-  const pressed = document.activeElement.dataset.zoom;
-  const strip = old.querySelector('#strip');
-  const fresh = next.querySelector('#strip');
+  const pressed = old.contains(document.activeElement) ? document.activeElement.dataset.zoom : undefined;
+  const strip = old.querySelector('.strip');
+  const fresh = next.querySelector('.strip');
   const latest = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 2;
   const half = strip.clientWidth / 2;
   const middle = Number(strip.dataset.from) + (strip.scrollLeft + half) / strip.scrollWidth * strip.dataset.minutes;
@@ -106,18 +176,18 @@ function putTrend(next, asked) {
   strip.innerHTML = fresh.innerHTML;
   Object.assign(strip.dataset, fresh.dataset);
   strip.scrollLeft = latest ? strip.scrollWidth : (middle - strip.dataset.from) / strip.dataset.minutes * strip.scrollWidth - half;
-  if (pressed !== undefined) main.querySelector(`[data-zoom="${pressed}"]`).focus();
+  light();
+  if (pressed !== undefined) old.querySelector(`[data-zoom="${pressed}"]`).focus();
 }
-function putFigures(next, asked) {
-  const old = main.querySelector('#figures');
-  if (asked !== game || old.outerHTML === next.outerHTML) return;
-  const pressed = document.activeElement.dataset.game;
-  old.replaceWith(next);
-  if (pressed !== undefined) next.querySelector(`[data-game="${pressed}"]`).focus();
-}
-async function choose(wanted) {
-  game = wanted;
-  putFigures(parsed(await ask('/tabelle')).firstElementChild, wanted);
+async function choose() {
+  const picked = [...main.querySelectorAll('#choice input:checked')];
+  const wanted = picked.map(({ value }) => value);
+  games = wanted;
+  uncut();
+  main.querySelector('#choice summary').textContent = picked.length === 0 ? 'tutti i giochi' : picked.length > 3 ? `${picked.length} giochi` : picked.map(({ parentElement }) => parentElement.textContent).join(', ');
+  const asked = { ...zooms };
+  const counted = days;
+  putAll(await ask('/filtro'), asked, wanted, counted);
 }
 function putPlayed(html) {
   const played = main.querySelector('#played');
@@ -147,51 +217,84 @@ function putAll(text, asked, chosen, counted) {
   const next = parsed(text);
   if (main.querySelector('#trend') === null) {
     main.replaceChildren(...next.childNodes);
-    main.querySelector('#strip').scrollLeft = main.querySelector('#strip').scrollWidth;
-    drawn = asked;
+    for (const strip of main.querySelectorAll('.strip')) strip.scrollLeft = strip.scrollWidth;
     return;
   }
+  if (chosen !== games) return;
   [...next.children].forEach((part, index) => {
     const old = main.children[index];
-    if (part.id === 'trend') putTrend(part, asked);
-    else if (part.id === 'figures') putFigures(part, chosen);
+    if (part.tagName === 'HEADER') old.querySelector('p').textContent = part.querySelector('p').textContent;
+    else if (part.id === 'trend') putTrend(part, asked);
     else if (part.id === 'halves') {
       if (counted === days) putPlayed(part.querySelector('#played').innerHTML);
       putTable('#sources', part.querySelector('#sources table'));
+      putTrend(part.querySelector('#google'), asked);
     }
     else if (old.outerHTML !== part.outerHTML) old.replaceWith(part);
   });
 }
 async function draw() {
-  const asked = zoom;
-  const text = await ask('/grafici');
-  if (asked === zoom) putTrend(parsed(text).firstElementChild, asked);
+  const asked = { ...zooms };
+  const chosen = games;
+  const trends = parsed(await ask('/grafici')).children;
+  if (chosen === games) for (const trend of trends) putTrend(trend, asked);
 }
-function step(by) {
-  if (drawn !== zoom || main.querySelector(`[data-zoom="${by}"]`).disabled) return;
-  zoom += by;
+function step(trend, by) {
+  if (drawn[trend] !== zooms[trend] || main.querySelector(`[data-trend=${trend}] [data-zoom="${by}"]`).disabled) return;
+  zooms[trend] += by;
+  if (trend === 'zoom') uncut();
   draw().catch(failed);
 }
-function hold(by, wait) {
+function hold(trend, by, wait) {
   holding = setTimeout(() => {
-    step(by);
-    hold(by, REPEAT);
+    step(trend, by);
+    hold(trend, by, REPEAT);
   }, wait);
 }
+main.addEventListener('pointerover', ({ target }) => {
+  if (target.closest('#trend') === null) {
+    if (pointed !== '') uncut();
+    return;
+  }
+  const from = target.closest('g')?.dataset.from;
+  clearTimeout(resting);
+  if (from !== undefined && from !== pointed) resting = setTimeout(() => { cut(from).catch(failed); }, REST);
+});
+document.documentElement.addEventListener('pointerleave', () => { if (pointed !== '') uncut(); });
 main.addEventListener('pointerdown', ({ target, button }) => {
   if (button !== 0 || target.dataset.zoom === undefined) return;
+  const { trend } = target.closest('[data-trend]').dataset;
   const by = Number(target.dataset.zoom);
-  step(by);
-  hold(by, HOLD);
+  step(trend, by);
+  hold(trend, by, HOLD);
 });
 for (const kind of ['pointerup', 'pointercancel', 'blur']) addEventListener(kind, () => { clearTimeout(holding); });
 main.addEventListener('click', ({ target, detail }) => {
-  if (target.dataset.game !== undefined) choose(target.dataset.game).catch(failed);
+  const list = target.closest('button')?.closest('[data-unfolds]');
+  if (list) {
+    unfolded.set(list.dataset.unfolds, (unfolded.get(list.dataset.unfolds) ?? FOLDED) + MORE);
+    unfold(main);
+  }
+  if (target.id === 'every') {
+    for (const box of main.querySelectorAll('#choice input')) box.checked = false;
+    choose().catch(failed);
+  }
   if (target.dataset.days !== undefined) chooseDays(target.dataset.days);
-  if (detail === 0 && target.dataset.zoom !== undefined) step(Number(target.dataset.zoom));
+  if (detail === 0 && target.dataset.zoom !== undefined) step(target.closest('[data-trend]').dataset.trend, Number(target.dataset.zoom));
 });
 main.addEventListener('change', ({ target }) => {
   if (target.closest('#period') !== null) period();
+  if (target.name === 'gioco') choose().catch(failed);
+});
+addEventListener('click', ({ target }) => {
+  const choice = main.querySelector('#choice[open]');
+  if (choice !== null && !choice.contains(target)) choice.open = false;
+});
+addEventListener('keydown', ({ key }) => {
+  const choice = main.querySelector('#choice[open]');
+  if (key !== 'Escape' || choice === null) return;
+  choice.open = false;
+  choice.querySelector('summary').focus();
 });
 async function refresh() {
   if (document.hidden) {
@@ -199,14 +302,14 @@ async function refresh() {
     return;
   }
   try {
-    const asked = zoom;
-    const chosen = game;
+    const asked = { ...zooms };
+    const chosen = games;
     const counted = days;
     const text = await ask('/dati');
     putAll(text, asked, chosen, counted);
     document.title = `${main.querySelector('#now').dataset.active} attivi`;
     wrong.textContent = '';
-    if (asked !== zoom) await draw();
+    if (asked.zoom !== zooms.zoom || asked.google !== zooms.google) await draw();
   } catch (error) {
     failed(error);
   }

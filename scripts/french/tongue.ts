@@ -42,5 +42,10 @@ export const FRENCH: Tongue = {
   wording: new URL('wording.ts', import.meta.url),
   partners: 'on joue par équipes : ton partenaire est en face, et vos points s’additionnent',
   strategyOf: title => `stratégie\u00a0: ${title}`,
+  trials: {
+    tap: 'touche pour essayer',
+    yours: title => `à toi\u00a0: ${title}.`,
+    rules: { belote: { 'comment choisit-on l’atout\u00a0?': 'chiamare', 'quelle carte faut-il jouer\u00a0?': 'rispondere' } },
+  },
   practise: count => (count === 1 ? 'essayer l’exercice' : `essayer les ${String(count)} exercices`),
 };

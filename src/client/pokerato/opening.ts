@@ -22,6 +22,7 @@ import { look } from './look.ts';
 import { note } from './note.ts';
 import { renderOutcome } from './outcome.ts';
 import { arrive } from './receive.ts';
+import { situation } from './situation.ts';
 
 const GAME = 'ramino-pokerato';
 
@@ -61,6 +62,7 @@ export function openPokerato(): void {
       return advise({ ...laidOf(table), draft: laying.staged }, seat, naming);
     },
     note: (view, table) => note(view, own(table)),
+    situation: (view, table) => situation(view, own(table)),
     reached: (before, after, view) => reachedByHands(own(before), own(after), view, closer(view, own(after).outcome?.closer ?? null)),
   });
 }

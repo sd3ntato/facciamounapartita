@@ -99,7 +99,7 @@ export function doorsFor(name: string): HTMLLIElement | null {
   const doors = make('li', 'doors small', '');
   doors.dataset.key = `doors ${name}`;
   if (savedGrant() !== null) {
-    const naming = door('scegli un nome', '/profilo', name);
+    const naming = door('scegli un nome', '/impostazioni', name);
     naming.className = 'button';
     doors.append(make('p', '', `per aggiungere ${name} agli amici ti serve un nome`), naming);
     return doors;

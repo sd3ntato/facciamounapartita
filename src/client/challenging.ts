@@ -4,6 +4,7 @@ import { smallest } from '../game/seating.ts';
 import type { Ranking, Today } from '../ranking.ts';
 import type { AnyView } from '../views.ts';
 import { body } from './account.ts';
+import { framed } from './device.ts';
 import { element, show } from './dom.ts';
 import { startTable } from './entering.ts';
 import { apiPath, openTable, tableCode } from './link.ts';
@@ -116,7 +117,7 @@ export function playAgain(): void {
 
 export function wireChallenge(): void {
   wireSignature();
-  if (tableCode() !== null) return;
+  if (tableCode() !== null || framed()) return;
   const showStandings = wireStandings(ranked);
   const button = element('challenge', HTMLButtonElement);
   button.addEventListener('click', () => {

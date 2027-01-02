@@ -8,6 +8,7 @@ import { writePictures } from './pictures.ts';
 import { SOCIAL_PAGES, socialPages } from './social/pages.ts';
 import { filled } from './template.ts';
 import { homeTiles } from './tiles.ts';
+import { writeTrials } from './trials.ts';
 import { tournamentsPage } from './tournaments/page.ts';
 
 await rm('dist', { recursive: true, force: true });
@@ -17,6 +18,7 @@ await mkdir('dist/tornei');
 await Promise.all([...await gamePages(), ...await socialPages()].map(({ file, html }) => writeFile(`dist/${file}`, html)));
 await writeFile('dist/index.html', filled(await readFile('site/index.html', 'utf8'), { games: homeTiles() }));
 await writeCourses('dist');
+await writeTrials('dist');
 await writeAbroad();
 await writeFile('dist/tornei.html', await tournamentsPage());
 await writePictures('dist');

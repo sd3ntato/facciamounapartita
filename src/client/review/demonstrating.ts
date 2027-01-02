@@ -1,5 +1,6 @@
 import { shuffled } from '../../game/random.ts';
 import type { Choice } from '../../review/report.ts';
+import { uncovered } from '../covered.ts';
 import { make } from '../dom.ts';
 import { seatsTaken } from '../memory.ts';
 import { still } from '../motion.ts';
@@ -102,11 +103,7 @@ export function showGesture(choices: readonly Choice[]): void {
   scene.id = 'gesture';
   scene.setAttribute('aria-hidden', 'true');
   const listening = new AbortController();
-  const timer = setTimeout(() => {
-    localStorage.setItem(KEY + gesture, 'yes');
-    document.body.append(scene);
-    perform(gesture, scene).catch((error: unknown) => { if (scene.isConnected) reportError(error); }).finally(close);
-  }, waiting() + PAUSE);
+  let timer = 0;
   const close = (): void => {
     clearTimeout(timer);
     listening.abort();
@@ -115,4 +112,11 @@ export function showGesture(choices: readonly Choice[]): void {
   };
   stop = close;
   addEventListener('pointerdown', close, { signal: listening.signal, capture: true });
+  uncovered(() => {
+    timer = window.setTimeout(() => {
+      localStorage.setItem(KEY + gesture, 'yes');
+      document.body.append(scene);
+      perform(gesture, scene).catch((error: unknown) => { if (scene.isConnected) reportError(error); }).finally(close);
+    }, waiting() + PAUSE);
+  }, listening.signal);
 }
