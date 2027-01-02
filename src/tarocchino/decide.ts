@@ -1,5 +1,5 @@
 import { best } from '../game/best.ts';
-import { allied } from '../game/pairing.ts';
+import { allied, type Bond } from '../game/pairing.ts';
 import { surety } from '../game/surety.ts';
 import { ACE, ANGEL, BEGATO, card, discardable, FOOL, holder, IDS, JACK, KING, KNIGHT, ledIn, playable, QUEEN, suitOf, tops, TRUMP, WORLD } from './cards.ts';
 import { BURIED, type Play } from './moves.ts';
@@ -16,6 +16,8 @@ const SPENT = 0.35;
 const LEAD = 2;
 const SHORT = 6;
 
+export type Laying = Pick<TableView, 'trick' | 'gone' | 'buried' | 'turn'> & { readonly players: readonly { readonly cards: number }[]; readonly bond: Bond };
+
 export function prize(id: number): number {
   const { suit, rank } = card(id);
   const great = GREAT.get(id);
@@ -31,18 +33,18 @@ export function burials(hand: readonly number[]): number[] {
   return hand.filter(discardable).sort((one, other) => pull(other) - pull(one));
 }
 
-function laying(table: TableView, hand: readonly number[], seat: number): number {
-  const { trick, players } = table;
+export function laying(table: Laying, hand: readonly number[], seat: number): number {
+  const { trick, players, bond } = table;
   const seats = players.length;
   const held = holder(trick);
   const led = ledIn(trick);
   const lying = trick.reduce((total, { card: id }) => total + (id === FOOL ? 0 : prize(id)), 0) + (hand.length === 1 ? LAST : 0);
-  const safe = surety({ ...table, gone: [...table.gone, ...table.buried] }, hand, seat, { deck: IDS, trump: TRUMP, suitOf, tops });
+  const safe = surety({ ...table, gone: [...table.gone, ...table.buried] }, hand, seat, { bond, deck: IDS, trump: TRUMP, suitOf, tops });
   const weigh = (id: number): number => {
-    if (id === FOOL) return (held !== null && held.card !== FOOL && allied(seat, held.seat, seats) ? 1 : -1) * lying * 0.6 - FOOLISH;
+    if (id === FOOL) return (held !== null && held.card !== FOOL && bond(seat, held.seat, seats) ? 1 : -1) * lying * 0.6 - FOOLISH;
     const leads = held === null || tops(id, held.card);
     const winning = leads ? id : held.card;
-    const ours = leads || allied(seat, held.seat, seats);
+    const ours = leads || bond(seat, held.seat, seats);
     const chance = ours ? safe(winning, suitOf(led ?? id)) : 0;
     const kept = suitOf(id) === TRUMP ? SPENT * card(id).strength : 0;
     return (2 * chance - 1) * (lying + prize(id)) + chance * LEAD - kept;
@@ -55,5 +57,5 @@ function laying(table: TableView, hand: readonly number[], seat: number): number
 export function decide(table: TableView, seat: number): Play {
   const { hand, phase } = table;
   if (hand === null) throw new Error('a bot cannot play without its hand');
-  return phase === 'bury' ? { type: 'bury', cards: burials(hand).slice(0, BURIED) } : { type: 'throw', card: laying(table, hand, seat) };
+  return phase === 'bury' ? { type: 'bury', cards: burials(hand).slice(0, BURIED) } : { type: 'throw', card: laying({ ...table, bond: allied }, hand, seat) };
 }

@@ -20,6 +20,7 @@ const FLAVOURS: Partial<Readonly<Record<GameName, string>>> = {
   stoppa: 'con le fiches finte',
   scopa: 'classica o a 15',
   cirulla: 'la scopa genovese',
+  terziglio: 'col tressette o con i tarocchi',
   'la-fiera': 'con le fiches finte',
   bestia: 'con le fiches finte',
   'sette-e-mezzo': 'con le fiches finte',

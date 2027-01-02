@@ -44,6 +44,7 @@ const COLUMNS: Readonly<Record<GameName, Columns>> = {
   zecchinetta: { played: 'zecchinetta_played', won: 'zecchinetta_won', closed: null },
   telesina: { played: 'telesina_played', won: 'telesina_won', closed: null },
   terziglio: { played: 'terziglio_played', won: 'terziglio_won', closed: null },
+  'terziglio-bolognese': { played: 'bolognese_played', won: 'bolognese_won', closed: null },
   belote: { played: 'belote_played', won: 'belote_won', closed: null },
   tarocchino: { played: 'tarocchino_played', won: 'tarocchino_won', closed: null },
   machiavelli: { played: 'machiavelli_played', won: 'machiavelli_won', closed: null },

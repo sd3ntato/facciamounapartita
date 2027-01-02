@@ -33,7 +33,7 @@ export function chosen(table: TableView, seat: number): number {
   const held = holderIn(trick, trump);
   const led = ledIn(trick);
   const lying = thirdsIn(trick.map(({ card: id }) => id)) + (hand.length === 1 ? WHOLE : 0);
-  const safe = surety(table, hand, seat, { deck: IDS, trump, suitOf: id => card(id).suit, tops: (challenger, held) => tops(challenger, held, trump) });
+  const safe = surety(table, hand, seat, { bond: allied, deck: IDS, trump, suitOf: id => card(id).suit, tops: (challenger, held) => tops(challenger, held, trump) });
   const options = playable(hand, led).sort((one, other) => strength(one) - strength(other));
   const highest = options.at(-1);
   const calling = asked !== null && asked.seat !== seat && allied(asked.seat, seat, seats);

@@ -11,10 +11,9 @@ import type { Game } from './state.ts';
 const WEIGHED = 7;
 const MAKING = 30;
 
-function burials(hand: readonly number[]): Play[] {
-  const light = lightest(hand).slice(0, WEIGHED);
-  const first = light.slice(0, BURIED);
-  return [first, ...first.flatMap(kept => light.slice(BURIED).map(id => [...first.filter(other => other !== kept), id]))].map(cards => ({ type: 'bury', cards }));
+export function swapped(light: readonly number[], count: number): number[][] {
+  const first = light.slice(0, count);
+  return [first, ...first.flatMap(kept => light.slice(count).map(id => [...first.filter(other => other !== kept), id]))];
 }
 
 function options({ players, phase, best, trick, asked }: Game, seat: number): Play[] {
@@ -23,7 +22,7 @@ function options({ players, phase, best, trick, asked }: Game, seat: number): Pl
     case 'call': return [{ type: 'pass' }, ...contractsOver(best).map(contract => ({ type: 'bid' as const, contract }))];
     case 'ask': return askable(hand).map(card => ({ type: 'ask', card }));
     case 'repay': return hand.filter(card => card !== asked?.card).map(card => ({ type: 'repay', card }));
-    case 'bury': return burials(hand);
+    case 'bury': return swapped(lightest(hand).slice(0, WEIGHED), BURIED).map(cards => ({ type: 'bury', cards }));
     default: return playable(hand, ledIn(trick)).map(card => ({ type: 'throw', card }));
   }
 }

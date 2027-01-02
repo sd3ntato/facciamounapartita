@@ -1,0 +1,5 @@
+#monte{gap:0}
+#monte .back+.back{margin-left:calc(var(--thrown)*-.8)}
+@media (min-width:641px) and (min-height:501px){
+#hand:has(.card:nth-child(19)){--across:13;--card:min(calc(var(--high)*.106),calc(var(--wide)/13 - 6px),110px)}
+}

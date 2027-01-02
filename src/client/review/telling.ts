@@ -2,7 +2,7 @@ import { entry } from '../../game/errors.ts';
 import * as french from '../../game/french.ts';
 import { suitName, SUITS } from '../../game/neapolitan.ts';
 import type { GameName } from '../../game/rules.ts';
-import { CONTRACTS } from '../../terziglio/moves.ts';
+import { BIDS } from '../../review/naming.ts';
 import type { Grade, Named, Verdict } from '../../review/report.ts';
 import { listed } from '../listing.ts';
 
@@ -90,7 +90,7 @@ export function moveText({ type, cards, amount }: Named, voice: Voice, naming: (
   if (type === 'claim') return `${verb('stage')} ${cards.length === 1 ? 'una carta' : `${String(cards.length)} carte`}`;
   if (type === 'name' && amount !== null) return `${verb(type)} ${suitName(entry(SUITS, amount, 'suit'))}`;
   if (type === 'accept' && amount !== null) return `${verb(type)} ${french.suitName(entry(french.SUITS, amount, 'suit'))}`;
-  if (type === 'bid' && amount !== null) return `${verb(type)} ${entry(CONTRACTS, amount, 'contract')}`;
+  if (type === 'bid' && amount !== null) return `${verb(type)} ${entry(BIDS, amount, 'contract')}`;
   if (type === 'take' && POZZO.has(game)) return verb('pozzo');
   if (type === 'take' && cards.length > 0) return `${verb(type)} fino a ${listed(cards.map(naming))}`;
   if (type === 'doubt') return verb(type);

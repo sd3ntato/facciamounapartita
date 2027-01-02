@@ -24,6 +24,7 @@ const RULES: Readonly<Record<GameName, Spots>> = {
   'peppa-tencia': { 'quali carte si passano?': 'give', 'come si gioca?': 'rispondere', 'quanto valgono le carte?': 'scartare' },
   belote: { 'chi sceglie la briscola?': 'chiamare', 'che carta bisogna giocare?': 'rispondere' },
   tarocchino: { 'come si gioca?': 'rispondere', 'a cosa serve il matto?': 'scartare', 'cosa sono le cricche?': 'bury' },
+  'terziglio-bolognese': { 'come si chiama?': 'chiamare', 'cosa si fa con il pozzo?': 'bury', 'come si gioca la mano?': 'uscire' },
   terziglio: { 'come si chiama?': 'chiamare', 'cosa si fa con il monte?': 'bury', 'come si gioca la mano?': 'uscire' },
   marafone: { 'l\'ordine delle carte': 'name', 'si deve rispondere al seme?': 'rispondere', 'quanto valgono le carte?': 'scartare' },
   scala40: { 'il turno': 'raccogliere', 'dopo l\'apertura': 'scarto', 'la chiusura': WHOLE },

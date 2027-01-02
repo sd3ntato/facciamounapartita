@@ -10,13 +10,16 @@ import { renew } from '../renewing.ts';
 import { seatName } from '../seat.ts';
 import { renderPlayed } from '../trick/board.ts';
 
+export function bubble(view: AnyView, seat: number, said: string, highest: boolean): HTMLElement {
+  const shown = make('span', ['offer', ...spotOf(view, seat)].join(' '), said);
+  shown.classList.toggle('highest', highest);
+  shown.dataset.key = String(seat);
+  return shown;
+}
+
 function spoken(view: AnyView, table: TableView, seat: number): HTMLElement[] {
   const { offer, passed } = entry(table.players, seat, 'player');
-  if (offer === null && !passed) return [];
-  const shown = make('span', ['offer', ...spotOf(view, seat)].join(' '), offer ?? 'passo');
-  shown.classList.toggle('highest', table.best?.seat === seat);
-  shown.dataset.key = String(seat);
-  return [shown];
+  return offer === null && !passed ? [] : [bubble(view, seat, offer ?? 'passo', table.best?.seat === seat)];
 }
 
 function lying({ phase, monte, stock }: TableView): HTMLElement[] {

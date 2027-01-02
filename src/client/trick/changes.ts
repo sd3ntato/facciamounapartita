@@ -29,6 +29,7 @@ export function dealt(old: TrickTable | null, now: TrickTable | null): boolean {
   if (now.game === 'tarocchino') return now.phase === 'bury';
   if (now.game === 'peppa-tencia' && now.phase === 'give') return true;
   if (now.game === 'belote') return now.phase === 'accept' && now.passes === 0;
+  if (now.game === 'terziglio-bolognese') return now.phase === 'call' && now.players.every(({ said }) => said === null);
   if ('best' in now) return now.phase === 'call' && now.best === null && now.players.every(({ passed }) => !passed);
   return now.phase === 'play' && now.trick.length === 0 && now.players.every(({ tricks }) => tricks === 0);
 }

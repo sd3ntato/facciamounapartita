@@ -39,7 +39,7 @@ function laying(table: TableView, hand: readonly number[], seat: number): number
   const held = holderIn(trick, trump);
   const [first] = trick;
   const lying = pointsIn(trick.map(({ card }) => card), trump) + (hand.length === 1 ? LAST : 0);
-  const safe = surety(table, hand, seat, { deck: PACK, trump, suitOf, tops: (challenger, other) => tops(challenger, other, trump) });
+  const safe = surety(table, hand, seat, { bond: allied, deck: PACK, trump, suitOf, tops: (challenger, other) => tops(challenger, other, trump) });
   const drawing = first === undefined && allied(bidder, seat, seats) && PACK.some(id => suitOf(id) === trump && !hand.includes(id) && !table.gone.includes(id));
   const weigh = (id: number): number => {
     const suit = suitOf(id);

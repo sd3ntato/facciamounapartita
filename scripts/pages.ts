@@ -72,6 +72,17 @@ const CHIAMATA_TABLE = `<section id="table"><section id="area"></section><sectio
 const MARAFONE_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="trump"></p><p id="namer"></p><p id="said"></p></section><section id="trick"></section>${ANSWERS}</section>`;
 const BESTIA_TABLE = `<section id="table"><section id="area"></section><section id="piles"><div id="stock"></div><p id="trump"></p><div id="pot"></div><p id="pot-name"></p></section><section id="trick"></section><section id="offers"></section>${ANSWERS}</section>`;
 
+const TAROCCHINO_STYLES = ['neapolitan.css', 'trick.css', 'tressette.css', 'ten.css', 'handing.css', 'long-hand.css', 'tarocchino.css'];
+const TAROCCHINO_TRICKS = [
+  'bisogna rispondere al seme, e chi non ce l’ha gioca un trionfo',
+  'i trionfi dal più forte: angelo, mondo, sole, luna, stella, saetta, diavolo, morte, traditore, vecchio, ruota, forza, giusta, tempra, carro, amore, mori, bégato',
+  'nei semi comandano re, donna, cavallo e fante; poi in spade e bastoni si scende dal dieci all’asso, in coppe e denari dall’asso al dieci',
+  'i mori sono pari: vince l’ultimo giocato',
+  'il matto si gioca quando si vuole: non prende mai, ma resta a chi l’ha giocato',
+];
+const TAROCCHINO_MELDS = ['tre o quattro carte uguali sono cricche; tre o più carte in fila dal re, o dall’angelo, sono sequenze'];
+const TAROCCHINO_WILD = ['il matto e il bégato fanno da jolly in tutte le sequenze'];
+
 export const PAGES: Readonly<Record<GameName, GamePage>> = {
   scala40: {
     heading: 'Scala 40 online gratis senza pubblicità, con amici',
@@ -730,8 +741,8 @@ export const PAGES: Readonly<Record<GameName, GamePage>> = {
     table: TELESINA_TABLE,
   },
   terziglio: {
-    heading: 'Terziglio online gratis, il tressette in tre, senza pubblicità',
-    description: 'Terziglio, o calabresella: il tressette in tre, online gratis e senza registrazione. Uno chiama e gioca da solo contro gli altri due, con gli amici o contro il computer.',
+    heading: 'Terziglio online gratis, di tressette o bolognese, senza pubblicità',
+    description: 'Terziglio online gratis, senza registrazione: la calabresella, cioè il tressette in tre, e il terziglio bolognese con i tarocchi. Uno gioca da solo contro due.',
     art: 'Carte napoletane a ventaglio e la scritta terziglio',
     tagline: 'la calabresella, cioè il tressette in tre, online, gratis e senza pubblicità: uno contro due',
     deck: 'neapolitan',
@@ -747,6 +758,29 @@ export const PAGES: Readonly<Record<GameName, GamePage>> = {
       'chi prende il monte scarta quattro carte coperte, che vanno a chi fa l’ultima presa',
       'si gioca come a tressette: bisogna rispondere al seme, il tre batte tutto, poi due e asso',
       'chi ha chiamato vince con almeno 6 punti su 11',
+    ],
+    table: TERZIGLIO_TABLE,
+  },
+  'terziglio-bolognese': {
+    heading: 'Terziglio bolognese online gratis: il tarocchino in tre',
+    description: 'Terziglio bolognese online gratis, senza registrazione: il tarocchino in tre, uno da solo contro due, con le 62 carte dei tarocchi e un mazzo del Seicento.',
+    art: 'Carte del tarocco bolognese a ventaglio e la scritta terziglio bolognese',
+    tagline: 'il tarocchino bolognese in tre, online, gratis e senza pubblicità: uno contro due',
+    deck: 'bolognese',
+    cards: ['begato', 'mondo', 'S14'],
+    styles: [...TAROCCHINO_STYLES, 'asking.css', 'terziglio.css', 'terziglio-bolognese.css'],
+    lengths: { full: 'tre mani', short: 'una mano' },
+    leveled: true,
+    guide: [
+      'si gioca in tre, con sessantadue carte: diciotto a testa e otto coperte in mezzo, il pozzo',
+      'a turno si passa o si gioca da soli contro gli altri due',
+      '«posso?»: se gli altri dicono «va bene» prendi il pozzo, e scarti otto carte che contano per te',
+      '«faccio di mio»: giochi senza il pozzo, che va a chi fa l’ultima presa, e le poste raddoppiano',
+      ...TAROCCHINO_TRICKS,
+      ...TAROCCHINO_MELDS,
+      'cricche e sequenze si segnano due volte: quelle che hai in mano all’inizio, e quelle tra le carte prese alla fine',
+      ...TAROCCHINO_WILD,
+      'vince la mano chi fa più punti: ogni dieci punti sono una posta, e chi gioca da solo la vince o la paga a tutti e due',
     ],
     table: TERZIGLIO_TABLE,
   },
@@ -778,20 +812,16 @@ export const PAGES: Readonly<Record<GameName, GamePage>> = {
     tagline: 'l’ottocento, il gioco di Bologna con i tarocchi, online, gratis e senza pubblicità',
     deck: 'bolognese',
     cards: ['matto', 'angelo', 'D14'],
-    styles: ['neapolitan.css', 'trick.css', 'tressette.css', 'ten.css', 'handing.css', 'long-hand.css', 'tarocchino.css'],
+    styles: TAROCCHINO_STYLES,
     lengths: { full: 'a 800 punti', short: 'una mano' },
     leveled: true,
     guide: [
       'si gioca in quattro, a coppie, con sessantadue carte: quattro semi, ventuno trionfi e il matto',
       'quindici carte a testa; chi dà ne ha diciassette e ne scarta due, che contano per lui',
-      'bisogna rispondere al seme, e chi non ce l’ha gioca un trionfo',
-      'i trionfi dal più forte: angelo, mondo, sole, luna, stella, saetta, diavolo, morte, traditore, vecchio, ruota, forza, giusta, tempra, carro, amore, mori, bégato',
-      'nei semi comandano re, donna, cavallo e fante; poi in spade e bastoni si scende dal dieci all’asso, in coppe e denari dall’asso al dieci',
-      'i mori sono pari: vince l’ultimo giocato',
-      'il matto si gioca quando si vuole: non prende mai, ma resta a chi l’ha giocato',
-      'tre o quattro carte uguali sono cricche; tre o più carte in fila dal re, o dall’angelo, sono sequenze',
+      ...TAROCCHINO_TRICKS,
+      ...TAROCCHINO_MELDS,
       'cricche e sequenze si segnano due volte: quelle che hai in mano all’inizio, e quelle che la coppia ha preso alla fine',
-      'il matto e il bégato fanno da jolly in tutte le sequenze',
+      ...TAROCCHINO_WILD,
     ],
     table: TAROCCHINO_TABLE,
   },
@@ -810,18 +840,27 @@ interface Variant {
   readonly name: string;
 }
 
+interface Variants {
+  readonly offered: readonly Variant[];
+  readonly note: string;
+  readonly rules: GameName;
+}
+
 interface Table {
   readonly game: GameName;
   readonly size: Size;
 }
 
-const SCOPE: readonly Variant[] = [{ game: 'scopa', name: 'classica' }, { game: 'scopa-a-15', name: 'a 15' }];
-const VARIANTS: Partial<Readonly<Record<GameName, readonly Variant[]>>> = { scopa: SCOPE, 'scopa-a-15': SCOPE };
+const SCOPE: Variants = { offered: [{ game: 'scopa', name: 'classica' }, { game: 'scopa-a-15', name: 'a 15' }], note: 'a 15 si prende solo facendo quindici', rules: 'scopa-a-15' };
+const TERZIGLI: Variants = { offered: [{ game: 'terziglio', name: 'tressette' }, { game: 'terziglio-bolognese', name: 'bolognese' }], note: 'il bolognese si gioca con i tarocchi', rules: 'terziglio-bolognese' };
+const VARIANTS: Partial<Readonly<Record<GameName, Variants>>> = { scopa: SCOPE, 'scopa-a-15': SCOPE, terziglio: TERZIGLI, 'terziglio-bolognese': TERZIGLI };
 const LARGER: Partial<Readonly<Record<GameName, Table>>> = { briscola: { game: 'briscola-in-5', size: 5 } };
 
 function variants(game: GameName): string {
-  const offered = VARIANTS[game];
-  return offered === undefined ? '' : `<p id="variants" class="switch">${offered.map(({ game: other, name }) => `<label><input type="radio" name="variant" value="${other}"${other === game ? ' checked' : ''}><span>${name}</span></label>`).join('')}</p><p class="quiet small">a 15 si prende solo facendo quindici · <a href="/scopa-a-15/regole">regole</a></p>`;
+  const choice = VARIANTS[game];
+  if (choice === undefined) return '';
+  const { offered, note, rules } = choice;
+  return `<p id="variants" class="switch">${offered.map(({ game: other, name }) => `<label><input type="radio" name="variant" value="${other}"${other === game ? ' checked' : ''}><span>${name}</span></label>`).join('')}</p><p class="quiet small">${note} · <a href="/${rules}/regole">regole</a></p>`;
 }
 
 function sizeButton({ game, size }: Table, label: string): string {
@@ -838,7 +877,7 @@ function company(game: GameName, larger: Table | undefined): string {
   const [only, ...others] = sizesOf(game);
   if (larger !== undefined) return `in 4 si gioca a coppie, in ${String(larger.size)} a chiamata col compagno segreto · <a href="/${larger.game}/regole">regole</a>`;
   if (paired(game) && sizesOf(game).includes(PAIRED)) return others.length === 0 ? `si gioca in ${String(only)}, a coppie` : 'in 4 si gioca a coppie';
-  if (game === 'terziglio') return 'si gioca in 3, uno contro due';
+  if (game === 'terziglio' || game === 'terziglio-bolognese') return 'si gioca in 3, uno contro due';
   if (game === 'briscola-in-5') return 'si gioca in 5, col compagno segreto';
   return others.length === 0 ? `si gioca in ${String(only)}, ognuno per sé` : '';
 }

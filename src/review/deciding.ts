@@ -11,8 +11,8 @@ const TAKING = 1;
 const OFFERED: readonly string[] = ['offer', 'change'];
 type Read = (id: number) => { readonly suit: number };
 
-const READERS: ReadonlyMap<GameName, Read> = new Map<GameName, Read>([['peppa-tencia', plain], ['belote', plain], ['tarocchino', tarot]]);
-const BIDS: ReadonlyMap<GameName, string> = new Map([['bestia', 'entrare'], ['sette-e-mezzo', 'carta'], ['briscola-in-5', 'chiamare'], ['terziglio', 'chiamare'], ['belote', 'chiamare']]);
+const READERS: ReadonlyMap<GameName, Read> = new Map<GameName, Read>([['peppa-tencia', plain], ['belote', plain], ['tarocchino', tarot], ['terziglio-bolognese', tarot]]);
+const BIDS: ReadonlyMap<GameName, string> = new Map([['bestia', 'entrare'], ['sette-e-mezzo', 'carta'], ['briscola-in-5', 'chiamare'], ['terziglio', 'chiamare'], ['terziglio-bolognese', 'chiamare'], ['belote', 'chiamare']]);
 
 function moved(choices: readonly Choice[]): Choice {
   return present(choices.find(({ grade }) => grade === 'best'), 'no choice is the best');
@@ -28,7 +28,7 @@ function thrown(table: AnyTable, id: number): string {
   if (table.game === 'briscola') return briscola(table.trump, id);
   if (table.game === 'briscola-in-5' && table.called !== null) return briscola(table.called, id);
   const answering = follows(table.trick.map(({ card: laid }) => laid), id, READERS.get(table.game) ?? card);
-  if (!answering && ((table.game === 'belote' && plain(id).suit === table.trump) || (table.game === 'tarocchino' && tarot(id).suit === TRUMP))) return 'briscole';
+  if (!answering && ((table.game === 'belote' && plain(id).suit === table.trump) || ((table.game === 'tarocchino' || table.game === 'terziglio-bolognese') && tarot(id).suit === TRUMP))) return 'briscole';
   return answering ? 'rispondere' : 'scartare';
 }
 

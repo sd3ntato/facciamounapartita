@@ -10,7 +10,7 @@ const FIVE = [5] as const;
 
 export type Seats = typeof ANY | typeof EVEN | typeof THREE | typeof FULL | typeof FIVE;
 
-const SEATS: Readonly<Record<GameName, Seats>> = { scala40: ANY, briscola: ANY, scopa: ANY, 'asso-piglia-tutto': ANY, ramino: ANY, cirulla: ANY, rubamazzo: ANY, burraco: ANY, tressette: EVEN, 'tressette-a-perdere': EVEN, 'scopone-scientifico': FULL, stoppa: FULL, 'briscola-in-5': FIVE, 'la-fiera': FIVE, machiavelli: EVEN, pinnacola: EVEN, pinella: EVEN, canasta: EVEN, marafone: FULL, bestia: FULL, 'sette-e-mezzo': EVEN, cucu: EVEN, 'ramino-pokerato': EVEN, dubito: FULL, 'scopa-a-15': ANY, asino: ANY, 'uomo-nero': ANY, 'peppa-tencia': FULL, trentuno: ANY, zecchinetta: ANY, telesina: ANY, terziglio: THREE, belote: FULL, tarocchino: FULL };
+const SEATS: Readonly<Record<GameName, Seats>> = { scala40: ANY, briscola: ANY, scopa: ANY, 'asso-piglia-tutto': ANY, ramino: ANY, cirulla: ANY, rubamazzo: ANY, burraco: ANY, tressette: EVEN, 'tressette-a-perdere': EVEN, 'scopone-scientifico': FULL, stoppa: FULL, 'briscola-in-5': FIVE, 'la-fiera': FIVE, machiavelli: EVEN, pinnacola: EVEN, pinella: EVEN, canasta: EVEN, marafone: FULL, bestia: FULL, 'sette-e-mezzo': EVEN, cucu: EVEN, 'ramino-pokerato': EVEN, dubito: FULL, 'scopa-a-15': ANY, asino: ANY, 'uomo-nero': ANY, 'peppa-tencia': FULL, trentuno: ANY, zecchinetta: ANY, telesina: ANY, terziglio: THREE, 'terziglio-bolognese': THREE, belote: FULL, tarocchino: FULL };
 
 export function seatsOf(game: GameName): Seats {
   return SEATS[game];

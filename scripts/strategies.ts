@@ -147,6 +147,18 @@ export const STRATEGIES: Readonly<Record<Studied, Strategy>> = {
       { id: 'scartare', title: 'quando giocare il matto', text: 'Il matto non prende e non si perde. Serve a salvare una carta importante, quando saresti obbligato a darla agli altri.' },
     ],
   },
+  'terziglio-bolognese': {
+    heading: 'Strategia del Terziglio bolognese: esercizi interattivi',
+    description: 'Terziglio bolognese, il tarocchino in tre: quando giocare da soli, che cosa scartare dopo il pozzo e come giocare contro due. Esercizi interattivi.',
+    intro: 'Chi gioca da solo deve fare più punti degli altri due messi insieme. Contano le cricche e le sequenze: re, bégato, matto e trionfi alti.',
+    themes: [
+      { id: 'chiamare', title: 'giocare da soli o passare', text: 'Servono tanti trionfi, almeno due o tre alti, e qualche re. Il matto e il bégato aiutano, perché allungano tutte le sequenze. Di tuo si gioca solo con una mano già forte: il pozzo può finire agli altri.' },
+      { id: 'bury', title: 'che cosa scartare', text: 'Libera uno o due semi, così li tagli subito. Tieni i trionfi e i semi dove hai il re. Le carte scartate contano per te: donne, cavalli e fanti lì sono al sicuro.' },
+      { id: 'uscire', title: 'con cosa uscire', text: 'Da solo, con tanti trionfi, esci di trionfo: li togli agli altri e poi i tuoi re passano. In due contro uno, esci nel seme che chi è da solo deve tagliare.' },
+      { id: 'briscole', title: 'giocare i trionfi', text: 'Il bégato si prende facilmente: giocalo quando sei l’ultimo a parlare e nessuno ha messo un trionfo. I mori sono pari tra loro, vince l’ultimo giocato.' },
+      { id: 'rispondere', title: 'rispondere al seme', text: 'Se prende chi gioca con te, dagli una figura. Se prendono gli altri, metti una cartina.' },
+    ],
+  },
   terziglio: {
     heading: 'Strategia del Terziglio: esercizi interattivi',
     description: 'Terziglio, o calabresella: quando chiamare, che cosa scartare dopo il monte e come giocare da soli contro due. Esercizi interattivi con la mossa migliore.',

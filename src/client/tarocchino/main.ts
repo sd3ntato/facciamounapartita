@@ -1,5 +1,5 @@
 import { throwing, told } from '../../game/advice.ts';
-import { card, DECK, duty, playable } from '../../tarocchino/cards.ts';
+import { DECK } from '../../tarocchino/cards.ts';
 import { decide } from '../../tarocchino/decide.ts';
 import { BURIED } from '../../tarocchino/moves.ts';
 import { TARGET } from '../../tarocchino/score.ts';
@@ -13,7 +13,6 @@ import { handingInput, renderHanding, wireHanding } from '../handing.ts';
 import { fanOf } from '../landing.ts';
 import { reachedByHands } from '../milestones.ts';
 import { openPage } from '../opening.ts';
-import { graded } from '../ordering.ts';
 import { keepPicked, renderPicked } from '../picking.ts';
 import { renew } from '../renewing.ts';
 import { seatStatus } from '../seat.ts';
@@ -24,6 +23,7 @@ import { note as playing } from '../trick/note.ts';
 import { arriving } from '../trick/receive.ts';
 import { takeBack, throwCard, thrown } from '../trick/throwing.ts';
 import { announce } from './announcing.ts';
+import { barring, ownTurn, picture, weight } from './deck.ts';
 import { look } from './look.ts';
 import { renderOutcome } from './outcome.ts';
 import { situation } from './situation.ts';
@@ -32,15 +32,13 @@ import { GAME, handing, tarocchinoTable } from './tables.ts';
 const settling = arriving([], (_, seat) => fanOf(seat));
 
 function rule(shown: AnyTable, id: number): string | null {
-  const { hand, phase, trick } = tarocchinoTable(shown);
-  const owed = duty(hand ?? [], trick);
-  return phase !== 'play' || owed === null || playable(hand ?? [], trick).includes(id) ? null : `devi ${owed}`;
+  return barring(tarocchinoTable(shown), id);
 }
 
 function noteOf(view: AnyView, table: TableView): string {
-  const { phase, turn, hand, trick } = table;
+  const { phase, turn } = table;
   if (phase === 'bury') return turn === view.you ? `dai tu: scarta ${String(BURIED)} carte` : `${seatStatus(view, turn)} scarta ${String(BURIED)} carte`;
-  return playing(view, table, duty(hand ?? [], trick)?.replace('rispondere', 'rispondi').replace('giocare', 'gioca') ?? 'gioca una carta');
+  return playing(view, table, ownTurn(table));
 }
 
 wireHanding(handing);
@@ -50,8 +48,8 @@ openPage({
   leveled: true,
   lesson: null,
   deck: DECK,
-  picture: id => ({ src: `/tarocchino-bolognese/${card(id).file}.webp`, alt: card(id).name }),
-  weight: (id, order) => graded(card(id).suit, card(id).strength, order),
+  picture,
+  weight,
   ...handingInput(handing, following(rule, throwCard)),
   look: table => look(tarocchinoTable(table)),
   arrive: (view, before, continuous) => {

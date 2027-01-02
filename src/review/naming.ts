@@ -1,5 +1,9 @@
+import { SPOKEN } from '../bolognese/moves.ts';
 import { CONTRACTS } from '../terziglio/moves.ts';
 import type { Named } from './report.ts';
+
+const OFFERED: readonly unknown[] = [...CONTRACTS, ...Object.keys(SPOKEN)];
+export const BIDS: readonly string[] = [...CONTRACTS, ...Object.values(SPOKEN)];
 
 function numbers(value: unknown): number[] {
   if (typeof value === 'number') return [value];
@@ -13,7 +17,7 @@ export function named(play: unknown): Named {
   const { type } = play;
   const cards = Object.entries(play).flatMap(([key, value]) => (['card', 'cards', 'take', 'groups'].includes(key) ? numbers(value) : []));
   const amount = Object.entries(play).find(([key]) => ['by', 'chips', 'rank', 'suit'].includes(key))?.[1];
-  if (type === 'bid' && 'contract' in play) return { type, cards, amount: CONTRACTS.findIndex(contract => contract === play.contract) };
+  if (type === 'bid' && 'contract' in play) return { type, cards, amount: OFFERED.indexOf(play.contract) };
   return { type: type === 'lead' ? 'throw' : type, cards, amount: typeof amount === 'number' ? amount : null };
 }
 

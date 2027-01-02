@@ -1,4 +1,4 @@
-import { allied } from './pairing.ts';
+import type { Bond } from './pairing.ts';
 import { rivalsAfter, type Thrown } from './trick.ts';
 
 interface Lying {
@@ -9,16 +9,17 @@ interface Lying {
 }
 
 interface Suits {
+  readonly bond: Bond;
   readonly deck: readonly number[];
   readonly trump: number;
   readonly suitOf: (id: number) => number;
   readonly tops: (challenger: number, held: number) => boolean;
 }
 
-export function surety({ trick, gone, turn, players }: Lying, hand: readonly number[], seat: number, { deck, trump, suitOf, tops }: Suits): (winning: number, led: number) => number {
+export function surety({ trick, gone, turn, players }: Lying, hand: readonly number[], seat: number, { bond, deck, trump, suitOf, tops }: Suits): (winning: number, led: number) => number {
   const seen = new Set([...hand, ...gone, ...trick.map(({ card }) => card)]);
   const hidden = deck.filter(id => !seen.has(id));
-  const rivals = rivalsAfter(trick, seat, players.length, allied);
+  const rivals = rivalsAfter(trick, seat, players.length, bond);
   const cards = players[(turn + 1) % players.length]?.cards ?? 0;
   const missing = hidden.length === 0 ? 0 : 1 - Math.min(1, cards / hidden.length);
   const none = (ids: readonly number[]): number => (ids.length === 0 ? 1 : missing ** ids.length);

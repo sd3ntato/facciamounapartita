@@ -206,6 +206,12 @@ Play Tarocchino, also known as Ottocento, the Bolognese tarot game with its sixt
 
 https://facciamounapartita.it/tarocchino
 
+## Terziglio bolognese
+
+Play the three-handed Tarocchino: each hand one plays alone against the other two, with the eight leftover cards or without them.
+
+https://facciamounapartita.it/terziglio-bolognese
+
 ## Reviews and exercises
 
 After a game, the review goes through it move by move and marks the mistakes. Each game has a strategy page with exercises on the real table. Both run in the browser, playing the same hand many times with the hidden cards shuffled. `node scripts/exercises.ts <seconds> <game>` looks for new exercises.
@@ -414,7 +420,7 @@ npm run dev
 
 ## Cards
 
-Each deck has its vector files in a folder of `cards`, and `node scripts/cards.ts cards/<deck> site/<deck> 300` renders them (needs `rsvg-convert` and `cwebp`). The classic French deck, `cards`, is rendered at 180.
+Each deck but the Bolognese one has its vector files in a folder of `cards`, and `node scripts/cards.ts cards/<deck> site/<deck> 300` renders them (needs `rsvg-convert` and `cwebp`). The classic French deck, `cards`, is rendered at 180.
 
 The classic French deck (`cards/cards`) and the kings, queens and jacks of the parlour, four color, night, majolica and liberty ones come from Byron Knoll's [vector playing cards](https://github.com/notpeter/vector-playing-cards), released into the public domain. The big spade of the classic ace of spades, the two classic jokers, and everything else in the French decks are drawn for this site.
 

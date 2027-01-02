@@ -252,6 +252,8 @@ Detto ottocento, si gioca a Bologna in quattro a coppie con 62 carte: quattro se
 - [Regole della telesina](https://facciamounapartita.it/telesina/regole): illustrate, con esempi di gioco interattivi
 - [Gioca a terziglio](https://facciamounapartita.it/terziglio)
 - [Regole del terziglio](https://facciamounapartita.it/terziglio/regole): illustrate, con esempi di gioco interattivi
+- [Gioca a terziglio bolognese](https://facciamounapartita.it/terziglio-bolognese)
+- [Regole del terziglio bolognese](https://facciamounapartita.it/terziglio-bolognese/regole): illustrate, con esempi di gioco interattivi
 - [Gioca a belote](https://facciamounapartita.it/belote)
 - [Regole della belote](https://facciamounapartita.it/belote/regole): illustrate, con esempi di gioco interattivi
 - [Gioca a tarocchino](https://facciamounapartita.it/tarocchino)

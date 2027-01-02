@@ -1,7 +1,7 @@
 import type { GameName } from './rules.ts';
 
 export const PAIRED = 4;
-const SINGLE: readonly GameName[] = ['scala40', 'tressette-a-perdere', 'ramino', 'stoppa', 'briscola-in-5', 'rubamazzo', 'la-fiera', 'machiavelli', 'bestia', 'sette-e-mezzo', 'cucu', 'dubito', 'ramino-pokerato', 'asino', 'uomo-nero', 'peppa-tencia', 'trentuno', 'zecchinetta', 'telesina', 'terziglio'];
+const SINGLE: readonly GameName[] = ['scala40', 'tressette-a-perdere', 'ramino', 'stoppa', 'briscola-in-5', 'rubamazzo', 'la-fiera', 'machiavelli', 'bestia', 'sette-e-mezzo', 'cucu', 'dubito', 'ramino-pokerato', 'asino', 'uomo-nero', 'peppa-tencia', 'trentuno', 'zecchinetta', 'telesina', 'terziglio', 'terziglio-bolognese'];
 
 export type Bond = (one: number, other: number, seats: number) => boolean;
 
