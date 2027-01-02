@@ -9,6 +9,7 @@ export function keepFaces(): void {
     const { src } = picture(id);
     if (kept.has(src)) continue;
     const image = make('img', '', '');
+    image.fetchPriority = 'low';
     image.src = src;
     kept.set(src, image);
   }
@@ -19,6 +20,7 @@ export function face(id: number): HTMLSpanElement {
   const image = make('img', '', '');
   image.draggable = false;
   image.decoding = 'sync';
+  image.fetchPriority = 'high';
   image.src = src;
   image.alt = alt;
   const shown = make('span', 'card', '');

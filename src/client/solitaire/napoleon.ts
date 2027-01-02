@@ -5,6 +5,7 @@ import { wireDecks } from '../decking.ts';
 import { ITALIAN } from '../decks.ts';
 import { element } from '../dom.ts';
 import { picture } from '../neapolitan.ts';
+import { renew } from '../renewing.ts';
 import { wireSaving } from '../saving.ts';
 import { count } from '../shapes.ts';
 import { wireVisits } from '../visits.ts';
@@ -39,7 +40,7 @@ function render(now: Table): void {
   }
   for (const suit of SUITS) {
     const top = suit * RANKS + (now.piles[suit] ?? 0) - 1;
-    element(`pile-${String(suit)}`, HTMLElement).replaceChildren(drawn(top, DRAWING));
+    renew(element(`pile-${String(suit)}`, HTMLElement), [drawn(top, DRAWING)]);
   }
 }
 
