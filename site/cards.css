@@ -27,7 +27,7 @@
 #dock.watching{bottom:calc(var(--half) + 26px)}
 #me{position:fixed;left:14px;bottom:14px;height:34px;display:flex;align-items:center}
 #game{user-select:none;-webkit-user-select:none}
-#hand{display:flex;justify-content:center;container-type:inline-size;min-height:calc(var(--card)*var(--tall) + 14px);padding:14px 140px 0;margin-bottom:calc(var(--card)*-.5)}
+#hand{display:flex;justify-content:center;container-type:inline-size;min-height:calc(var(--card)*var(--tall) + 14px);padding:14px 140px 0;margin-bottom:calc(var(--card)*-.5 + var(--lift))}
 #hand .card{transition:transform .12s}
 #hand .card+.card{margin-left:min(calc(var(--card)*-.3),calc((100cqi - var(--card))/(var(--count) - 1) - var(--card)))}
 #hand .card:hover,#hand .drawn{transform:translateY(-12px)}

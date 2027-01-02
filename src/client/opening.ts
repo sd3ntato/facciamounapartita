@@ -17,6 +17,7 @@ import { startTrial, wireHome } from './home.ts';
 import { startLessons } from './review/training.ts';
 import { wireReview } from './review/reviewing.ts';
 import { enterTable } from './entering.ts';
+import { keepFaces } from './face.ts';
 import { lessonAsked, tableCode, trialAsked } from './link.ts';
 import { savedName, stillSaved } from './memory.ts';
 import { wirePrize } from './prize.ts';
@@ -58,6 +59,7 @@ export function openPage(page: Page): void {
   if (inside) leaveOutside();
   wireVisits();
   wireStudy();
+  addEventListener('load', keepFaces);
   addEventListener('hashchange', () => {
     carryVisit();
     location.reload();

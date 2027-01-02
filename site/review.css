@@ -43,6 +43,7 @@
 }
 @media (max-height:500px){.paneled{--panel:150px}#curve{display:none}.beside{gap:3px;padding-top:6px}.told{font-size:12px;line-height:1.2}.told,.told>div{display:flex;flex-wrap:wrap;gap:0 14px}.told>:empty{display:none}.beside button{padding-block:2px}}
 @media (max-width:640px),(max-height:600px){.paneled #left-over{visibility:hidden}}
+@media (max-width:640px),(max-height:500px){.judged .tally{display:none}}
 #lesson-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #lesson-title{font-weight:600}
 #lesson-move{font-weight:500}
