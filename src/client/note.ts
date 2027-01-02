@@ -41,6 +41,10 @@ function sceneOf({ you }: AnyView, table: AnyTable): string {
   return turn === null ? table.phase : YOURS;
 }
 
+export function insist(): void {
+  shake(element('turn', HTMLParagraphElement));
+}
+
 export function renderNote(): void {
   const { view, notice } = store;
   const text = tableCode() === null ? '' : notice?.text ?? describe(view);

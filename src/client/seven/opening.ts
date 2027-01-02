@@ -40,6 +40,7 @@ export function openSeven(): void {
     picture,
     weight,
     ...throwInput(() => false, changed),
+    kept: table => (mine(table).phase === 'stake' ? null : 'qui le carte non si giocano: chiedi carta o stai'),
     look: table => look(mine(table)),
     arrive,
     rejected: forgetAnswer,

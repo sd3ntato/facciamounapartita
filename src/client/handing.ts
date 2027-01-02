@@ -31,20 +31,21 @@ function choosing({ count, barred }: Handing, id: number, pick: (id: number, mos
   else rejected({ text: broken, lasting: true });
 }
 
-export function handingInput(asked: () => Handing | null, throwIt: (id: number, from: DOMRect) => void): Pick<Page, 'spotAt' | 'drop' | 'tap'> {
+export function handingInput(asked: () => Handing | null, throwIt: (id: number, from: DOMRect) => void): Pick<Page, 'spotAt' | 'drop' | 'tap' | 'kept'> {
+  const input = throwInput(() => canThrow() || asked() !== null, (id, from) => {
+    const handing = asked();
+    if (handing === null) {
+      throwIt(id, from);
+      return;
+    }
+    choosing(handing, id, pickAlso);
+    changed();
+  });
   return {
-    ...throwInput(() => canThrow() || asked() !== null, (id, from) => {
-      const handing = asked();
-      if (handing === null) {
-        throwIt(id, from);
-        return;
-      }
-      choosing(handing, id, pickAlso);
-      changed();
-    }),
+    ...input,
     tap: (id, from) => {
       const handing = asked();
-      if (handing === null) throwIt(id, from);
+      if (handing === null) input.tap(id, from);
       else choosing(handing, id, toggle);
     },
   };

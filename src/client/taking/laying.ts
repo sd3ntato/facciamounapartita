@@ -96,7 +96,7 @@ function giveUp(): void {
   changed();
 }
 
-export function layInput(plays: Plays): Pick<Page, 'spotAt' | 'drop' | 'tap'> {
+export function layInput(plays: Plays): Pick<Page, 'spotAt' | 'drop' | 'tap' | 'kept'> {
   const options = element('options', HTMLElement);
   element('choice', HTMLElement).addEventListener('click', event => { if (settling()) event.stopPropagation(); }, { capture: true });
   options.addEventListener('click', event => {

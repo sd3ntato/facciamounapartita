@@ -18,11 +18,11 @@ export function wireLaid(reach: () => void): void {
   element('pile', HTMLButtonElement).addEventListener('click', event => { if (event.detail < 2) reach(); });
 }
 
-export function laidInput(welcome: Welcome, act: Act, make: Maker): Pick<Page, 'spotAt' | 'drop' | 'tap' | 'rejected'> {
+export function laidInput(welcome: Welcome, act: Act, make: Maker): Pick<Page, 'spotAt' | 'drop' | 'tap' | 'kept' | 'rejected'> {
   const drop = dropWith(act);
   const rejected = (reason: string): void => {
     rejectLaid();
     if (reason === UNFIT) takeBack(make);
   };
-  return { spotAt: spotting(welcome), drop, tap: id => { drop(id, { kind: 'hand' }); }, rejected };
+  return { spotAt: spotting(welcome), drop, tap: id => { drop(id, { kind: 'hand' }); }, kept: () => null, rejected };
 }

@@ -41,6 +41,7 @@ openPage({
   picture,
   weight,
   ...throwInput(() => false, changed),
+  kept: table => (mine(table).phase === 'bet' ? 'qui si punta e basta: le carte non si giocano' : null),
   look: table => look(mine(table)),
   arrive,
   rejected: forgetAnswer,

@@ -29,6 +29,7 @@ export function openStoppa(): void {
     picture,
     weight,
     ...throwInput(canStart, startWith),
+    kept: table => (stoppaTable(table).phase === 'bet' ? 'adesso si punta: le carte si giocano dopo' : null),
     look: table => look(stoppaTable(table)),
     arrive,
     rejected: () => {
