@@ -46,7 +46,7 @@ export const DECK: readonly Card[] = [
   ...SUITS.flatMap(suited),
   trump(1, GREATEST, 'bégato', 'begato'),
   ...Array.from({ length: MOORS }, (_, index) => trump(2, 1, 'moro', `moro${String(index + 1)}`)),
-  ...NUMBERED.map((name, index) => trump(LOWEST_NUMBER + index, 1, `${String(LOWEST_NUMBER + index)}, ${name}`, name)),
+  ...NUMBERED.map((name, index) => trump(LOWEST_NUMBER + index, 1, name, name)),
   trump(17, 1, 'luna', 'luna'),
   trump(18, 1, 'sole', 'sole'),
   trump(19, GREATEST, 'mondo', 'mondo'),
