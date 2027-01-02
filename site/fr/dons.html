@@ -31,12 +31,19 @@
 <body>
 <main id="home">
 <h1>dons</h1>
-<p>les jeux sont gratuits et sans publicité, et le resteront : s’ils te plaisent et que tu veux donner un coup de main, c’est ici</p>
+<p>Les jeux sont gratuits et sans publicité, et le resteront : s’ils te plaisent et que tu veux donner un coup de main, c’est ici.</p>
+<p>Je m’appelle Valerio et je suis consultant informatique. Le projet est né comme un exercice de créativité et de design. Le but est d’offrir un site qui mette en valeur au maximum l’esthétique traditionnelle des cartes, italiennes ou non, et lui rende hommage, sans fioritures ni détails inutiles. La prochaine grande étape est de créer des applis mobiles. <a href="https://www.linkedin.com/in/valerio-mariani-31b9ba13a/">LinkedIn</a></p>
+<ol id="goals">{{goals}}</ol>
+<p class="small">Si un objectif n’est pas atteint au 31 décembre 2027, je rends l’argent à ceux qui l’ont donné.</p>
 <p><a class="button" href="https://paypal.me/sd3ntato">donner avec PayPal</a></p>
 <img id="qr" src="/paypal.svg" alt="QR code de la page de dons PayPal" width="170" height="170">
 <p class="quiet small">ou scanne le code avec ton téléphone</p>
+<p class="small">Pour le Play Store, il faut aussi 12 personnes avec Android qui essaient l’appli pendant 14 jours : si tu veux en être, <button id="join" type="button" class="link">clique ici</button>.</p>
+<form id="tester" hidden><label for="email">L’e-mail de ton compte Google</label><input id="email" type="email" autocomplete="email" maxlength="254" required> <button id="enlist">je participe</button><p class="quiet small">Je ne l’utilise que pour t’inviter au test, puis je l’efface.</p><p id="unsent" class="small" role="alert" hidden>L’envoi a échoué, réessaie dans un moment.</p></form>
+<p id="joined" role="status" hidden>Bien reçu, merci ! Je t’écris quand l’appli est prête à essayer.</p>
 <p class="quiet small"><a href="/fr">retour aux jeux</a> · <a href="/fr/confidentialite">confidentialité</a></p>
 </main>
 <script type="module" src="/pages.js"></script>
+<script type="module" src="/donating.js"></script>
 </body>
 </html>

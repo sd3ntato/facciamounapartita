@@ -31,12 +31,19 @@
 <body>
 <main id="home">
 <h1>donate</h1>
-<p>the games are free and without ads, and they will stay that way: if you enjoy them and want to lend a hand, you can do it here</p>
+<p>The games are free and without ads, and they will stay that way: if you enjoy them and want to lend a hand, you can do it here.</p>
+<p>My name is Valerio and I work as an IT consultant. The project began as an exercise in creativity and design. The aim is to offer a site that makes the most of, and pays tribute to, the traditional look of playing cards, Italian and otherwise, without frills or needless details. The next big step is to make mobile apps. <a href="https://www.linkedin.com/in/valerio-mariani-31b9ba13a/">LinkedIn</a></p>
+<ol id="goals">{{goals}}</ol>
+<p class="small">If a goal is not reached by 31 December 2027, I give the money back to those who gave it.</p>
 <p><a class="button" href="https://paypal.me/sd3ntato">donate with PayPal</a></p>
 <img id="qr" src="/paypal.svg" alt="QR code for the PayPal donation page" width="170" height="170">
 <p class="quiet small">or scan the code with your phone</p>
+<p class="small">The Play Store also needs 12 people with Android to try the app for 14 days: if you want to be one of them, <button id="join" type="button" class="link">click here</button>.</p>
+<form id="tester" hidden><label for="email">The email of your Google account</label><input id="email" type="email" autocomplete="email" maxlength="254" required> <button id="enlist">count me in</button><p class="quiet small">I only use it to invite you to the test, then I delete it.</p><p id="unsent" class="small" role="alert" hidden>It did not go through, try again in a moment.</p></form>
+<p id="joined" role="status" hidden>Got it, thank you! I will write to you when the app is ready to try.</p>
 <p class="quiet small"><a href="/en">back to the games</a> · <a href="/en/privacy">privacy</a></p>
 </main>
 <script type="module" src="/pages.js"></script>
+<script type="module" src="/donating.js"></script>
 </body>
 </html>

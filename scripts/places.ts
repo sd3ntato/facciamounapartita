@@ -36,6 +36,10 @@ export function addressIn(language: Language, game: GameName, part: Part): strin
   return `${folder}/${game}${parts[part]}`;
 }
 
+export function donationsIn(language: Language): string {
+  return COUNTRIES[language].donations;
+}
+
 function alternates(game: GameName, part: Part): string {
   const spoken = LANGUAGES.filter(language => played(language, game));
   if (spoken.length === 1) return '';

@@ -1,0 +1,4 @@
+CREATE TABLE testers (
+  email TEXT PRIMARY KEY,
+  at INTEGER NOT NULL
+) STRICT;

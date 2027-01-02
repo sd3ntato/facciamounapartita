@@ -6,12 +6,14 @@ import { COUNTER } from '../visiting.ts';
 import { daily, myStats, openSession, renewSession } from './api.ts';
 import { countPlay, countVisit, uncounted } from './counter.ts';
 import { FEEDBACK } from '../feedback.ts';
+import { TESTERS } from '../testers.ts';
 import type { Env } from './env.ts';
 import { keepFeedback } from './feedback.ts';
 import { CUP, cupPage, playerPage, PLAYERS } from './pages.ts';
 import { doorOf, partyOf } from './party.ts';
 import { callerOf } from './requests.ts';
 import { roomPath, roomsOf } from './rooms.ts';
+import { keepTester } from './testers.ts';
 import { social } from './social/social.ts';
 
 export { TarocchinoQueue, TarocchinoTable, BeloteQueue, BeloteTable, TerziglioQueue, TerziglioTable, TelesinaQueue, TelesinaTable, ZecchinettaQueue, ZecchinettaTable, TrentunoQueue, TrentunoTable, PeppaQueue, PeppaTable, UomoNeroQueue, UomoNeroTable, AsinoQueue, AsinoTable, QuindiciQueue, QuindiciTable, AssoQueue, AssoTable, BestiaQueue, BestiaTable, PokeratoQueue, PokeratoTable, PinellaQueue, PinellaTable, DubitoQueue, DubitoTable, CucuQueue, CucuTable, SevenQueue, SevenTable, BriscolaQueue, BriscolaTable, BurracoQueue, BurracoTable, CanastaQueue, CanastaTable, ChiamataQueue, ChiamataTable, CirullaQueue, CirullaTable, MachiavelliQueue, MachiavelliTable, MarafoneQueue, MarafoneTable, FieraQueue, FieraTable, PerdereQueue, PerdereTable, PinnacolaQueue, PinnacolaTable, Queue, RaminoQueue, RaminoTable, RubamazzoQueue, RubamazzoTable, ScopaQueue, ScopaTable, ScoponeQueue, ScoponeTable, StoppaQueue, StoppaTable, Table, TressetteQueue, TressetteTable } from './tables.ts';
@@ -59,6 +61,7 @@ function route(path: string, env: Env): Route | null {
   if (path === COUNTER) return { method: 'POST', guarded: true, limiter: env.VISITS, handle: countVisit };
   if (path === PLAYS) return { method: 'POST', guarded: true, limiter: env.VISITS, handle: countPlay };
   if (path === FEEDBACK) return { method: 'POST', guarded: true, limiter: env.OPINIONS, handle: keepFeedback };
+  if (path === TESTERS) return { method: 'POST', guarded: true, limiter: env.OPINIONS, handle: keepTester };
   if (path === UNCOUNTED) return { method: 'GET', guarded: false, limiter: env.LIMITER, handle: uncounted };
   if (path.startsWith(PLAYERS)) return { method: 'GET', guarded: false, limiter: env.VISITS, handle: playerPage };
   if (path.startsWith(CUP)) return { method: 'GET', guarded: false, limiter: env.VISITS, handle: cupPage };

@@ -31,12 +31,19 @@
 <body>
 <main id="home">
 <h1>donazioni</h1>
-<p>i giochi sono gratuiti e senza pubblicità, e restano così: se ti diverti e vuoi dare una mano, puoi farlo qui</p>
+<p>I giochi sono gratuiti e senza pubblicità, e restano così: se ti diverti e vuoi dare una mano, puoi farlo qui.</p>
+<p>Io mi chiamo Valerio e faccio il consulente informatico. Il progetto nasce come esercizio di creatività e design. L’obiettivo è dare un portale che valorizzi al massimo e tributi l’estetica tradizionale delle carte italiane e non, senza fronzoli o dettagli inutili. Il prossimo grosso passo è creare app mobile. <a href="https://www.linkedin.com/in/valerio-mariani-31b9ba13a/">LinkedIn</a></p>
+<ol id="goals">{{goals}}</ol>
+<p class="small">Se un obiettivo non si raggiunge entro il 31 dicembre 2027, restituisco i soldi a chi li ha dati.</p>
 <p><a class="button" href="https://paypal.me/sd3ntato">dona con PayPal</a></p>
 <img id="qr" src="/paypal.svg" alt="codice QR che porta alla pagina PayPal per le donazioni" width="170" height="170">
 <p class="quiet small">oppure inquadra il codice con il telefono</p>
+<p class="small">Per il Play Store servono anche 12 persone con Android che provino l’app per 14 giorni: se vuoi essere una di loro, <button id="join" type="button" class="link">clicca qui</button>.</p>
+<form id="tester" hidden><label for="email">L’email del tuo account Google</label><input id="email" type="email" autocomplete="email" maxlength="254" required> <button id="enlist">mi candido</button><p class="quiet small">La uso solo per invitarti alla prova, poi la cancello.</p><p id="unsent" class="small" role="alert" hidden>Non è partito, riprova tra poco.</p></form>
+<p id="joined" role="status" hidden>Ricevuto, grazie! Ti scrivo quando l’app è pronta da provare.</p>
 <p class="quiet small"><a href="/">torna ai giochi</a> · <a href="/privacy">privacy</a></p>
 </main>
 <script type="module" src="/pages.js"></script>
+<script type="module" src="/donating.js"></script>
 </body>
 </html>
