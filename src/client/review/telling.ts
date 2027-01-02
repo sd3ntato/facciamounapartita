@@ -48,6 +48,7 @@ const VERBS: Readonly<Record<string, Forms>> = {
   enter: ['entri', 'entra', 'entrare'],
   change: ['cambi le carte', 'cambia le carte', 'cambiare le carte'],
   doubt: ['dubiti', 'dubita', 'dubitare'],
+  recall: ['riprendi in mano', 'riprende in mano', 'riprendere in mano'],
   undo: ['rimetti a posto', 'rimette a posto', 'rimettere a posto'],
   done: ['finisci il turno', 'finisce il turno', 'finire il turno'],
   steal: ['rubi il mazzo con', 'ruba il mazzo con', 'rubare il mazzo con'],
@@ -68,6 +69,8 @@ const OWN_VERBS: Partial<Readonly<Record<GameName, Readonly<Record<string, Forms
 const FEW = 3;
 
 const POZZO: ReadonlySet<GameName> = new Set<GameName>(['scala40', 'ramino', 'ramino-pokerato', 'canasta']);
+
+const CAPTURING: ReadonlySet<GameName> = new Set<GameName>(['scopa', 'asso-piglia-tutto', 'scopone-scientifico', 'scopa-a-15', 'cirulla', 'rubamazzo']);
 
 const LABELS: Readonly<Record<Grade, string>> = { best: 'la mossa migliore', good: 'va bene', inaccurate: 'imprecisa', mistake: 'sbagliata' };
 
@@ -96,6 +99,7 @@ export function moveText({ type, cards, amount }: Named, voice: Voice, naming: (
     if (forms === undefined) throw new Error(`the review has no word for ${key}`);
     return entry(forms, form, 'form');
   };
+  if (type === 'lay' && !CAPTURING.has(game)) return `${verb('stage')} ${cardsOf(cards, naming)}`;
   if (type === 'lay') {
     const [card, ...taken] = cards;
     if (card === undefined || taken.length > FEW) return `${verb('stage')} ${cardsOf(cards, naming)}`;

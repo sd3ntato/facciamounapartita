@@ -6,6 +6,7 @@ import type { AnyView } from '../../views.ts';
 import { renderCounts, renderEnding, showOutcome } from '../ending.ts';
 import { row } from '../rows.ts';
 import { handOver, victory } from '../sides.ts';
+import { signed } from '../signed.ts';
 
 function best(values: readonly number[]): string[] {
   const top = Math.max(...values);
@@ -25,7 +26,7 @@ function lines(game: ScopaName, counts: readonly Count[], totals: readonly numbe
     row('primiera', best(counts.map(({ primiera }) => primiera ?? 0))),
     ...game === 'cirulla' ? [row('piccola', counts.map(({ small }) => earned(small))), row('grande', counts.map(({ great }) => earned(great)))] : [],
     row('scope', counts.map(({ sweeps }) => String(sweeps))),
-    row('punti', counts.map(({ points }) => `+${String(points)}`)),
+    row('punti', counts.map(({ points }) => signed(points))),
     ...totals === null ? [] : [row('totale', totals.map(String))],
   ];
 }

@@ -107,7 +107,7 @@ function showRun(column: HTMLElement): void {
   for (const card of column.querySelectorAll<HTMLElement>('.card:enabled')) nudge(card);
 }
 
-const match = playing({ name: 'spider', title: 'solitario spider', fan: () => TOSSED.slice(0, 3).reverse().map(from => drawn(KING - 1 - from, DRAWING)), slot: () => spiderName(level), puzzle: () => spiderOf(level), moveOf, render });
+const match = playing({ name: 'spider', title: () => `solitario spider a ${level === 1 ? 'un seme' : `${String(level)} semi`}`, fan: () => TOSSED.slice(0, 3).reverse().map(from => drawn(KING - 1 - from, DRAWING)), slot: () => spiderName(level), puzzle: () => spiderOf(level), moveOf, render });
 
 function lifted(card: HTMLButtonElement): HTMLElement[] {
   const cards = [...card.closest('[data-spot]')?.querySelectorAll<HTMLElement>('.card') ?? []];
