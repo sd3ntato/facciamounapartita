@@ -68,7 +68,7 @@ body:not(.framed) #lesson-panel .told{padding-bottom:14px;mask-image:linear-grad
 .held .finger{position:absolute;left:-17px;top:-17px}
 @media (max-width:374px) and (min-height:501px){.told{font-size:13px;line-height:1.35}}
 .framed :is(#lesson-head,#lesson-text,#aside,#leave,.tally a){display:none!important}
-.framed.paneled{--panel:190px}
+.framed.paneled{--panel:200px}
 @media (max-width:300px){.framed.paneled{--panel:216px}}
 html:has(.framed){overscroll-behavior:auto!important;touch-action:pan-y!important}
 .framed :is(.card,[data-card],.chips button){touch-action:none}

@@ -5,5 +5,5 @@ interface Shown {
 }
 
 export function trial({ address, caption, tap }: Shown): string {
-  return `<figure class="trial"><figcaption>${caption}</figcaption><div class="stage"><a href="${address}"><span>${tap}</span></a></div></figure>\n`;
+  return `<figure class="trial"><figcaption>${caption}</figcaption><div class="stage"><a href="${address}" data-label="prova"><span>${tap}</span></a></div></figure>\n`;
 }

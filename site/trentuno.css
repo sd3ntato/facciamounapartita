@@ -7,5 +7,5 @@
 #hand .card.picked{transform:translateY(-14px)}
 .word.knock{color:var(--ink);font-weight:500}
 @media (max-width:640px){.spot:is(.left,.right){align-self:end}}
-@media (max-height:600px) and (min-width:480px){#piles{left:24%}}
+@media (max-height:600px) and (min-width:480px){#piles{left:24%}.paneled #bets{translate:48px}}
 @media (max-width:999px),(max-height:500px){.paneled .spot .word{visibility:hidden}}

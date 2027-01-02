@@ -2,6 +2,7 @@ import type { AnyTable, AnyView } from '../../views.ts';
 import { breakContinuity } from '../continuity.ts';
 import { show } from '../dom.ts';
 import { page } from '../page.ts';
+import { endRests, keepRests } from '../resting.ts';
 import { changed, store } from '../store.ts';
 
 export function lock(locked: boolean): void {
@@ -20,6 +21,8 @@ export function placeTable(seen: AnyView, table: AnyTable, moving: boolean): voi
   if (!moving) breakContinuity();
   const settled = page().arrive(view, store.view, before);
   store.view = view;
+  if (moving) keepRests(view);
+  else endRests();
   changed();
   settled();
 }

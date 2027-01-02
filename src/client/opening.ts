@@ -7,7 +7,7 @@ import { wireChallenge } from './challenging.ts';
 import { wire } from './controls.ts';
 import { wireDecks } from './decking.ts';
 import { framed } from './device.ts';
-import { element } from './dom.ts';
+import { element, make } from './dom.ts';
 import { wireDrag } from './drag.ts';
 import { announceFound } from './found.ts';
 import { wireGestures } from './gesture.ts';
@@ -45,11 +45,18 @@ async function greeting(grant: Grant): Promise<string | null> {
   return tallied(grant, stats);
 }
 
+function leaveOutside(): void {
+  const base = make('base', '', '');
+  base.target = '_top';
+  document.head.append(base);
+}
+
 export function openPage(page: Page): void {
   usePage(page);
   const inside = framed();
   document.body.classList.toggle('framed', inside);
-  if (!inside) wireVisits();
+  if (inside) leaveOutside();
+  wireVisits();
   wireStudy();
   addEventListener('hashchange', () => {
     carryVisit();

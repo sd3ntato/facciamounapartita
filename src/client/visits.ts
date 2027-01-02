@@ -2,9 +2,10 @@ import { GOOGLE_DOOR } from '../google.ts';
 import { writeMachine } from '../machine.ts';
 import { returning } from '../returning.ts';
 import { COUNTER, type Device, type Happening, type Kind, LONGEST_DETAIL, OWN_TABLE } from '../visiting.ts';
-import { deviceKind, installed, machine } from './device.ts';
+import { deviceKind, framed, installed, machine } from './device.ts';
 import { tableCode } from './link.ts';
 import { lastDay, savedSeat, saveDay } from './memory.ts';
+import { hearReports, report, reportAlive } from './reporting.ts';
 import { shownTheme } from './theme.ts';
 
 const IDLE = 30_000;
@@ -28,6 +29,7 @@ let touched = 0;
 let away = false;
 let place = '';
 const failures = new Set<string>();
+const TOUCHES = ['pointerdown', 'pointermove', 'keydown'] as const;
 
 const PLAYERS = '/giocatori/';
 
@@ -60,7 +62,8 @@ export function send(kind: Kind, detail: string, value: number): void {
 }
 
 export function tell(kind: Kind, detail: string): void {
-  send(kind, detail, 0);
+  if (framed()) report(kind, detail);
+  else send(kind, detail, 0);
 }
 
 function reach(): void {
@@ -145,13 +148,19 @@ function touch(): void {
   touched = performance.now();
 }
 
+function watchFailures(): void {
+  addEventListener('error', ({ message }) => { failed(message); });
+  addEventListener('unhandledrejection', ({ reason }) => { failed(String(reason)); });
+}
+
 function watch(): void {
   setInterval(() => {
     place = page();
     if (visit !== null && !document.hidden && performance.now() - touched < IDLE) visit.seconds += 1;
   }, SECOND);
   addEventListener('scroll', reach, { passive: true });
-  for (const kind of ['pointerdown', 'pointermove', 'keydown'] as const) addEventListener(kind, touch, { passive: true });
+  for (const kind of TOUCHES) addEventListener(kind, touch, { passive: true });
+  hearReports(touch, tell);
   addEventListener('click', clicked, { capture: true });
   addEventListener('pagehide', pause);
   addEventListener('pageshow', ({ persisted }) => { if (persisted) begin(crypto.randomUUID(), 0, 'returned', 'back_forward'); });
@@ -160,11 +169,15 @@ function watch(): void {
     else away = false;
   });
   addEventListener('appinstalled', () => { tell('installed', ''); });
-  addEventListener('error', ({ message }) => { failed(message); });
-  addEventListener('unhandledrejection', ({ reason }) => { failed(String(reason)); });
+  watchFailures();
 }
 
 export function wireVisits(): void {
+  if (framed()) {
+    for (const kind of TOUCHES) addEventListener(kind, reportAlive, { passive: true });
+    watchFailures();
+    return;
+  }
   watch();
   const before = carried();
   if (before !== null) begin(before.view, before.seconds, 'moved', nameless(location.pathname));
