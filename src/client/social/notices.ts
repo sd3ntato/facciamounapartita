@@ -24,6 +24,7 @@ function sentence({ kind, who, game, title, starts, text }: Notice): string {
     case 'turn': return `${cup}: tocca a te contro ${name}`;
     case 'over': return who === null ? `${cup} è finito` : name === me()?.profile?.name ? `${cup}: hai vinto!` : `${cup}: ha vinto ${name}`;
     case 'missed': return `${cup} è cominciato senza di te: all’inizio non c’eri`;
+    case 'absent': return `${cup}: non eri al tavolo, passa ${name}`;
     case 'renamed': return `il tuo nome è stato tolto: ora ti chiami ${me()?.profile?.name ?? 'in un altro modo'}, scegline uno nuovo`;
     case 'void': return `${cup} non si è fatto`;
   }

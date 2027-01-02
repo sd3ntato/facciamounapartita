@@ -20,5 +20,5 @@ export function renderOutcome(view: AnyView, { outcome, phase, players, pot, qui
   const left = pot === 0 ? '' : `nel piatto ${pot === 1 ? 'resta' : 'restano'} ${amountOf(pot)}`;
   const final = { winners, points: players.map(({ chips }) => chips) };
   if (phase === 'over') renderEnding(view, { title: victory(view, final), detail: left }, final, ready);
-  else renderEnding(view, { title: 'giro finito', detail: [left, quick ? '' : `giro ${String(round)} di ${String(ROUNDS)}`].filter(text => text !== '').join(' · ') }, null, ready);
+  else renderEnding(view, { title: 'giro finito', detail: [left, quick ? '' : `giro ${String(round)} di ${String(ROUNDS)}`].filter(text => text !== '').join(' · '), next: 'prossimo giro' }, null, ready);
 }

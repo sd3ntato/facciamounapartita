@@ -152,11 +152,11 @@ function judge(current: Training, move: Named): void {
     tell('opened', `esercizio ${right ? 'giusto' : 'sbagliato'}`);
   }
   const text = element('lesson-move', HTMLElement);
-  text.replaceChildren(make('b', '', 'tu'), ` ${moveText(move, 'you', naming, page().game)}`);
+  text.replaceChildren(make('b', '', 'tu'), ` ${moveText(move, 'you', naming, page().game, position.table)}`);
   const grade = element('lesson-grade', HTMLElement);
   grade.className = `grade ${choice?.grade ?? 'inaccurate'}`;
   grade.textContent = finished ? 'trovata!' : choice === undefined ? 'si può fare, ma c’è di meglio' : gradeText(choice, page().game);
-  write('lesson-better', choice?.grade === 'best' ? '' : `${right ? 'anche' : 'meglio'} ${moveText(best.move, 'plain', naming, page().game)}`);
+  write('lesson-better', choice?.grade === 'best' ? '' : `${right ? 'anche' : 'meglio'} ${moveText(best.move, 'plain', naming, page().game, position.table)}`);
   write('lesson-text', '');
   write('lesson-situation', '');
   write('lesson-next', 'prossimo');
@@ -177,7 +177,7 @@ function perform(line: readonly Shot[], view: AnyView): void {
   const [shot, ...others] = line;
   if (shot === undefined) return;
   const name = shot.seat === view.you ? 'tu' : entry(view.seats, shot.seat, 'seat').name;
-  element('lesson-move', HTMLElement).replaceChildren(make('b', '', name), ` ${moveText(shot.move, shot.seat === view.you ? 'you' : 'they', naming, page().game)}`);
+  element('lesson-move', HTMLElement).replaceChildren(make('b', '', name), ` ${moveText(shot.move, shot.seat === view.you ? 'you' : 'they', naming, page().game, shot.before)}`);
   placeTable(view, shot.after, true);
   rest(shot, view, () => { timer = window.setTimeout(() => { perform(others, view); }, PACE); });
 }

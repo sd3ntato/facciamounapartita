@@ -23,6 +23,7 @@ export function hideOutcome(): void {
   show('outcome', false);
   hideBoast();
   const placing = element('placing', HTMLElement);
+  placing.hidden = false;
   if (placing.closest('#daily') === null) element('challenge', HTMLButtonElement).before(placing);
 }
 
@@ -35,7 +36,9 @@ export function fillOutcome({ title, moves, spent, record, day, next: after }: R
     ...spent === null ? [] : [listRow('tempo', [clock(spent)])],
     ...record === null || record >= moves ? [] : [listRow('il tuo record', [mosse(record)])],
   ], 'single');
-  if (day !== null) element('acts', HTMLElement).before(element('placing', HTMLElement));
+  const placing = element('placing', HTMLElement);
+  placing.hidden = false;
+  if (day !== null) element('acts', HTMLElement).before(placing);
   renderBoast(day === null
     ? { text: `Ho vinto al ${title} in ${mosse(moves)}! Prova a battermi`, line: `ho vinto al ${title}`, big: mosse(moves), dare: 'prova a battermi' }
     : { text: `${title.charAt(0).toUpperCase()}${title.slice(1)} ${ofDay(day)}: ${mosse(moves)}. Con le stesse carte sai fare di meglio?`, line: `${title} ${ofDay(day)}`, big: mosse(moves), dare: 'sai fare di meglio?' });

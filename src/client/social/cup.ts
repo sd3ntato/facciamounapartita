@@ -18,6 +18,7 @@ const WEEK = 7 * 24 * HOUR;
 const KEPT = 3000;
 const EMPTY: Side = { shown: [], won: false, lost: false };
 let shown = '';
+let faced: number | null = null;
 
 function change(path: string, body: Readonly<Record<string, unknown>>): () => Promise<void> {
   return async () => {
@@ -127,6 +128,26 @@ function acts(cup: Cup): HTMLElement[] {
   return made;
 }
 
+function roundToFace({ ties }: Cup): number {
+  const own = me()?.profile?.name ?? null;
+  const open = ties.filter(({ done }) => !done);
+  const mine = own === null ? undefined : open.find(({ one, other }) => one === own || other === own);
+  return mine?.round ?? (open.length === 0 ? lastRound(ties) : Math.min(...open.map(({ round }) => round)));
+}
+
+function renderBracket(cup: Cup): void {
+  const place = element('bracket', HTMLElement);
+  const before = place.firstElementChild?.scrollLeft ?? 0;
+  place.replaceChildren(...bracket(cup));
+  const drawn = place.firstElementChild;
+  if (drawn === null) return;
+  const facing = roundToFace(cup);
+  const column = drawn.children[facing - 1];
+  if (!(column instanceof HTMLElement)) throw new Error(`the bracket has no round ${String(facing)}`);
+  drawn.scrollLeft = facing === faced ? before : column.offsetLeft;
+  faced = facing;
+}
+
 function paint(cup: Cup): void {
   const now = JSON.stringify([cup, me()?.matches, me()?.profile, cup.ties.map(({ at }) => Date.now() < at + WALKOVER), inside(cup)]);
   if (now === shown) return;
@@ -137,7 +158,7 @@ function paint(cup: Cup): void {
   host.replaceChildren(...cup.host === null ? [] : ['organizza ', personLink(cup.host)]);
   element('status', HTMLParagraphElement).textContent = status(cup);
   element('acts', HTMLElement).replaceChildren(...acts(cup));
-  element('bracket', HTMLElement).replaceChildren(...bracket(cup));
+  renderBracket(cup);
   show('entrants', cup.ties.length === 0);
   element('people', HTMLElement).replaceChildren(...cup.people.map(person => {
     const row = make('li', '', '');

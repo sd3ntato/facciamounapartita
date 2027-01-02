@@ -131,7 +131,10 @@ export function playing<Table, Move>({ name, title, fan, slot, puzzle, moveOf, r
       }
       told = -Infinity;
       tell('click', `${name}-won`);
-      if (day !== null) daily.won(day, writtenMoves(puzzle(), match.moves));
+      if (day !== null) {
+        show('placing', false);
+        daily.won(day, writtenMoves(puzzle(), match.moves));
+      }
       const won = match;
       const detail = beaten(slot(), won.moves.length);
       return () => { if (match === won) reveal(detail); };
