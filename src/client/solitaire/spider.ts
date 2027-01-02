@@ -1,7 +1,7 @@
-import { KING } from '../../game/french.ts';
+import { KING, type Suit } from '../../game/french.ts';
 import { hinting } from '../../solitaire/hinting.ts';
 import { spiderName, spiderOf } from '../../solitaire/puzzle.ts';
-import { bestMove, COLUMNS, DEAL, dealable, fits, isWon, type Level, LEVELS, type Move, runOf, shownAs, type Spider } from '../../solitaire/spider.ts';
+import { bestMove, COLUMNS, DEAL, dealable, fits, isWon, type Level, LEVELS, type Move, moved, runOf, shownAs, type Spider } from '../../solitaire/spider.ts';
 import { wireDecks } from '../decking.ts';
 import { FRENCH } from '../decks.ts';
 import { element, make } from '../dom.ts';
@@ -14,9 +14,16 @@ import { followAccount } from '../social/tastes.ts';
 import { wireVisits } from '../visits.ts';
 import { cardButtons, drawn, glide } from './cards.ts';
 import { spotOf, spots, wireDragging } from './dragging.ts';
+import { type Boxes, boxesOf, calm, celebrate, type Pile } from './finishing.ts';
 import { playing } from './playing.ts';
 
 const LEVEL_KEY = 'spider-level';
+const SYMBOLS: Readonly<Record<Suit, Pick<Pile, 'symbol' | 'red'>>> = {
+  0: { symbol: '♠\uFE0E', red: false },
+  1: { symbol: '♥\uFE0E', red: true },
+  2: { symbol: '♦\uFE0E', red: true },
+  3: { symbol: '♣\uFE0E', red: false },
+};
 const DRAWING = { picture: (id: number) => pictureInColumn(shownAs(id, level).id), height: FRENCH.height };
 
 function savedLevel(): Level {
@@ -41,20 +48,26 @@ function moveOf(value: unknown): Move {
   return { from: count(value.from), count: count(value.count), to: count(value.to) };
 }
 
+function spread(place: HTMLElement): void {
+  const covered = place.querySelectorAll('.back').length;
+  place.style.setProperty('--covered', String(covered));
+  place.style.setProperty('--gaps', String(Math.max(1, place.childElementCount - covered - 1)));
+}
+
 function render(now: Spider): void {
+  if (now.done.length < done.childElementCount) calm();
   for (const place of spots(table)) {
     const column = now.columns[spotOf(place)];
     if (column === undefined) throw new Error('the page has too many columns');
     const { cards, covered } = column;
     const free = cards.length - runOf(now, column);
-    place.style.setProperty('--covered', String(covered));
-    place.style.setProperty('--gaps', String(Math.max(1, cards.length - covered - 1)));
     place.replaceChildren(...cards.map((id, index) => {
       if (index < covered) return make('span', 'back', '');
       const card = cardOf(id);
       card.disabled = index < free;
       return card;
     }));
+    spread(place);
   }
   stock.disabled = now.stock.length === 0;
   stock.classList.toggle('spent', now.stock.length === 0);
@@ -103,35 +116,58 @@ function moveFrom(card: HTMLButtonElement, to: number): Move {
   return { from: spotOf(card), count: lifted(card).length, to };
 }
 
-function play(move: Move, cards: readonly HTMLElement[], boxes: readonly DOMRect[]): void {
-  const before = match.table().done.length;
-  match.play(move);
-  cards.forEach((card, index) => {
-    const box = boxes[index];
-    if (box !== undefined && card.isConnected) glide(card, box);
+function laid(starts: Boxes, columnFor: (index: number) => HTMLElement): readonly (readonly HTMLElement[])[] {
+  const held = document.activeElement;
+  [...starts.keys()].forEach((card, index) => { columnFor(index).append(card); });
+  if (held instanceof HTMLElement && held !== document.activeElement) held.focus({ preventScroll: true });
+  return spots(table).map(column => {
+    spread(column);
+    const cards = [...column.querySelectorAll<HTMLElement>('.card')];
+    for (const moving of cards.flatMap(card => card.getAnimations())) moving.finish();
+    return cards;
   });
-  const whole = done.lastElementChild;
-  const [box] = boxes;
-  if (match.table().done.length > before && whole instanceof HTMLElement && box !== undefined) glide(whole, box);
+}
+
+function play(move: Move, starts: Boxes, columnFor: (index: number) => HTMLElement): void {
+  const finishes = moved(match.table(), move).done.length > match.table().done.length;
+  const columns = finishes ? laid(starts, columnFor) : [];
+  const lain = boxesOf(columns.flat());
+  match.play(move);
+  for (const [card, box] of starts) if (card.isConnected) glide(card, box);
+  if (!finishes) return;
+  const now = match.table();
+  celebrate(table, {
+    piles: now.done.map((id, index) => {
+      const king = done.children[index];
+      if (!(king instanceof HTMLElement)) throw new Error('a finished run has no pile');
+      const { suit } = shownAs(id, level);
+      return { king, ...SYMBOLS[suit] };
+    }),
+    runs: columns.map(cards => cards.filter(card => !card.isConnected)).filter(cards => cards.length > 0),
+    lain,
+    starts,
+    won: isWon(now),
+  });
 }
 
 function deal(): void {
   if (!dealable(match.table())) return;
   const from = stock.getBoundingClientRect();
-  const dealing = match.table().stock.slice(0, COLUMNS);
-  match.play(DEAL);
-  for (const card of dealing.map(cardOf)) if (card.isConnected) glide(card, from);
+  play(DEAL, new Map(match.table().stock.slice(0, COLUMNS).map(id => [cardOf(id), from])), columnAt);
 }
 
 wireDragging(table, {
   lifts: lifted,
   fits: (card, to) => fits(match.table(), moveFrom(card, to)),
-  put: (card, to, boxes) => { play(moveFrom(card, to), lifted(card), boxes); },
+  put: (card, to, boxes) => {
+    const cards = lifted(card);
+    play(moveFrom(card, to), new Map(cards.flatMap((item, index) => boxes.slice(index, index + 1).map(box => [item, box]))), () => columnAt(to));
+  },
   tap: card => {
     const [from, count] = [spotOf(card), lifted(card).length];
     const move = advised?.from === from && advised.count === count ? advised : bestMove(match.table(), from, count);
     if (move === null) showRun(columnAt(spotOf(card)));
-    else play(move, lifted(card), lifted(card).map(item => item.getBoundingClientRect()));
+    else play(move, boxesOf(lifted(card)), () => columnAt(move.to));
   },
 });
 table.addEventListener('click', ({ target }) => {
